@@ -231,3 +231,5 @@ function chkSW(){try{if(navigator.serviceWorker)navigator.serviceWorker.getRegis
 try{if(navigator.serviceWorker){var hadC=!!navigator.serviceWorker.controller,rl=0;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!hadC){hadC=true;return}if(rl)return;if(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;rl=1});setInterval(chkSW,60000);chkSW()}}catch(e){}
 
 })();
+
+;window.EGAV=48;
