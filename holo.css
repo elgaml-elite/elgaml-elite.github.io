@@ -4,7 +4,7 @@
 html body #app.eg[data-th=holo]{--ac:#7a4aff;color:#2b2440 !important;background:linear-gradient(120deg,#ffd6f6,#d6e4ff,#d6fff1,#fff6d6,#ffd6f6,#d6e4ff) !important;background-size:300% 100%;animation:hol 14s linear infinite;min-height:100vh}
 html body{background:#e9dcff !important}
 html body #app.eg[data-th=holo]:before,html body #app.eg[data-th=holo]:after{display:none !important}
-html body #app.eg[data-th=holo] *{font-family:'Cairo',sans-serif}
+html body #app.eg[data-th=holo] *{font-family:'AmiriEG','Amiri',serif}
 html body #app.eg[data-th=holo] .brand span{color:#2b2440 !important;-webkit-text-fill-color:currentColor;font-weight:700}
 html body #app.eg[data-th=holo] .brand svg{width:46px;height:44px;stroke:none;fill:none;filter:drop-shadow(0 3px 6px rgba(80,50,160,.35));animation:holf 3.5s ease-in-out infinite}
 html body #app.eg[data-th=holo] .sb,html body #app.eg[data-th=holo] small,html body #app.eg[data-th=holo] .by,html body #app.eg[data-th=holo] .foot,html body #app.eg[data-th=holo] .count div{color:#6a6290 !important}
