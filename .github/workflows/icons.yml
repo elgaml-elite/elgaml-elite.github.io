@@ -17,10 +17,17 @@ jobs:
         run: |
           base64 -d icon-192.b64 > icon-192.png
           base64 -d icon-512.b64 > icon-512.png
-          convert icon-512.png -resize 180x180 apple-touch-icon.png
-          convert icon-512.png -resize 48x48 favicon-48.png
-          convert icon-512.png -resize 32x32 favicon-32.png
-          convert icon-512.png -resize 410x410 -background "#640000" -gravity center -extent 512x512 icon-maskable-512.png
+          pip install pillow
+          python3 - <<'PY'
+          from PIL import Image
+          im = Image.open("icon-512.png").convert("RGB")
+          im.resize((180, 180), Image.LANCZOS).save("apple-touch-icon.png")
+          im.resize((48, 48), Image.LANCZOS).save("favicon-48.png")
+          im.resize((32, 32), Image.LANCZOS).save("favicon-32.png")
+          m = Image.new("RGB", (512, 512), (100, 0, 0))
+          m.paste(im.resize((410, 410), Image.LANCZOS), (51, 51))
+          m.save("icon-maskable-512.png")
+          PY
       - name: commit
         run: |
           git config user.name "github-actions"
