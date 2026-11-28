@@ -43,3 +43,120 @@ html body #app.eg[data-th=holo] .hero-t{width:100% !important;padding:22px !impo
 .eg[data-th=holo] .intro .fi svg{stroke:#7a4aff !important;filter:none !important}
 
 .eg .hero:before,.eg .hero:after{display:none !important}.eg .hero{min-height:230px !important}.eg .hero-t{width:100% !important;max-width:none !important;padding:22px !important}
+
+html body #app.eg[data-th=cosmic]{--ac:#7a4aff;color:#2b2440 !important;background:linear-gradient(120deg,#ffd6f6,#d6e4ff,#d6fff1,#fff6d6,#ffd6f6,#d6e4ff) !important;background-size:300% 100%;animation:hol 14s linear infinite;min-height:100vh}
+html body #app.eg[data-th=cosmic]:before,html body #app.eg[data-th=cosmic]:after{display:none !important}
+html body #app.eg[data-th=cosmic] *{font-family:'AmiriEG','Amiri',serif}
+html body #app.eg[data-th=cosmic] .brand span{color:#2b2440 !important;-webkit-text-fill-color:currentColor;font-weight:700}
+html body #app.eg[data-th=cosmic] .brand svg{width:46px;height:44px;stroke:none;fill:none;filter:drop-shadow(0 3px 6px rgba(80,50,160,.35));animation:holf 3.5s ease-in-out infinite}
+html body #app.eg[data-th=cosmic] .sb,html body #app.eg[data-th=cosmic] small,html body #app.eg[data-th=cosmic] .by,html body #app.eg[data-th=cosmic] .foot,html body #app.eg[data-th=cosmic] .count div{color:#6a6290 !important}
+html body #app.eg[data-th=cosmic] .chip{background:linear-gradient(90deg,#ff9ad5,#9ad5ff);color:#2b2440;border:0;border-radius:999px;box-shadow:0 4px 12px rgba(122,74,255,.25)}
+html body #app.eg[data-th=cosmic] .hero{border:2px solid #fff;border-radius:28px;box-shadow:0 12px 34px rgba(122,74,255,.35);background:linear-gradient(135deg,#1b1f5a,#4a1d7a 55%,#9a1840) !important;overflow:hidden}
+html body #app.eg[data-th=cosmic] .hero:before{mix-blend-mode:screen;filter:sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(1.05);opacity:.95}
+html body #app.eg[data-th=cosmic] .hero:after{background:linear-gradient(90deg,rgba(27,31,90,.92) 0,rgba(27,31,90,.55) 40%,rgba(27,31,90,0) 64%),linear-gradient(0deg,rgba(27,31,90,.5),transparent 35%) !important}
+html body #app.eg[data-th=cosmic] .hero .kick{color:#f3d98b;border-color:rgba(243,217,139,.7)}
+html body #app.eg[data-th=cosmic] .hero .hn img{width:84px;height:80px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5));animation:holf 3.5s ease-in-out infinite}
+html body #app.eg[data-th=cosmic] .hero .hn b{background:linear-gradient(100deg,#fff 30%,#ffd6f6 45%,#d6fff1 55%,#fff 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:holsh 5s linear infinite}
+html body #app.eg[data-th=cosmic] .hero .hbtn{background:linear-gradient(90deg,#ff9ad5,#9ad5ff,#9affd5);color:#2b2440;font-weight:700;border-radius:999px;box-shadow:0 4px 16px rgba(255,154,213,.5)}
+html body #app.eg[data-th=cosmic] .count,html body #app.eg[data-th=cosmic] .row,html body #app.eg[data-th=cosmic] .card{background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.5));border:2px solid #fff;border-radius:24px;box-shadow:0 8px 24px rgba(160,122,255,.28),inset 0 0 0 1px rgba(255,154,213,.4);color:#2b2440;backdrop-filter:blur(8px)}
+html body #app.eg[data-th=cosmic] .count b,html body #app.eg[data-th=cosmic] .nm{color:#2b2440 !important}
+html body #app.eg[data-th=cosmic] .count b{background:linear-gradient(90deg,#ff5ac8,#5a8bff,#22d6a0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+html body #app.eg[data-th=cosmic] .card .ico,html body #app.eg[data-th=cosmic] .row .num{background:linear-gradient(135deg,#ff9ad5,#9ad5ff,#9affd5);background-size:200% 200%;color:#4a2bb0;border-radius:50%;box-shadow:0 4px 10px rgba(122,74,255,.25);border:0}
+html body #app.eg[data-th=cosmic] .card .ico svg,html body #app.eg[data-th=cosmic] .row .num svg{stroke:#4a2bb0;color:#4a2bb0}
+html body #app.eg[data-th=cosmic] h2{background:linear-gradient(90deg,#ff5ac8,#5a8bff,#22d6a0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:800}
+html body #app.eg[data-th=cosmic] .nav{background:rgba(255,255,255,.8);backdrop-filter:blur(14px);border:2px solid #fff;border-radius:30px;margin:0 10px 10px;inset-inline:0;box-shadow:0 8px 28px rgba(122,74,255,.3)}
+html body #app.eg[data-th=cosmic] .nav a{color:#6a6290}
+html body #app.eg[data-th=cosmic] .nav a.on{color:#7a4aff;background:rgba(122,74,255,.12)}
+html body #app.eg[data-th=cosmic] .bar{background:rgba(122,74,255,.15) !important}
+html body #app.eg[data-th=cosmic] .bar i{background:linear-gradient(90deg,#ff5ac8,#5a8bff,#22d6a0)}
+html body #app.eg[data-th=cosmic] .back,html body #app.eg[data-th=cosmic] a.back{color:#7a4aff}
+html body #app.eg[data-th=cosmic] input,html body #app.eg[data-th=cosmic] select,html body #app.eg[data-th=cosmic] textarea{background:#fff;color:#2b2440;border:1.5px solid #d9c8ff;border-radius:14px}
+html body #app.eg[data-th=cosmic] .btn{background:linear-gradient(90deg,#ff9ad5,#9ad5ff);color:#2b2440;border:0;border-radius:999px}
+html body #app.eg[data-th=cosmic] .hero:before,html body #app.eg[data-th=cosmic] .hero:after{display:none !important}
+html body #app.eg[data-th=cosmic] .hero{min-height:230px !important}
+html body #app.eg[data-th=cosmic] .hero-t{width:100% !important;padding:22px !important}
+.eg[data-th=cosmic] .intro{background:linear-gradient(135deg,#ffd6f6,#d6e4ff 50%,#d6fff1) !important}
+.eg[data-th=cosmic] .intro .lt,.eg[data-th=cosmic] .intro .lt b{color:#2b2440 !important;-webkit-text-fill-color:#2b2440}
+.eg[data-th=cosmic] .intro .by2{color:#6a6290 !important}
+.eg[data-th=cosmic] .intro .ring{border-color:rgba(122,74,255,.35) !important}
+.eg[data-th=cosmic] .intro .fi svg{stroke:#7a4aff !important;filter:none !important}
+html body #app.eg[data-th=cosmic],html body #app.eg[data-th=cosmic] *{color:#eef2ff}
+html body #app.eg[data-th=cosmic] .brand,html body #app.eg[data-th=cosmic] .brand *,html body #app.eg[data-th=cosmic] .top *{opacity:1 !important}
+html body #app.eg[data-th=cosmic] .brand span{color:#fff !important;letter-spacing:6px}
+html body #app.eg[data-th=cosmic] .sb,html body #app.eg[data-th=cosmic] .count div,html body #app.eg[data-th=cosmic] .card small,html body #app.eg[data-th=cosmic] .row small,html body #app.eg[data-th=cosmic] .brand + div,html body #app.eg[data-th=cosmic] .brand ~ div small{color:var(--mut) !important;opacity:1 !important}
+html body #app.eg[data-th=cosmic] h2,html body #app.eg[data-th=cosmic] .sec-h{color:var(--gd) !important;-webkit-text-fill-color:var(--gd) !important;background:none !important;font-weight:700}
+html body #app.eg[data-th=cosmic] .count,html body #app.eg[data-th=cosmic] .row,html body #app.eg[data-th=cosmic] .card{background:linear-gradient(var(--cf),var(--cf)) padding-box,linear-gradient(135deg,var(--b1),var(--b2)) border-box !important;border:1.5px solid transparent !important;border-radius:22px !important;box-shadow:0 10px 30px rgba(0,0,0,.45) !important;backdrop-filter:blur(10px)}
+html body #app.eg[data-th=cosmic] .count b{background:linear-gradient(90deg,var(--gd),#fff) !important;-webkit-background-clip:text !important;background-clip:text !important;-webkit-text-fill-color:transparent !important}
+html body #app.eg[data-th=cosmic] .nm{color:#fff !important}
+html body #app.eg[data-th=cosmic] .card .ico,html body #app.eg[data-th=cosmic] .row .num{background:linear-gradient(135deg,var(--b1),var(--b2)) !important;box-shadow:0 0 16px var(--gl)}
+html body #app.eg[data-th=cosmic] .card .ico svg,html body #app.eg[data-th=cosmic] .row .num svg{stroke:#fff;color:#fff}
+html body #app.eg[data-th=cosmic] .nav{background:var(--cf) !important;border:1.5px solid var(--b1) !important;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+html body #app.eg[data-th=cosmic] .nav a{color:var(--mut)}html body #app.eg[data-th=cosmic] .nav a.on{color:#fff;background:var(--gl)}
+html body #app.eg[data-th=cosmic] .chip{background:var(--cf) !important;border:1.5px solid var(--b1) !important;color:#fff !important;box-shadow:0 0 14px var(--gl)}
+html body #app.eg[data-th=cosmic] .hero{border:1.5px solid var(--b1) !important;box-shadow:0 12px 40px var(--gl) !important}
+html body #app.eg[data-th=cosmic] .hero .hbtn{background:linear-gradient(90deg,var(--b1),var(--b2)) !important;color:#04122a !important}
+html body #app.eg[data-th=cosmic] .back,html body #app.eg[data-th=cosmic] .foot{color:var(--mut) !important}
+html body #app.eg[data-th=cosmic]{--cf:rgba(10,8,34,.74);--b1:#7c5cff;--b2:#22d3ee;--gd:#ffd88a;--mut:#c4c1ea;--gl:rgba(124,92,255,.38);background:#03030f !important;animation:none;position:relative}
+html body #app.eg[data-th=cosmic]:before{display:block !important;content:"";position:fixed;inset:-20%;pointer-events:none;z-index:0;background:conic-gradient(from 210deg at 50% 40%,rgba(124,92,255,0),rgba(124,92,255,.38),rgba(34,211,238,.28),rgba(255,90,170,.22),rgba(124,92,255,0));filter:blur(70px);animation:egnb 40s linear infinite}
+html body #app.eg[data-th=cosmic]:after{display:block !important;content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(1.6px 1.6px at 30px 40px,#fff,transparent),radial-gradient(1px 1px at 110px 90px,#cdd,transparent),radial-gradient(1.4px 1.4px at 190px 30px,#fff,transparent),radial-gradient(1px 1px at 70px 170px,#fff,transparent),radial-gradient(1.8px 1.8px at 240px 150px,#ffe,transparent),radial-gradient(1px 1px at 150px 210px,#fff,transparent);background-size:260px 250px;opacity:.9}
+@keyframes egnb{to{transform:rotate(360deg)}}
+html body #app.eg[data-th=cosmic] .hero{background:radial-gradient(circle at 75% 15%,rgba(124,92,255,.5),transparent 45%),linear-gradient(160deg,#07062a,#0c1450) !important}
+html body #app.eg[data-th=cosmic] .intro{background:#03030f !important}
+html body #app.eg[data-th=sea]{--ac:#7a4aff;color:#2b2440 !important;background:linear-gradient(120deg,#ffd6f6,#d6e4ff,#d6fff1,#fff6d6,#ffd6f6,#d6e4ff) !important;background-size:300% 100%;animation:hol 14s linear infinite;min-height:100vh}
+html body #app.eg[data-th=sea]:before,html body #app.eg[data-th=sea]:after{display:none !important}
+html body #app.eg[data-th=sea] *{font-family:'AmiriEG','Amiri',serif}
+html body #app.eg[data-th=sea] .brand span{color:#2b2440 !important;-webkit-text-fill-color:currentColor;font-weight:700}
+html body #app.eg[data-th=sea] .brand svg{width:46px;height:44px;stroke:none;fill:none;filter:drop-shadow(0 3px 6px rgba(80,50,160,.35));animation:holf 3.5s ease-in-out infinite}
+html body #app.eg[data-th=sea] .sb,html body #app.eg[data-th=sea] small,html body #app.eg[data-th=sea] .by,html body #app.eg[data-th=sea] .foot,html body #app.eg[data-th=sea] .count div{color:#6a6290 !important}
+html body #app.eg[data-th=sea] .chip{background:linear-gradient(90deg,#ff9ad5,#9ad5ff);color:#2b2440;border:0;border-radius:999px;box-shadow:0 4px 12px rgba(122,74,255,.25)}
+html body #app.eg[data-th=sea] .hero{border:2px solid #fff;border-radius:28px;box-shadow:0 12px 34px rgba(122,74,255,.35);background:linear-gradient(135deg,#1b1f5a,#4a1d7a 55%,#9a1840) !important;overflow:hidden}
+html body #app.eg[data-th=sea] .hero:before{mix-blend-mode:screen;filter:sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(1.05);opacity:.95}
+html body #app.eg[data-th=sea] .hero:after{background:linear-gradient(90deg,rgba(27,31,90,.92) 0,rgba(27,31,90,.55) 40%,rgba(27,31,90,0) 64%),linear-gradient(0deg,rgba(27,31,90,.5),transparent 35%) !important}
+html body #app.eg[data-th=sea] .hero .kick{color:#f3d98b;border-color:rgba(243,217,139,.7)}
+html body #app.eg[data-th=sea] .hero .hn img{width:84px;height:80px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5));animation:holf 3.5s ease-in-out infinite}
+html body #app.eg[data-th=sea] .hero .hn b{background:linear-gradient(100deg,#fff 30%,#ffd6f6 45%,#d6fff1 55%,#fff 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:holsh 5s linear infinite}
+html body #app.eg[data-th=sea] .hero .hbtn{background:linear-gradient(90deg,#ff9ad5,#9ad5ff,#9affd5);color:#2b2440;font-weight:700;border-radius:999px;box-shadow:0 4px 16px rgba(255,154,213,.5)}
+html body #app.eg[data-th=sea] .count,html body #app.eg[data-th=sea] .row,html body #app.eg[data-th=sea] .card{background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.5));border:2px solid #fff;border-radius:24px;box-shadow:0 8px 24px rgba(160,122,255,.28),inset 0 0 0 1px rgba(255,154,213,.4);color:#2b2440;backdrop-filter:blur(8px)}
+html body #app.eg[data-th=sea] .count b,html body #app.eg[data-th=sea] .nm{color:#2b2440 !important}
+html body #app.eg[data-th=sea] .count b{background:linear-gradient(90deg,#ff5ac8,#5a8bff,#22d6a0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+html body #app.eg[data-th=sea] .card .ico,html body #app.eg[data-th=sea] .row .num{background:linear-gradient(135deg,#ff9ad5,#9ad5ff,#9affd5);background-size:200% 200%;color:#4a2bb0;border-radius:50%;box-shadow:0 4px 10px rgba(122,74,255,.25);border:0}
+html body #app.eg[data-th=sea] .card .ico svg,html body #app.eg[data-th=sea] .row .num svg{stroke:#4a2bb0;color:#4a2bb0}
+html body #app.eg[data-th=sea] h2{background:linear-gradient(90deg,#ff5ac8,#5a8bff,#22d6a0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:800}
+html body #app.eg[data-th=sea] .nav{background:rgba(255,255,255,.8);backdrop-filter:blur(14px);border:2px solid #fff;border-radius:30px;margin:0 10px 10px;inset-inline:0;box-shadow:0 8px 28px rgba(122,74,255,.3)}
+html body #app.eg[data-th=sea] .nav a{color:#6a6290}
+html body #app.eg[data-th=sea] .nav a.on{color:#7a4aff;background:rgba(122,74,255,.12)}
+html body #app.eg[data-th=sea] .bar{background:rgba(122,74,255,.15) !important}
+html body #app.eg[data-th=sea] .bar i{background:linear-gradient(90deg,#ff5ac8,#5a8bff,#22d6a0)}
+html body #app.eg[data-th=sea] .back,html body #app.eg[data-th=sea] a.back{color:#7a4aff}
+html body #app.eg[data-th=sea] input,html body #app.eg[data-th=sea] select,html body #app.eg[data-th=sea] textarea{background:#fff;color:#2b2440;border:1.5px solid #d9c8ff;border-radius:14px}
+html body #app.eg[data-th=sea] .btn{background:linear-gradient(90deg,#ff9ad5,#9ad5ff);color:#2b2440;border:0;border-radius:999px}
+html body #app.eg[data-th=sea] .hero:before,html body #app.eg[data-th=sea] .hero:after{display:none !important}
+html body #app.eg[data-th=sea] .hero{min-height:230px !important}
+html body #app.eg[data-th=sea] .hero-t{width:100% !important;padding:22px !important}
+.eg[data-th=sea] .intro{background:linear-gradient(135deg,#ffd6f6,#d6e4ff 50%,#d6fff1) !important}
+.eg[data-th=sea] .intro .lt,.eg[data-th=sea] .intro .lt b{color:#2b2440 !important;-webkit-text-fill-color:#2b2440}
+.eg[data-th=sea] .intro .by2{color:#6a6290 !important}
+.eg[data-th=sea] .intro .ring{border-color:rgba(122,74,255,.35) !important}
+.eg[data-th=sea] .intro .fi svg{stroke:#7a4aff !important;filter:none !important}
+html body #app.eg[data-th=sea],html body #app.eg[data-th=sea] *{color:#eef2ff}
+html body #app.eg[data-th=sea] .brand,html body #app.eg[data-th=sea] .brand *,html body #app.eg[data-th=sea] .top *{opacity:1 !important}
+html body #app.eg[data-th=sea] .brand span{color:#fff !important;letter-spacing:6px}
+html body #app.eg[data-th=sea] .sb,html body #app.eg[data-th=sea] .count div,html body #app.eg[data-th=sea] .card small,html body #app.eg[data-th=sea] .row small,html body #app.eg[data-th=sea] .brand + div,html body #app.eg[data-th=sea] .brand ~ div small{color:var(--mut) !important;opacity:1 !important}
+html body #app.eg[data-th=sea] h2,html body #app.eg[data-th=sea] .sec-h{color:var(--gd) !important;-webkit-text-fill-color:var(--gd) !important;background:none !important;font-weight:700}
+html body #app.eg[data-th=sea] .count,html body #app.eg[data-th=sea] .row,html body #app.eg[data-th=sea] .card{background:linear-gradient(var(--cf),var(--cf)) padding-box,linear-gradient(135deg,var(--b1),var(--b2)) border-box !important;border:1.5px solid transparent !important;border-radius:22px !important;box-shadow:0 10px 30px rgba(0,0,0,.45) !important;backdrop-filter:blur(10px)}
+html body #app.eg[data-th=sea] .count b{background:linear-gradient(90deg,var(--gd),#fff) !important;-webkit-background-clip:text !important;background-clip:text !important;-webkit-text-fill-color:transparent !important}
+html body #app.eg[data-th=sea] .nm{color:#fff !important}
+html body #app.eg[data-th=sea] .card .ico,html body #app.eg[data-th=sea] .row .num{background:linear-gradient(135deg,var(--b1),var(--b2)) !important;box-shadow:0 0 16px var(--gl)}
+html body #app.eg[data-th=sea] .card .ico svg,html body #app.eg[data-th=sea] .row .num svg{stroke:#fff;color:#fff}
+html body #app.eg[data-th=sea] .nav{background:var(--cf) !important;border:1.5px solid var(--b1) !important;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+html body #app.eg[data-th=sea] .nav a{color:var(--mut)}html body #app.eg[data-th=sea] .nav a.on{color:#fff;background:var(--gl)}
+html body #app.eg[data-th=sea] .chip{background:var(--cf) !important;border:1.5px solid var(--b1) !important;color:#fff !important;box-shadow:0 0 14px var(--gl)}
+html body #app.eg[data-th=sea] .hero{border:1.5px solid var(--b1) !important;box-shadow:0 12px 40px var(--gl) !important}
+html body #app.eg[data-th=sea] .hero .hbtn{background:linear-gradient(90deg,var(--b1),var(--b2)) !important;color:#04122a !important}
+html body #app.eg[data-th=sea] .back,html body #app.eg[data-th=sea] .foot{color:var(--mut) !important}
+html body #app.eg[data-th=sea]{--cf:rgba(4,30,44,.66);--b1:#2dd4bf;--b2:#38bdf8;--gd:#fcd34d;--mut:#b5e0ec;--gl:rgba(45,212,191,.32);background:linear-gradient(180deg,#02202e 0%,#043a52 45%,#021622 100%) !important;animation:none;position:relative}
+html body #app.eg[data-th=sea]:before{display:block !important;content:"";position:fixed;inset:0 -30% 35% -30%;pointer-events:none;z-index:0;background:repeating-linear-gradient(100deg,rgba(120,230,255,0) 0 40px,rgba(120,230,255,.13) 60px,rgba(120,230,255,0) 90px);transform-origin:50% 0;animation:egray 12s ease-in-out infinite alternate;-webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent)}
+html body #app.eg[data-th=sea]:after{display:block !important;content:"";position:fixed;left:0;right:0;bottom:0;height:42%;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 120%,rgba(45,212,191,.35),transparent 65%),radial-gradient(3px 3px at 20% 80%,rgba(255,255,255,.5),transparent),radial-gradient(2px 2px at 60% 60%,rgba(255,255,255,.45),transparent),radial-gradient(4px 4px at 85% 85%,rgba(255,255,255,.4),transparent),radial-gradient(2px 2px at 40% 35%,rgba(255,255,255,.4),transparent);animation:egbb 8s linear infinite}
+@keyframes egray{from{transform:skewX(-8deg)}to{transform:skewX(8deg)}}@keyframes egbb{to{background-position:0 0,0 -90px,0 -140px,0 -70px,0 -110px}}
+html body #app.eg[data-th=sea] .hero{background:radial-gradient(circle at 20% 0%,rgba(56,189,248,.45),transparent 55%),linear-gradient(160deg,#032f45,#045a74 60%,#067f85) !important}
+html body #app.eg[data-th=sea] .intro{background:#03030f !important}
