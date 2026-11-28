@@ -38,7 +38,7 @@
 .eg .nav svg{width:24px;height:24px;display:block;margin:0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .eg .empty{text-align:center;padding:26px 12px;opacity:.8}
 .eg form.add{display:flex;flex-direction:column;gap:10px}
-.eg form.add input,.eg form.add select{border-radius:14px;padding:11px 14px;border:0;outline:0;width:100%}
+.eg form.add input,.eg form.add textarea,.eg form.add select{border-radius:14px;padding:11px 14px;border:0;outline:0;width:100%}
 .eg .btn{border:0;border-radius:16px;padding:12px 18px;cursor:pointer;font-size:18px;background:var(--ac);color:#04121a}
 .eg .sw{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
 .eg .sw button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer}
@@ -58,7 +58,7 @@
 .eg[data-th=glass] .num{border:1.5px solid var(--ac);box-shadow:0 0 10px color-mix(in srgb,var(--ac) 55%,transparent);color:#fff}
 .eg[data-th=glass] h2{text-shadow:0 0 12px color-mix(in srgb,var(--ac) 70%,transparent)}
 .eg[data-th=glass] .chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff}
-.eg[data-th=glass] .search,.eg[data-th=glass] form.add input,.eg[data-th=glass] form.add select{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff}
+.eg[data-th=glass] .search,.eg[data-th=glass] form.add input,.eg[data-th=glass] form.add textarea,.eg[data-th=glass] form.add select{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff}
 .eg[data-th=glass] form.add option{color:#000}
 .eg[data-th=glass] .nav{background:rgba(8,10,16,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.14)}
 .eg[data-th=glass] .nav a.on{color:var(--ac);text-shadow:0 0 10px var(--ac)}
@@ -81,7 +81,7 @@
 .eg[data-th=paper] .tick.on:after{color:#d93636}
 .eg[data-th=paper] .count b{color:#d93636}
 .eg[data-th=paper] .chip{background:#ffe34d;border:2px solid #1d2b4f;color:#1d2b4f}
-.eg[data-th=paper] .search,.eg[data-th=paper] form.add input,.eg[data-th=paper] form.add select{background:#fffdf3;border:2px solid #1d2b4f;color:#1d2b4f}
+.eg[data-th=paper] .search,.eg[data-th=paper] form.add input,.eg[data-th=paper] form.add textarea,.eg[data-th=paper] form.add select{background:#fffdf3;border:2px solid #1d2b4f;color:#1d2b4f}
 .eg[data-th=paper] .nav{background:#fff8d6;border-top:2px solid #1d2b4f}
 .eg[data-th=paper] .nav a.on{background:#ffe34d;opacity:1}
 .eg[data-th=paper] .btn{background:#c99a2e;color:#fff;border:2px solid #1d2b4f}
@@ -151,3 +151,6 @@
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
 .stats b{display:block;font-size:24px}
 .stats span{font-size:12px;opacity:.75}
+
+.eg .ntbox{margin:14px 0;padding:12px 14px;border-radius:16px;background:rgba(229,57,53,.14);border:1.5px solid rgba(229,57,53,.75);box-shadow:0 4px 18px rgba(229,57,53,.18)}.eg .ntbox b{display:block;color:#e53935;font-size:17px;font-weight:800;margin-bottom:6px}.eg .ntbox div{line-height:1.85;font-size:15px}.eg[data-th=glass] .ntbox b{color:#ff6b68}.eg .ntl{margin:4px 0 2px;font-size:12px;line-height:1.5;color:#e53935;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.eg[data-th=glass] .ntl{color:#ff6b68}.eg form.add textarea{font:inherit;resize:vertical;min-height:70px}
+.eg .grid>*{min-width:0}.eg .ntl{max-width:100%}
