@@ -158,3 +158,16 @@
 .eg .emj{font-size:26px;line-height:42px;display:block;text-align:center;width:42px;height:42px}.eg .icg{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px}.eg .icg[hidden]{display:none}.eg .icg button{font-size:21px;padding:5px 0;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:transparent;cursor:pointer;color:inherit}.eg .icg .icr{grid-column:1/-1;font-size:14px}.eg .icp{display:flex;flex-direction:column}
 
 .eg .lpbox{padding:9px 13px;border-radius:14px;background:rgba(34,160,90,.16);border:1.5px solid rgba(34,160,90,.8);box-shadow:0 3px 14px rgba(34,160,90,.16)}.eg .lpbox b{display:block;color:#1b9a55;font-size:15px;font-weight:800}.eg[data-th=glass] .lpbox b{color:#4be08f}.eg .lpbox div{margin-top:4px;line-height:1.7;font-size:14px}
+.qc{margin:16px 0}.qt{font-size:19px;line-height:1.7;margin:6px 0 10px;font-weight:700}
+.qopt{width:100%;text-align:right;cursor:pointer;font:inherit;color:inherit;transition:transform .25s,background .35s,border-color .35s,box-shadow .35s}
+.qopt:not(:disabled):active{transform:scale(.97)}
+.qopt.pend{opacity:.7}
+.qopt.ok{background:#1fa974!important;color:#fff!important;border-color:#1fa974!important;box-shadow:0 0 18px rgba(31,169,116,.55)!important;animation:qpop .5s}
+.qopt.bad{background:#d83a49!important;color:#fff!important;border-color:#d83a49!important;box-shadow:0 0 18px rgba(216,58,73,.55)!important;animation:qshake .45s}
+.qopt.dim{opacity:.55}.qopt:disabled{cursor:default}
+.qbar{position:absolute;right:0;top:0;bottom:0;background:rgba(128,128,128,.28);transition:width .6s}
+.qopt.ok .qbar{background:rgba(255,255,255,.25)}
+@keyframes qpop{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes qshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.add textarea,.add input{box-sizing:border-box}
+.eg form.add textarea{border-radius:14px;padding:11px 14px;border:1px solid rgba(128,128,128,.4);outline:0;width:100%;background:rgba(128,128,128,.12);color:inherit;font:inherit;resize:vertical}
