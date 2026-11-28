@@ -164,4 +164,12 @@ else if(t.hasAttribute("data-lx")){S.lx=t.getAttribute("data-lx");persist();view
 else if(t.hasAttribute("data-ac")){S.ac=t.getAttribute("data-ac");persist();view()}
 else if(t.hasAttribute("data-open")){var id2=t.getAttribute("data-open");var all=[];["lec","sum","vid","book","rec"].forEach(function(k){all=all.concat(allItems(k))});var f=all.filter(function(i){return i.id===id2})[0];if(f){S.last={t:f.x.t+" · "+f.s.name,u:f.x.u};if(f.x.fid){S.seen=S.seen||{};S.seen[f.x.fid]=1}persist()}}}
 window.EG_MOUNT=function(el){root=el;root.className="eg";root.addEventListener("click",click);window.addEventListener("hashchange",function(){var a=ORDER.indexOf(location.hash||'#/'),b=ORDER.indexOf(mem.prev||'#/');mem.dir=(a>-1&&b>-1&&a<b)?'b':'f';mem.prev=location.hash||'#/';view();window.scrollTo(0,0)});boot(function(){view();intro();introEnd=Date.now()+T(3300);startLive()})};
+var __rep=function(k,v){return k==="generated"?0:v};
+function liveFetch(){if(document.hidden)return;try{fetch(API+"?v="+Date.now()).then(function(r){return r.json()}).then(function(j){if(!j||!j.roots)return;var s=JSON.stringify(j,__rep);if(window.__lv===undefined){try{var p=JSON.parse(localStorage.getItem("eg_live")||"null");window.__lv=p?JSON.stringify(p,__rep):""}catch(e){window.__lv=""}}if(s===window.__lv)return;window.__lv=s;try{localStorage.setItem("eg_live",JSON.stringify(j))}catch(e){}applyLive(j,false);if(!(ADMIN&&(location.hash==="#/add"||location.hash==="#/admin"))&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))){var y=window.scrollY;view();window.scrollTo(0,y)}}).catch(function(){})}catch(e){}}
+setInterval(liveFetch,20000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden){liveFetch();chkSW()}});
+window.addEventListener("focus",liveFetch);
+function chkSW(){try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})}catch(e){}}
+try{if(navigator.serviceWorker){var hadC=!!navigator.serviceWorker.controller,rl=0;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!hadC){hadC=true;return}if(rl)return;if(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;rl=1;location.reload()});setInterval(chkSW,60000);chkSW()}}catch(e){}
+
 })();
