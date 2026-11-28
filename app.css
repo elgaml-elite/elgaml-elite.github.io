@@ -181,3 +181,4 @@ body.qsil *,body.qsil *::before,body.qsil *::after{animation-duration:0s!importa
 .annx{position:absolute;top:10px;left:12px;width:40px;height:40px;border-radius:50%;border:0;background:#241a3c;color:#fff;font:24px sans-serif;cursor:pointer}
 @keyframes annin{from{opacity:0}to{opacity:1}}@keyframes annpop{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:none}}
 .annbox textarea{width:100%;padding:12px;border-radius:14px;font:inherit}.annsw{display:block;margin:8px 0}.annbt{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.annov,.annov *{font-family:"AmiriEG","Amiri",serif!important}
