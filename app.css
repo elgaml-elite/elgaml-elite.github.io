@@ -154,3 +154,5 @@
 
 .eg .ntbox{margin:14px 0;padding:12px 14px;border-radius:16px;background:rgba(229,57,53,.14);border:1.5px solid rgba(229,57,53,.75);box-shadow:0 4px 18px rgba(229,57,53,.18)}.eg .ntbox b{display:block;color:#e53935;font-size:17px;font-weight:800;margin-bottom:6px}.eg .ntbox div{line-height:1.85;font-size:15px}.eg[data-th=glass] .ntbox b{color:#ff6b68}.eg .ntl{margin:4px 0 2px;font-size:12px;line-height:1.5;color:#e53935;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.eg[data-th=glass] .ntl{color:#ff6b68}.eg form.add textarea{font:inherit;resize:vertical;min-height:70px}
 .eg .grid>*{min-width:0}.eg .ntl{max-width:100%}
+
+.eg .emj{font-size:26px;line-height:42px;display:block;text-align:center;width:42px;height:42px}.eg .icg{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px}.eg .icg[hidden]{display:none}.eg .icg button{font-size:21px;padding:5px 0;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:transparent;cursor:pointer;color:inherit}.eg .icg .icr{grid-column:1/-1;font-size:14px}.eg .icp{display:flex;flex-direction:column}
