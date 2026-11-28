@@ -1,0 +1,35 @@
+@keyframes hol{to{background-position:300% 0}}
+@keyframes holf{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes holsh{from{background-position:-200% 0}to{background-position:200% 0}}
+html body #app.eg[data-th]{--ac:#7a4aff;color:#2b2440 !important;background:linear-gradient(120deg,#ffd6f6,#d6e4ff,#d6fff1,#fff6d6,#ffd6f6,#d6e4ff) !important;background-size:300% 100%;animation:hol 14s linear infinite;min-height:100vh}
+html body{background:#e9dcff !important}
+html body #app.eg[data-th]:before,html body #app.eg[data-th]:after{display:none !important}
+html body #app.eg[data-th] *{font-family:'Cairo',sans-serif}
+html body #app.eg[data-th] .brand span{color:#2b2440 !important;-webkit-text-fill-color:currentColor;font-weight:700}
+html body #app.eg[data-th] .brand svg{width:46px;height:44px;stroke:none;fill:none;filter:drop-shadow(0 3px 6px rgba(80,50,160,.35));animation:holf 3.5s ease-in-out infinite}
+html body #app.eg[data-th] .sb,html body #app.eg[data-th] small,html body #app.eg[data-th] .by,html body #app.eg[data-th] .foot,html body #app.eg[data-th] .count div{color:#6a6290 !important}
+html body #app.eg[data-th] .chip{background:linear-gradient(90deg,#ff9ad5,#9ad5ff);color:#2b2440;border:0;border-radius:999px;box-shadow:0 4px 12px rgba(122,74,255,.25)}
+html body #app.eg[data-th] .hero{border:2px solid #fff;border-radius:28px;box-shadow:0 12px 34px rgba(122,74,255,.35);background:linear-gradient(135deg,#1b1f5a,#4a1d7a 55%,#9a1840) !important;overflow:hidden}
+html body #app.eg[data-th] .hero:before{mix-blend-mode:screen;filter:sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(1.05);opacity:.95}
+html body #app.eg[data-th] .hero:after{background:linear-gradient(90deg,rgba(27,31,90,.92) 0,rgba(27,31,90,.55) 40%,rgba(27,31,90,0) 64%),linear-gradient(0deg,rgba(27,31,90,.5),transparent 35%) !important}
+html body #app.eg[data-th] .hero .kick{color:#f3d98b;border-color:rgba(243,217,139,.7)}
+html body #app.eg[data-th] .hero .hn svg{width:84px;height:80px;stroke:none;fill:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5));animation:holf 3.5s ease-in-out infinite}
+html body #app.eg[data-th] .hero .hn b{background:linear-gradient(100deg,#fff 30%,#ffd6f6 45%,#d6fff1 55%,#fff 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:holsh 5s linear infinite}
+html body #app.eg[data-th] .hero .hbtn{background:linear-gradient(90deg,#ff9ad5,#9ad5ff,#9affd5);color:#2b2440;font-weight:700;border-radius:999px;box-shadow:0 4px 16px rgba(255,154,213,.5)}
+html body #app.eg[data-th] .count,html body #app.eg[data-th] .row,html body #app.eg[data-th] .card{background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.5));border:2px solid #fff;border-radius:24px;box-shadow:0 8px 24px rgba(160,122,255,.28),inset 0 0 0 1px rgba(255,154,213,.4);color:#2b2440;backdrop-filter:blur(8px)}
+html body #app.eg[data-th] .count b,html body #app.eg[data-th] .nm{color:#2b2440 !important}
+html body #app.eg[data-th] .count b{background:linear-gradient(90deg,#ff5ac8,#5a8bff,#22d6a0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+html body #app.eg[data-th] .card .ico,html body #app.eg[data-th] .row .num{background:linear-gradient(135deg,#ff9ad5,#9ad5ff,#9affd5);background-size:200% 200%;color:#4a2bb0;border-radius:50%;box-shadow:0 4px 10px rgba(122,74,255,.25);border:0}
+html body #app.eg[data-th] .card .ico svg,html body #app.eg[data-th] .row .num svg{stroke:#4a2bb0;color:#4a2bb0}
+html body #app.eg[data-th] h2{background:linear-gradient(90deg,#ff5ac8,#5a8bff,#22d6a0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:800}
+html body #app.eg[data-th] .nav{background:rgba(255,255,255,.8);backdrop-filter:blur(14px);border:2px solid #fff;border-radius:30px;margin:0 10px 10px;inset-inline:0;box-shadow:0 8px 28px rgba(122,74,255,.3)}
+html body #app.eg[data-th] .nav a{color:#6a6290}
+html body #app.eg[data-th] .nav a.on{color:#7a4aff;background:rgba(122,74,255,.12)}
+html body #app.eg[data-th] .bar{background:rgba(122,74,255,.15) !important}
+html body #app.eg[data-th] .bar i{background:linear-gradient(90deg,#ff5ac8,#5a8bff,#22d6a0)}
+html body #app.eg[data-th] .back,html body #app.eg[data-th] a.back{color:#7a4aff}
+html body #app.eg[data-th] input,html body #app.eg[data-th] select,html body #app.eg[data-th] textarea{background:#fff;color:#2b2440;border:1.5px solid #d9c8ff;border-radius:14px}
+html body #app.eg[data-th] .btn{background:linear-gradient(90deg,#ff9ad5,#9ad5ff);color:#2b2440;border:0;border-radius:999px}
+html body #app.eg[data-th] .hero:before,html body #app.eg[data-th] .hero:after{display:none !important}
+html body #app.eg[data-th] .hero{min-height:230px !important}
+html body #app.eg[data-th] .hero-t{width:100% !important;padding:22px !important}
