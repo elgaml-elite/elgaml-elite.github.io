@@ -156,3 +156,5 @@
 .eg .grid>*{min-width:0}.eg .ntl{max-width:100%}
 
 .eg .emj{font-size:26px;line-height:42px;display:block;text-align:center;width:42px;height:42px}.eg .icg{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px}.eg .icg[hidden]{display:none}.eg .icg button{font-size:21px;padding:5px 0;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:transparent;cursor:pointer;color:inherit}.eg .icg .icr{grid-column:1/-1;font-size:14px}.eg .icp{display:flex;flex-direction:column}
+
+.eg .lpbox{padding:9px 13px;border-radius:14px;background:rgba(34,160,90,.16);border:1.5px solid rgba(34,160,90,.8);box-shadow:0 3px 14px rgba(34,160,90,.16)}.eg .lpbox b{display:block;color:#1b9a55;font-size:15px;font-weight:800}.eg[data-th=glass] .lpbox b{color:#4be08f}.eg .lpbox div{margin-top:4px;line-height:1.7;font-size:14px}
