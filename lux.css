@@ -34,7 +34,7 @@
 .eg[data-th=lux] .bar i{background:linear-gradient(90deg,var(--lx3),var(--lxl))}
 .eg[data-th=lux] .count b{color:var(--lx)}
 .eg[data-th=lux] .chip{background:linear-gradient(135deg,var(--lxl),var(--lx3));color:#1f1710;box-shadow:0 3px 10px rgba(var(--lxr),.35)}
-.eg[data-th=lux] .search,.eg[data-th=lux] form.add input,.eg[data-th=lux] form.add select{background:#fffefb;border:1px solid rgba(var(--lxr),.55);color:#2b2116}
+.eg[data-th=lux] .search,.eg[data-th=lux] form.add input,.eg[data-th=lux] form.add textarea,.eg[data-th=lux] form.add select{background:#fffefb;border:1px solid rgba(var(--lxr),.55);color:#2b2116}
 .eg[data-th=lux] form.add option{color:#000}
 .eg[data-th=lux] ::placeholder{color:var(--lxt)}
 .eg[data-th=lux] .nav{background:rgba(255,253,247,.94);margin:0 10px 8px;border-radius:999px;border:1px solid rgba(var(--lxr),.55);padding-block:6px;backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(120,85,20,.2)}
