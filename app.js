@@ -10,7 +10,7 @@ function svg(n){return '<svg viewBox="0 0 24 24">'+IC[n].replace(/<(path|circle|
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function st(){try{return JSON.parse(localStorage.getItem("eg")||"{}")}catch(e){return {}}}
 function save(s){try{localStorage.setItem("eg",JSON.stringify(s))}catch(e){}}
-var S=st();S.th=S.th||"holo";if(!S.v3){S.th="holo";S.v3=1;try{setTimeout(persist,0)}catch(e){}}S.lx=S.lx||"ذهبي";S.ac=S.ac||"تيل";S.done=S.done||{};S.mine=S.mine||[];S.last=S.last||null;
+var S=st();S.th=S.th||"holo";if(S.th==="cosmic"||S.th==="sea"){S.hv=S.th;S.th="holo"}else if(S.th==="cork"){S.pv="cork";S.th="paper"}if(["glass","paper","lux","holo"].indexOf(S.th)<0)S.th="holo";if(!S.v3){S.th="holo";S.v3=1;try{setTimeout(persist,0)}catch(e){}}S.lx=S.lx||"ذهبي";S.ac=S.ac||"تيل";S.done=S.done||{};S.mine=S.mine||[];S.last=S.last||null;
 var T=function(x){return x*(window.EG_SLOW||1)};var mem={prev:location.hash||"#/"};var root;var qm=(typeof location!=="undefined"&&location.search.match(/th=(glass|paper|lux)/));if(qm)S.th=qm[1];
 function persist(){save(S)}
 var LUXC={"ذهبي":["#b8862b","#c99a2e","#8a6218","#f3d98b","201,154,46","#6b5226","#fbf7ee","#fbf3e2","#f0e0bb"],"سماوي":["#1f8fd0","#2aa0e0","#0f5f94","#9fd8f5","42,160,224","#2c5870","#f5faff","#eaf4fc","#cfe6f7"],"أحمر":["#c62d3b","#d83a49","#8f1a26","#f5a9b1","216,58,73","#6e3038","#fff7f7","#fcebec","#f6cfd3"],"زمردي":["#148a5e","#1fa974","#0c5e40","#9fe3c6","31,169,116","#2c5a48","#f5fcf8","#e8f7ef","#c9ecdb"],"بنفسجي":["#7b4bc4","#8e5fd8","#53308f","#cdb5f2","142,95,216","#4a3a6e","#faf7ff","#f1eafc","#ddd0f4"]};var LUXV=["--lx","--lx3","--lxd","--lxl","--lxr","--lxt","--lxbg","--lxbg2","--lxbg3"];
