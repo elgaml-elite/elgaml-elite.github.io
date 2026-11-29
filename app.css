@@ -208,3 +208,12 @@ html.tbopen,html.tbopen body{overflow:hidden}
 @keyframes tbin{from{opacity:0}to{opacity:1}}
 @keyframes tbpop{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
 .tbi.tbz{overflow:auto;-webkit-overflow-scrolling:touch}.tbi.tbz img{width:230%;max-width:none}.tbi img{cursor:zoom-in;min-height:60px}.tbi.tbz img{cursor:zoom-out}
+
+.tbzm{position:fixed;inset:0;z-index:100000;background:#000;display:flex;flex-direction:column;animation:tbin .2s ease both}
+.tbzb{display:flex;gap:8px;align-items:center;padding:10px 12px;background:#111;flex-direction:row-reverse}
+.tbzb .btn{padding:8px 14px;font-size:15px;text-decoration:none}
+.tbzs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;display:block}
+.tbzs img{display:block;max-width:none;height:auto;margin:0 auto;background:#fff}
+.tbzm .tbx{background:#fff;color:#000}
+.tbzb .btn{background:#fff !important;color:#111 !important;border:0 !important;border-radius:12px;font-family:inherit;font-size:16px;cursor:pointer;display:inline-block;line-height:1.2}
+.tbzb .tbdl{background:#f4c542 !important;font-weight:700}
