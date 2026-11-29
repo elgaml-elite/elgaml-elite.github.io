@@ -236,3 +236,6 @@ html.tbopen,html.tbopen body{overflow:hidden}
 #gpadm textarea{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:10px 14px;border-radius:16px;border:1px solid rgba(120,100,200,.3);background:rgba(255,255,255,.75);font:inherit;font-size:15px;resize:vertical;direction:rtl}
 .nav .emj2{display:block;font-size:20px;line-height:24px;height:24px;margin:0 auto}
 #uiadm .icp{margin:6px 0}
+
+.admbar{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 4px 12px;direction:rtl}
+.admbar button{border:1px solid rgba(128,128,128,.4);background:rgba(255,255,255,.55);color:inherit;border-radius:10px;padding:5px 10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
