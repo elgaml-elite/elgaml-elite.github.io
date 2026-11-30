@@ -250,3 +250,5 @@ html.tbopen,html.tbopen body{overflow:hidden}
 .qopt.ok .t:before{content:"✓ "}
 .qopt.bad .t:before{content:"✗ "}
 .qc.add{background:rgba(255,255,255,.35);border:1px solid rgba(160,160,200,.35);border-radius:22px;box-shadow:0 6px 22px rgba(80,60,140,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.onl{margin:6px auto 0;max-width:340px;font-size:12.5px;line-height:1.6;text-align:center;padding:5px 12px;border-radius:14px;background:rgba(31,169,116,.14);border:1px solid rgba(31,169,116,.35)}
+.onl b{font-weight:700}
