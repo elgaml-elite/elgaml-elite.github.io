@@ -328,3 +328,8 @@ html body #app.eg[data-th=holo]{animation:none!important}
 @media (prefers-reduced-motion:reduce){.eg:before{animation:none!important}}
 .eg.scr .card,.eg.scr .chip,.eg.scr .back,.eg.scr .qc,.eg.scr .ntbox,.eg.scr .btn,.eg.scr .sw button,.eg.scr .qopt,.eg.scr .search{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .eg .ico svg,.eg .brand svg{will-change:transform}
+
+/* download icon */
+.eg .dl{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--ac);border:1.5px solid color-mix(in srgb,var(--ac) 55%,transparent);background:color-mix(in srgb,var(--ac) 12%,transparent);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.3,1.4,.5,1),background .18s}
+.eg .dl:active{transform:scale(.88);background:color-mix(in srgb,var(--ac) 30%,transparent)}
+.eg[data-th=paper] .dl{color:#1d2b4f;border:2px solid #1d2b4f;background:#ffe34d}
