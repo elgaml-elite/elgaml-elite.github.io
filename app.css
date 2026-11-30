@@ -239,3 +239,14 @@ html.tbopen,html.tbopen body{overflow:hidden}
 
 .admbar{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 4px 12px;direction:rtl}
 .admbar button{border:1px solid rgba(128,128,128,.4);background:rgba(255,255,255,.55);color:inherit;border-radius:10px;padding:5px 10px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+
+.qc.add{padding:14px 14px 10px;margin:14px 0}
+.qnew{animation:qin .65s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes qin{0%{opacity:0;transform:translateY(28px) scale(.95)}60%{opacity:1;transform:translateY(-5px) scale(1.01)}100%{opacity:1;transform:none}}
+.qc.qok{animation:qokc .8s}
+@keyframes qokc{0%{box-shadow:0 0 0 0 rgba(31,169,116,.75);transform:scale(1)}30%{transform:scale(1.02)}100%{box-shadow:0 0 0 26px rgba(31,169,116,0);transform:scale(1)}}
+.qc.qbad{animation:qbadc .55s}
+@keyframes qbadc{0%,100%{transform:translateX(0)}15%{transform:translateX(-10px)}35%{transform:translateX(10px)}55%{transform:translateX(-6px)}75%{transform:translateX(6px)}0%{box-shadow:0 0 0 0 rgba(216,58,73,.7)}100%{box-shadow:0 0 0 22px rgba(216,58,73,0)}}
+.qopt.ok .t:before{content:"✓ "}
+.qopt.bad .t:before{content:"✗ "}
+.qc.add{background:rgba(255,255,255,.35);border:1px solid rgba(160,160,200,.35);border-radius:22px;box-shadow:0 6px 22px rgba(80,60,140,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
