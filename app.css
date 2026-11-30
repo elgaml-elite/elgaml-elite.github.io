@@ -333,3 +333,18 @@ html body #app.eg[data-th=holo]{animation:none!important}
 .eg .dl{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--ac);border:1.5px solid color-mix(in srgb,var(--ac) 55%,transparent);background:color-mix(in srgb,var(--ac) 12%,transparent);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.3,1.4,.5,1),background .18s}
 .eg .dl:active{transform:scale(.88);background:color-mix(in srgb,var(--ac) 30%,transparent)}
 .eg[data-th=paper] .dl{color:#1d2b4f;border:2px solid #1d2b4f;background:#ffe34d}
+
+/* subject buttons */
+.eg .kc .kn{margin-top:8px;font-size:12px;opacity:.7}
+.eg .kc .nm{font-size:16px}
+.eg .back.kb{display:block;width:max-content;margin:0 0 8px}
+
+.eg .ked{position:absolute;top:8px;left:8px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ac);background:rgba(0,0,0,.35);color:var(--ac);font-size:15px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;z-index:2}
+.eg h2 .ked{position:static;display:inline-grid;vertical-align:middle;margin-inline-start:10px;width:28px;height:28px;font-size:14px}
+.kov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;animation:lqF .22s both}
+.kbox{width:min(420px,100%);max-height:88vh;overflow:auto;background:#161a2b;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:16px;direction:rtl;font-family:Amiri,serif}
+.kbox h3{margin:0 0 10px}.kbox label{display:block;margin:10px 0 4px;font-size:14px;opacity:.8}
+.kbox input{width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:16px}
+.kbox .icg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:150px;overflow:auto}
+.kbox .icg button{font-size:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:4px 8px;color:#fff}
+.kbox .kbt{display:flex;gap:8px;margin-top:12px}.kbox .kem{min-height:18px;margin-top:6px}
