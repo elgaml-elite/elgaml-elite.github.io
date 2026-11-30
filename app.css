@@ -252,3 +252,42 @@ html.tbopen,html.tbopen body{overflow:hidden}
 .qc.add{background:rgba(255,255,255,.35);border:1px solid rgba(160,160,200,.35);border-radius:22px;box-shadow:0 6px 22px rgba(80,60,140,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .onl{margin:6px auto 0;max-width:340px;font-size:12.5px;line-height:1.6;text-align:center;padding:5px 12px;border-radius:14px;background:rgba(31,169,116,.14);border:1px solid rgba(31,169,116,.35)}
 .onl b{font-weight:700}
+/* v64 liquid glass navigation */
+@keyframes lqF{0%{opacity:0;transform:translateX(-34px) scale(.985);filter:blur(14px) saturate(1.7) brightness(1.1)}100%{opacity:1;transform:none;filter:none}}
+@keyframes lqB{0%{opacity:0;transform:translateX(34px) scale(.985);filter:blur(14px) saturate(1.7) brightness(1.1)}100%{opacity:1;transform:none;filter:none}}
+@keyframes lqR{0%{opacity:0;transform:translateY(16px) scale(.97)}100%{opacity:1;transform:none}}
+@keyframes lqPill{0%{transform:scale(.8)}60%{transform:translateY(-3px) scale(1.12)}100%{transform:translateY(-2px) scale(1.06)}}
+@keyframes lqGo{0%{opacity:0;-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1);background-position:140% 0,0 0}18%{opacity:1;-webkit-backdrop-filter:blur(9px) saturate(1.7);backdrop-filter:blur(9px) saturate(1.7)}100%{opacity:0;-webkit-backdrop-filter:blur(0) saturate(1);backdrop-filter:blur(0) saturate(1);background-position:-40% 0,0 0}}
+.eg .wrap{animation:lqF .36s cubic-bezier(.22,1,.36,1) both}
+.eg[data-dir=b] .wrap{animation-name:lqB}
+.eg .wrap>*,.eg .grid>*,.eg .list>*,.eg .list>.row,.eg[data-dir=b] .list>.row{animation:lqR .3s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(min(var(--i,0),7)*18ms)}
+.eg .ico{animation:popi .35s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(min(var(--i,0),6)*20ms)}
+.eg .ico svg *,.eg .num svg *{animation:draw .45s ease forwards;animation-delay:calc(min(var(--i,0),6)*25ms + .05s)}
+.eg .bar i{animation:fill .5s .08s cubic-bezier(.2,.8,.2,1) both}
+.nav a{transition:opacity .2s,transform .12s,background .25s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.nav a:active{transform:scale(.9)}
+.nav a.on{animation:lqPill .42s cubic-bezier(.3,1.5,.5,1) both}
+#lq{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.42) 50%,transparent 65%) 140% 0/220% 100% no-repeat,radial-gradient(circle at var(--lx,50%) var(--ly,92%),rgba(255,255,255,.5),rgba(255,255,255,0) 52%)}
+#lq.go{animation:lqGo .5s cubic-bezier(.3,.7,.3,1)}
+.eg .ico svg *,.eg .num svg *{animation-duration:.3s;animation-delay:calc(min(var(--i,0),4)*15ms)}
+/* v64 tab bar liquid glass */
+.nav a.on{animation:none}
+.nav a.on svg,.nav a.on .emj2{animation:none;transform:translateY(-2px) scale(1.12);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.nav a{position:relative;z-index:1;transition:opacity .15s,transform .1s}
+.nav a:active{transform:scale(.88)}
+.nav .pill{position:absolute;top:5px;bottom:calc(5px + env(safe-area-inset-bottom));left:0;width:0;border-radius:18px;z-index:0;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.30),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -6px 12px rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(8px) saturate(1.8);backdrop-filter:blur(8px) saturate(1.8);will-change:transform,width}
+.nav{-webkit-backdrop-filter:blur(22px) saturate(1.8)!important;backdrop-filter:blur(22px) saturate(1.8)!important}
+.eg[data-th=paper] .nav .pill{background:#ffe34d;border:2px solid #1d2b4f;box-shadow:2px 2px 0 #1d2b4f;-webkit-backdrop-filter:none;backdrop-filter:none}
+.eg[data-th=paper] .nav a.on{background:none}
+#lq{display:none!important}
+.eg .wrap{animation-duration:.28s}
+/* v64 iOS26-style floating glass bar */
+.eg .nav,.eg[data-th] .nav{inset-inline:14px;bottom:calc(12px + env(safe-area-inset-bottom));padding:6px;border-radius:34px;border:1px solid rgba(255,255,255,.5)!important;background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.1) 55%,rgba(255,255,255,.22))!important;-webkit-backdrop-filter:blur(14px) saturate(2.1) brightness(1.08)!important;backdrop-filter:blur(14px) saturate(2.1) brightness(1.08)!important;box-shadow:0 14px 34px rgba(20,20,60,.22),0 2px 6px rgba(20,20,60,.12),inset 0 1.5px 0 rgba(255,255,255,.8),inset 0 -1.5px 0 rgba(255,255,255,.3),inset 0 0 22px rgba(255,255,255,.18)!important}
+.eg[data-th=glass] .nav{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 55%,rgba(255,255,255,.14))!important}
+.eg .nav a{max-width:none;padding:6px 0 5px;border-radius:28px}
+.eg .nav .pill{top:6px;bottom:6px;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.28))!important;border:1px solid rgba(255,255,255,.75)!important;-webkit-backdrop-filter:blur(6px) saturate(1.6) brightness(1.12)!important;backdrop-filter:blur(6px) saturate(1.6) brightness(1.12)!important;box-shadow:0 8px 20px rgba(20,20,60,.22),inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -2px 6px rgba(120,100,255,.14),inset 0 0 12px rgba(255,255,255,.35)!important}
+.eg[data-th=glass] .nav .pill{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.12))!important}
+.eg[data-th=paper] .nav{border:2px solid #1d2b4f!important;background:#fff8d6!important;box-shadow:3px 3px 0 #1d2b4f!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.eg[data-th=paper] .nav .pill{background:#ffe34d!important;border:2px solid #1d2b4f!important;box-shadow:none!important}
+.eg .wrap{padding-bottom:110px}
+.eg .nav a.on,.eg[data-th] .nav a.on{background:none!important;box-shadow:none!important}
