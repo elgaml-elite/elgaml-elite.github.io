@@ -390,3 +390,8 @@ html body #app.eg[data-th="paper"] .qc .qopt.ok .t,html body #app.eg[data-th="pa
 html body #app.eg.cork[data-th="paper"] .qc .qopt.ok:nth-child(n),html body #app.eg.cork[data-th="paper"] .qc button.row.qopt.ok:nth-child(n){background:linear-gradient(180deg,#2bd48c,#13945f)!important;color:#fff!important;border:2px solid #0d6b45!important;box-shadow:2px 3px 0 #0d6b45!important;opacity:1!important}
 html body #app.eg.cork[data-th="paper"] .qc .qopt.bad:nth-child(n),html body #app.eg.cork[data-th="paper"] .qc button.row.qopt.bad:nth-child(n){background:linear-gradient(180deg,#ff5468,#c4172e)!important;color:#fff!important;border:2px solid #8f1022!important;box-shadow:2px 3px 0 #8f1022!important;opacity:1!important}
 html body #app.eg.cork[data-th="paper"] .qc .qopt.ok:nth-child(n) .t,html body #app.eg.cork[data-th="paper"] .qc .qopt.bad:nth-child(n) .t{color:#fff!important}
+
+/* v76 gp reset */
+.gpth{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gpre{border:1.5px solid #c9c9d6;background:transparent;color:inherit;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.gpre:active{transform:scale(.96)}
