@@ -312,3 +312,19 @@ html.tbopen,html.tbopen body{overflow:hidden}
 .eg[data-th=paper] .nav a.on{background:none!important;box-shadow:none!important;border:0!important}
 .eg[data-th=paper] .nav .pill{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.3))!important;border:1px solid rgba(255,255,255,.8)!important}
 .eg .hero{border-radius:28px!important;box-shadow:0 14px 34px rgba(30,20,80,.25),inset 0 1.5px 0 rgba(255,255,255,.45)!important;border:1px solid rgba(255,255,255,.4)!important}
+/* v66 lens bubble tab bar */
+.eg .nav .pill,.eg[data-th] .nav .pill{top:1px!important;bottom:1px!important;border-radius:999px!important;background:radial-gradient(120% 90% at 50% 40%,rgba(255,255,255,.10),rgba(255,255,255,.02) 60%,rgba(255,255,255,0))!important;border:1px solid rgba(20,20,40,.55)!important;-webkit-backdrop-filter:saturate(1.7) brightness(1.18) contrast(1.06)!important;backdrop-filter:saturate(1.7) brightness(1.18) contrast(1.06)!important;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.22),inset 3px 0 5px -1px rgba(255,70,90,.40),inset -3px 0 5px -1px rgba(70,120,255,.42),inset 0 3px 5px -1px rgba(255,230,90,.32),inset 0 -3px 5px -1px rgba(60,230,200,.34),inset 0 0 14px rgba(255,255,255,.28)!important}
+.eg .nav a.on svg{fill:currentColor;fill-opacity:.22;stroke-width:2.3}
+.eg .nav a.on{opacity:1!important;font-weight:800}
+@keyframes lqF{0%{opacity:0;transform:translate3d(-26px,0,0)}100%{opacity:1;transform:none}}
+@keyframes lqB{0%{opacity:0;transform:translate3d(26px,0,0)}100%{opacity:1;transform:none}}
+.eg .nav .pill{will-change:transform,scale;transform:translateZ(0);backface-visibility:hidden}
+/* v66 120Hz smoothness: compositor-only motion, no full-page repaint loops */
+html body #app.eg[data-th=holo]{animation:none!important}
+.eg[data-th=glass] .card,.eg[data-th=lux] .card{animation:lqR .3s cubic-bezier(.22,1,.36,1) both!important;animation-delay:calc(min(var(--i,0),7)*18ms)!important}
+@keyframes lqDrift{0%{transform:translate3d(0,0,0) scale(1.18)}100%{transform:translate3d(-3.5%,2.5%,0) scale(1.18)}}
+.eg a,.eg button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.eg .hero .hn b,.eg .hero .hn img{will-change:auto}
+@media (prefers-reduced-motion:reduce){.eg:before{animation:none!important}}
+.eg.scr .card,.eg.scr .chip,.eg.scr .back,.eg.scr .qc,.eg.scr .ntbox,.eg.scr .btn,.eg.scr .sw button,.eg.scr .qopt,.eg.scr .search{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.eg .ico svg,.eg .brand svg{will-change:transform}
