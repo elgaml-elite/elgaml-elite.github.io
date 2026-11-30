@@ -378,3 +378,15 @@ html body #app.eg[data-th=holo]{animation:none!important}
 .eg[data-th] .sw button[style*="--sc"].on{border-color:#fff!important;box-shadow:0 0 0 3px var(--ac,#fff),0 4px 12px rgba(0,0,0,.4)!important;transform:scale(1.12)}
 .eg[data-th=paper] .sw button[style*="--sc"],.eg[data-th=lux] .sw button[style*="--sc"]{border-color:#1d2b4f!important;box-shadow:0 2px 6px rgba(0,0,0,.25)!important}
 .eg[data-th=paper] .sw button[style*="--sc"].on,.eg[data-th=lux] .sw button[style*="--sc"].on{box-shadow:0 0 0 3px #fff,0 0 0 5px #1d2b4f!important}
+
+/* v74 quiz answers: wrong = red, correct = green, solid and clear in every theme */
+.eg[data-th] .qc .qopt.ok,.eg[data-th] .qc button.row.qopt.ok{background:linear-gradient(180deg,#2bd48c,#13945f)!important;color:#fff!important;border:2px solid #b9ffe0!important;box-shadow:0 8px 24px rgba(19,148,95,.6),inset 0 1.5px 0 rgba(255,255,255,.55)!important;opacity:1!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.eg[data-th] .qc .qopt.bad,.eg[data-th] .qc button.row.qopt.bad{background:linear-gradient(180deg,#ff5468,#c4172e)!important;color:#fff!important;border:2px solid #ffc2c9!important;box-shadow:0 8px 24px rgba(196,23,46,.6),inset 0 1.5px 0 rgba(255,255,255,.5)!important;opacity:1!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.eg[data-th] .qc .qopt.ok .t,.eg[data-th] .qc .qopt.bad .t{color:#fff!important;font-weight:700}
+.eg[data-th] .qc .qopt.dim{opacity:.55}
+html body #app.eg[data-th="paper"] .qc .qopt.ok{background:linear-gradient(180deg,#2bd48c,#13945f)!important;color:#fff!important;border:2px solid #0d6b45!important;box-shadow:2px 3px 0 #0d6b45!important;opacity:1!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+html body #app.eg[data-th="paper"] .qc .qopt.bad{background:linear-gradient(180deg,#ff5468,#c4172e)!important;color:#fff!important;border:2px solid #8f1022!important;box-shadow:2px 3px 0 #8f1022!important;opacity:1!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+html body #app.eg[data-th="paper"] .qc .qopt.ok .t,html body #app.eg[data-th="paper"] .qc .qopt.bad .t{color:#fff!important}
+html body #app.eg.cork[data-th="paper"] .qc .qopt.ok:nth-child(n),html body #app.eg.cork[data-th="paper"] .qc button.row.qopt.ok:nth-child(n){background:linear-gradient(180deg,#2bd48c,#13945f)!important;color:#fff!important;border:2px solid #0d6b45!important;box-shadow:2px 3px 0 #0d6b45!important;opacity:1!important}
+html body #app.eg.cork[data-th="paper"] .qc .qopt.bad:nth-child(n),html body #app.eg.cork[data-th="paper"] .qc button.row.qopt.bad:nth-child(n){background:linear-gradient(180deg,#ff5468,#c4172e)!important;color:#fff!important;border:2px solid #8f1022!important;box-shadow:2px 3px 0 #8f1022!important;opacity:1!important}
+html body #app.eg.cork[data-th="paper"] .qc .qopt.ok:nth-child(n) .t,html body #app.eg.cork[data-th="paper"] .qc .qopt.bad:nth-child(n) .t{color:#fff!important}
