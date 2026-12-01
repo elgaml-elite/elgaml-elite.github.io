@@ -399,3 +399,15 @@ html body #app.eg.cork[data-th="paper"] .qc .qopt.ok:nth-child(n) .t,html body #
 .gpth{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .gpre{border:1.5px solid #c9c9d6;background:transparent;color:inherit;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .gpre:active{transform:scale(.96)}
+/* v79: in-app media viewer */
+.mov{z-index:99999}
+.mov .tbbox{height:88vh;max-height:88vh;transition:transform .22s ease,opacity .22s ease}
+.mov.out{opacity:0;transition:opacity .22s ease}
+.mov.out .tbbox{transform:translateY(16px) scale(.97)}
+.mbd{flex:1;position:relative;min-height:0;background:#0e1220}
+.mfr{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:2}
+.mld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;color:#aeb6d4;font-size:14px;z-index:1}
+.mld i{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#3ecf8e;animation:mqspin 1s linear infinite}
+@keyframes mqspin{to{transform:rotate(360deg)}}
+.mft{display:flex;gap:10px;padding:10px 14px 14px;border-top:1px solid rgba(0,0,0,.08)}
+.mft .btn{flex:1;text-align:center;text-decoration:none;border-radius:14px!important;padding:12px 10px;font-size:16px;border:0!important;background:#14e0d0!important;color:#04121a!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
