@@ -20,7 +20,7 @@ var ADMIN=false,AT="",ADMH="409a500bf981929dccc60b1db7221cc3f67c020fb7a2aa80cf23
 function boot(cb){var m=location.search.match(/[?&]admin=([^&]+)/);try{if(m&&m[1]==="off"){localStorage.removeItem("eg_admin");localStorage.removeItem("eg_at");history.replaceState(null,"",location.pathname+location.hash)}}catch(e){}
 if(m&&m[1]!=="off"&&window.crypto&&crypto.subtle){crypto.subtle.digest("SHA-256",new TextEncoder().encode(decodeURIComponent(m[1]))).then(function(b){var x=Array.from(new Uint8Array(b)).map(function(v){return("0"+v.toString(16)).slice(-2)}).join("");if(x===ADMH){ADMIN=true;AT=decodeURIComponent(m[1])}cb()},function(){cb()});return}
 try{localStorage.removeItem("eg_admin");localStorage.removeItem("eg_at")}catch(e){}cb()}
-var API="https://script.google.com/macros/s/AKfycbx371sHBVr7AFF3e2sOhS_dMcg07MycNcHMnDraQjbuW5XFD_4useMXi-WhpA2hBKWN/exec";
+var API="https://script.google.com/macros/s/AKfycbyHsGL2hohSRjeYEIvfY7zqllfBMCNfmoNt1rM_yR-ZTk7VAm17GqaRNf3VxsSBQk_RbQ/exec";
 function did(){var d="";try{d=localStorage.getItem("eg_d")||"";if(!d){var a=new Uint8Array(12);crypto.getRandomValues(a);d=Array.from(a).map(function(v){return("0"+v.toString(16)).slice(-2)}).join("");localStorage.setItem("eg_d",d)}}catch(e){}return d}
 function flat(n,path,out,k){(n.files||[]).forEach(function(f){out.push({t:f.name,u:f.url,g:path,live:1,fid:f.id,added:f.added||0,k:k})});(n.folders||[]).forEach(function(c){flat(c,path?path+" / "+c.name:c.name,out,k)})}
 var SUMF={econi:"1SV3Qa3ST-gfdD5wKxZjJS2pt1O8zkLWp",ith_r:"159xZg15q3085cS6-Tj6NUzKDN_W4ivFj",ith_a:"1b-_xYRCOa_dJhI2aahR26yRyz07H1pnB",civil:"1Jd6a7WA-2jjb-Gu9sukvzJyR5_ksYdt0",sharia:"1kPT_GpJtmtCO05VWYg0eY2UtWjPQKDxD",admin:"1V0uqjYy7sov_sOirEk3U4nPCoJwGU_V3",penal:"1JzKKeTGIYmdbN7TBEYNgBFl8s6JUPOQy",intl:"1QLQC7y2hJ0EGCf0SnBB7EsshCmb3eM71",econ:"1SV3Qa3ST-gfdD5wKxZjJS2pt1O8zkLWp"},BOOKF="1rsX7mayaZYzcqfBQUgHH4hRqIUzD6mQl",BKX={ith_r:[/اثبات/,/رضو/],ith_a:[/اثبات/,/ايمن/],civil:[/المدني/],sharia:[/شريعه/,/ج[1١]/],sharia2:[/شريعه/,/ج[2٢]/],admin:[/الاداري/],penal:[/عقوبات/],intl:[/دولي عام/],econ:[/نقود/],econi:[/علاقات/]};
@@ -375,4 +375,4 @@ try{if(navigator.serviceWorker){var hadC=!!navigator.serviceWorker.controller,rl
 
 })();
 
-;window.EGAV=80;
+;window.EGAV=81;
