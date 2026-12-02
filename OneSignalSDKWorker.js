@@ -1,6 +1,6 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
-/* eg-cache v86: versioned files are cached on the device, pages and manifest are revalidated every open */
-var C="eg86";
+/* eg-cache v87: versioned files are cached on the device, pages and manifest are revalidated every open */
+var C="eg87";
 self.addEventListener("install",function(e){e.waitUntil(self.skipWaiting())});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener("fetch",function(e){var r=e.request;if(r.method!=="GET")return;var u=r.url,same=u.indexOf(self.location.origin)===0;
