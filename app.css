@@ -411,3 +411,54 @@ html body #app.eg.cork[data-th="paper"] .qc .qopt.ok:nth-child(n) .t,html body #
 @keyframes mqspin{to{transform:rotate(360deg)}}
 .mft{display:flex;gap:10px;padding:10px 14px 14px;border-top:1px solid rgba(0,0,0,.08)}
 .mft .btn{flex:1;text-align:center;text-decoration:none;border-radius:14px!important;padding:12px 10px;font-size:16px;border:0!important;background:#14e0d0!important;color:#04121a!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* v85: new layout, glass theme, lighter touch */
+.eg{-webkit-text-size-adjust:100%}
+.eg a,.eg button,.eg .row,.eg .card,.eg .chip,.eg .btn,.eg select{touch-action:manipulation}
+.eg .hero,.eg .nav,.eg .brand,.eg .by,.eg .doodle{display:none!important}
+.eg .ico svg,.eg .brand svg,.eg .nw{animation:none!important}
+.eg .card,.eg .row,.eg .count,.eg[data-th] .card{animation:rise .3s ease-out both!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.eg .wrap>*,.eg .grid>*,.eg .list>*,.eg .sw>*{animation-duration:.25s!important;animation-delay:calc(var(--i,0)*14ms)!important}
+.eg .wrap{padding:calc(78px + env(safe-area-inset-top)) 16px 40px}
+.eg .top2{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;direction:ltr;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;max-width:720px;margin:0 auto}
+.eg .hbb,.eg .lgo{width:46px;height:46px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.2);color:inherit;display:grid;place-items:center;font-size:24px;line-height:1;padding:0;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 14px rgba(0,0,0,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.eg .lgo{background-size:78% auto;background-repeat:no-repeat;background-position:center;background-color:rgba(255,255,255,.22)}
+.eg .gt{display:flex;flex-direction:column;align-items:center;font-size:26px;line-height:1.1;color:inherit}
+.eg .gt small{font-size:12px;font-weight:400;opacity:.85;margin-top:2px}
+.eg .hmask{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .18s}
+.eg .hmenu{position:fixed;z-index:31;top:calc(68px + env(safe-area-inset-top));left:12px;width:min(300px,calc(100% - 24px));border-radius:26px;padding:8px;opacity:0;pointer-events:none;transform:translateY(-8px);transition:opacity .16s,transform .16s;background:rgba(20,40,38,.9);color:#fff;border:1px solid rgba(255,255,255,.25);box-shadow:0 18px 50px rgba(0,0,0,.4);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);max-height:calc(100vh - 90px);overflow:auto}
+.eg.mo .hmask{opacity:1;pointer-events:auto}.eg.mo .hmenu{opacity:1;pointer-events:auto;transform:none}
+.eg .hmenu a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;font-size:17px;color:inherit}
+.eg .hmenu a.on{background:rgba(255,255,255,.2)}
+.eg .hmenu .mi{width:28px;display:grid;place-items:center;flex:none;font-size:20px}
+.eg .hmenu .mi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.eg .thp{display:flex;gap:8px}
+.eg .thp button{flex:1;border:0;border-radius:16px;padding:12px;background:rgba(128,128,128,.28);color:inherit;cursor:pointer}
+.eg .thp button.on{background:var(--ac);color:#04121a}
+.eg .onl{text-align:center;font-size:13px;opacity:.8}
+/* liquid glass theme */
+.eg[data-th=liq]{color:#fff;background:var(--g2,#0f4a44)}
+.eg[data-th=liq]:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(60% 40% at 90% 0,var(--g1),transparent 70%),radial-gradient(60% 45% at 0 55%,var(--g3),transparent 72%),linear-gradient(165deg,var(--g1) -30%,var(--g2) 55%,#06100f 130%);opacity:1}
+.eg[data-th=liq] .wrap,.eg[data-th=liq] .top2{position:relative;z-index:1}
+.eg[data-th=liq] .top2{position:fixed}
+.eg[data-th=liq] .top2:before{content:"";position:absolute;inset:0 0 -6px;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent)}
+.eg[data-th=liq] .card,.eg[data-th=liq] .row,.eg[data-th=liq] .count,.eg[data-th=liq] .ntbox,.eg[data-th=liq] .sb2{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.14);color:#fff}
+.eg[data-th=liq] .num{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;box-shadow:none}
+.eg[data-th=liq] .ico svg{stroke:#fff}
+.eg[data-th=liq] .count b{color:#fff}
+.eg[data-th=liq] .bar{background:rgba(255,255,255,.22)}.eg[data-th=liq] .bar i{background:var(--g3)}
+.eg[data-th=liq] .chip{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff}
+.eg[data-th=liq] .btn{background:rgba(255,255,255,.9);color:var(--g2)}
+.eg[data-th=liq] .tick{border-color:#fff}.eg[data-th=liq] .tick.on{background:#fff}
+.eg[data-th=liq] .search,.eg[data-th=liq] form.add input,.eg[data-th=liq] form.add textarea,.eg[data-th=liq] form.add select{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.eg[data-th=liq] ::placeholder{color:rgba(255,255,255,.7)}
+.eg[data-th=liq] .sw button.on{border-color:#fff}
+.eg[data-th=liq] .thp button{background:rgba(255,255,255,.18)}.eg[data-th=liq] .thp button.on{background:#fff;color:var(--g2)}
+/* dark and light menus */
+.eg[data-th=glass] .top2:before{content:"";position:absolute;inset:0 0 -6px;z-index:-1;background:linear-gradient(180deg,rgba(6,7,12,.95),transparent)}
+.eg[data-th=glass] .hmenu{background:rgba(12,16,24,.94)}
+.eg[data-th=lux] .top2:before{content:"";position:absolute;inset:0 0 -6px;z-index:-1;background:linear-gradient(180deg,rgba(251,247,238,.97),transparent)}
+.eg[data-th=lux] .hmenu{background:rgba(255,253,247,.97);color:#2b2116;border-color:rgba(201,154,46,.5)}
+.eg[data-th=lux] .hbb,.eg[data-th=lux] .lgo{background-color:rgba(255,255,255,.85);border-color:rgba(201,154,46,.6)}
+.eg[data-th=lux] .hmenu a.on{background:rgba(201,154,46,.2)}
+.eg[data-th=liq] .ico{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:8px}
