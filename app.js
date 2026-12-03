@@ -585,8 +585,8 @@ if(ios&&!standalone())setTimeout(function(){show("ios")},4000);
 /* ===== ROOMS (رومات) — Supabase Realtime + GAS room state ===== */
 (function(){
   if(window.__RMB) return; window.__RMB=1;
-  var SBU="https://wzpekixrunjuvqxvelea.supabase.co";
-  var SBK="sb_publishable_qROvuUrul9z5SCo3Y2jy7A_Gz4bsuBZ";
+  var SBU="https://otljbkumceaglyqnyxig.supabase.co";
+  var SBK="sb_publishable_zzwmu_3u4diJToLISyChuA_SE2tY39k";
   var R={open:0,scr:0,code:null,ch:null,sb:null,sbp:null,host:0,cap:8,nm:"",mu:{all:0,u:{}},mem:{},beatT:0,listT:0,jit:null,vd:null,lastMid:0,msgs:[],unread:0};
 
   var CSS=''
