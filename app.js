@@ -66,7 +66,7 @@ function startLive(){mig();try{var c=JSON.parse(localStorage.getItem("eg_live")|
 try{fetch(API).then(function(r){return r.json()}).then(function(j){if(!j||!j.roots)return;var first=!S.seenInit;try{localStorage.setItem("eg_live",JSON.stringify(j))}catch(e){}applyLive(j,first);if(first){S.seenInit=1;persist()}var go=function(){if(!(ADMIN&&(location.hash==="#/add"||location.hash==="#/admin"))&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))){var y=window.scrollY;view();window.scrollTo(0,y)}};setTimeout(go,Math.max(0,introEnd-Date.now()))}).catch(function(){})}catch(e){}
 try{if(!ADMIN&&!sessionStorage.getItem("eg_hit")){sessionStorage.setItem("eg_hit","1");fetch(API+"?hit=1&d="+did()).catch(function(){})}}catch(e){}}
 function loadStats(){var el=root.querySelector("#adm");if(!el)return;var t=AT;if(!t){el.innerHTML='<div class="sb">افتح لينك الأدمن مرة تانية عشان تظهر الإحصائيات</div>';return}
-fetch(API+"?stats=1&t="+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){if(j.error){el.innerHTML='<div class="sb">الإحصائيات مش متاحة</div>';return}el.innerHTML='<div class="sb" style="margin-bottom:6px">إحصائيات الزوّار (أجهزة، مش أشخاص)</div><div class="stats"><div><b>'+j.online+'</b><span>نشط دلوقتي (تقريبًا)</span></div><div><b>'+j.devices+'</b><span>جهاز</span></div><div><b>'+j.opens+'</b><span>مرة فتح</span></div><div><b>'+j.devicesToday+'</b><span>جهاز النهارده</span></div><div><b>'+j.opensToday+'</b><span>فتح النهارده</span></div></div>'}).catch(function(){el.innerHTML='<div class="sb">تعذّر تحميل الإحصائيات</div>'})}
+fetch(API+"?stats=1&t="+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(j){if(j.error){el.innerHTML='<div class="sb">الإحصائيات مش متاحة</div>';return}el.innerHTML='<div class="sb" style="margin-bottom:6px">إحصائيات الزوّار (أجهزة، مش أشخاص)</div><div class="stats"><div><b>'+j.online+'</b><span>نشط دلوقتي (تقريبًا)</span></div><div><b>'+j.devices+'</b><span>جهاز</span></div><div><b>'+j.devicesToday+'</b><span>جهاز النهارده</span></div></div>'}).catch(function(){el.innerHTML='<div class="sb">تعذّر تحميل الإحصائيات</div>'})}
 function HK(x){return String(x.fid||((String(x.u||"").match(/[-\w]{25,}/)||[x.u])[0]))}
 function HID(){var v=(CF().texts||{}).hid||"",o={};v.split(",").forEach(function(a){if(a)o[a]=1});return o}
 function HS(x){return HK(x).slice(-8)}
@@ -487,4 +487,4 @@ setInterval(lkCheck,1500);lkCheck();
 
 })();
 
-;window.EGAV=92;
+;window.EGAV=93;
