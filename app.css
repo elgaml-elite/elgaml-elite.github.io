@@ -672,3 +672,5 @@ a.row.lkr i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--
 
 .eg .add input,.eg .add textarea,.eg .add select{background:#fff!important;color:#101a16!important;border:1px solid rgba(16,26,22,.18)!important}
 .eg .add input::placeholder,.eg .add textarea::placeholder{color:rgba(16,26,22,.5)!important}
+
+#rmBtn{display:none!important}
