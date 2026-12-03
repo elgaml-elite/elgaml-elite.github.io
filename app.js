@@ -633,6 +633,16 @@ if(ios&&!standalone())setTimeout(function(){show("ios")},4000);
   +'.rmVid{position:absolute;inset:0;z-index:5;background:#000;display:flex;flex-direction:column}'
   +'.rmVid iframe,.rmVid video{flex:1;width:100%;border:0;background:#000}'
   +'.rmVid .vx{position:absolute;top:8px;inset-inline-end:8px;border:0;border-radius:50%;width:34px;height:34px;background:rgba(255,255,255,.2);color:#fff;font-size:18px;cursor:pointer}'
+  +'#rmPkTt{flex:1 1 auto;text-align:start}'
+  +'.rmPkBk{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:inherit;border-radius:12px;font:600 12px/1 inherit;padding:8px 12px;margin-inline-end:8px;cursor:pointer;touch-action:manipulation}'
+  +'.rmPkX{border:0;background:transparent;color:inherit;font-size:20px;line-height:1;padding:4px 6px;cursor:pointer;touch-action:manipulation}'
+  +'.rmPkL{overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 10px 18px;display:flex;flex-direction:column;gap:8px}'
+  +'.rmPkI{display:flex;align-items:center;width:100%;text-align:start;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:inherit;border-radius:14px;padding:14px;font:600 14px/1.2 inherit;cursor:pointer;touch-action:manipulation}'
+  +'@media(min-width:760px){#rmPick{align-items:center}#rmPkW{border-radius:18px;max-height:76vh}}'
+  +'#rmStage.v2{display:flex;flex-direction:column;gap:6px;height:58vh!important}'
+  +'#rmStage.v2 .rmVid{position:relative;inset:auto;flex:1 1 0;min-height:0;border-radius:12px;overflow:hidden}'
+  +'#rmStage.v2 .rmVid .vx{top:6px;width:28px;height:28px;font-size:15px}'
+  +'@media(min-width:760px){#rmStage.v2{flex-direction:row;height:46%!important}#rmStage.v2 .rmVid{flex:1 1 50%}}'
   +'@media(min-width:760px){#rmOv{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(920px,94vw);height:min(88vh,860px);border-radius:26px;border:1px solid var(--bd,rgba(255,255,255,.14));box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}#rmStage{height:46%}}';
 
   function el(t,c,h){var e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e;}
