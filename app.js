@@ -35,9 +35,9 @@ if(liq){h+='<div class="swg">'+Object.keys(GC).map(function(n){var v=GC[n];retur
 else{var K=lux?LUXC:ACC;h+='<div class="sw">'+Object.keys(K).map(function(n){var col=lux?K[n][1]:K[n],on=lux?S.lx===n:S.ac===n;return '<button type="button" data-'+(lux?"lx":"ac")+'="'+n+'" class="'+(on?"on":"")+'" style="--sc:'+col+';background:'+col+'" aria-label="'+n+'" title="'+n+'"></button>'}).join("")+'</div>'}
 return h+'<h2 class="h2c">خيارات</h2><div class="optw">'+pushBlock()+'</div>'}
 function setp(){return head()+acSettings()+swhV()+foot()}
-var ADMIN=false,AT="",ADMH="409a500bf981929dccc60b1db7221cc3f67c020fb7a2aa80cf23a586e19c468f";
+var ADMIN=false,AT="",ADMH="409a500bf981929dccc60b1db7221cc3f67c020fb7a2aa80cf23a586e19c468f";window.ADMIN=false;
 function boot(cb){var m=location.search.match(/[?&]admin=([^&]+)/);try{if(m&&m[1]==="off"){localStorage.removeItem("eg_admin");localStorage.removeItem("eg_at");history.replaceState(null,"",location.pathname+location.hash)}}catch(e){}
-if(m&&m[1]!=="off"&&window.crypto&&crypto.subtle){crypto.subtle.digest("SHA-256",new TextEncoder().encode(decodeURIComponent(m[1]))).then(function(b){var x=Array.from(new Uint8Array(b)).map(function(v){return("0"+v.toString(16)).slice(-2)}).join("");if(x===ADMH){ADMIN=true;AT=decodeURIComponent(m[1])}cb()},function(){cb()});return}
+if(m&&m[1]!=="off"&&window.crypto&&crypto.subtle){crypto.subtle.digest("SHA-256",new TextEncoder().encode(decodeURIComponent(m[1]))).then(function(b){var x=Array.from(new Uint8Array(b)).map(function(v){return("0"+v.toString(16)).slice(-2)}).join("");if(x===ADMH){ADMIN=true;window.ADMIN=true;;AT=decodeURIComponent(m[1])}cb()},function(){cb()});return}
 try{localStorage.removeItem("eg_admin");localStorage.removeItem("eg_at")}catch(e){}cb()}
 var API="https://script.google.com/macros/s/AKfycbyHsGL2hohSRjeYEIvfY7zqllfBMCNfmoNt1rM_yR-ZTk7VAm17GqaRNf3VxsSBQk_RbQ/exec";
 function did(){var d="";try{d=localStorage.getItem("eg_d")||"";if(!d){var a=new Uint8Array(12);crypto.getRandomValues(a);d=Array.from(a).map(function(v){return("0"+v.toString(16)).slice(-2)}).join("");localStorage.setItem("eg_d",d)}}catch(e){}return d}
@@ -581,7 +581,7 @@ if(ios&&!standalone())setTimeout(function(){show("ios")},4000);
 
 })();
 
-;window.EGAV=101;
+;window.EGAV=102;
 /* ===== ROOMS (رومات) — Supabase Realtime + GAS room state ===== */
 (function(){
   if(window.__RMB) return; window.__RMB=1;
