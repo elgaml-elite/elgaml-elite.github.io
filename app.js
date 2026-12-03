@@ -621,7 +621,8 @@ if(ios&&!standalone())setTimeout(function(){show("ios")},4000);
   +'#rmBody.rmIn>#rmChat{flex:1 1 auto;min-height:88px}'
   +'#rmTools{display:flex;gap:6px;padding:8px 10px;flex-wrap:wrap;border-bottom:1px solid var(--bd,rgba(255,255,255,.1))}'
   +'#rmTools button{border:0;border-radius:12px;background:rgba(255,255,255,.12);color:inherit;font:600 12px/1 inherit;padding:9px 12px;cursor:pointer;touch-action:manipulation}'
-  +'.rmLoad{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;font:600 13px inherit;text-align:center;padding:12px}'
+  +'.rmLoad{position:absolute;inset:auto 0 0 0;z-index:2;display:flex;justify-content:center;padding:8px;pointer-events:none}'
+  +'.rmLoad span{background:rgba(0,0,0,.72);color:#fff;border-radius:14px;padding:8px 12px;font:600 12px inherit;pointer-events:auto}'
   +'.rmLoad a{color:#fff;background:rgba(255,255,255,.18);padding:10px 14px;border-radius:14px;text-decoration:none;font:600 13px inherit}'
   +'.rmM{display:flex;gap:8px;align-items:flex-start;max-width:88%}'
   +'.rmM img{width:26px;height:26px;border-radius:50%;flex:0 0 auto}'
@@ -1119,14 +1120,14 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     var old=document.getElementById("rmVid"+slot); if(old) old.remove();
     var box=el("div","rmVid"); box.id="rmVid"+slot;
     var src=/\.(mp4|webm|ogg)(\?|$)/i.test(v.u)?'<video src="'+esc(v.u)+'" autoplay playsinline></video>':'<iframe src="'+esc(v.u)+'" allow="autoplay;fullscreen" allowfullscreen></iframe>';
-    box.innerHTML=src+'<button class="vx">✕</button>'+'<div class="rmLoad">جاري فتح الملف…</div>';
+    box.innerHTML=src+'<button class="vx">✕</button>'+'<div class="rmLoad"><span>جاري فتح الملف…</span></div>';
     st.appendChild(box); R.vd=box;
     try{
       var ld=box.querySelector(".rmLoad"), fr=box.querySelector("iframe"), vd0=box.querySelector("video");
       var done=function(){ if(ld&&ld.parentNode){ ld.parentNode.removeChild(ld); } ld=null; };
       if(fr) fr.addEventListener("load",done);
       if(vd0) vd0.addEventListener("loadeddata",done);
-      setTimeout(function(){ if(!ld) return; var mm=(v.u||"").match(/drive\.google\.com\/file\/d\/([^\/]+)/); var href=mm?("https://drive.google.com/file/d/"+mm[1]+"/view"):v.u; ld.innerHTML='<a href="'+href+'" target="_blank" rel="noopener">الملف بطيء — افتحه في Drive</a>'; },9000);
+      setTimeout(function(){ if(!ld) return; var mm=(v.u||"").match(/drive\.google\.com\/file\/d\/([^\/]+)/); var href=mm?("https://drive.google.com/file/d/"+mm[1]+"/view"):v.u; ld.innerHTML='<a href="'+href+'" target="_blank" rel="noopener" style="pointer-events:auto">الملف بطيء — افتحه في Drive</a>'; },9000);
       penSize();
     }catch(e){}
     var vid=box.querySelector("video");
