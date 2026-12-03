@@ -632,3 +632,10 @@ a.row.lkr i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--
 .tbov .aup .ac1 #auspd{background:var(--dk,#1d3d3a);color:#fff;border-color:transparent}
 .tbov .aup .ac2 .x svg{width:20px;height:20px;padding:10px;border-radius:15px;background:var(--dk,#1d3d3a);color:#eef4f2;box-sizing:content-box}
 .tbov .aup .ac2 .x.on{background:rgba(255,255,255,.45);color:var(--dk,#1d3d3a)}
+
+.mov.mv-v .tbbox{height:auto;max-height:88vh}
+.mbd-vd{flex:none;background:transparent;display:flex;align-items:center;justify-content:center;padding:14px}
+.mvd{position:relative;width:100%;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.28);border:1.5px solid rgba(255,255,255,.55);box-shadow:0 10px 24px rgba(15,26,20,.12)}
+.tbov:not([data-th=liq]) .mvd{background:rgba(20,26,40,.55);border-color:rgba(255,255,255,.25)}
+.mvd .mfr{background:transparent}
+.mft .btn svg{width:18px;height:18px;vertical-align:-4px;margin-inline-end:6px}
