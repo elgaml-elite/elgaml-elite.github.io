@@ -639,3 +639,11 @@ a.row.lkr i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--
 .tbov:not([data-th=liq]) .mvd{background:rgba(20,26,40,.55);border-color:rgba(255,255,255,.25)}
 .mvd .mfr{background:transparent}
 .mft .btn svg{width:18px;height:18px;vertical-align:-4px;margin-inline-end:6px}
+
+/* v93: tidy admin stats + dark text on light inputs */
+.count .stats{grid-template-columns:repeat(3,1fr)}
+.count .stats>div{min-width:0}
+.count .stats b{font-size:22px;line-height:1.15;color:var(--dk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.count .stats span{font-size:12px;opacity:.8}
+.eg[data-th=liq] .search,.eg[data-th=liq] form.add input,.eg[data-th=liq] form.add textarea,.eg[data-th=liq] form.add select,.eg[data-th=liq] .hsq{color:#173834!important}
+.eg[data-th=liq] .search::placeholder,.eg[data-th=liq] form.add input::placeholder,.eg[data-th=liq] form.add textarea::placeholder,.eg[data-th=liq] form.add select::placeholder,.eg[data-th=liq] .hsq::placeholder{color:rgba(23,56,52,.55)!important}
