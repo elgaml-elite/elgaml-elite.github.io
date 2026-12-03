@@ -250,7 +250,7 @@ var mv=t.closest("[data-gpmv]");if(mv){var c0=CF(),t0=Object.assign({},c0.texts|
 var sv=t.closest("[data-gpsv]"),rs=t.closest("[data-gprs]");if(sv||rs){var c=CF(),tt=Object.assign({},c.texts||{}),m=document.querySelector("#gpadm .gpm");if(rs){delete tt.gp_n;delete tt.gp_n2}else{var l2=[].map.call(document.querySelectorAll("#gpadm [data-gpn2]"),function(x){return x.value.replace(/\|/g," ").trim()}).filter(Boolean);if(l2.length)tt.gp_n2=l2.join("|");else delete tt.gp_n2;var l=[].map.call(document.querySelectorAll("#gpadm [data-gpn]"),function(x){return x.value.replace(/\|/g," ").trim()}).filter(Boolean);if(!l.length){m.textContent="لازم مادة واحدة على الأقل";m.style.color="#ff6b6b";return}tt.gp_n=l.join("|")}m.textContent="جاري الحفظ...";saveSec("texts",tt,function(ok){m.textContent=ok?"تم الحفظ ✓":"ماتحفظش";m.style.color=ok?"#3ecf8e":"#ff6b6b";if(ok&&rs){var el=document.getElementById("gpadm");if(el){var d=document.createElement("div");d.innerHTML=gpAdmin();el.parentNode.replaceChild(d.querySelector("#gpadm"),el)}}})}});
 document.addEventListener("input",function(ev){var t=ev.target;if(t&&t.hasAttribute&&(t.hasAttribute("data-gps")||t.hasAttribute("data-gpt")||t.hasAttribute("data-gpsh")||t.hasAttribute("data-gpth")))gpCalc()});
 function home(){var d=days();var c=d>0?'<div class="count"><b>'+d+'</b><div>'+esc(EX().l)+'<br><span class="sb">'+esc(EX().x)+'</span></div></div>':'<div class="count"><div>الامتحانات بدأت، بالتوفيق</div></div>';
-var l=S.last||{t:"افتح أي محاضرة أو ملخص وهتلاقيه هنا",u:"#/k/lec"};var last='<h2 class="h2c">'+esc(UIL("last","كمّل من آخر حاجة"))+'</h2><div class="rs"><div class="rt"></div><b>'+esc(l.t)+'</b><small>كمّل من حيث وقفت</small><a class="rbtn" href="'+esc(l.u)+'"'+(S.last?' target="_blank" rel="noopener"':'')+'>\u25b6 كمّل</a></div><div class="pr"><a class="pl2" role="button" tabindex="0" data-gpo>'+esc(UIL("gp","حاسبة المعدل"))+'</a><a class="pl2" href="#/top">'+esc(UIL("tp","أهم الموضوعات"))+'</a><a class="pl2" role="button" tabindex="0" data-tbo>'+esc(UIL("tb","جداول"))+'</a></div>';
+var l=S.last||{t:"افتح أي محاضرة أو ملخص وهتلاقيه هنا",u:"#/k/lec"};var ts=S.last?thm(l.u):"",tk=S.last?thmk(l.u):"doc";var last='<h2 class="h2c">'+esc(UIL("last","كمّل من آخر حاجة"))+'</h2><div class="rs"><div class="rt" data-k="'+tk+'">'+(ts?'<img loading="lazy" decoding="async" alt="" src="'+esc(ts)+'" onerror="this.remove()">':'')+'</div><b>'+esc(l.t)+'</b><small>كمّل من حيث وقفت</small><a class="rbtn" href="'+esc(l.u)+'"'+(S.last?' target="_blank" rel="noopener"':'')+'>\u25b6 كمّل</a></div><div class="pr"><a class="pl2" role="button" tabindex="0" data-gpo>'+esc(UIL("gp","حاسبة المعدل"))+'</a><a class="pl2" href="#/top">'+esc(UIL("tp","أهم الموضوعات"))+'</a><a class="pl2" role="button" tabindex="0" data-tbo>'+esc(UIL("tb","جداول"))+'</a></div>';
 var q=mem.q||"";
 var ni=[];var nb=ni.length?'<h2>جديد <b class="nw">'+ni.length+'</b></h2><div class="list">'+ni.slice(0,12).map(function(a){return itemRow(a[0],a[1])}).join("")+'</div><button class="btn" data-seenall style="margin:8px 0">تمت قراءة الكل</button>':'';
 var P={quiz:'',hero:'',count:'',last:last+nb,subj:'<div class="hcard"><img class="hcl" src="'+LG9+'" alt=""><b class="hct">ELGAML ELITE</b><span class="hcn">إسماعيل</span></div>',links:''};return head()+'<input class="hsq" data-hs placeholder="بحث..." autocomplete="off"><div id="hsr"></div>'+(ADMIN?'<a class="btn" href="#/admin" style="display:block;text-align:center;margin:10px 0">⚙ لوحة التحكم</a><div id="adm" class="count" style="display:block"></div>':'')+P.subj+P.last+foot()}
@@ -581,7 +581,7 @@ if(ios&&!standalone())setTimeout(function(){show("ios")},4000);
 
 })();
 
-;window.EGAV=107;
+;window.EGAV=108;
 /* ===== ROOMS (رومات) — Supabase Realtime + GAS room state ===== */
 (function(){
   if(window.__RMB) return; window.__RMB=1;
@@ -637,7 +637,9 @@ if(ios&&!standalone())setTimeout(function(){show("ios")},4000);
 
   function el(t,c,h){var e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e;}
   function nm2(s){s=String(s||"").trim().split(/\s+/); return s.slice(0,2).join(" ");}
-  function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp";}
+  function thm(u){if(!u)return "";var m=u.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/)||u.match(/[?&]id=([^\/?#&]+)/);if(m)return "https://drive.google.com/thumbnail?id="+m[1]+"&sz=w320";m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{6,})/);if(m)return "https://i.ytimg.com/vi/"+m[1]+"/mqdefault.jpg";if(/\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(u))return u;return ""}
+function thmk(u){u=u||"";if(/\.(mp4|webm|m3u8|mov)(\?|$)/i.test(u)||/youtu/.test(u))return "vid";if(/\.(mp3|m4a|wav|aac|ogg)(\?|$)/i.test(u))return "rec";if(/\.pdf(\?|$)/i.test(u))return "pdf";if(/\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(u))return "img";return "doc"}
+function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp";}
   function gas(o){
     return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)})
       .then(function(r){return r.text()}).then(function(t){try{return JSON.parse(t)}catch(e){return {error:"net"}}})
@@ -763,7 +765,7 @@ if(ios&&!standalone())setTimeout(function(){show("ios")},4000);
      +'<div id="rmChat"></div>'
      +'<div id="rmIn"><input id="rmTxt" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off"><button id="rmSend">بعت</button></div>';
     var jit=document.getElementById("rmJit");
-    jit.src="https://meet.jit.si/elgaml-"+code+"#config.disableDeepLinking=true&config.prejoinPageEnabled=false&config.prejoinConfig.enabled=false&config.startWithVideoMuted=false&config.startWithAudioMuted=true&config.startWithVideoMuted=false&interfaceConfig.MOBILE_APP_PROMO=false&config.enableWelcomePage=false&userInfo.displayName=%22"+encodeURIComponent(R.nm)+"%22";
+    jit.src="https://meet.ffmuc.net/elgaml-"+code+"#config.disableDeepLinking=true&config.prejoinPageEnabled=false&config.prejoinConfig.enabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=true&config.requireDisplayName=false&config.enableWelcomePage=false&config.disableProfileButton=true&config.toolbarButtons=%5B%22microphone%22,%22hangup%22,%22chat%22,%22tileview%22,%22settings%22,%22raisehand%22,%22fullscreen%22%5D&userInfo.displayName=%22"+encodeURIComponent(R.nm)+"%22";
     R.jit=jit;
     document.getElementById("rmInv").onclick=invite;
     document.getElementById("rmLeave").onclick=closeRooms;
