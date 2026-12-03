@@ -488,7 +488,7 @@ setInterval(lkCheck,1500);lkCheck();
 
 
 /* ===== ACCOUNTS v97 ===== */
-var AX={tk:"",nm:"",av:1,tmp:0,down:0,timer:0,last:"",busy:0};window.AX=AX;;
+var AX={tk:"",nm:"",av:1,tmp:0,down:0,timer:0,last:"",busy:0};window.AX=AX;;try{window.gas=gas}catch(e){};try{window.esc=esc}catch(e){};try{window.nm2=nm2}catch(e){};try{window.el=el}catch(e){};try{window.API=API}catch(e){};try{window.did=did}catch(e){};
 function acLS(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return ""}
 function acAv(n,sm){n=("0"+(+n||1)).slice(-2);return "avatars/"+(sm?"a64_":"av_")+n+".webp"}
 function acFirst(n){return String(n||"").split(" ")[0]}
@@ -581,7 +581,7 @@ if(ios&&!standalone())setTimeout(function(){show("ios")},4000);
 
 })();
 
-;window.EGAV=102;
+;window.EGAV=103;
 /* ===== ROOMS (رومات) — Supabase Realtime + GAS room state ===== */
 (function(){
   if(window.__RMB) return; window.__RMB=1;
