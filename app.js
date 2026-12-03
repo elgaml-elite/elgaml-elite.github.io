@@ -765,7 +765,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
      +'<div id="rmChat"></div>'
      +'<div id="rmIn"><input id="rmTxt" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off"><button id="rmSend">بعت</button></div>';
     var jit=document.getElementById("rmJit");
-    jit.src="https://meet.ffmuc.net/elgaml-"+code+"#config.disableDeepLinking=true&config.prejoinPageEnabled=false&config.prejoinConfig.enabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=true&config.requireDisplayName=false&config.enableWelcomePage=false&config.disableProfileButton=true&config.toolbarButtons=%5B%22microphone%22,%22hangup%22,%22chat%22,%22tileview%22,%22settings%22,%22raisehand%22,%22fullscreen%22%5D&userInfo.displayName=%22"+encodeURIComponent(R.nm)+"%22";
+    jit.src="https://fairmeeting.net/elgaml-"+code+"#config.disableDeepLinking=true&config.prejoinPageEnabled=false&config.prejoinConfig.enabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=true&config.requireDisplayName=false&config.enableWelcomePage=false&config.disableProfileButton=true&config.toolbarButtons=%5B%22microphone%22,%22hangup%22,%22chat%22,%22tileview%22,%22settings%22,%22raisehand%22,%22fullscreen%22%5D&userInfo.displayName=%22"+encodeURIComponent(R.nm)+"%22";
     R.jit=jit;
     document.getElementById("rmInv").onclick=invite;
     document.getElementById("rmLeave").onclick=closeRooms;
