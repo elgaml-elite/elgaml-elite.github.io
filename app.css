@@ -693,3 +693,10 @@ a.row.lkr i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--
 #mov.mv-v .mvr .p{background:var(--ac,#22c55e)!important;color:#04220f!important;border-color:transparent!important;min-width:54px!important}
 #mov.mv-v .mvr svg{width:18px!important;height:18px!important}
 #mov.mv-v .mft{display:flex!important;gap:10px!important;padding:10px 2px 2px!important}
+
+/* v113b: drive iframe fits 16:9, no crop, fullscreen in footer */
+#mov.mv-v .mbd-vd{height:auto!important;max-height:none!important;overflow:visible!important}
+#mov.mv-v .mvd{flex:0 0 auto!important;height:auto!important;max-height:none!important;aspect-ratio:16/9!important;align-self:stretch!important}
+#mov.mv-v .mvd.mfrw{aspect-ratio:16/9!important;height:auto!important;min-height:0!important}
+#mov.mv-v .mvd.mfrw .mfr{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+#mov.mv-v .mft .btn{flex:1 1 0;min-height:46px}
