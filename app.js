@@ -840,7 +840,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     if(!R.code||!AX.tk) return;
     gas({room:"beat",tk:AX.tk,c:R.code,since:R.lastMid}).then(function(j){
       if(!j||!j.ok){ if(j&&j.error==="gone"){ alert("الروم اتقفل"); closeRooms(); } return; }
-      R.host=j.host?1:0; R.cap=j.cap||R.cap; R.pid=j.me||R.pid;
+      if(j.host) R.host=1; R.cap=j.cap||R.cap; R.pid=j.me||R.pid;
       if(j.mu){ R.mu=j.mu; if(!R.mu.u) R.mu.u={}; }
       (j.msgs||[]).forEach(function(m){ addMsg({n:m.n,a:m.a,t:m.t,ts:m.ts,pid:null}); });
       if(j.mid) R.lastMid=j.mid;
@@ -860,6 +860,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     if(p.k==="ice"&&p.to===R.pid&&AUD.pc[p.from]){ AUD.pc[p.from].addIceCandidate(new RTCIceCandidate(p.c)).catch(function(){}); }
     if(p.k==="ms"&&p.from){ if(p.on){R.mu.u[p.from]=1;} else {delete R.mu.u[p.from];} renderPresence(R.ch&&R.ch.presenceState?R.ch.presenceState():{}); }
     if(p.k==="kill"&&p.to===R.pid){ forceMic(); st("الإدارة كتمت المايك"); }
+    if(p.k==="host"&&p.to===R.pid){ R.host=1; hostBar(); st("انت بقيت مشرف الروم"); }
   }
 
   function muteAll(){
@@ -981,6 +982,16 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     if(AUD.stream){ AUD.stream.getTracks().forEach(function(t){ try{t.stop()}catch(e){} }); AUD.stream=null; }
     var box=document.getElementById("rmPeers"); if(box) box.innerHTML="";
   }
+  function hostBar(){
+    if(!R.host) return;
+    var b=document.getElementById("rmBody"); if(!b||document.getElementById("rmHB")) return;
+    var d=el("div","rmHostBar"); d.id="rmHB";
+    d.innerHTML='<button id="rmMuteAll">كتم الكل</button><button id="rmVidBtn">افتح ملف للكل</button><button id="rmCloseRm">اقفل الروم</button>';
+    b.appendChild(d);
+    document.getElementById("rmMuteAll").onclick=muteAll;
+    document.getElementById("rmVidBtn").onclick=shareVideo;
+    document.getElementById("rmCloseRm").onclick=closeRoom;
+  }
   function playVideo(v){
     if(!v||!v.u) return;
     var st=document.getElementById("rmStage"); if(!st) return;
@@ -1002,6 +1013,14 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     prompt("ابعت اللينك ده:",url);
   }
   function leaveRoom(){
+    try{
+      if(R.code&&R.host){
+        var chips=Array.prototype.slice.call(document.querySelectorAll("#rmStrip .rmP"));
+        var ids=chips.map(function(d){return d.getAttribute("data-p");}).filter(function(x){return x&&x!==R.pid;});
+        if(chips.length<=1){ gas({room:"close",tk:AX.tk,c:R.code}).then(function(){}); }
+        else if(ids.length&&R.ch){ var pick=ids[Math.floor(Math.random()*ids.length)]; R.ch.send({type:"broadcast",event:"ctl",payload:{k:"host",to:pick}}); }
+      }
+    }catch(e){}
     if(R.code&&AX.tk) gas({room:"leave",tk:AX.tk,c:R.code}).then(function(){});
     if(R.ch){ try{R.ch.unsubscribe();}catch(e){} R.ch=null; }
     audioStop();
