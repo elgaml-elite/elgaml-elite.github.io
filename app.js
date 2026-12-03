@@ -619,7 +619,7 @@ if(ios&&!standalone())setTimeout(function(){show("ios")},4000);
   +'#rmBody.rmIn{display:flex;flex-direction:column;overflow:hidden!important}'
   +'#rmBody.rmIn>.rmStrip,#rmBody.rmIn>.rmHostBar,#rmBody.rmIn>#rmTools,#rmBody.rmIn>#rmIn{flex:0 0 auto}'
   +'#rmBody.rmIn>#rmChat{flex:0 0 auto;height:28vh;min-height:96px;max-height:190px}'
-  +'#rmBody.rmIn>.rmStrip{order:1}#rmBody.rmIn>.rbar{order:2;display:flex;gap:6px;padding:8px;justify-content:center;flex-wrap:wrap;flex:0 0 auto;border-bottom:1px solid var(--bd,rgba(255,255,255,.1))}#rmBody.rmIn>.rbar button{border:0;border-radius:12px;background:rgba(255,255,255,.14);color:inherit;font:600 12px/1 inherit;padding:9px 12px;cursor:pointer;touch-action:manipulation}#rmBody.rmIn>.rmHostBar{order:3}#rmBody.rmIn>#rmTools{order:4}#rmBody.rmIn>#rmStage{order:5;flex:1 1 auto;min-height:168px}#rmBody.rmIn>#rmChat{order:6}#rmBody.rmIn>#rmIn{order:7}'
+  +'#rmBody.rmIn>.rmStrip{order:1}#rmBody.rmIn>.rbar{order:2;display:flex;gap:6px;padding:8px;justify-content:center;flex-wrap:wrap;flex:0 0 auto;border-bottom:1px solid var(--bd,rgba(255,255,255,.1))}#rmBody.rmIn>.rbar button{border:0;border-radius:12px;background:rgba(255,255,255,.14);color:inherit;font:600 12px/1 inherit;padding:9px 12px;cursor:pointer;touch-action:manipulation}#rmBody.rmIn>.rmHostBar{order:3}#rmBody.rmIn>#rmTools{order:4}#rmBody.rmIn>#rmStage{order:5;flex:1 1 auto;min-height:40vh;overflow:hidden;contain:paint}#rmBody.rmIn>#rmTop{order:2;flex:0 0 auto;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto;padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.1);-webkit-overflow-scrolling:touch}#rmTop>.rbar,#rmTop>#rmHB,#rmTop>#rmTools{display:flex;flex:0 0 auto;flex-wrap:nowrap;gap:6px;padding:0;border:0;margin:0;background:none;width:auto}#rmTop button{white-space:nowrap;flex:0 0 auto}#rmTop .rbar button,#rmTop #rmHB button{border:0;border-radius:10px;background:rgba(255,255,255,.14);color:inherit;font:600 12px/1 inherit;padding:7px 9px}.rmStrip{padding:4px 8px!important;min-height:0}.rmP{width:40px!important}.rmP span{display:none!important}.rmP img{width:30px;height:30px}#rmBody.rmIn>#rmChat{height:20vh;min-height:80px;max-height:140px}.rmM .bub{padding:4px 9px!important;border-radius:12px!important}.rmM .bub p{font:500 13px/1.35 inherit!important}.rmM .bub b{font-size:10px!important;margin-bottom:0!important}.rmM img{width:20px!important;height:20px!important}.rmM{max-width:92%;gap:6px}#rmBody.rmIn>#rmChat{order:6}#rmBody.rmIn>#rmIn{order:7}'
   +'#rmTools{display:flex;gap:6px;padding:8px 10px;flex-wrap:wrap;border-bottom:1px solid var(--bd,rgba(255,255,255,.1))}'
   +'#rmTools button{border:0;border-radius:12px;background:rgba(255,255,255,.12);color:inherit;font:600 12px/1 inherit;padding:9px 12px;cursor:pointer;touch-action:manipulation}'
   +'.rmLoad{position:absolute;inset:auto 0 0 0;z-index:2;display:flex;justify-content:center;padding:8px;pointer-events:none}'
@@ -711,7 +711,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     b.innerHTML='<div class="rmFull">جاري التحميل…</div>';
     gas({room:"list",tk:AX.tk}).then(function(j){
       if(!j||!j.ok){ b.innerHTML='<div class="rmFull">تعذر التحميل</div>'; return; }
-      b.innerHTML='<div class="rmFull">عدد الرومات المفتوحة دلوقتي: <b style="font-size:26px">'+j.rooms.length+'</b><br><small style="opacity:.6">الإدارة بتشوف العدد بس</small></div>';
+      b.innerHTML='<div class="rmFull">عدد الرومات المفتوحة دلوقتي: <b style="font-size:26px">'+(j.n!=null?j.n:j.rooms.length)+'</b><br><small style="opacity:.6">الإدارة بتشوف العدد بس</small></div>';
     });
   }
 
@@ -731,8 +731,8 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     gas({room:"list",tk:AX.tk}).then(function(j){
       if(!j||!j.ok){ return; }
       var rooms=j.rooms||[];
-      var c=document.getElementById("rmCnt"); if(c) c.textContent=rooms.length;
-      if(!rooms.length){ box.innerHTML='<div class="rmFull">مفيش رومات مفتوحة دلوقتي.<br>اعمل روم وابعت اللينك لصحابك.</div>'; return; }
+      var c=document.getElementById("rmCnt"); if(c&&j.n!=null) c.textContent=j.n;
+      if(!rooms.length){ box.innerHTML='<div class="rmFull">الرومات بالدعوة بس 🔒<br>اعمل روم وابعت لينك الدعوة لصحابك، ومحدش يدخل غير باللينك.</div>'; return; }
       var h="";
       rooms.forEach(function(r){
         var full=(r.c>=(r.cap||8));
@@ -755,19 +755,19 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
         alert(j&&j.error==="full"?"كل الرومات مشغولة دلوقتي، استنى شوية لحد ما روم تفتح":"مقدرتش أعمل الروم، جرب تاني");
         return;
       }
-      R.host=1; enterRoom(j.code,name,1);
+      R.host=1; R.k=j.k||""; enterRoom(j.code,name,1);
     });
   }
 
-  function joinRoom(code){
-    gas({room:"join",tk:AX.tk,c:code}).then(function(j){
+  function joinRoom(code,k0){
+    gas({room:"join",tk:AX.tk,c:code,k:k0||""}).then(function(j){
       if(!j||!j.ok){
-        if(j&&j.error==="fullroom") alert("الروم ده مليان");
+        if(j&&j.error==="fullroom") alert("الروم ده مليان"); else if(j&&j.error==="invite") alert("الروم ده بالدعوة بس، لازم لينك الدعوة");
         else if(j&&j.error==="gone") alert("الروم ده قفل");
         else alert("مقدرتش أدخل الروم");
         return;
       }
-      R.host=j.host?1:0; R.cap=j.cap||8;
+      R.host=j.host?1:0; R.cap=j.cap||8; R.k=j.k||k0||"";
       enterRoom(code,j.n,R.host);
     });
   }
@@ -797,10 +797,11 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     document.getElementById("rmTxt").addEventListener("keydown",function(e){ if(e.key==="Enter"){e.preventDefault(); send();} });
     clearInterval(R.listT);
     connect();
-    setTimeout(function(){ audioStart(); penInit(); },1500);
+    setTimeout(function(){ audioStart(); penInit(); rmTop(); },1500);
     R.beatT=setInterval(beat,15000); beat();
   }
 
+  function rmTop(){try{var b=document.getElementById("rmBody");if(!b||document.getElementById("rmTop"))return;var t=document.createElement("div");t.id="rmTop";[b.querySelector(".rbar"),document.getElementById("rmHB"),document.getElementById("rmTools")].forEach(function(x){if(x)t.appendChild(x);});var s=document.getElementById("rmStrip");b.insertBefore(t,s?s.nextSibling:b.firstChild);}catch(e){}}
   function connect(){
     sbLoad().then(function(sb){
       if(!sb){ fallback(); return; }
@@ -1141,7 +1142,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     gas({room:"close",tk:AX.tk,c:R.code}).then(function(){ closeRooms(); });
   }
   function invite(){
-    var url=location.origin+location.pathname+"?room="+R.code;
+    var url=location.origin+location.pathname+"?room="+R.code+"&k="+encodeURIComponent(R.k||"");
     if(navigator.share){ navigator.share({title:"روم على الجمل إيليت",text:"ادخل الروم معانا",url:url}).catch(function(){}); return; }
     prompt("ابعت اللينك ده:",url);
   }
@@ -1157,7 +1158,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     if(R.code&&AX.tk) gas({room:"leave",tk:AX.tk,c:R.code}).then(function(){});
     if(R.ch){ try{R.ch.unsubscribe();}catch(e){} R.ch=null; }
     audioStop();
-    R.code=null; R.scr=0; R.vd=null;
+    R.code=null; R.scr=0; R.vd=null; R.k="";
     var b=document.getElementById("rmBody"); if(b){ b.style.padding="14px 14px 90px"; b.style.overflow="auto"; b.classList.remove("rmIn"); }
   }
 
@@ -1165,7 +1166,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     build();
     count(); setInterval(count,45000);
     var m=location.search.match(/[?&]room=([a-z0-9]{4,8})/i);
-    if(m&&AX.tk&&!ADMIN){ setTimeout(function(){ R.open=1; document.getElementById("rmOv").classList.add("on"); joinRoom(m[1].toLowerCase()); },1200); }
+    if(m&&AX.tk&&!ADMIN){ setTimeout(function(){ R.open=1; document.getElementById("rmOv").classList.add("on"); var mk=location.search.match(/[?&]k=([A-Za-z0-9]{8,64})/); joinRoom(m[1].toLowerCase(),mk?mk[1]:""); },1200); }
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(boot2,900); });
   else setTimeout(boot2,900);
