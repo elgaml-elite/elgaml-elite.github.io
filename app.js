@@ -858,6 +858,66 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     });
   }
 
+  var AUD={pc:{},st:null,on:0,req:0,ice:[]};
+  function st(t){var e=document.getElementById("rmSt"); if(e) e.textContent=t;}
+  function micBtn(on){var b=document.getElementById("rmMic"); if(!b) return; b.textContent=on?"🎙 المايك شغال":"🎙 المايك"; b.style.background=on?"#22c55e":"#1d4f45"; b.style.color=on?"#04220f":"#fff";}
+  function audioStart(){
+    var b=document.getElementById("rmMic"); if(b) b.onclick=micToggle;
+    micBtn(AUD.on?1:0);
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ st("المتصفح ده مش بيدعم المايك — افتح الموقع على Chrome أو Safari"); return; }
+    if(!window.isSecureContext){ st("لازم تفتح الموقع على https عشان المايك يشتغل"); return; }
+    st(R.ch?"جاهز — دوس المايك":"لسه بنوصل… دوس المايك");
+    if(R.ch) R.ch.send({type:"broadcast",event:"ctl",payload:{k:"hi",from:R.pid}});
+  }
+  function micToggle(){ if(AUD.on) micOff(); else micOn(); }
+  function micOn(){
+    if(AUD.req) return; AUD.req=1; st("بطلب إذن المايك…");
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}).then(function(stream){
+      AUD.req=0; AUD.st=stream; AUD.on=1; micBtn(1); st("المايك شغال");
+      Object.keys(AUD.pc).forEach(function(id){ addLocal(AUD.pc[id]); });
+      if(R.ch) R.ch.send({type:"broadcast",event:"ctl",payload:{k:"hi",from:R.pid}});
+      var pr=R.ch&&R.ch.presenceState?R.ch.presenceState():{}; Object.keys(pr).forEach(function(k){(pr[k]||[]).forEach(function(m){ var id=m&&m.pid; if(id&&id!==R.pid) rtcOffer(id); });});
+    }).catch(function(e){
+      AUD.req=0; micBtn(0);
+      var n=e&&e.name, m="مش قادر أشغّل المايك";
+      if(n==="NotAllowedError"||n==="SecurityError") m="الإذن مرفوض — اسمح بالمايك من إعدادات المتصفح";
+      else if(n==="NotFoundError"||n==="DevicesNotFoundError") m="مفيش مايك متاح على الجهاز";
+      else if(n==="NotReadableError"||n==="TrackStartError") m="المايك مشغول في تطبيق تاني — اقفله وجرب";
+      else if(n==="AbortError") m="المتصفح وقف طلب المايك — جرب تاني";
+      st(m+" — دوس المايك للمحاولة");
+    });
+  }
+  function micOff(){ AUD.on=0; if(AUD.st){ try{AUD.st.getTracks().forEach(function(t){t.stop()});}catch(e){} AUD.st=null; } micBtn(0); st("المايك مقفول"); }
+  function forceMic(){ micOff(); }
+  function addLocal(pc){ if(!AUD.st) return; var s=AUD.st; s.getAudioTracks().forEach(function(t){ var has=pc.getSenders().some(function(x){return x.track===t;}); if(!has){ try{pc.addTrack(t,s);}catch(e){} } }); }
+  function pcFor(id){
+    if(AUD.pc[id]) return AUD.pc[id];
+    var pc=new RTCPeerConnection({iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}]});
+    AUD.pc[id]=pc;
+    pc.onicecandidate=function(e){ if(e.candidate&&R.ch) R.ch.send({type:"broadcast",event:"ctl",payload:{k:"ice",from:R.pid,to:id,c:e.candidate.toJSON?e.candidate.toJSON():e.candidate}}); };
+    pc.ontrack=function(e){
+      var a=document.getElementById("ra_"+id);
+      if(!a){ a=document.createElement("audio"); a.id="ra_"+id; a.autoplay=1; a.setAttribute("playsinline",""); a.style.display="none"; var box=document.getElementById("rmPeers")||document.body; box.appendChild(a); }
+      try{ a.srcObject=e.streams[0]; a.play().catch(function(){}); }catch(err){}
+    };
+    pc.onconnectionstatechange=function(){ if(pc.connectionState==="failed"||pc.connectionState==="closed"){ try{pc.close();}catch(e){} delete AUD.pc[id]; } };
+    addLocal(pc);
+    return pc;
+  }
+  function rtcOffer(id){
+    if(!id||id===R.pid||!R.ch) return;
+    var pc=pcFor(id);
+    pc.createOffer({offerToReceiveAudio:true}).then(function(o){ return pc.setLocalDescription(o); }).then(function(){
+      R.ch.send({type:"broadcast",event:"ctl",payload:{k:"off",from:R.pid,to:id,sdp:pc.localDescription}});
+    }).catch(function(){});
+  }
+  function rtcAnswer(p){
+    if(!p||!p.from||!p.sdp) return;
+    var pc=pcFor(p.from);
+    pc.setRemoteDescription(new RTCSessionDescription(p.sdp)).then(function(){ return pc.createAnswer(); }).then(function(a){ return pc.setLocalDescription(a); }).then(function(){
+      R.ch.send({type:"broadcast",event:"ctl",payload:{k:"ans",from:R.pid,to:p.from,sdp:pc.localDescription}});
+    }).catch(function(){});
+  }
   function ctl(p){
     if(!p) return;
     if(p.k==="mu"){ if(p.u==="all") R.mu.all=p.on?1:0; else { if(p.on) R.mu.u[p.u]=1; else delete R.mu.u[p.u]; } renderPresence(R.ch&&R.ch.presenceState?R.ch.presenceState():{});
