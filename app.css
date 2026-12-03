@@ -417,7 +417,7 @@ html body #app.eg.cork[data-th="paper"] .qc .qopt.ok:nth-child(n) .t,html body #
 .eg a,.eg button,.eg .row,.eg .card,.eg .chip,.eg .btn,.eg select{touch-action:manipulation}
 .eg .hero,.eg .nav,.eg .brand,.eg .by,.eg .doodle{display:none!important}
 .eg .ico svg,.eg .brand svg,.eg .nw{animation:none!important}
-.eg .card,.eg .row,.eg .count,.eg[data-th] .card{animation:rise .3s ease-out both!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.eg .card,.eg .row,.eg .count,.eg[data-th] .card{animation:rise .3s ease-out both!important}
 .eg .wrap>*,.eg .grid>*,.eg .list>*,.eg .sw>*{animation-duration:.25s!important;animation-delay:calc(var(--i,0)*14ms)!important}
 .eg .wrap{padding:calc(78px + env(safe-area-inset-top)) 16px 40px}
 .eg .top2{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;direction:ltr;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;max-width:720px;margin:0 auto}
@@ -649,3 +649,9 @@ a.row.lkr i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--
 .count .stats span{font-size:12px;opacity:.8}
 .eg[data-th=liq] .search,.eg[data-th=liq] form.add input,.eg[data-th=liq] form.add textarea,.eg[data-th=liq] form.add select,.eg[data-th=liq] .hsq{color:#173834!important}
 .eg[data-th=liq] .search::placeholder,.eg[data-th=liq] form.add input::placeholder,.eg[data-th=liq] form.add textarea::placeholder,.eg[data-th=liq] form.add select::placeholder,.eg[data-th=liq] .hsq::placeholder{color:rgba(23,56,52,.55)!important}
+
+/* v95: reference look - real blur cards + glossy icons in tiles */
+.eg[data-th=liq] .card,.eg[data-th=liq] .row,.eg[data-th=liq] .count{backdrop-filter:blur(14px) saturate(1.6);-webkit-backdrop-filter:blur(14px) saturate(1.6);background-color:rgba(235,245,243,.30);border-radius:26px;border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.25),0 12px 28px rgba(20,45,43,.22)}
+.ico{overflow:hidden;display:flex;align-items:center;justify-content:center;padding:4px;box-sizing:border-box}
+.ico img.egi{width:100%;height:100%;max-width:34px;max-height:34px;object-fit:contain;display:block}
+.eg.nb .card,.eg.nb .row,.eg.nb .count,.eg.nb .chip,.eg.nb .search,.eg.nb .hsq,.eg.nb .hmenu{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
