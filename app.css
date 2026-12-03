@@ -669,3 +669,6 @@ a.row.lkr i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--
 .eg .search,.eg form.add input,.eg form.add textarea,.eg form.add select{background:rgba(255,255,255,.88)!important;color:#101a16!important;border:1px solid rgba(16,26,22,.16)!important}
 .eg input::placeholder,.eg textarea::placeholder{color:rgba(16,26,22,.5)!important}
 .eg select option{color:#101a16;background:#fff}
+
+.eg .add input,.eg .add textarea,.eg .add select{background:#fff!important;color:#101a16!important;border:1px solid rgba(16,26,22,.18)!important}
+.eg .add input::placeholder,.eg .add textarea::placeholder{color:rgba(16,26,22,.5)!important}
