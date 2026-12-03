@@ -581,7 +581,7 @@ if(ios&&!standalone())setTimeout(function(){show("ios")},4000);
 
 })();
 
-;window.EGAV=106;
+;window.EGAV=107;
 /* ===== ROOMS (رومات) — Supabase Realtime + GAS room state ===== */
 (function(){
   if(window.__RMB) return; window.__RMB=1;
@@ -763,7 +763,7 @@ if(ios&&!standalone())setTimeout(function(){show("ios")},4000);
      +'<div id="rmChat"></div>'
      +'<div id="rmIn"><input id="rmTxt" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off"><button id="rmSend">بعت</button></div>';
     var jit=document.getElementById("rmJit");
-    jit.src="https://meet.jit.si/elgaml-"+code+"#config.disableDeepLinking=true&config.prejoinPageEnabled=false&config.startWithAudioMuted=true&config.startWithVideoMuted=false&interfaceConfig.MOBILE_APP_PROMO=false&config.enableWelcomePage=false&userInfo.displayName=%22"+encodeURIComponent(R.nm)+"%22";
+    jit.src="https://meet.jit.si/elgaml-"+code+"#config.disableDeepLinking=true&config.prejoinPageEnabled=false&config.prejoinConfig.enabled=false&config.startWithVideoMuted=false&config.startWithAudioMuted=true&config.startWithVideoMuted=false&interfaceConfig.MOBILE_APP_PROMO=false&config.enableWelcomePage=false&userInfo.displayName=%22"+encodeURIComponent(R.nm)+"%22";
     R.jit=jit;
     document.getElementById("rmInv").onclick=invite;
     document.getElementById("rmLeave").onclick=closeRooms;
