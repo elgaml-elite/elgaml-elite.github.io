@@ -951,7 +951,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     window.addEventListener("resize",penSize);
     penUI();
   }
-  function penSize(){var stg=document.getElementById("rmStage"),cv=PEN.cv;if(!stg||!cv)return;var dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(stg.clientWidth*dpr));cv.height=Math.max(1,Math.round(stg.clientHeight*dpr));penRepaint();}
+  function penSize(){var stg=document.getElementById("rmStage"),cv=PEN.cv;if(!stg||!cv)return;if(PEN.key==="none")PEN.key=penKey();var dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(stg.clientWidth*dpr));cv.height=Math.max(1,Math.round(stg.clientHeight*dpr));penRepaint();}
   function penUI(){
     var tl=PEN.tl; if(tl) tl.style.display=PEN.on?"flex":"none";
     if(PEN.cv) PEN.cv.style.pointerEvents=PEN.on?"auto":"none";
@@ -969,14 +969,14 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     var a=PEN.marks[PEN.key]||[],keep=[],gone=[];
     a.forEach(function(s){if(s.t==="e")return;var own=(s.ow===PEN.uid);if(penNear(s,path,.045)&&(PEN.adm||own))gone.push(s.id);else keep.push(s);});
     PEN.marks[PEN.key]=keep;
-    if(gone.length&&R.ch)R.ch.send({type:"broadcast",event:"pen",payload:{k:"pen",op:"d",key:PEN.key,ids:gone}});
+    if(gone.length&&R.ch)R.ch.send({type:"broadcast",event:"ctl",payload:{k:"pen",op:"d",key:PEN.key,ids:gone}});
     return gone.length;
   }
-  function penClear(){PEN.marks[PEN.key]=[];penRepaint();if(R.ch)R.ch.send({type:"broadcast",event:"pen",payload:{k:"pen",op:"c",key:PEN.key}});}
+  function penClear(){PEN.marks[PEN.key]=[];penRepaint();if(R.ch)R.ch.send({type:"broadcast",event:"ctl",payload:{k:"pen",op:"c",key:PEN.key}});}
   function penUp(e){
     if(!PEN.cur)return;var s=PEN.cur;PEN.cur=null;
     if(s.t==="e"){var a=PEN.marks[PEN.key]||[];var i=a.indexOf(s);if(i>=0)a.splice(i,1);penErase(s.p);penRepaint();return;}
-    if(R.ch)R.ch.send({type:"broadcast",event:"pen",payload:{k:"pen",op:"s",key:PEN.key,s:{id:s.id,ow:s.ow,t:s.t,c:s.c,w:s.w,a:s.a,p:s.p}}});
+    if(R.ch)R.ch.send({type:"broadcast",event:"ctl",payload:{k:"pen",op:"s",key:PEN.key,s:{id:s.id,ow:s.ow,t:s.t,c:s.c,w:s.w,a:s.a,p:s.p}}});
   }
   function penRepaint(){
     var cv=PEN.cv,x=PEN.ctx;if(!cv||!x)return;
@@ -994,15 +994,17 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   function penUndo(){
     var a=PEN.marks[PEN.key]||[];if(!a.length)return;
     for(var i=a.length-1;i>=0;i--){
-      if(PEN.adm||a[i].ow===PEN.uid){var id=a[i].id;a.splice(i,1);penRepaint();if(R.ch)R.ch.send({type:"broadcast",event:"pen",payload:{k:"pen",op:"d",key:PEN.key,ids:[id]}});return;}
+      if(PEN.adm||a[i].ow===PEN.uid){var id=a[i].id;a.splice(i,1);penRepaint();if(R.ch)R.ch.send({type:"broadcast",event:"ctl",payload:{k:"pen",op:"d",key:PEN.key,ids:[id]}});return;}
     }
   }
+  function penReplay(){var a=PEN.marks[PEN.key]||[];if(!a.length||!R.ch)return;PEN.key=penKey();R.ch.send({type:"broadcast",event:"ctl",payload:{k:"pen",op:"a",key:PEN.key,s:a}});}
   function penEv(p){
     if(!p||p.k!=="pen")return;
     if(p.key&&p.key!==PEN.key){PEN.marks[p.key]=PEN.marks[p.key]||[];}
     var a=PEN.marks[p.key]||[];
     if(p.op==="s"&&p.s){a.push(p.s);if(p.key===PEN.key)penRepaint();}
     if(p.op==="d"&&p.ids){PEN.marks[p.key]=a.filter(function(s){return p.ids.indexOf(s.id)<0;});if(p.key===PEN.key)penRepaint();}
+    if(p.op==="a"&&p.s){var ex={};a.forEach(function(s){ex[s.id]=1});p.s.forEach(function(s){if(!ex[s.id])a.push(s)});if(p.key===PEN.key)penRepaint();}
     if(p.op==="c"){PEN.marks[p.key]=[];if(p.key===PEN.key)penRepaint();}
   }
   function ctl(p){
@@ -1010,6 +1012,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     if(p.k==="mu"){ if(p.u==="all") R.mu.all=p.on?1:0; else { if(p.on) R.mu.u[p.u]=1; else delete R.mu.u[p.u]; } renderPresence(R.ch&&R.ch.presenceState?R.ch.presenceState():{});
     if(R.mu.all||R.mu.u[R.pid]){ forceMic(); }
  }
+    if(p.k==="hi"){ setTimeout(penReplay,900); }
     if(p.k==="pen"){ penEv(p); }
     if(p.k==="vid"){ playVideo(p, p.slot||0); }
     if(p.k==="vidx"){ var vb=document.getElementById("rmVid"+(p.slot||0)); if(vb) vb.remove(); var stg=document.getElementById("rmStage"); if(stg&&!stg.querySelector(".rmVid")) stg.classList.remove("v2"); }
