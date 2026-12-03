@@ -487,4 +487,4 @@ setInterval(lkCheck,1500);lkCheck();
 
 })();
 
-;window.EGAV=93;
+;window.EGAV=94;
