@@ -1085,7 +1085,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     if(R.ch) R.ch.send({type:"broadcast",event:"ctl",payload:{k:"hi",from:R.pid}});
   }
   var REC={on:0,t0:0,chunks:[],size:0,mr:null,cv:null,ctx:null,ac:null,dst:null,src:{},iv:null,ai:null,pn:null,url:"",nm:"",mt:""};
-  function recFmt(s){ s=Math.floor(s); var m=Math.floor(s/60),r=s%60; return (m<10?"0":"")+m+":"+(r<10?"0":"")+r; }
+  function recFmt(s){ s=Math.floor(s); var h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60,p=function(n){return (n<10?"0":"")+n;}; return (h?h+":":"")+p(m)+":"+p(r); }
   function recSend(on){ try{ if(R.ch) R.ch.send({type:"broadcast",event:"ctl",payload:{k:"rec",from:R.pid,n:R.nm,on:on?1:0}}); }catch(e){} }
   function recBar(){
     var bd=document.getElementById("rmBody"); if(!bd) return null;
@@ -1097,9 +1097,10 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   function recPaint(){
     var e=recBar(); if(!e) return; var now=Date.now(),names=[];
     var rc=R.recs||{}; Object.keys(rc).forEach(function(k){ if(now-rc[k].t>26000) delete rc[k]; else names.push(rc[k].n); });
-    var bdy=document.getElementById("rmBody"); var vis=REC.on||names.length||REC.url; if(bdy) bdy.classList.toggle("rcOn",!!vis); var b=document.getElementById("rmRec"); if(b){ b.textContent=REC.on?"⏹":"⏺"; b.classList.toggle("on",!!REC.on); }
+    var bdy=document.getElementById("rmBody"); var vis=REC.on||names.length||REC.url||REC.rcShow; if(bdy) bdy.classList.toggle("rcOn",!!vis); var b=document.getElementById("rmRec"); if(b){ b.textContent=REC.on?"⏹":"⏺"; b.classList.toggle("on",!!REC.on); }
     if(REC.on){ e.innerHTML='<i></i><span>🔴 إنت بتسجل — '+recFmt((now-REC.t0)/1000)+'</span>'; e.style.display="flex"; }
     else if(names.length){ e.innerHTML='<i></i><span>🔴 '+names.map(function(n){return esc(nm2(n));}).join(" و ")+(names.length>1?" بيسجلوا":" بيسجل")+' الروم</span>'; e.style.display="flex"; }
+    else if(REC.rcShow&&REC.rc){ e.innerHTML='<span>في تسجيل لسه محفوظ على الجهاز من قبل كده</span><button type="button" id="rmRcSv">💾 حفظ</button><button type="button" id="rmRcDl">🗑 مسح</button>'; e.style.display="flex"; var s1=document.getElementById("rmRcSv"),s2=document.getElementById("rmRcDl"); if(s1) s1.onclick=recRcSave; if(s2) s2.onclick=recRcDel; }
     else if(REC.url){ e.innerHTML='<span>التسجيل جاهز</span><button type="button" id="rmRecSv">💾 حفظ التسجيل</button>'; e.style.display="flex"; var sv=document.getElementById("rmRecSv"); if(sv) sv.onclick=function(){ recSave(); }; }
     else e.style.display="none";
   }
@@ -1136,6 +1137,13 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
       Object.keys(REC.src).forEach(function(k){ if(!seen[k]){ try{REC.src[k].disconnect();}catch(e){} delete REC.src[k]; } });
     }catch(e){}
   }
+  var RDB=null;
+  function rdb(){ return new Promise(function(ok,no){ if(RDB) return ok(RDB); try{ var q=indexedDB.open("egrec",1); q.onupgradeneeded=function(){ var d=q.result; if(!d.objectStoreNames.contains("c")) d.createObjectStore("c",{keyPath:["s","n"]}); if(!d.objectStoreNames.contains("m")) d.createObjectStore("m",{keyPath:"s"}); }; q.onsuccess=function(){ RDB=q.result; ok(RDB); }; q.onerror=function(){ no(q.error); }; }catch(e){ no(e); } }); }
+  function rput(store,val){ return rdb().then(function(d){ return new Promise(function(ok,no){ var t=d.transaction(store,"readwrite"); t.objectStore(store).put(val); t.oncomplete=function(){ ok(); }; t.onerror=t.onabort=function(){ no(t.error||new Error("idb")); }; }); }); }
+  function rget(s){ return rdb().then(function(d){ return new Promise(function(ok,no){ var t=d.transaction("c","readonly"),rq=t.objectStore("c").getAll(IDBKeyRange.bound([s,0],[s,1e12])); rq.onsuccess=function(){ ok(rq.result.map(function(r){return r.b;})); }; rq.onerror=function(){ no(rq.error); }; }); }); }
+  function rdel(s){ return rdb().then(function(d){ return new Promise(function(ok){ var t=d.transaction(["c","m"],"readwrite"); t.objectStore("c").delete(IDBKeyRange.bound([s,0],[s,1e12])); t.objectStore("m").delete(s); t.oncomplete=function(){ ok(); }; t.onerror=t.onabort=function(){ ok(); }; }); }); }
+  function rmeta(){ return rdb().then(function(d){ return new Promise(function(ok){ var rq=d.transaction("m","readonly").objectStore("m").getAll(); rq.onsuccess=function(){ ok(rq.result||[]); }; rq.onerror=function(){ ok([]); }; }); }); }
+  function recName(t,mt){ var ext=/mp4/.test(mt||"")?"mp4":"webm",d=new Date(t||Date.now()),p=function(n){return (n<10?"0":"")+n;}; return "ELGAML-room-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+"."+ext; }
   function recStart(){
     if(REC.on) return;
     var MR=window.MediaRecorder; if(!MR||!HTMLCanvasElement.prototype.captureStream){ st("المتصفح ده مش بيدعم التسجيل — جرب Chrome"); return; }
@@ -1149,12 +1157,19 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
       var mt=["video/webm;codecs=vp8,opus","video/webm","video/mp4"].filter(function(m){ try{return MR.isTypeSupported(m);}catch(e){return false;} })[0]||"";
       var vs=c.captureStream(15); var ms=new MediaStream(vs.getVideoTracks().concat(REC.dst.stream.getAudioTracks()));
       var o={videoBitsPerSecond:2500000,audioBitsPerSecond:128000}; if(mt) o.mimeType=mt;
-      var mr=new MR(ms,o); REC.mr=mr; REC.mt=mr.mimeType||mt||"video/webm"; REC.chunks=[]; REC.size=0;
+      var mr=new MR(ms,o); REC.mr=mr; REC.mt=mr.mimeType||mt||"video/webm"; REC.chunks=[]; REC.size=0; REC.n=0; REC.s=Date.now(); REC.db=1; REC.wq=Promise.resolve(); REC.full=0;
       if(REC.url){ try{URL.revokeObjectURL(REC.url);}catch(e){} REC.url=""; }
-      mr.ondataavailable=function(e){ if(e.data&&e.data.size){ REC.chunks.push(e.data); REC.size+=e.data.size; if(REC.size>600e6) recStop(); } };
+      rput("m",{s:REC.s,t:REC.s,mt:REC.mt,done:0}).catch(function(){ REC.db=0; });
+      try{ if(navigator.storage&&navigator.storage.estimate) navigator.storage.estimate().then(function(e){ if(e&&e.quota&&e.quota-e.usage<400e6) st("مساحة الجهاز قليلة — التسجيل ممكن يقف لو المساحة خلصت"); }); }catch(e){}
+      try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(w){ REC.wl=w; }).catch(function(){}); }catch(e){}
+      mr.ondataavailable=function(e){
+        if(!e.data||!e.data.size) return; var n=REC.n++; REC.size+=e.data.size;
+        if(!REC.db){ REC.chunks.push(e.data); return; }
+        REC.wq=REC.wq.then(function(){ return rput("c",{s:REC.s,n:n,b:e.data}); }).catch(function(){ REC.db=0; REC.chunks.push(e.data); if(!REC.full){ REC.full=1; st("التخزين مش متاح — التسجيل بيتحفظ في الذاكرة"); } });
+      };
       mr.onstop=function(){ recFinish(); };
-      REC.t0=Date.now(); REC.on=1; mr.start(2000);
-      recDraw(); REC.iv=setInterval(function(){ recDraw(); if(Date.now()-REC.t0>7200000) recStop(); },66);
+      REC.t0=Date.now(); REC.on=1; mr.start(4000);
+      recDraw(); REC.iv=setInterval(recDraw,66);
       recSend(1); REC.ping=setInterval(function(){ recSend(1); },8000); recPaint(); REC.pt=setInterval(recPaint,1000);
       st("التسجيل شغال — الكل شايف إنك بتسجل");
     }catch(e){ REC.on=0; try{ if(REC.ac) REC.ac.close(); }catch(x){} REC.ac=null; st("التسجيل مش اشتغل على الجهاز ده"); recPaint(); }
@@ -1162,21 +1177,33 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   function recStop(){
     if(!REC.on) return; REC.on=0;
     clearInterval(REC.iv); clearInterval(REC.ai); clearInterval(REC.ping); clearInterval(REC.pt);
+    try{ if(REC.wl){ REC.wl.release(); REC.wl=null; } }catch(e){}
     try{ if(REC.mr&&REC.mr.state!=="inactive") REC.mr.stop(); else recFinish(); }catch(e){ recFinish(); }
     recSend(0);
   }
   function recFinish(){
     try{ if(REC.ac) REC.ac.close(); }catch(e){} REC.ac=null; REC.src={};
-    try{
-      if(!REC.chunks.length){ recPaint(); return; }
-      var ext=/mp4/.test(REC.mt)?"mp4":"webm",d=new Date(),p=function(n){return (n<10?"0":"")+n;};
-      REC.nm="ELGAML-room-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+"."+ext;
-      REC.url=URL.createObjectURL(new Blob(REC.chunks,{type:REC.mt})); REC.chunks=[]; recSave(); st("التسجيل اتحفظ على جهازك"); recPaint();
-    }catch(e){ st("التسجيل فشل يتحفظ"); }
+    var s=REC.s,mt=REC.mt,t=REC.s;
+    (REC.wq||Promise.resolve()).then(function(){ return REC.db?rget(s):[]; }).then(function(bl){
+      bl=bl.concat(REC.chunks||[]); REC.chunks=[];
+      if(!bl.length){ st("التسجيل طلع فاضي"); recPaint(); return; }
+      REC.nm=recName(t,mt); REC.url=URL.createObjectURL(new Blob(bl,{type:mt})); REC.sid=REC.db?s:0;
+      if(REC.db) rput("m",{s:s,t:t,mt:mt,done:1}).catch(function(){});
+      recSave(); st("التسجيل اتحفظ على جهازك — ملف واحد"); recPaint();
+    }).catch(function(){ st("التسجيل فشل يتحفظ"); });
   }
+  function recRecover(){
+    try{ if(!window.indexedDB) return; rmeta().then(function(ms){
+      var now=Date.now(),old=[]; ms.forEach(function(m){ if(m.s===REC.s) return; if(m.done||now-m.t>3*864e5) rdel(m.s); else old.push(m); });
+      if(!old.length||REC.on) return; var m=old[0];
+      rget(m.s).then(function(bl){ if(!bl.length){ rdel(m.s); return; } if(REC.on) return; REC.rc=m; REC.rcShow=1; recPaint(); });
+    }); }catch(e){}
+  }
+  function recRcSave(){ var m=REC.rc; if(!m) return; rget(m.s).then(function(bl){ if(!bl.length) return; REC.nm=recName(m.t,m.mt); REC.url=URL.createObjectURL(new Blob(bl,{type:m.mt})); REC.rcShow=0; recSave(); rdel(m.s); REC.rc=null; recPaint(); }); }
+  function recRcDel(){ var m=REC.rc; if(!m) return; REC.rcShow=0; REC.rc=null; rdel(m.s).then(function(){ recPaint(); }); }
   function recSave(){ try{ if(!REC.url) return; var a=document.createElement("a"); a.href=REC.url; a.download=REC.nm||"room.webm"; a.style.display="none"; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },500); }catch(e){} }
   function recToggle(){ if(REC.on) recStop(); else recStart(); }
-  function recWire(){ var b=document.getElementById("rmRec"); if(b) b.onclick=recToggle; recBar(); recPaint(); }
+  function recWire(){ var b=document.getElementById("rmRec"); if(b) b.onclick=recToggle; recBar(); recPaint(); setTimeout(recRecover,1500); }
   function micToggle(){ if(AUD.on) micOff(); else micOn(); }
   function micOn(){
     if(micLocked()){ st("المايك مقفول من الأدمن"); micBtn(0); return; }
