@@ -824,7 +824,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
      +'</div><div class="rbar"><button id="rmInv">ابعت لينك الروم</button><button id="rmLeave">خروج</button></div>'
      +(host?'<div class="rmHostBar" id="rmHB"><button id="rmMuteAll">كتم الكل</button><button id="rmVidBtn">افتح ملف للكل</button><button id="rmCloseRm">اقفل الروم</button></div>':'')
      +'<div id="rmChat"></div>'
-     +'<div id="rmIn"><input id="rmTxt" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off"><button id="rmMic2" type="button" aria-label="مايك">🎙</button><button id="rmSend">بعت</button></div>';
+     +'<div id="rmIn"><input id="rmTxt" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off"><button id="rmMic2" type="button" aria-label="مايك">🎙</button><button id="rmRec" type="button" aria-label="تسجيل">⏺</button><button id="rmSend">بعت</button></div>';
     document.getElementById("rmAvaImg").src=avu(AX.av);
     document.getElementById("rmAvaImg").onerror=function(){ this.style.display="none"; var b=document.getElementById("rmAvaI"); if(b){ b.style.display="flex"; b.textContent=(R.nm||"?").slice(0,1); } };
     document.getElementById("rmInv").onclick=invite;
@@ -1075,7 +1075,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   function audGate(){ try{ var pl=R.pl||[]; Object.keys(AUD.pc).forEach(function(id){ var a=document.getElementById("ra_"+id); if(!a) return; var m=pl.filter(function(x){return x.pid===id})[0]; var pv=m&&(m.h||m.co); a.muted=!!((R.mu.all&&!pv)||R.mu.u[id]); }); }catch(e){} }
   function micBtn(on){var b=document.getElementById("rmMic"),c=document.getElementById("rmMic2"); var lk=micLocked(); if(b){ if(lk){ b.textContent="🔒 المايك مقفول"; b.style.background="#5a2a2a"; b.style.color="#fff"; } else { b.textContent=on?"🎙 المايك شغال":"🎙 المايك"; b.style.background=on?"#22c55e":"#1d4f45"; b.style.color=on?"#04220f":"#fff"; } } if(c){ c.textContent=lk?"🔒":(on?"🎙":"🔇"); c.style.background=lk?"#5a2a2a":(on?"#22c55e":"#3a3f4b"); c.style.color=lk?"#fff":(on?"#04220f":"#fff"); c.title=lk?"المايك مقفول":(on?"اضغط لكتم المايك":"اضغط لفتح المايك"); } }
   function audioStart(){
-    AUD.ready=1;
+    AUD.ready=1; try{ recWire(); }catch(e){}
     var b=document.getElementById("rmMic"); if(b) b.onclick=micToggle;
     var b2=document.getElementById("rmMic2"); if(b2) b2.onclick=micToggle;
     micBtn(AUD.on?1:0);
@@ -1084,6 +1084,100 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     st(R.ch?"جاهز — دوس المايك":"لسه بنوصل… دوس المايك");
     if(R.ch) R.ch.send({type:"broadcast",event:"ctl",payload:{k:"hi",from:R.pid}});
   }
+  var REC={on:0,t0:0,chunks:[],size:0,mr:null,cv:null,ctx:null,ac:null,dst:null,src:{},iv:null,ai:null,pn:null,url:"",nm:"",mt:""};
+  function recFmt(s){ s=Math.floor(s); var m=Math.floor(s/60),r=s%60; return (m<10?"0":"")+m+":"+(r<10?"0":"")+r; }
+  function recSend(on){ try{ if(R.ch) R.ch.send({type:"broadcast",event:"ctl",payload:{k:"rec",from:R.pid,n:R.nm,on:on?1:0}}); }catch(e){} }
+  function recBar(){
+    var bd=document.getElementById("rmBody"); if(!bd) return null;
+    var e=document.getElementById("rmRecBar");
+    if(!document.getElementById("rmRecCss")){ var s=document.createElement("style"); s.id="rmRecCss"; s.textContent="#rmRecBar{order:0;flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px;background:#b91c1c;color:#fff;font:700 13px/1.3 inherit;text-align:center}#rmRecBar i{width:9px;height:9px;border-radius:50%;background:#fff;animation:rcB 1s infinite}#rmRecBar button{border:0;border-radius:10px;background:#fff;color:#b91c1c;font:700 12px/1 inherit;padding:6px 10px;cursor:pointer}@keyframes rcB{50%{opacity:.2}}#rmBody.rmIn.rcOn #rmStage{min-height:calc(40vh - 36px)!important}#rmIn #rmRec{flex:0 0 auto;width:44px;padding:0;border-radius:50%;font-size:17px;background:#3a3f4b;color:#fff}#rmIn #rmRec.on{background:#dc2626}"; document.head.appendChild(s); }
+    if(!e){ e=document.createElement("div"); e.id="rmRecBar"; e.style.display="none"; bd.insertBefore(e,bd.firstChild); }
+    return e;
+  }
+  function recPaint(){
+    var e=recBar(); if(!e) return; var now=Date.now(),names=[];
+    var rc=R.recs||{}; Object.keys(rc).forEach(function(k){ if(now-rc[k].t>26000) delete rc[k]; else names.push(rc[k].n); });
+    var bdy=document.getElementById("rmBody"); var vis=REC.on||names.length||REC.url; if(bdy) bdy.classList.toggle("rcOn",!!vis); var b=document.getElementById("rmRec"); if(b){ b.textContent=REC.on?"⏹":"⏺"; b.classList.toggle("on",!!REC.on); }
+    if(REC.on){ e.innerHTML='<i></i><span>🔴 إنت بتسجل — '+recFmt((now-REC.t0)/1000)+'</span>'; e.style.display="flex"; }
+    else if(names.length){ e.innerHTML='<i></i><span>🔴 '+names.map(function(n){return esc(nm2(n));}).join(" و ")+(names.length>1?" بيسجلوا":" بيسجل")+' الروم</span>'; e.style.display="flex"; }
+    else if(REC.url){ e.innerHTML='<span>التسجيل جاهز</span><button type="button" id="rmRecSv">💾 حفظ التسجيل</button>'; e.style.display="flex"; var sv=document.getElementById("rmRecSv"); if(sv) sv.onclick=function(){ recSave(); }; }
+    else e.style.display="none";
+  }
+  function recNote(p){
+    if(!p||!p.from||p.from===R.pid) return; R.recs=R.recs||{};
+    if(p.on) R.recs[p.from]={n:p.n||"حد",t:Date.now()}; else delete R.recs[p.from];
+    recPaint(); if(!REC.pn) REC.pn=setInterval(function(){ if(!document.getElementById("rmBody")){ clearInterval(REC.pn); REC.pn=null; return; } recPaint(); },2000);
+  }
+  function recDraw(){
+    try{
+      var st=document.getElementById("rmStage"),c=REC.cv,x=REC.ctx; if(!st||!c) return;
+      var sr=st.getBoundingClientRect(),k=c.width/Math.max(1,sr.width);
+      x.fillStyle="#0c2420"; x.fillRect(0,0,c.width,c.height);
+      var bd=document.getElementById("rmBoard"),bOn=bd&&bd.style.display!=="none"&&bd.offsetParent;
+      function cl(el,fill){ var r=el.getBoundingClientRect(); var l=Math.max(r.left,sr.left),t=Math.max(r.top,sr.top),rr=Math.min(r.right,sr.right),b=Math.min(r.bottom,sr.bottom); if(rr<=l||b<=t) return; if(fill){ x.fillStyle=fill; x.fillRect((l-sr.left)*k,(t-sr.top)*k,(rr-l)*k,(b-t)*k); return; } if(!el.width||!el.height||!r.width||!r.height) return; x.drawImage(el,(l-r.left)/r.width*el.width,(t-r.top)/r.height*el.height,(rr-l)/r.width*el.width,(b-t)/r.height*el.height,(l-sr.left)*k,(t-sr.top)*k,(rr-l)*k,(b-t)*k); }
+      var cs=st.querySelectorAll("canvas"),ext=0;
+      if(bOn){ cl(bd,"#fff"); for(var i=0;i<cs.length;i++){ if(bd.contains(cs[i])) cl(cs[i]); } }
+      else{
+        st.querySelectorAll(".rmVid").forEach(function(v){ if(v.querySelector("iframe,video")&&!v.querySelector("canvas")) ext=1; });
+        if(ext){ x.fillStyle="#fff"; x.font="700 "+Math.round(16*k)+"px sans-serif"; x.textAlign="center"; x.fillText("فيديو/ملف خارجي — الصوت بس بيتسجل",c.width/2,c.height/2); }
+        for(var j=0;j<cs.length;j++){ if(!(bd&&bd.contains(cs[j]))&&cs[j].offsetParent) cl(cs[j]); }
+        if(!st.querySelector(".rmVid")){ x.fillStyle="#fff"; x.font="700 "+Math.round(18*k)+"px sans-serif"; x.textAlign="center"; x.fillText("𓂀 ELGAML ELITE — روم صوت",c.width/2,c.height/2); }
+      }
+      try{ var ms=(R.msgs||[]).slice(-3),fs=Math.max(11,Math.round(13*k+4)),lh=fs+8,y0=c.height-4-ms.length*(lh+3); x.font="600 "+fs+"px sans-serif"; x.textBaseline="middle"; try{x.direction="rtl";}catch(e){} x.textAlign="right"; ms.forEach(function(m,i){ var tx=nm2(m.n)+": "+String(m.t||"").slice(0,70),w=Math.min(c.width-12,x.measureText(tx).width+16),yy=y0+i*(lh+3); x.fillStyle="rgba(0,0,0,.62)"; x.fillRect(c.width-6-w,yy,w,lh); x.fillStyle="#fff"; x.fillText(tx,c.width-6-8,yy+lh/2); }); x.textBaseline="alphabetic"; try{x.direction="ltr";}catch(e){} }catch(e){}
+      var tm=recFmt((Date.now()-REC.t0)/1000); x.fillStyle="rgba(0,0,0,.6)"; x.fillRect(4,4,Math.round(88*k+14),Math.round(18*k+8)); x.fillStyle="rgba(220,38,38,.95)"; x.beginPath(); x.arc(14*k+4,14*k+4,6*k+1,0,7); x.fill(); x.fillStyle="#fff"; x.font="700 "+Math.round(11*k+2)+"px sans-serif"; x.textAlign="left"; x.fillText("REC "+tm,28*k+4,18*k+4);
+    }catch(e){}
+  }
+  function recSync(){
+    try{
+      if(!REC.ac) return; var seen={};
+      function add(tr,key){ seen[key]=1; if(REC.src[key]||tr.readyState!=="live") return; try{ var s=REC.ac.createMediaStreamSource(new MediaStream([tr])); s.connect(REC.dst); REC.src[key]=s; }catch(e){} }
+      if(AUD.st) AUD.st.getAudioTracks().forEach(function(t){ add(t,"l"+t.id); });
+      Object.keys(AUD.pc).forEach(function(id){ try{ AUD.pc[id].getReceivers().forEach(function(r){ if(r.track&&r.track.kind==="audio") add(r.track,"r"+r.track.id); }); }catch(e){} });
+      Object.keys(REC.src).forEach(function(k){ if(!seen[k]){ try{REC.src[k].disconnect();}catch(e){} delete REC.src[k]; } });
+    }catch(e){}
+  }
+  function recStart(){
+    if(REC.on) return;
+    var MR=window.MediaRecorder; if(!MR||!HTMLCanvasElement.prototype.captureStream){ st("المتصفح ده مش بيدعم التسجيل — جرب Chrome"); return; }
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC){ st("المتصفح ده مش بيدعم تسجيل الصوت"); return; }
+    var stg=document.getElementById("rmStage"); if(!stg) return;
+    try{
+      var sr=stg.getBoundingClientRect(),k=Math.min(1,960/Math.max(sr.width,sr.height)); if(!isFinite(k)||k<=0) k=1;
+      var c=document.createElement("canvas"); c.width=Math.max(160,Math.round(sr.width*k/2)*2); c.height=Math.max(120,Math.round(sr.height*k/2)*2);
+      REC.cv=c; REC.ctx=c.getContext("2d");
+      REC.ac=new AC(); try{ REC.ac.resume(); }catch(e){} REC.dst=REC.ac.createMediaStreamDestination(); REC.src={};
+      recSync(); REC.ai=setInterval(recSync,800);
+      var mt=["video/webm;codecs=vp8,opus","video/webm","video/mp4"].filter(function(m){ try{return MR.isTypeSupported(m);}catch(e){return false;} })[0]||"";
+      var vs=c.captureStream(10); var ms=new MediaStream(vs.getVideoTracks().concat(REC.dst.stream.getAudioTracks()));
+      var o={videoBitsPerSecond:700000,audioBitsPerSecond:64000}; if(mt) o.mimeType=mt;
+      var mr=new MR(ms,o); REC.mr=mr; REC.mt=mr.mimeType||mt||"video/webm"; REC.chunks=[]; REC.size=0;
+      if(REC.url){ try{URL.revokeObjectURL(REC.url);}catch(e){} REC.url=""; }
+      mr.ondataavailable=function(e){ if(e.data&&e.data.size){ REC.chunks.push(e.data); REC.size+=e.data.size; if(REC.size>700e6) recStop(); } };
+      mr.onstop=function(){ recFinish(); };
+      REC.t0=Date.now(); REC.on=1; mr.start(2000);
+      recDraw(); REC.iv=setInterval(function(){ recDraw(); if(Date.now()-REC.t0>7200000) recStop(); },100);
+      recSend(1); REC.ping=setInterval(function(){ recSend(1); },8000); recPaint(); REC.pt=setInterval(recPaint,1000);
+      st("التسجيل شغال — الكل شايف إنك بتسجل");
+    }catch(e){ REC.on=0; try{ if(REC.ac) REC.ac.close(); }catch(x){} REC.ac=null; st("التسجيل مش اشتغل على الجهاز ده"); recPaint(); }
+  }
+  function recStop(){
+    if(!REC.on) return; REC.on=0;
+    clearInterval(REC.iv); clearInterval(REC.ai); clearInterval(REC.ping); clearInterval(REC.pt);
+    try{ if(REC.mr&&REC.mr.state!=="inactive") REC.mr.stop(); else recFinish(); }catch(e){ recFinish(); }
+    recSend(0);
+  }
+  function recFinish(){
+    try{ if(REC.ac) REC.ac.close(); }catch(e){} REC.ac=null; REC.src={};
+    try{
+      if(!REC.chunks.length){ recPaint(); return; }
+      var ext=/mp4/.test(REC.mt)?"mp4":"webm",d=new Date(),p=function(n){return (n<10?"0":"")+n;};
+      REC.nm="ELGAML-room-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+"."+ext;
+      REC.url=URL.createObjectURL(new Blob(REC.chunks,{type:REC.mt})); REC.chunks=[]; recSave(); st("التسجيل اتحفظ على جهازك"); recPaint();
+    }catch(e){ st("التسجيل فشل يتحفظ"); }
+  }
+  function recSave(){ try{ if(!REC.url) return; var a=document.createElement("a"); a.href=REC.url; a.download=REC.nm||"room.webm"; a.style.display="none"; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },500); }catch(e){} }
+  function recToggle(){ if(REC.on) recStop(); else recStart(); }
+  function recWire(){ var b=document.getElementById("rmRec"); if(b) b.onclick=recToggle; recBar(); recPaint(); }
   function micToggle(){ if(AUD.on) micOff(); else micOn(); }
   function micOn(){
     if(micLocked()){ st("المايك مقفول من الأدمن"); micBtn(0); return; }
@@ -1408,6 +1502,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   }
   function ctl(p){
     if(!p) return;
+    if(p.k==="rec"){ recNote(p); return; } if(p.k==="hi"&&REC.on){ setTimeout(function(){ recSend(1); },700); }
     if(p.k==="mu"){ R.muAt=Date.now(); if(p.u==="all") R.mu.all=p.on?1:0; else { if(p.on) R.mu.u[p.u]=1; else delete R.mu.u[p.u]; } renderPresence(R.ch&&R.ch.presenceState?R.ch.presenceState():{});
     if(micLocked()){ forceMic(); } audGate(); micBtn(AUD.on?1:0); if(!micLocked()&&p.u==="all"&&!p.on&&!R.host) st("المايك اتفتح — دوس المايك");
  }
@@ -1610,6 +1705,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     prompt("ابعت اللينك ده:",url);
   }
   function leaveRoom(){
+    try{ recStop(); }catch(e){}
     try{
       if(R.code&&R.host){
         var chips=Array.prototype.slice.call(document.querySelectorAll("#rmStrip .rmP"));
