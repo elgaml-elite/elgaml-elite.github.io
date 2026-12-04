@@ -673,7 +673,7 @@ if(ios&&!standalone())setTimeout(function(){show("ios")},4000);
   +'.rmM.me .bub b{opacity:.65}'
   +'#rmIn{display:flex;gap:8px;padding:7px 10px calc(7px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--bd,rgba(255,255,255,.1));background:var(--bg,#0b0d12)}'
   +'#rmIn input{flex:1;min-width:0;border-radius:18px;border:1px solid var(--bd,rgba(255,255,255,.16));background:rgba(255,255,255,.06);color:inherit;padding:12px 14px;font:500 14px/1 inherit;outline:none}'
-  +'#rmIn button{border:0;border-radius:18px;background:var(--ac,#22c55e);color:#04220f;font:700 14px/1 inherit;padding:0 16px;cursor:pointer;touch-action:manipulation}'
+  +'#rmIn #rmMic2{flex:0 0 auto;width:44px;padding:0;border-radius:50%;font-size:18px;background:#3a3f4b;color:#fff}#rmIn button{border:0;border-radius:18px;background:var(--ac,#22c55e);color:#04220f;font:700 14px/1 inherit;padding:0 16px;cursor:pointer;touch-action:manipulation}'
   +'.rmHostBar{display:flex;gap:6px;padding:6px 10px;overflow:auto;border-bottom:1px solid var(--bd,rgba(255,255,255,.1))}'
   +'.rmHostBar button{flex:0 0 auto;border:1px solid var(--bd,rgba(255,255,255,.16));background:rgba(255,255,255,.06);color:inherit;border-radius:14px;font:600 12px/1 inherit;padding:8px 10px;cursor:pointer;touch-action:manipulation}'
   +'.rmHostBar button.on{background:var(--ac,#22c55e);color:#04220f;border-color:transparent}'
@@ -823,7 +823,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
      +'</div><div class="rbar"><button id="rmInv">ابعت لينك الروم</button><button id="rmLeave">خروج</button></div>'
      +(host?'<div class="rmHostBar" id="rmHB"><button id="rmMuteAll">كتم الكل</button><button id="rmVidBtn">افتح ملف للكل</button><button id="rmCloseRm">اقفل الروم</button></div>':'')
      +'<div id="rmChat"></div>'
-     +'<div id="rmIn"><input id="rmTxt" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off"><button id="rmSend">بعت</button></div>';
+     +'<div id="rmIn"><input id="rmTxt" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off"><button id="rmMic2" type="button" aria-label="مايك">🎙</button><button id="rmSend">بعت</button></div>';
     document.getElementById("rmAvaImg").src=avu(AX.av);
     document.getElementById("rmAvaImg").onerror=function(){ this.style.display="none"; var b=document.getElementById("rmAvaI"); if(b){ b.style.display="flex"; b.textContent=(R.nm||"?").slice(0,1); } };
     document.getElementById("rmInv").onclick=invite;
@@ -1072,9 +1072,10 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   function st(t){var e=document.getElementById("rmSt"); if(e) e.textContent=t;}
   function micLocked(){ return !R.host&&!!(R.mu&&(R.mu.u[R.pid]||(R.mu.all&&!R.co))); }
   function audGate(){ try{ var pl=R.pl||[]; Object.keys(AUD.pc).forEach(function(id){ var a=document.getElementById("ra_"+id); if(!a) return; var m=pl.filter(function(x){return x.pid===id})[0]; var pv=m&&(m.h||m.co); a.muted=!!((R.mu.all&&!pv)||R.mu.u[id]); }); }catch(e){} }
-  function micBtn(on){var b=document.getElementById("rmMic"); if(!b) return; if(micLocked()){ b.textContent="🔒 المايك مقفول"; b.style.background="#5a2a2a"; b.style.color="#fff"; return; } b.textContent=on?"🎙 المايك شغال":"🎙 المايك"; b.style.background=on?"#22c55e":"#1d4f45"; b.style.color=on?"#04220f":"#fff";}
+  function micBtn(on){var b=document.getElementById("rmMic"),c=document.getElementById("rmMic2"); var lk=micLocked(); if(b){ if(lk){ b.textContent="🔒 المايك مقفول"; b.style.background="#5a2a2a"; b.style.color="#fff"; } else { b.textContent=on?"🎙 المايك شغال":"🎙 المايك"; b.style.background=on?"#22c55e":"#1d4f45"; b.style.color=on?"#04220f":"#fff"; } } if(c){ c.textContent=lk?"🔒":(on?"🎙":"🔇"); c.style.background=lk?"#5a2a2a":(on?"#22c55e":"#3a3f4b"); c.style.color=lk?"#fff":(on?"#04220f":"#fff"); c.title=lk?"المايك مقفول":(on?"اضغط لكتم المايك":"اضغط لفتح المايك"); } }
   function audioStart(){
     var b=document.getElementById("rmMic"); if(b) b.onclick=micToggle;
+    var b2=document.getElementById("rmMic2"); if(b2) b2.onclick=micToggle;
     micBtn(AUD.on?1:0);
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ st("المتصفح ده مش بيدعم المايك — افتح الموقع على Chrome أو Safari"); return; }
     if(!window.isSecureContext){ st("لازم تفتح الموقع على https عشان المايك يشتغل"); return; }
