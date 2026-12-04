@@ -1075,7 +1075,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   function audGate(){ try{ var pl=R.pl||[]; Object.keys(AUD.pc).forEach(function(id){ var a=document.getElementById("ra_"+id); if(!a) return; var m=pl.filter(function(x){return x.pid===id})[0]; var pv=m&&(m.h||m.co); a.muted=!!((R.mu.all&&!pv)||R.mu.u[id]); }); }catch(e){} }
   function micBtn(on){var b=document.getElementById("rmMic"),c=document.getElementById("rmMic2"); var lk=micLocked(); if(b){ if(lk){ b.textContent="🔒 المايك مقفول"; b.style.background="#5a2a2a"; b.style.color="#fff"; } else { b.textContent=on?"🎙 المايك شغال":"🎙 المايك"; b.style.background=on?"#22c55e":"#1d4f45"; b.style.color=on?"#04220f":"#fff"; } } if(c){ c.textContent=lk?"🔒":(on?"🎙":"🔇"); c.style.background=lk?"#5a2a2a":(on?"#22c55e":"#3a3f4b"); c.style.color=lk?"#fff":(on?"#04220f":"#fff"); c.title=lk?"المايك مقفول":(on?"اضغط لكتم المايك":"اضغط لفتح المايك"); } }
   function audioStart(){
-    AUD.ready=1; try{ recWire(); }catch(e){}
+    AUD.ready=1; try{ var rb0=document.getElementById("rmRec"); if(rb0) rb0.onclick=recToggle; setTimeout(function(){ try{ recBar(); recPaint(); recRecover(); }catch(e){} },20000); }catch(e){}
     var b=document.getElementById("rmMic"); if(b) b.onclick=micToggle;
     var b2=document.getElementById("rmMic2"); if(b2) b2.onclick=micToggle;
     micBtn(AUD.on?1:0);
