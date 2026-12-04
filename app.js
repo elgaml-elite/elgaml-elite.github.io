@@ -739,8 +739,10 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   }
   window.__rmOpen=openRooms;
   function closeRooms(){
-    R.open=0; document.getElementById("rmOv").classList.remove("on");
-    leaveRoom(); clearInterval(R.listT); clearInterval(R.beatT);
+    try{ clearInterval(R.beatT); clearInterval(R.listT); }catch(e){}
+    R.beatT=0; R.listT=0; R.open=0; R_GONE=1;
+    try{ var ov=document.getElementById("rmOv"); if(ov) ov.classList.remove("on"); }catch(e2){}
+    try{ leaveRoom(); }catch(e3){}
   }
 
   function admList(){
@@ -836,7 +838,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     clearInterval(R.listT);
     connect();
     setTimeout(function(){ audioStart(); penInit(); rmTop(); },1500);
-    R.beatT=setInterval(beat,15000); beat();
+    R_GONE=0; R.rejoin=0; clearInterval(R.beatT); R.beatT=setInterval(beat,15000); beat();
   }
 
   function rmTop(){try{var b=document.getElementById("rmBody");if(!b||document.getElementById("rmTop"))return;var t=document.createElement("div");t.id="rmTop";[b.querySelector(".rbar"),document.getElementById("rmHB"),document.getElementById("rmTools")].forEach(function(x){if(x)t.appendChild(x);});var s=document.getElementById("rmStrip");b.insertBefore(t,s?s.nextSibling:b.firstChild);}catch(e){}}
@@ -991,11 +993,27 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     document.getElementById("rmTitle").textContent=(document.getElementById("rmTitle").textContent.split(" · ")[0])+" · "+list.length;
   }
 
+  var R_GONE=0;
+  function roomGone(){
+    if(R_GONE) return; R_GONE=1;
+    var c=R.code, k=R.k||"";
+    R.rejoin=(R.rejoin||0)+1;
+    if(c&&AX.tk&&R.rejoin<=3){
+      gas({room:"join",tk:AX.tk,c:c,k:k}).then(function(j){
+        if(j&&j.ok){ R_GONE=0; try{ enterRoom(c,j.n||R.nm,j.host||0); }catch(e){ try{ closeRooms(); }catch(e2){} } }
+        else { try{ closeRooms(); }catch(e3){} }
+      });
+      return;
+    }
+    try{ closeRooms(); }catch(e4){}
+  }
+  document.addEventListener("visibilitychange",function(){ try{ if(!document.hidden&&R.open&&R.code){ beat(); } }catch(e){} });
+
   function beat(){
     if(!R.code||!AX.tk) return;
     gas({room:"beat",tk:AX.tk,c:R.code,since:R.lastMid}).then(function(j){
-      if(!j||!j.ok){ if(j&&j.error==="gone"){ alert("الروم اتقفل"); closeRooms(); } return; }
-      if(j.host) R.host=1; R.cap=j.cap||R.cap; R.pid=j.me||R.pid;
+      if(!j||!j.ok){ if(j&&(j.error==="gone"||j.error==="auth")){ roomGone(); } return; }
+      R.rejoin=0; R_GONE=0; if(j.host) R.host=1; R.cap=j.cap||R.cap; R.pid=j.me||R.pid;
       if(j.mu){ R.mu=j.mu; if(!R.mu.u) R.mu.u={}; }
       (j.msgs||[]).forEach(function(m){ addMsg({n:m.n,a:m.a,t:m.t,ts:m.ts,pid:null}); });
       if(j.mid) R.lastMid=j.mid;
