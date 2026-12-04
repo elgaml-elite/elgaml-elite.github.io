@@ -1220,7 +1220,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
       BD.sv={cv:PEN.cv,ctx:PEN.ctx,on:PEN.on,key:PEN.key};
       try{if(PEN.cv)PEN.cv.style.pointerEvents="none";}catch(e){}
       BD.tlp=PEN.tl?PEN.tl.parentNode:null;BD.open=1;el.style.display="block";
-      var cv=document.getElementById("rmBdCv");PEN.cv=cv;PEN.ctx=cv.getContext("2d",{desynchronized:true});PEN.on=1;PEN.cur=null;
+      var cv=document.getElementById("rmBdCv");PEN.cv=cv;PEN.ctx=cv.getContext("2d");PEN.on=1;PEN.cur=null;
       if(PEN.tl){el.appendChild(PEN.tl);var x=PEN.tl.querySelector("[data-px]");if(x)x.style.display="none";var w=PEN.tl.querySelector('[data-pc="#ffffff"]');if(w)w.style.display="none";var hd=PEN.tl.querySelector('[data-pt="hand"]');if(hd)hd.style.display="inline-flex";}
       if(PEN.col==="#ffffff")PEN.col="#111111";
     }
@@ -1297,7 +1297,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     var cv=document.createElement("canvas"); cv.id="rmPenCv";
     cv.style.cssText="position:absolute;inset:0;z-index:9;width:100%;height:100%;touch-action:none;pointer-events:none;border-radius:14px";
     stg.style.position="relative"; stg.appendChild(cv);
-    PEN.cv=cv; PEN.ctx=cv.getContext("2d",{desynchronized:true}); penSize();
+    PEN.cv=cv; PEN.ctx=cv.getContext("2d"); penSize();
     cv.addEventListener("pointerdown",penDown); cv.addEventListener("pointermove",penMove);
     cv.addEventListener("pointerup",penUp); cv.addEventListener("pointercancel",penUp);
     var tl=document.createElement("div"); tl.id="rmPenT";
