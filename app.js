@@ -1131,9 +1131,9 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   function recSync(){
     try{
       if(!REC.ac) return; var seen={};
-      function add(tr,key){ seen[key]=1; if(REC.src[key]||tr.readyState!=="live") return; try{ var s=REC.ac.createMediaStreamSource(new MediaStream([tr])); s.connect(REC.mix||REC.dst); REC.src[key]=s; }catch(e){} }
+      function add(tr,key,stm){ seen[key]=1; if(REC.src[key]||tr.readyState!=="live") return; try{ var s=REC.ac.createMediaStreamSource(stm||new MediaStream([tr])); s.connect(REC.mix||REC.dst); REC.src[key]=s; }catch(e){} }
       if(AUD.st) AUD.st.getAudioTracks().forEach(function(t){ add(t,"l"+t.id); });
-      Object.keys(AUD.pc).forEach(function(id){ try{ AUD.pc[id].getReceivers().forEach(function(r){ if(r.track&&r.track.kind==="audio") add(r.track,"r"+r.track.id); }); }catch(e){} });
+      Object.keys(AUD.pc).forEach(function(id){ try{ var el=document.getElementById("ra_"+id),ss=el&&el.srcObject,at=ss&&ss.getAudioTracks&&ss.getAudioTracks()[0]; if(at){ add(at,"r"+id+":"+at.id,ss); return; } AUD.pc[id].getReceivers().forEach(function(r){ if(r.track&&r.track.kind==="audio") add(r.track,"r"+r.track.id); }); }catch(e){} });
       Object.keys(REC.src).forEach(function(k){ if(!seen[k]){ try{REC.src[k].disconnect();}catch(e){} delete REC.src[k]; } });
     }catch(e){}
   }
@@ -1152,11 +1152,11 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     try{
       var c=document.createElement("canvas"); c.width=1280; c.height=720;
       REC.cv=c; REC.ctx=c.getContext("2d");
-      try{ REC.ac=new AC({sampleRate:48000,latencyHint:"playback"}); }catch(e){ REC.ac=new AC(); } try{ REC.ac.resume(); }catch(e){} REC.dst=REC.ac.createMediaStreamDestination(); (function(){ var q=REC.ac,m=q.createGain(),hp=q.createBiquadFilter(),cp=q.createDynamicsCompressor(); hp.type="highpass"; hp.frequency.value=70; cp.threshold.value=-20; cp.knee.value=20; cp.ratio.value=4; cp.attack.value=0.004; cp.release.value=0.2; m.gain.value=0.9; m.connect(hp); hp.connect(cp); cp.connect(REC.dst); REC.mix=m; })(); REC.src={};
+      REC.ac=new AC(); try{ REC.ac.resume(); }catch(e){} REC.dst=REC.ac.createMediaStreamDestination(); (function(){ var m=REC.ac.createGain(); m.gain.value=0.85; m.connect(REC.dst); REC.mix=m; })(); REC.src={};
       recSync(); REC.ai=setInterval(recSync,800);
       var mt=["video/webm;codecs=vp8,opus","video/webm","video/mp4"].filter(function(m){ try{return MR.isTypeSupported(m);}catch(e){return false;} })[0]||"";
-      var vs=c.captureStream(15); var ms=new MediaStream(vs.getVideoTracks().concat(REC.dst.stream.getAudioTracks()));
-      var o={videoBitsPerSecond:2500000,audioBitsPerSecond:128000}; if(mt) o.mimeType=mt;
+      var vs=c.captureStream(10); var ms=new MediaStream(vs.getVideoTracks().concat(REC.dst.stream.getAudioTracks()));
+      var o={videoBitsPerSecond:1800000,audioBitsPerSecond:128000}; if(mt) o.mimeType=mt;
       var mr=new MR(ms,o); REC.mr=mr; REC.mt=mr.mimeType||mt||"video/webm"; REC.chunks=[]; REC.size=0; REC.n=0; REC.s=Date.now(); REC.db=1; REC.wq=Promise.resolve(); REC.full=0;
       if(REC.url){ try{URL.revokeObjectURL(REC.url);}catch(e){} REC.url=""; }
       rput("m",{s:REC.s,t:REC.s,mt:REC.mt,done:0}).catch(function(){ REC.db=0; });
@@ -1209,7 +1209,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     if(micLocked()){ st("المايك مقفول من الأدمن"); micBtn(0); return; }
     if(AUD.st&&AUD.st.getAudioTracks().some(function(t){return t.readyState==="live";})){ AUD.st.getAudioTracks().forEach(function(t){t.enabled=true;}); AUD.on=1; micBtn(1); st("المايك شغال"); Object.keys(AUD.pc).forEach(function(id){ addLocal(AUD.pc[id]); }); return; }
     if(AUD.req) return; AUD.req=1; st("بطلب إذن المايك…");
-    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1,voiceIsolation:true},video:false}).then(function(stream){
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}).then(function(stream){
       AUD.req=0; AUD.st=stream; AUD.on=1; micBtn(1); st("المايك شغال");
       Object.keys(AUD.pc).forEach(function(id){ addLocal(AUD.pc[id]); });
       if(R.ch) R.ch.send({type:"broadcast",event:"ctl",payload:{k:"hi",from:R.pid}});
