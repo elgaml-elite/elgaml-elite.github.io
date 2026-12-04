@@ -1154,10 +1154,10 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
       REC.cv=c; REC.ctx=c.getContext("2d");
       REC.ac=new AC(); try{ REC.ac.resume(); }catch(e){} REC.dst=REC.ac.createMediaStreamDestination(); (function(){ var m=REC.ac.createGain(); m.gain.value=0.85; m.connect(REC.dst); REC.mix=m; })(); REC.src={};
       recSync(); REC.ai=setInterval(recSync,800);
-      var mt=["video/webm;codecs=vp8,opus","video/webm","video/mp4"].filter(function(m){ try{return MR.isTypeSupported(m);}catch(e){return false;} })[0]||"";
+      var mt=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4;codecs=avc1.640028,mp4a.40.2","video/webm;codecs=vp8,opus","video/webm"].filter(function(m){ try{return MR.isTypeSupported(m);}catch(e){return false;} })[0]||"";
       var vs=c.captureStream(10); var ms=new MediaStream(vs.getVideoTracks().concat(REC.dst.stream.getAudioTracks()));
       var o={videoBitsPerSecond:1800000,audioBitsPerSecond:128000}; if(mt) o.mimeType=mt;
-      var mr=new MR(ms,o); REC.mr=mr; REC.mt=mr.mimeType||mt||"video/webm"; REC.chunks=[]; REC.size=0; REC.n=0; REC.s=Date.now(); REC.db=1; REC.wq=Promise.resolve(); REC.full=0;
+      var mr; try{ mr=new MR(ms,o); }catch(e1){ o.mimeType="video/webm;codecs=vp8,opus"; mt="video/webm;codecs=vp8,opus"; try{ mr=new MR(ms,o); }catch(e2){ delete o.mimeType; mt=""; mr=new MR(ms,o); } } REC.mr=mr; REC.mt=mr.mimeType||mt||"video/webm"; REC.chunks=[]; REC.size=0; REC.n=0; REC.s=Date.now(); REC.db=1; REC.wq=Promise.resolve(); REC.full=0;
       if(REC.url){ try{URL.revokeObjectURL(REC.url);}catch(e){} REC.url=""; }
       rput("m",{s:REC.s,t:REC.s,mt:REC.mt,done:0}).catch(function(){ REC.db=0; });
       try{ if(navigator.storage&&navigator.storage.estimate) navigator.storage.estimate().then(function(e){ if(e&&e.quota&&e.quota-e.usage<400e6) st("مساحة الجهاز قليلة — التسجيل ممكن يقف لو المساحة خلصت"); }); }catch(e){}
