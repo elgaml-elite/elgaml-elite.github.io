@@ -731,7 +731,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     gas({room:"count"}).then(function(j){ if(!j||!j.ok)return; window.__rmN=j.n; var c=document.getElementById("rmCnt"); if(c) c.textContent=j.n; var a=document.getElementById("rmAdm"); if(a) a.textContent=j.n; });
   }
 
-  function openRooms(){
+  function openRooms(){ try{ sbLoad(); }catch(e){}
     if(!AX.tk){ alert("لازم تسجل دخول الأول عشان تدخل الرومات"); return; }
     R.open=1; document.getElementById("rmOv").classList.add("on");
     if(ADMIN){ admList(); return; }
@@ -799,7 +799,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     });
   }
 
-  function joinRoom(code,k0){ R.kk=0; if(kickedHas(code)){ kickedUI(code); return; }
+  function joinRoom(code,k0){ try{ sbLoad(); }catch(e){} R.kk=0; if(kickedHas(code)){ kickedUI(code); return; }
     gas({room:"join",tk:AX.tk,c:code,k:k0||""}).then(function(j){
       if(!j||!j.ok){
         if(j&&j.error==="kicked"){ kickedUI(code); return; } if(j&&j.error==="fullroom") alert("الروم ده مليان"); else if(j&&j.error==="invite") alert("الروم ده بالدعوة بس، لازم لينك الدعوة");
@@ -947,7 +947,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
       ch.on("broadcast",{event:"ctl"},function(p){ ctl(p.payload); });
       ch.on("presence",{event:"sync"},function(){ renderPresence(ch.presenceState()); });
       ch.subscribe(function(st){
-        if(st==="SUBSCRIBED"){ ch._tp=R.pid; ch.track({n:R.nm,a:parseInt(AX.av,10)||1,h:R.host,co:R.co?1:0,pid:R.pid}); }
+        if(st==="SUBSCRIBED"){ ch._tp=R.pid; ch.track({n:R.nm,a:parseInt(AX.av,10)||1,h:R.host,co:R.co?1:0,pid:R.pid}); if(R.pid) setTimeout(function(){ try{ ch.send({type:"broadcast",event:"ctl",payload:{k:"hi",from:R.pid}}); }catch(e){} },400); }
       });
     });
   }
@@ -1060,8 +1060,8 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     if(!R.code||!AX.tk) return;
     gas({room:"beat",tk:AX.tk,c:R.code,since:R.lastMid}).then(function(j){
       if(!j||!j.ok){ if(j&&(j.error==="gone"||j.error==="auth")){ roomGone(); } return; }
-      R.rejoin=0; R_GONE=0; if(j.host) R.host=1; R.cap=j.cap||R.cap; R.pid=j.me||R.pid; if(R.ch&&R.pid&&R.ch._tp!==R.pid){ try{ R.ch._tp=R.pid; R.ch.track({n:R.nm,a:parseInt(AX.av,10)||1,h:R.host,co:R.co?1:0,pid:R.pid}); }catch(e){} }
-      if(j.mu){ R.mu=j.mu; if(!R.mu.u) R.mu.u={}; if(micLocked()&&AUD.on) forceMic(); audGate(); micBtn(AUD.on?1:0); }
+      R.rejoin=0; R_GONE=0; if(j.host) R.host=1; R.cap=j.cap||R.cap; R.pid=j.me||R.pid; if(R.ch&&R.pid&&R.ch._tp!==R.pid){ try{ R.ch._tp=R.pid; R.ch.track({n:R.nm,a:parseInt(AX.av,10)||1,h:R.host,co:R.co?1:0,pid:R.pid}); setTimeout(function(){ try{ R.ch.send({type:"broadcast",event:"ctl",payload:{k:"hi",from:R.pid}}); }catch(e){} },350); }catch(e){} }
+      if(j.mu&&Date.now()-(R.muAt||0)>15000){ R.mu=j.mu; if(!R.mu.u) R.mu.u={}; if(micLocked()&&AUD.on) forceMic(); audGate(); micBtn(AUD.on?1:0); }
       (j.msgs||[]).forEach(function(m){ addMsg({n:m.n,a:m.a,t:m.t,ts:m.ts,pid:null}); });
       if(j.mid) R.lastMid=j.mid;
       if(j.v&&!document.getElementById("rmVid0")) playVideo(j.v,0);
@@ -1406,7 +1406,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   }
   function ctl(p){
     if(!p) return;
-    if(p.k==="mu"){ if(p.u==="all") R.mu.all=p.on?1:0; else { if(p.on) R.mu.u[p.u]=1; else delete R.mu.u[p.u]; } renderPresence(R.ch&&R.ch.presenceState?R.ch.presenceState():{});
+    if(p.k==="mu"){ R.muAt=Date.now(); if(p.u==="all") R.mu.all=p.on?1:0; else { if(p.on) R.mu.u[p.u]=1; else delete R.mu.u[p.u]; } renderPresence(R.ch&&R.ch.presenceState?R.ch.presenceState():{});
     if(micLocked()){ forceMic(); } audGate(); micBtn(AUD.on?1:0); if(!micLocked()&&p.u==="all"&&!p.on&&!R.host) st("المايك اتفتح — دوس المايك");
  }
     if(p.k==="hi"){ if(R.host&&R.dv&&document.getElementById("rmVid"+R.dv.slot)){ setTimeout(devSend,1300); } setTimeout(penReplay,900); if(R.host&&BD.open){ setTimeout(function(){bdTell(1);},1100); } }
@@ -1427,7 +1427,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   }
 
   function muteAll(){
-    var on=R.mu.all?0:1;
+    var on=R.mu.all?0:1; R.muAt=Date.now();
     gas({room:"mute",tk:AX.tk,c:R.code,u:"all",on:on}).then(function(){});
     if(R.ch) R.ch.send({type:"broadcast",event:"ctl",payload:{k:"mu",u:"all",on:on}});
     R.mu.all=on;
@@ -1436,7 +1436,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   }
   function toggleMute(pid){
     if(!pid) return;
-    var on=R.mu.u[pid]?0:1;
+    var on=R.mu.u[pid]?0:1; R.muAt=Date.now();
     gas({room:"mute",tk:AX.tk,c:R.code,u:pid,on:on}).then(function(){});
     if(R.ch) R.ch.send({type:"broadcast",event:"ctl",payload:{k:"mu",u:pid,on:on}});
     if(on) R.mu.u[pid]=1; else delete R.mu.u[pid];
@@ -1627,7 +1627,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     build();
     count(); setInterval(count,45000);
     var m=location.search.match(/[?&]room=([a-z0-9]{4,8})/i);
-    if(m&&AX.tk&&!ADMIN){ setTimeout(function(){ R.open=1; document.getElementById("rmOv").classList.add("on"); var mk=location.search.match(/[?&]k=([A-Za-z0-9]{8,64})/); joinRoom(m[1].toLowerCase(),mk?mk[1]:""); },1200); }
+    if(m&&AX.tk&&!ADMIN){ try{ sbLoad(); }catch(e){} setTimeout(function(){ R.open=1; document.getElementById("rmOv").classList.add("on"); var mk=location.search.match(/[?&]k=([A-Za-z0-9]{8,64})/); joinRoom(m[1].toLowerCase(),mk?mk[1]:""); },250); }
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(boot2,900); });
   else setTimeout(boot2,900);
