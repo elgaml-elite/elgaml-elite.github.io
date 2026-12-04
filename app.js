@@ -1085,6 +1085,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   function micToggle(){ if(AUD.on) micOff(); else micOn(); }
   function micOn(){
     if(micLocked()){ st("المايك مقفول من الأدمن"); micBtn(0); return; }
+    if(AUD.st&&AUD.st.getAudioTracks().some(function(t){return t.readyState==="live";})){ AUD.st.getAudioTracks().forEach(function(t){t.enabled=true;}); AUD.on=1; micBtn(1); st("المايك شغال"); Object.keys(AUD.pc).forEach(function(id){ addLocal(AUD.pc[id]); }); return; }
     if(AUD.req) return; AUD.req=1; st("بطلب إذن المايك…");
     navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}).then(function(stream){
       AUD.req=0; AUD.st=stream; AUD.on=1; micBtn(1); st("المايك شغال");
@@ -1101,7 +1102,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
       st(m+" — دوس المايك للمحاولة");
     });
   }
-  function micOff(){ AUD.on=0; if(AUD.st){ try{AUD.st.getTracks().forEach(function(t){t.stop()});}catch(e){} AUD.st=null; } micBtn(0); st("المايك مقفول"); }
+  function micOff(){ AUD.on=0; if(AUD.st){ try{AUD.st.getAudioTracks().forEach(function(t){t.enabled=false;});}catch(e){} } micBtn(0); st("المايك مقفول"); }
   function forceMic(){ micOff(); }
   function addLocal(pc){ if(!AUD.st) return; var s=AUD.st; s.getAudioTracks().forEach(function(t){ var snds=pc.getSenders(); if(snds.some(function(x){return x.track===t;})) return; var dead=snds.filter(function(x){return x.track&&x.track.kind==="audio"&&x.track.readyState==="ended";})[0]; if(dead){ try{ dead.replaceTrack(t).catch(function(){}); return; }catch(e){} } try{pc.addTrack(t,s);}catch(e){} }); }
   function pcFor(id){
