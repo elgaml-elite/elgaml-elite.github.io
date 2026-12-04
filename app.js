@@ -1136,6 +1136,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     if(col&&!(R.pid>p.from)) return;
     (col?pc.setLocalDescription({type:"rollback"}).catch(function(){}):Promise.resolve()).then(function(){ pc._mk=0; return pc.setRemoteDescription(new RTCSessionDescription(p.sdp)); }).then(function(){ rtcFlush(pc); return pc.createAnswer(); }).then(function(a){ return pc.setLocalDescription(a); }).then(function(){
       R.ch.send({type:"broadcast",event:"ctl",payload:{k:"ans",from:R.pid,to:p.from,sdp:pc.localDescription}});
+      if(col){ setTimeout(function(){ try{ rtcOffer(p.from); }catch(e){} },400); }
     }).catch(function(){});
   }
   var PEN={on:0,tool:"pen",col:"#ff3b30",marks:{},cv:null,ctx:null,cur:null,key:"none",uid:"",adm:0,n:0};
