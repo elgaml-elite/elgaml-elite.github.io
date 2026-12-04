@@ -1061,7 +1061,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     gas({room:"beat",tk:AX.tk,c:R.code,since:R.lastMid}).then(function(j){
       if(!j||!j.ok){ if(j&&(j.error==="gone"||j.error==="auth")){ roomGone(); } return; }
       R.rejoin=0; R_GONE=0; if(j.host) R.host=1; R.cap=j.cap||R.cap; R.pid=j.me||R.pid;
-      if(j.mu){ R.mu=j.mu; if(!R.mu.u) R.mu.u={}; }
+      if(j.mu){ R.mu=j.mu; if(!R.mu.u) R.mu.u={}; if(micLocked()&&AUD.on) forceMic(); audGate(); micBtn(AUD.on?1:0); }
       (j.msgs||[]).forEach(function(m){ addMsg({n:m.n,a:m.a,t:m.t,ts:m.ts,pid:null}); });
       if(j.mid) R.lastMid=j.mid;
       if(j.v&&!document.getElementById("rmVid0")) playVideo(j.v,0);
@@ -1070,7 +1070,9 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
 
   var AUD={pc:{},st:null,on:0,req:0,ice:[]};
   function st(t){var e=document.getElementById("rmSt"); if(e) e.textContent=t;}
-  function micBtn(on){var b=document.getElementById("rmMic"); if(!b) return; b.textContent=on?"🎙 المايك شغال":"🎙 المايك"; b.style.background=on?"#22c55e":"#1d4f45"; b.style.color=on?"#04220f":"#fff";}
+  function micLocked(){ return !R.host&&!!(R.mu&&(R.mu.u[R.pid]||(R.mu.all&&!R.co))); }
+  function audGate(){ try{ var pl=R.pl||[]; Object.keys(AUD.pc).forEach(function(id){ var a=document.getElementById("ra_"+id); if(!a) return; var m=pl.filter(function(x){return x.pid===id})[0]; var pv=m&&(m.h||m.co); a.muted=!!((R.mu.all&&!pv)||R.mu.u[id]); }); }catch(e){} }
+  function micBtn(on){var b=document.getElementById("rmMic"); if(!b) return; if(micLocked()){ b.textContent="🔒 المايك مقفول"; b.style.background="#5a2a2a"; b.style.color="#fff"; return; } b.textContent=on?"🎙 المايك شغال":"🎙 المايك"; b.style.background=on?"#22c55e":"#1d4f45"; b.style.color=on?"#04220f":"#fff";}
   function audioStart(){
     var b=document.getElementById("rmMic"); if(b) b.onclick=micToggle;
     micBtn(AUD.on?1:0);
@@ -1081,6 +1083,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   }
   function micToggle(){ if(AUD.on) micOff(); else micOn(); }
   function micOn(){
+    if(micLocked()){ st("المايك مقفول من الأدمن"); micBtn(0); return; }
     if(AUD.req) return; AUD.req=1; st("بطلب إذن المايك…");
     navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}).then(function(stream){
       AUD.req=0; AUD.st=stream; AUD.on=1; micBtn(1); st("المايك شغال");
@@ -1108,7 +1111,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     pc.ontrack=function(e){
       var a=document.getElementById("ra_"+id);
       if(!a){ a=document.createElement("audio"); a.id="ra_"+id; a.autoplay=1; a.setAttribute("playsinline",""); a.style.display="none"; var box=document.getElementById("rmPeers")||document.body; box.appendChild(a); }
-      try{ a.srcObject=e.streams[0]; a.play().catch(function(){}); }catch(err){}
+      try{ a.srcObject=e.streams[0]; a.play().catch(function(){}); }catch(err){} audGate();
     };
     pc._q=[]; pc.onconnectionstatechange=function(){ var cs=pc.connectionState; if(cs==="closed"){ if(AUD.pc[id]===pc) delete AUD.pc[id]; } else if(cs==="failed"){ setTimeout(function(){ if(AUD.pc[id]===pc&&pc.connectionState==="failed") rtcOffer(id,1); },500); } else if(cs==="disconnected"){ setTimeout(function(){ if(AUD.pc[id]===pc&&(pc.connectionState==="disconnected"||pc.connectionState==="failed")) rtcOffer(id,1); },3500); } };
     addLocal(pc);
@@ -1363,7 +1366,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   function ctl(p){
     if(!p) return;
     if(p.k==="mu"){ if(p.u==="all") R.mu.all=p.on?1:0; else { if(p.on) R.mu.u[p.u]=1; else delete R.mu.u[p.u]; } renderPresence(R.ch&&R.ch.presenceState?R.ch.presenceState():{});
-    if(R.mu.all||R.mu.u[R.pid]){ forceMic(); }
+    if(micLocked()){ forceMic(); } audGate(); micBtn(AUD.on?1:0); if(!micLocked()&&p.u==="all"&&!p.on&&!R.host) st("المايك اتفتح — دوس المايك");
  }
     if(p.k==="hi"){ if(R.host&&R.dv&&document.getElementById("rmVid"+R.dv.slot)){ setTimeout(devSend,1300); } setTimeout(penReplay,900); if(R.host&&BD.open){ setTimeout(function(){bdTell(1);},1100); } }
     if(p.k==="brd"){ bdRemote(p); }
@@ -1387,8 +1390,8 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     gas({room:"mute",tk:AX.tk,c:R.code,u:"all",on:on}).then(function(){});
     if(R.ch) R.ch.send({type:"broadcast",event:"ctl",payload:{k:"mu",u:"all",on:on}});
     R.mu.all=on;
-    if(on){ forceMic(); if(R.ch) R.ch.send({type:"broadcast",event:"ctl",payload:{k:"kill",to:"all"}}); }
-    document.getElementById("rmMuteAll").classList.toggle("on",!!on);
+    audGate();
+    document.getElementById("rmMuteAll").classList.toggle("on",!!on); document.getElementById("rmMuteAll").textContent=on?"فتح الكل":"كتم الكل";
   }
   function toggleMute(pid){
     if(!pid) return;
