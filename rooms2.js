@@ -4,7 +4,7 @@ if(window.ELGR2) return; window.ELGR2=1;
 var SBU="https://otljbkumceaglyqnyxig.supabase.co";
 var SBK="sb_publishable_zzwmu_3u4diJToLISyChuA_SE2tY39k";
 var S={rooms:[],room:null,uid:"",name:"",av:1,isHost:false,ch:null,sb:null,stream:null,micOn:true,
-  presence:[],peers:{},pcs:{},pendingIce:{},strokes:[],chat:[],tool:"pen",color:"#8ef0ff",size:4,
+  presence:[],peers:{},pcs:{},pendingIce:{},strokes:[],chat:[],tool:"pen",color:"#111827",size:4,
   layer:"board",file:null,filePage:0,poll:0,timer:0,drawing:false,cur:null,open:false};
 var ico=function(id,n){n=n||18;return '<svg width="'+n+'" height="'+n+'" aria-hidden="true"><use href="#i-'+id+'"/></svg>';};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
@@ -33,7 +33,7 @@ function bootBtn(){
 function mount(){
   if(document.getElementById('r2wrap')) return;
   var sp=document.createElement('div'); sp.innerHTML=SPRITE; sp.style.display='none'; document.body.appendChild(sp);
-  var st=document.createElement('style'); st.textContent=CSS+'\n#r2wrap{position:fixed;inset:0;z-index:70;display:none;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(70% 44% at 78% -8%,rgba(185,244,255,.20),transparent 60%),radial-gradient(60% 40% at 12% 6%,rgba(242,215,255,.14),transparent 62%),radial-gradient(90% 60% at 50% 108%,rgba(120,150,190,.14),transparent 60%),linear-gradient(180deg,#101116 0%,#0a0a0c 42%,#070709 100%)}\n#r2wrap.on{display:block}\n#r2toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);z-index:120;opacity:0;transition:.2s;padding:10px 14px;border-radius:12px;font-size:12px;font-weight:600;color:#0a0a0c;background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 60%,#9aa6b4);box-shadow:0 16px 30px -16px rgba(0,0,0,.9);pointer-events:none;max-width:88vw;text-align:center}\n#r2toast.on{opacity:1;transform:translate(-50%,0)}\n#r2toast.bad{background:linear-gradient(180deg,#ff9db5,#e0607f)}\n#r2app .tools{flex-wrap:wrap;justify-content:center;gap:6px}\n#r2app .tools>*{flex:0 0 auto}\n#rmBtn{position:fixed;inset-inline-start:16px;bottom:78px;z-index:60;display:flex;align-items:center;gap:8px;padding:11px 16px;border-radius:22px;border:1px solid var(--bd,rgba(255,255,255,.16));background:var(--cd,rgba(20,22,28,.72));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--tx,#fff);font:600 14px/1 inherit;box-shadow:0 10px 26px rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation}';
+  var st=document.createElement('style'); st.textContent=CSS+'\n#r2wrap{position:fixed;inset:0;z-index:70;display:none;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(70% 44% at 78% -8%,rgba(185,244,255,.20),transparent 60%),radial-gradient(60% 40% at 12% 6%,rgba(242,215,255,.14),transparent 62%),radial-gradient(90% 60% at 50% 108%,rgba(120,150,190,.14),transparent 60%),linear-gradient(180deg,#101116 0%,#0a0a0c 42%,#070709 100%)}\n#r2wrap.on{display:block}\n#r2toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);z-index:120;opacity:0;transition:.2s;padding:10px 14px;border-radius:12px;font-size:12px;font-weight:600;color:#0a0a0c;background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 60%,#9aa6b4);box-shadow:0 16px 30px -16px rgba(0,0,0,.9);pointer-events:none;max-width:88vw;text-align:center}\n#r2toast.on{opacity:1;transform:translate(-50%,0)}\n#r2toast.bad{background:linear-gradient(180deg,#ff9db5,#e0607f)}\n#r2app .tools{flex-wrap:wrap;justify-content:center;gap:6px}\n#r2app .tools>*{flex:0 0 auto}\n#r2app .controls{display:none}\n#r2app .chatpeek{display:flex;flex-direction:column;gap:2px;max-height:170px;overflow:hidden;padding:0 16px 6px}\n#r2app .chatpeek .bubble{display:block;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);border-inline-start:3px solid rgba(143,230,255,.55);border-radius:16px;padding:8px 11px;font-size:12px;color:#e6edf5;max-width:84%;line-height:1.4;margin:0 0 6px auto;direction:rtl}\n#r2app .chatpeek .bubble.mine{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3);border-inline-start-color:#22c55e;color:#d9ffe9;margin:0 auto 6px 0}\n#r2app .chatpeek .bubble .nc{display:block;font-size:9.5px;font-weight:800;color:#8fe6ff;letter-spacing:.3px;margin-bottom:2px}\n#r2app .chatpeek .bubble.mine .nc{color:#5ee89a}\n#r2app .sheet3{position:relative;margin:4px 10px 10px;border-radius:24px;padding:16px 12px 12px;background:rgba(24,27,34,.72);border:1px solid rgba(255,255,255,.10);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}\n#r2app .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}\n#r2app .tile3{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:62px;border-radius:16px;font-size:10.5px;font-weight:700;color:#cfd9e4;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);font-family:inherit;padding:0}\n#r2app .tile3 svg{width:18px;height:18px;stroke:#dfe7f0;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}\n#r2app .tile3.on{background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;border-color:transparent}\n#r2app .tile3.on svg{stroke:#0a0a0c}\n#r2app .fab3{position:absolute;top:-26px;right:16px;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);box-shadow:0 16px 30px -14px #000,inset 0 1px 0 #fff;border:0}\n#r2app .fab3 svg{width:22px;height:22px;stroke:#0a0a0c;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}\n#r2app .fab3.off{background:rgba(255,255,255,.08)}\n#r2app .fab3.off svg{stroke:#ff9db5}\n#r2app .share3{position:absolute;top:-22px;left:16px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(24,27,34,.9);border:1px solid rgba(255,255,255,.14)}\n#r2app .share3 svg{width:15px;height:15px;stroke:#cfd9e4;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}\n#r2app .tools.hide{display:none}\n#r2app #r2stage{background:#ffffff;background-image:radial-gradient(rgba(0,0,0,.055) 1px,transparent 1px);background-size:22px 22px;border-color:rgba(0,0,0,.12);box-shadow:0 18px 40px -24px rgba(0,0,0,.9)}\n#r2app #r2stage .tag{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.12);color:#334155}\n#r2app #r2cv{background:transparent}\n#rmBtn{position:fixed;inset-inline-start:16px;bottom:78px;z-index:60;display:flex;align-items:center;gap:8px;padding:11px 16px;border-radius:22px;border:1px solid var(--bd,rgba(255,255,255,.16));background:var(--cd,rgba(20,22,28,.72));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--tx,#fff);font:600 14px/1 inherit;box-shadow:0 10px 26px rgba(0,0,0,.28);cursor:pointer;touch-action:manipulation}';
   document.head.appendChild(st);
   var w=document.createElement('div'); w.id='r2wrap'; w.innerHTML='<div id="r2app"></div><div class="scrim" id="r2scrim"></div><div class="sheet" id="r2sheet"></div>';
   document.body.appendChild(w);
@@ -125,16 +125,23 @@ function enterRoom(code,name,host,cap){
   +'<div class="rh"><button class="icon-btn" id="r2back">'+ico('leave',16)+'</button><div class="t"><h4>'+esc(name)+(host?' <span class="host">HOST</span>':'')+'</h4><p>روم صوتي · '+(cap||150)+' حد أقصى</p></div><div class="timer"><i></i><span id="r2clock">00:00</span></div></div>'
   +'<div class="cavs" id="r2cavs"></div>'
   +'<div class="stage"><div class="in" id="r2stage"><canvas id="r2cv"></canvas><div class="tag" id="r2tag">سبورة</div></div></div>'
-  +'<div class="tools" id="r2tools">'
-  +'<button class="tool on" data-tool="pen">'+ico('pen',17)+'</button><button class="tool" data-tool="high">'+ico('high',17)+'</button><button class="tool" data-tool="eraser">'+ico('eraser',17)+'</button><div class="tdiv"></div>'
-  +'<button class="sw on" data-color="#8ef0ff" style="background:#8ef0ff"></button><button class="sw" data-color="#ffd9a0" style="background:#ffd9a0"></button><button class="sw" data-color="#ff9db5" style="background:#ff9db5"></button><button class="sw" data-color="#eef4fb" style="background:#eef4fb"></button><div class="tdiv"></div>'
-  +'<button class="tool" data-size="2">•</button><button class="tool on" data-size="4" style="font-size:15px">•</button><button class="tool" data-size="8" style="font-size:20px">•</button><div class="tdiv"></div>'
-  +'<button class="tool" id="r2undo">'+ico('undo',16)+'</button></div>'
   +'<div class="chatpeek" id="r2chat"></div>'
   +'<div class="chatbar"><input id="r2msg" placeholder="اكتب رسالة…" maxlength="200"><button id="r2send">'+ico('send',17)+'</button></div>'
-  +'<div class="controls"><div class="cgroup"><button class="cbtn" id="r2share" title="ابعت اللينك">'+ico('copy',18)+'</button></div>'
-  +'<div class="micwrap"><button class="mic" id="r2mic"><div class="in">'+ico('mic',24)+'</div></button><div class="miclab" id="r2miclab">MIC ON</div></div>'
-  +'<div class="cgroup"><button class="cbtn" id="r2people" title="المشاركين">'+ico('users',18)+'</button><button class="cbtn leave" id="r2leave">'+ico('leave',18)+'</button></div></div>';
+  +'<div class="tools hide" id="r2tools">'
+  +'<button class="tool on" data-tool="pen">'+ico('pen',17)+'</button><button class="tool" data-tool="high">'+ico('high',17)+'</button><button class="tool" data-tool="eraser">'+ico('eraser',17)+'</button><div class="tdiv"></div>'
+  +'<button class="sw on" data-color="#111827" style="background:#111827"></button><button class="sw" data-color="#1d4ed8" style="background:#1d4ed8"></button><button class="sw" data-color="#b91c1c" style="background:#b91c1c"></button><button class="sw" data-color="#047857" style="background:#047857"></button><div class="tdiv"></div>'
+  +'<button class="tool" data-size="2">•</button><button class="tool on" data-size="4" style="font-size:15px">•</button><button class="tool" data-size="8" style="font-size:20px">•</button><div class="tdiv"></div>'
+  +'<button class="tool" id="r2undo">'+ico('undo',16)+'</button></div>'
+  +'<div class="sheet3"><button class="fab3" id="r2mic">'+ico('mic',22)+'</button>'
+  +'<button class="share3" id="r2share" title="ابعت اللينك">'+ico('copy',15)+'</button>'
+  +'<div class="grid3">'
+  +'<button class="tile3 on" data-act="pen">'+ico('pen',18)+'<span>قلم</span></button>'
+  +'<button class="tile3" data-act="tools">'+ico('board',18)+'<span>سبورة</span></button>'
+  +'<button class="tile3" data-act="eraser">'+ico('eraser',18)+'<span>ممحاة</span></button>'
+  +'<button class="tile3" data-act="chat">'+ico('chat',18)+'<span>شات</span></button>'
+  +'<button class="tile3" id="r2people">'+ico('users',18)+'<span>أعضاء</span></button>'
+  +'<button class="tile3" id="r2leave">'+ico('leave',18)+'<span>خروج</span></button>'
+  +'</div></div>';
   wireRoom(); startClock();
   joinChannel().then(function(){ loadStrokes(); }).then(function(){ joinVoice(); });
   clearInterval(S.beatT); S.beatT=setInterval(beat,15000); beat();
@@ -273,10 +280,27 @@ function pos(e,cv){
   var r=cv.getBoundingClientRect();
   return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))];
 }
+function ink(col){
+  try{
+    var m=/^#([0-9a-f]{6})$/i.exec(col||''); if(!m) return col||'#111827';
+    var n=parseInt(m[1],16), r=(n>>16)&255, g=(n>>8)&255, bl=n&255;
+    var lum=(0.299*r+0.587*g+0.114*bl)/255;
+    if(lum<0.62) return col;
+    var mx=Math.max(r,g,bl), mn=Math.min(r,g,bl), l=(mx+mn)/510, s2=mx===mn?0:(mx-mn)/(255-Math.abs(2*l-1));
+    var h=0;
+    if(mx===mn) h=0; else if(mx===r) h=((g-bl)/(mx-mn))%6; else if(mx===g) h=(bl-r)/(mx-mn)+2; else h=(r-g)/(mx-mn)+4;
+    h*=60; if(h<0) h+=360;
+    var L=0.34, S=Math.max(0.55,s2), C=(1-Math.abs(2*L-1))*S, X=C*(1-Math.abs((h/60)%2-1)), m2=L-C/2;
+    var rr=0,gg=0,bb=0;
+    if(h<60){rr=C;gg=X;} else if(h<120){rr=X;gg=C;} else if(h<180){gg=C;bb=X;} else if(h<240){gg=X;bb=C;} else if(h<300){rr=X;bb=C;} else {rr=C;bb=X;}
+    var hex=function(v){var t=Math.round((v+m2)*255);t=t<0?0:t>255?255:t;return ('0'+t.toString(16)).slice(-2)};
+    return '#'+hex(rr)+hex(gg)+hex(bb);
+  }catch(e){ return '#111827'; }
+}
 function drawStroke(ctx,cv,s){
   var W=cv.width,H=cv.height;
   ctx.lineCap='round'; ctx.lineJoin='round';
-  ctx.strokeStyle=s.tool==='eraser'?'#101116':s.color;
+  ctx.strokeStyle=s.tool==='eraser'?'#ffffff':ink(s.color);
   ctx.lineWidth=(s.size||4)*(W/390)*(s.tool==='eraser'?3.4:1);
   ctx.globalAlpha=s.tool==='high'?0.38:1;
   var pts=s.p||[];
@@ -335,8 +359,8 @@ function loadStrokes(){
 /* ---------- chat ---------- */
 function renderChat(){
   var box=document.getElementById('r2chat'); if(!box) return;
-  box.innerHTML=S.chat.slice(-2).map(function(m){
-    return '<div class="bubble '+(m.uid===S.uid?'mine':'')+'"><b>'+esc(m.name)+':</b> <span>'+esc(m.text)+'</span></div>';
+  box.innerHTML=S.chat.slice(-4).map(function(m){
+    return '<div class="bubble '+(m.uid===S.uid?'mine':'')+'"><span class="nc">'+esc(m.name)+'</span>'+esc(m.text)+'</div>';
   }).join('');
 }
 function sendChat(){
@@ -348,6 +372,17 @@ function sendChat(){
   if(S.room) gas({room:"ms",tk:window.AX.tk,c:S.room.code,t:text,n:S.name});
 }
 /* ---------- wiring ---------- */
+function wireTiles(){
+  var s=document.querySelector('.sheet3'); if(!s) return;
+  var t=Array.prototype.slice.call(s.querySelectorAll('[data-act]'));
+  function act(a){
+    t.forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-act')===a); });
+    if(a==='pen'||a==='eraser'){ var el=document.querySelector('#r2tools [data-tool="'+a+'"]'); if(el) el.click(); }
+    else if(a==='tools'){ var st=document.getElementById('r2tools'); if(st) st.classList.toggle('hide'); }
+    else if(a==='chat'){ var i=document.getElementById('r2msg'); if(i) i.focus(); }
+  }
+  t.forEach(function(b){ b.onclick=function(){ act(b.getAttribute('data-act')); }; });
+}
 function wireRoom(){
   document.getElementById('r2back').onclick=closeAll;
   document.getElementById('r2leave').onclick=closeAll;
@@ -376,6 +411,8 @@ function wireRoom(){
     document.querySelectorAll('#r2tools [data-size]').forEach(function(x){x.classList.toggle('on',x===b);});
   };});
 }
+  try{ wireTiles(); }catch(e){}
+
 function shareLink(){
   if(!S.room) return;
   var url=location.origin+location.pathname+'?room='+S.room.code;
