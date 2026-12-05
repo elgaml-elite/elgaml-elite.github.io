@@ -648,13 +648,13 @@
   function bootButton() {
     mount();
     if ($("rms-btn")) return true;
-    if (!(window.AX && window.AX.tk)) return false;
+    
     var b = el("button");
     b.id = "rms-btn"; b.type = "button";
     b.innerHTML = "<span>الرومات</span><b id='rms-cnt'>0</b>";
     b.onclick = function () { if (K.open) return; showList(); };
     document.body.appendChild(b);
-    api({ room: "list", tk: token() }).then(function (j) {
+    if (token()) api({ room: "list", tk: token() }).then(function (j) {
       var c = $("rms-cnt");
       if (c && j && j.ok) c.textContent = (j.rooms || []).length;
     });
