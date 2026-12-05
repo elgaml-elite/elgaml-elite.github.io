@@ -706,7 +706,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   function sbLoad(){
     if(R.sbp) return R.sbp;
     R.sbp=import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm").then(function(m){
-      R.sb=m.createClient(SBU,SBK,{auth:{persistSession:false}}); return R.sb;
+      R.sb=m.createClient(SBU,SBK,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:60}}}); return R.sb;
     }).catch(function(){ return null; });
     return R.sbp;
   }
