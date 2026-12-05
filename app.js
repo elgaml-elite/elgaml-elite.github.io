@@ -724,7 +724,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     document.body.appendChild(b);
     b.onclick=openRooms;
     document.getElementById("rmClose").onclick=closeRooms;
-    if(ADMIN){ b.onclick=null; b.style.cursor="default"; b.querySelector("span").textContent="رومات مفتوحة"; }
+    if(ADMIN){ b.onclick=openRooms; b.querySelector("span").textContent="رومات مفتوحة"; }
   }
 
   function count(){
@@ -749,9 +749,9 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     var b=document.getElementById("rmBody");
     document.getElementById("rmTitle").textContent="الرومات";
     b.innerHTML='<div class="rmFull">جاري التحميل…</div>';
-    gas({room:"list",tk:AX.tk||(typeof AT!=="undefined"?AT:"")}).then(function(j){
+    gas({room:"count"}).then(function(j){
       if(!j||!j.ok){ b.innerHTML='<div class="rmFull">تعذر التحميل</div>'; return; }
-      b.innerHTML='<div class="rmFull">عدد الرومات المفتوحة دلوقتي: <b style="font-size:26px">'+(j.n!=null?j.n:j.rooms.length)+'</b><br><small style="opacity:.6">الإدارة بتشوف العدد بس</small></div>';
+      b.innerHTML='<div class="rmFull">عدد الرومات المفتوحة دلوقتي: <b style="font-size:26px">'+(j.n!=null?j.n:0)+'</b><br><small style="opacity:.6">الإدارة بتشوف العدد بس</small></div>';
     });
   }
 
