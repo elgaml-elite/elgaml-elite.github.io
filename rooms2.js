@@ -101,6 +101,7 @@ function joinRoom(code,k){
       else if(j&&j.error==='gone') toast('الروم ده اتقفل',true);
       else if(j&&j.error==='full') toast('الروم مليان',true);
       else toast('مقدرتش أدخل الروم',true);
+      renderRooms();
       return;
     }
     enterRoom(code,j.n||'روم',j.host?1:0,j.cap||150);
