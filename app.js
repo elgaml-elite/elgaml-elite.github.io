@@ -1239,7 +1239,7 @@ setInterval(function(){try{netFix();netPaint();}catch(e){}},4000);
 
   function pcFor(id){
     if(AUD.pc[id]) return AUD.pc[id];
-    var pc=new RTCPeerConnection({iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]},{urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turn:openrelay.metered.ca:443?transport=tcp"],username:"openrelayproject",credential:"openrelayproject"}]});
+    var pc=new RTCPeerConnection({iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun.cloudflare.com:3478"]},{urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turn:openrelay.metered.ca:443?transport=tcp"],username:"openrelayproject",credential:"openrelayproject"},{urls:["turn:freeturn.net:3478?transport=udp","turn:freeturn.net:3478?transport=tcp","turns:freeturn.net:5349?transport=tcp"],username:"free",credential:"free"}]});
     AUD.pc[id]=pc;
     pc.onicecandidate=function(e){ if(e.candidate){ try{ console.log("[rtc] cand->"+id+" "+(e.candidate.type||"")+" "+(e.candidate.protocol||"")); }catch(x){} if(R.ch) R.ch.send({type:"broadcast",event:"ctl",payload:{k:"ice",from:R.pid,to:id,c:e.candidate.toJSON?e.candidate.toJSON():e.candidate}}); } };
     pc.ontrack=function(e){
