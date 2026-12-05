@@ -1,0 +1,685 @@
+/* ===== ELGAML ELITE — Rooms (clean rebuild) =====
+   One file. Own namespace (rms-*), own state, own API client.
+   Depends only on: window.API (room backend), window.AX (platform session),
+   and the Supabase JS client loaded on demand for realtime.
+   No code, ids or styles carried over from the previous rooms implementation. */
+(function () {
+  if (window.ROOMS) return;
+  var SB_URL = "https://otljbkumceaglyqnyxig.supabase.co";
+  var SB_KEY = "sb_publishable_zzwmu_3u4diJToLISyChuA_SE2tY39k";
+  var INK = ["#111827", "#1d4ed8", "#b91c1c", "#047857"];
+  var SIZES = [2, 4, 8];
+  var CAP_DEFAULT = 150;
+
+  var K = {
+    open: false, mounted: false, code: null, name: "", key: "", host: false, cap: CAP_DEFAULT,
+    rooms: [], chat: [], strokes: [], presence: [],
+    tool: "pen", color: INK[0], size: 4,
+    uid: "", me: "", av: 1,
+    ch: null, sb: null, sbp: null, stream: null, micOn: true,
+    pcs: {}, ice: {}, beat: 0, clock: 0, joinedAt: 0,
+    drawing: false, cur: null, busy: false
+  };
+
+  /* ---------- tiny helpers ---------- */
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function ini(n) { return (String(n || "؟").trim().charAt(0)) || "؟"; }
+  function dur(ms) { var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60), h = Math.floor(m / 60); s %= 60; m %= 60; return (h ? h + ":" : "") + (m < 10 && h ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s; }
+
+  var SPR = {
+    mic: '<path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v2.5"/>',
+    micoff: '<path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v2.5"/><path d="M4 4l16 16"/>',
+    pen: '<path d="M4 20l4-1 9.5-9.5a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/>',
+    board: '<rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="M12 16.5v3M8 21h8"/>',
+    eraser: '<path d="M7 17l7-7 4 4-7 7z"/><path d="M14 10l3-3a2 2 0 0 1 3 3l-3 3"/><path d="M4 21h9"/>',
+    chat: '<path d="M4 5.5h16v10H9l-4 3.5v-3.5H4z"/>',
+    people: '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M16 7.2a3 3 0 0 1 0 5.6"/><path d="M17 14.4c2.2.6 3.6 2.3 3.6 4.6"/>',
+    leave: '<path d="M10 5H5.5v14H10"/><path d="M15 8.5l3.5 3.5-3.5 3.5"/><path d="M18.5 12H9"/>',
+    undo: '<path d="M9 7L4 12l5 5"/><path d="M4 12h9a6 6 0 1 1 0 12"/>',
+    send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>'
+  };
+  function ic(id, n) { n = n || 18; return '<svg viewBox="0 0 24 24" width="' + n + '" height="' + n + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (SPR[id] || "") + "</svg>"; }
+
+  /* ---------- styles ---------- */
+  var CSS = [
+    "#rms-root{position:fixed;inset:0;z-index:80;display:none;background:radial-gradient(70% 40% at 80% -6%,rgba(185,244,255,.16),transparent 60%),linear-gradient(180deg,#101116,#0a0a0c 45%,#070709);color:#eef2f7;direction:rtl;overflow-y:auto;overscroll-behavior:contain;font-family:inherit}",
+    "#rms-root.on{display:block}",
+    "#rms-app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:14px 0 18px}",
+    "#rms-btn{position:fixed;inset-inline-start:16px;bottom:78px;z-index:60;display:flex;align-items:center;gap:8px;padding:11px 16px;border-radius:22px;border:1px solid rgba(255,255,255,.16);background:rgba(20,22,28,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#eef2f7;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}",
+    "#rms-btn b{background:linear-gradient(180deg,#5ee89a,#22c55e);color:#04220f;border-radius:11px;padding:2px 7px;font-size:12px}",
+    ".rms-hd{display:flex;align-items:center;gap:10px;padding:0 16px 10px}",
+    ".rms-hd .t{flex:1;min-width:0}",
+    ".rms-hd h3{font-size:17px;font-weight:800;letter-spacing:.2px}",
+    ".rms-hd p{font-size:11px;color:#8d98a6;margin-top:3px}",
+    ".rms-x{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#cfd9e4;display:flex;align-items:center;justify-content:center;cursor:pointer}",
+    ".rms-code{display:flex;gap:8px;padding:0 16px 12px}",
+    ".rms-code input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;color:#eef2f7;font-size:13px;font-family:inherit;outline:none}",
+    ".rms-code input::placeholder{color:#78838f}",
+    ".rms-pri{background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;border:0;border-radius:14px;padding:12px 18px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer}",
+    ".rms-list{padding:0 16px;display:flex;flex-direction:column;gap:9px}",
+    ".rms-row{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);cursor:pointer}",
+    ".rms-row .n{flex:1;min-width:0;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    ".rms-row .c{font-size:11px;color:#8d98a6}",
+    ".rms-row .k{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:2px;color:#8fe6ff;background:rgba(143,230,255,.1);padding:3px 8px;border-radius:8px}",
+    ".rms-empty{text-align:center;color:#8d98a6;font-size:12.5px;padding:26px 20px;line-height:1.6}",
+    ".rms-cta{margin:14px 16px 0;display:flex;gap:9px}",
+    ".rms-cta button{flex:1}",
+    /* room */
+    ".rms-rh{display:flex;align-items:center;gap:10px;padding:0 16px 8px}",
+    ".rms-rh .t{flex:1;min-width:0;text-align:center}",
+    ".rms-rh h4{font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    ".rms-rh p{font-size:10.5px;color:#8d98a6;margin-top:2px}",
+    ".rms-host{font-size:8.5px;font-weight:800;letter-spacing:1px;color:#04220f;background:linear-gradient(180deg,#5ee89a,#22c55e);padding:2px 6px;border-radius:6px;margin-inline-start:6px;vertical-align:middle}",
+    ".rms-timer{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#9aa6b4;background:rgba(255,255,255,.06);padding:5px 9px;border-radius:9px}",
+    ".rms-timer i{width:6px;height:6px;border-radius:50%;background:#22c55e;display:block}",
+    ".rms-cavs{display:flex;align-items:center;gap:7px;padding:0 18px 8px;overflow-x:auto;scrollbar-width:none}",
+    ".rms-cavs::-webkit-scrollbar{display:none}",
+    ".rms-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#0a0a0c;background:linear-gradient(150deg,#fff,#c6d0db 40%,#eef5fb 62%,#9aa6b4);flex:0 0 auto;box-shadow:0 0 0 2px rgba(255,255,255,.12)}",
+    ".rms-av.mute{opacity:.45}",
+    ".rms-cnt{font-size:11px;color:#98a3b1;font-weight:600;white-space:nowrap}",
+    ".rms-stage{padding:0 16px 8px}",
+    ".rms-board{position:relative;width:100%;height:min(46vh,320px);border-radius:22px;background:#fff;background-image:radial-gradient(rgba(0,0,0,.055) 1px,transparent 1px);background-size:22px 22px;border:1px solid rgba(0,0,0,.12);overflow:hidden;box-shadow:0 18px 40px -24px rgba(0,0,0,.9)}",
+    ".rms-board canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}",
+    ".rms-tag{position:absolute;top:10px;left:10px;font-size:10px;font-weight:700;color:#334155;background:rgba(0,0,0,.06);border:1px solid rgba(0,0,0,.1);padding:4px 9px;border-radius:8px}",
+    ".rms-msgs{display:flex;flex-direction:column;gap:2px;max-height:150px;overflow:hidden;padding:0 16px 6px;justify-content:flex-end}",
+    ".rms-bub{display:block;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);border-inline-start:3px solid rgba(143,230,255,.55);border-radius:16px;padding:8px 11px;font-size:12px;color:#e6edf5;max-width:84%;line-height:1.4;margin:0 0 6px auto;word-break:break-word}",
+    ".rms-bub.mine{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3);border-inline-start-color:#22c55e;color:#d9ffe9;margin:0 auto 6px 0}",
+    ".rms-bub .nc{display:block;font-size:9.5px;font-weight:800;color:#8fe6ff;letter-spacing:.3px;margin-bottom:2px}",
+    ".rms-bub.mine .nc{color:#5ee89a}",
+    ".rms-chatbar{display:flex;align-items:center;gap:8px;padding:0 16px 8px}",
+    ".rms-chatbar input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;color:#eef2f7;font-size:12px;font-family:inherit;outline:none}",
+    ".rms-chatbar button{width:42px;height:42px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;cursor:pointer}",
+    ".rms-strip{display:flex;align-items:center;gap:6px;padding:0 16px 6px;overflow-x:auto;scrollbar-width:none}",
+    ".rms-strip::-webkit-scrollbar{display:none}",
+    ".rms-strip button{width:34px;height:34px;border-radius:11px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.055);color:#cfd9e4;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:13px;cursor:pointer;flex:0 0 auto}",
+    ".rms-strip button.on{background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;border-color:transparent}",
+    ".rms-strip .sw{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;flex:0 0 auto}",
+    ".rms-strip .sw.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}",
+    ".rms-strip .div{width:1px;height:20px;background:rgba(255,255,255,.12);flex:0 0 auto}",
+    ".rms-sheet{position:relative;margin:4px 10px 10px;border-radius:24px;padding:16px 12px 12px;background:rgba(24,27,34,.78);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}",
+    ".rms-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}",
+    ".rms-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:62px;border-radius:16px;font-size:10.5px;font-weight:700;color:#cfd9e4;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);font-family:inherit;padding:0;cursor:pointer}",
+    ".rms-tile.on{background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;border-color:transparent}",
+    ".rms-fab{position:absolute;top:-26px;right:16px;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;border:0;box-shadow:0 16px 30px -14px #000;cursor:pointer}",
+    ".rms-fab.off{background:rgba(255,255,255,.08);color:#ff9db5}",
+    ".rms-share{position:absolute;top:-22px;left:16px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(24,27,34,.92);border:1px solid rgba(255,255,255,.14);color:#cfd9e4;cursor:pointer}",
+    /* sheet overlay */
+    "#rms-scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:85;display:none}",
+    "#rms-scrim.on{display:block}",
+    "#rms-sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);width:100%;max-width:520px;z-index:86;background:#12141a;border-radius:22px 22px 0 0;border-top:1px solid rgba(255,255,255,.1);padding:16px 16px 22px;transition:transform .22s ease;direction:rtl;max-height:78vh;overflow-y:auto}",
+    "#rms-sheet.on{transform:translate(-50%,0)}",
+    "#rms-sheet h5{font-size:14px;font-weight:800;margin-bottom:10px}",
+    "#rms-sheet .pr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}",
+    "#rms-sheet .pr:last-child{border-bottom:0}",
+    "#rms-sheet input{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:11px 13px;color:#eef2f7;font-size:13px;font-family:inherit;outline:none;margin-bottom:10px}",
+    "#rms-sheet .btns{display:flex;gap:8px;margin-top:6px}",
+    "#rms-sheet .btns button{flex:1}",
+    "#rms-toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);z-index:120;opacity:0;transition:.2s;padding:10px 14px;border-radius:12px;font-size:12px;font-weight:700;color:#0a0a0c;background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 60%,#9aa6b4);box-shadow:0 16px 30px -16px rgba(0,0,0,.9);pointer-events:none;max-width:88vw;text-align:center}",
+    "#rms-toast.on{opacity:1;transform:translate(-50%,0)}",
+    "#rms-toast.bad{background:linear-gradient(180deg,#ff9db5,#e0607f)}"
+  ].join("\n");
+
+  /* ---------- api + session ---------- */
+  function api(body) {
+    var url = window.API || "";
+    if (!url) return Promise.resolve({ error: "noapi" });
+    return fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return { error: "net" }; });
+  }
+  function token() { return (window.AX && window.AX.tk) || ""; }
+  function who() {
+    var tk = token();
+    K.uid = String(tk).split("|")[0].toLowerCase();
+    K.me = (window.AX && window.AX.nm) || "طالب";
+    K.av = (window.AX && window.AX.av) || 1;
+    return !!tk;
+  }
+
+  /* ---------- toast + sheet ---------- */
+  function toast(msg, bad) {
+    var t = $("rms-toast");
+    if (!t) { t = el("div"); t.id = "rms-toast"; document.body.appendChild(t); }
+    t.textContent = msg;
+    t.className = "on" + (bad ? " bad" : "");
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.className = ""; }, 2800);
+  }
+  function openSheet(html) {
+    var s = $("rms-sheet"), sc = $("rms-scrim");
+    if (!s) return;
+    s.innerHTML = html; s.classList.add("on"); sc.classList.add("on");
+  }
+  function closeSheet() {
+    var s = $("rms-sheet"), sc = $("rms-scrim");
+    if (s) { s.classList.remove("on"); s.innerHTML = ""; }
+    if (sc) sc.classList.remove("on");
+  }
+
+  /* ---------- mount ---------- */
+  function mount() {
+    if (K.mounted) return;
+    K.mounted = true;
+    var st = el("style"); st.textContent = CSS; document.head.appendChild(st);
+    var root = el("div"); root.id = "rms-root";
+    root.innerHTML = '<div id="rms-app"></div>';
+    document.body.appendChild(root);
+    var sc = el("div"); sc.id = "rms-scrim"; sc.onclick = closeSheet; document.body.appendChild(sc);
+    var sh = el("div"); sh.id = "rms-sheet"; document.body.appendChild(sh);
+  }
+
+  /* ---------- rooms list ---------- */
+  function showList() {
+    mount();
+    var app = $("rms-app");
+    K.code = null; K.strokes = []; K.chat = []; K.presence = [];
+    app.innerHTML =
+      '<div class="rms-hd"><div class="t"><h3>غرف المذاكرة</h3><p>صوت · سبورة · ملفات — من غير تحميل</p></div>' +
+      '<button class="rms-x" id="rms-close">' + ic("close", 18) + "</button></div>" +
+      '<div class="rms-code"><input id="rms-code" placeholder="كود الروم أو اللينك" inputmode="text"><button class="rms-pri" id="rms-go">دخول</button></div>' +
+      '<div class="rms-list" id="rms-rooms"><div class="rms-empty">بنجيب الرومات…</div></div>' +
+      '<div class="rms-cta"><button class="rms-pri" id="rms-new">' + ic("plus", 16) + " افتح روم جديد</button></div>";
+    $("rms-close").onclick = closeAll;
+    $("rms-go").onclick = function () { joinByCode($("rms-code").value); };
+    $("rms-code").onkeydown = function (e) { if (e.key === "Enter") joinByCode($("rms-code").value); };
+    $("rms-new").onclick = newRoomSheet;
+    $("rms-root").classList.add("on");
+    K.open = true;
+    loadRooms();
+  }
+  function loadRooms() {
+    var box = $("rms-rooms"); if (!box) return;
+    if (!who()) { box.innerHTML = '<div class="rms-empty">سجّل دخول الأول عشان تدخل الرومات</div>'; return; }
+    api({ room: "list", tk: token() }).then(function (j) {
+      if (!j || !j.ok) { box.innerHTML = '<div class="rms-empty">مش قادر أجيب الرومات دلوقتي — جرّب تاني</div>'; return; }
+      K.rooms = j.rooms || [];
+      if (!K.rooms.length) { box.innerHTML = '<div class="rms-empty">مفيش رومات شغالة دلوقتي — افتح واحد وابعت اللينك لصحابك</div>'; return; }
+      box.innerHTML = K.rooms.map(function (r) {
+        return '<div class="rms-row" data-code="' + esc(r.code) + '"><div class="n">' + esc(r.n || "روم") +
+          '<div class="c">' + (r.cnt || 0) + " / " + (r.cap || CAP_DEFAULT) + " · " + esc(r.host || "") + "</div></div>" +
+          '<span class="k">' + esc(r.code) + "</span></div>";
+      }).join("");
+      Array.prototype.forEach.call(box.querySelectorAll("[data-code]"), function (n) {
+        n.onclick = function () { joinByCode(n.getAttribute("data-code")); };
+      });
+    });
+  }
+  function newRoomSheet() {
+    openSheet('<h5>روم جديد</h5><input id="rms-nm" placeholder="اسم الروم" maxlength="40">' +
+      '<div style="font-size:11.5px;color:#8d98a6;margin-bottom:12px">الحد الأقصى 150 طالب في الروم</div>' +
+      '<div class="btns"><button class="rms-pri" id="rms-ok">افتح</button></div>');
+    $("rms-ok").onclick = function () {
+      var n = ($("rms-nm").value || "").trim();
+      if (!n) { toast("اكتب اسم للروم", true); return; }
+      if (!who()) { toast("سجّل دخول الأول", true); return; }
+      var b = $("rms-ok"); b.disabled = true; b.textContent = "بيفتح…";
+      api({ room: "create", tk: token(), n: n, cap: CAP_DEFAULT }).then(function (j) {
+        if (!j || !j.ok) { toast("مقدرتش أفتح الروم", true); b.disabled = false; b.textContent = "افتح"; return; }
+        closeSheet(); enterRoom(j.code, n, true, j.k || "", CAP_DEFAULT);
+      });
+    };
+  }
+  function joinByCode(raw) {
+    var s = String(raw || "").trim();
+    var m = s.match(/[?&]room=([a-z0-9]{4,10})/i);
+    var code = (m ? m[1] : s).replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 10);
+    if (code.length < 4) { toast("الكود مش صحيح", true); return; }
+    var k = "";
+    var mk = s.match(/[?&]k=([A-Za-z0-9]{8,64})/);
+    if (mk) k = mk[1];
+    join(code, k);
+  }
+  function join(code, key) {
+    if (!who()) { toast("سجّل دخول الأول", true); return; }
+    toast("بدخل الروم…");
+    api({ room: "join", tk: token(), c: code, k: key || "" }).then(function (j) {
+      if (!j || !j.ok) {
+        if (j && j.error === "key") toast("الروم ده بالدعوة — اطلب لينك الدعوة", true);
+        else if (j && j.error === "gone") toast("الروم ده اتقفل", true);
+        else if (j && j.error === "full") toast("الروم مليان", true);
+        else toast("مقدرتش أدخل الروم", true);
+        if (!K.code) showList();
+        return;
+      }
+      enterRoom(code, j.n || "روم", !!j.host, key || "", j.cap || CAP_DEFAULT);
+    });
+  }
+
+  /* ---------- room ---------- */
+  function enterRoom(code, name, host, key, cap) {
+    mount();
+    K.code = code; K.name = name; K.host = !!host; K.key = key || ""; K.cap = cap || CAP_DEFAULT;
+    K.strokes = []; K.chat = []; K.presence = []; K.joinedAt = Date.now();
+    K.tool = "pen"; K.color = INK[0]; K.size = 4; K.drawing = false; K.cur = null;
+    var app = $("rms-app");
+    app.innerHTML =
+      '<div class="rms-rh"><button class="rms-x" id="rms-back">' + ic("leave", 16) + "</button>" +
+      '<div class="t"><h4>' + esc(name) + (host ? ' <span class="rms-host">HOST</span>' : "") + "</h4>" +
+      "<p>روم صوتي · " + (cap || CAP_DEFAULT) + " حد أقصى</p></div>" +
+      '<div class="rms-timer"><i></i><span id="rms-clock">00:00</span></div></div>' +
+      '<div class="rms-cavs" id="rms-cavs"></div>' +
+      '<div class="rms-stage"><div class="rms-board" id="rms-board"><canvas id="rms-cv"></canvas><div class="rms-tag">سبورة</div></div></div>' +
+      '<div class="rms-msgs" id="rms-msgs"></div>' +
+      '<div class="rms-chatbar"><input id="rms-msg" placeholder="اكتب رسالة…" maxlength="200"><button id="rms-send">' + ic("send", 17) + "</button></div>" +
+      '<div class="rms-strip" id="rms-strip"></div>' +
+      '<div class="rms-sheet"><button class="rms-fab" id="rms-mic">' + ic("mic", 22) + "</button>" +
+      '<button class="rms-share" id="rms-share" title="ابعت اللينك">' + ic("copy", 15) + "</button>" +
+      '<div class="rms-grid">' +
+      '<button class="rms-tile on" data-act="pen">' + ic("pen", 18) + "<span>قلم</span></button>" +
+      '<button class="rms-tile" data-act="eraser">' + ic("eraser", 18) + "<span>ممحاة</span></button>" +
+      '<button class="rms-tile" data-act="board">' + ic("board", 18) + "<span>سبورة</span></button>" +
+      '<button class="rms-tile" data-act="chat">' + ic("chat", 18) + "<span>شات</span></button>" +
+      '<button class="rms-tile" data-act="people">' + ic("people", 18) + "<span>أعضاء</span></button>" +
+      '<button class="rms-tile" data-act="leave">' + ic("leave", 18) + "<span>خروج</span></button>" +
+      "</div></div>";
+    $("rms-root").classList.add("on");
+    K.open = true;
+    wire();
+    drawStrip();
+    paintMic();
+    startClock();
+    canvasSetup();
+    joinChannel().then(function () { loadStrokes(); }).then(function () { startVoice(); });
+    clearInterval(K.beat);
+    K.beat = setInterval(beat, 15000);
+    beat();
+    renderPresence();
+    renderChat();
+  }
+  function beat() {
+    if (!K.code) return;
+    api({ room: "beat", tk: token(), c: K.code, since: 0 }).then(function (j) {
+      if (!j) return;
+      if (!j.ok) { if (j.error === "gone") { toast("الروم اتقفل", true); closeAll(); } return; }
+      if (j.host) K.host = true;
+      (j.msgs || []).forEach(function (m) {
+        var t = m.t || "";
+        var seen = K.chat.some(function (x) { return x.text === t && x.name === (m.n || ""); });
+        if (!seen) K.chat.push({ uid: "", name: m.n || "", text: t, ts: m.ts || Date.now() });
+      });
+      renderChat();
+    });
+  }
+  function startClock() {
+    clearInterval(K.clock);
+    var tick = function () {
+      var e = $("rms-clock");
+      if (!e) { clearInterval(K.clock); return; }
+      e.textContent = dur(Date.now() - K.joinedAt);
+    };
+    tick(); K.clock = setInterval(tick, 1000);
+  }
+
+  /* ---------- strip ---------- */
+  function drawStrip() {
+    var s = $("rms-strip"); if (!s) return;
+    var html = '<button data-tool="pen" class="' + (K.tool === "pen" ? "on" : "") + '">' + ic("pen", 16) + "</button>" +
+      '<button data-tool="high" class="' + (K.tool === "high" ? "on" : "") + '">' + ic("board", 16) + "</button>" +
+      '<button data-tool="eraser" class="' + (K.tool === "eraser" ? "on" : "") + '">' + ic("eraser", 16) + "</button>" +
+      '<span class="div"></span>';
+    INK.forEach(function (c) {
+      html += '<span class="sw' + (K.color === c ? " on" : "") + '" data-color="' + c + '" style="background:' + c + '"></span>';
+    });
+    html += '<span class="div"></span>';
+    SIZES.forEach(function (z) {
+      html += '<button data-size="' + z + '" class="' + (K.size === z ? "on" : "") + '" style="font-size:' + (8 + z * 2) + 'px">•</button>';
+    });
+    html += '<span class="div"></span><button id="rms-undo">' + ic("undo", 15) + "</button>";
+    s.innerHTML = html;
+    Array.prototype.forEach.call(s.querySelectorAll("[data-tool]"), function (b) {
+      b.onclick = function () { K.tool = b.getAttribute("data-tool"); drawStrip(); };
+    });
+    Array.prototype.forEach.call(s.querySelectorAll("[data-color]"), function (b) {
+      b.onclick = function () { K.color = b.getAttribute("data-color"); if (K.tool === "eraser") K.tool = "pen"; drawStrip(); };
+    });
+    Array.prototype.forEach.call(s.querySelectorAll("[data-size]"), function (b) {
+      b.onclick = function () { K.size = parseInt(b.getAttribute("data-size"), 10) || 4; drawStrip(); };
+    });
+    $("rms-undo").onclick = undo;
+  }
+
+  /* ---------- canvas ---------- */
+  var cv = null, ctx = null;
+  function canvasSetup() {
+    cv = $("rms-cv"); if (!cv) return;
+    ctx = cv.getContext("2d");
+    fit();
+    window.addEventListener("resize", fit);
+    cv.addEventListener("pointerdown", down);
+    cv.addEventListener("pointermove", move);
+    cv.addEventListener("pointerup", up);
+    cv.addEventListener("pointercancel", up);
+    cv.addEventListener("pointerleave", up);
+    redraw();
+  }
+  function fit() {
+    if (!cv) return;
+    var r = cv.getBoundingClientRect();
+    var d = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, Math.round(r.width * d));
+    cv.height = Math.max(1, Math.round(r.height * d));
+    redraw();
+  }
+  function pt(e) {
+    var r = cv.getBoundingClientRect();
+    return [ (e.clientX - r.left) / Math.max(1, r.width), (e.clientY - r.top) / Math.max(1, r.height) ];
+  }
+  function line(c, s) {
+    var w = c.canvas.width, h = c.canvas.height;
+    c.lineCap = "round"; c.lineJoin = "round";
+    c.strokeStyle = s.tool === "eraser" ? "#ffffff" : s.color;
+    c.lineWidth = Math.max(1, s.size * (window.devicePixelRatio || 1));
+    var p = s.points || [];
+    if (p.length === 1) {
+      c.beginPath(); c.arc(p[0][0] * w, p[0][1] * h, c.lineWidth / 2, 0, Math.PI * 2);
+      c.fillStyle = c.strokeStyle; c.fill(); return;
+    }
+    c.beginPath();
+    for (var i = 0; i < p.length; i++) {
+      var x = p[i][0] * w, y = p[i][1] * h;
+      if (i) c.lineTo(x, y); else c.moveTo(x, y);
+    }
+    c.stroke();
+  }
+  function redraw() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    K.strokes.forEach(function (s) { line(ctx, s); });
+    if (K.cur) line(ctx, K.cur);
+  }
+  function down(e) {
+    if (!cv) return;
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    K.drawing = true;
+    K.cur = { id: "s" + Date.now() + Math.random().toString(36).slice(2, 6), tool: K.tool, color: K.color, size: K.size, points: [pt(e)], mine: true };
+    redraw();
+  }
+  function move(e) {
+    if (!K.drawing || !K.cur) return;
+    e.preventDefault();
+    K.cur.points.push(pt(e));
+    redraw();
+  }
+  function up(e) {
+    if (!K.drawing || !K.cur) return;
+    K.drawing = false;
+    var s = K.cur; K.cur = null;
+    if (!s.points.length) return;
+    K.strokes.push(s);
+    redraw();
+    save(s);
+    if (K.ch) K.ch.send({ type: "broadcast", event: "stroke", payload: s });
+  }
+  function boardKey() { return "rms_board_" + (K.code || ""); }
+  function boardWrite() {
+    try {
+      localStorage.setItem(boardKey(), JSON.stringify(K.strokes.map(function (s) {
+        return { id: s.id, t: s.tool, c: s.color, w: s.size, p: s.points.map(function (q) { return [Math.round(q[0] * 1000), Math.round(q[1] * 1000)]; }) };
+      })));
+    } catch (e) {}
+  }
+  function save(s) {
+    boardWrite();
+  }
+  function loadStrokes() {
+    if (!K.code) return;
+    try {
+      var raw = localStorage.getItem(boardKey());
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (arr && arr.length) {
+          K.strokes = arr.map(function (o) {
+            return { id: o.id || ("x" + Math.random()), tool: o.t || "pen", color: o.c || INK[0], size: o.w || 4,
+              points: (o.p || []).map(function (q) { return [q[0] / 1000, q[1] / 1000]; }) };
+          });
+          redraw();
+        }
+      }
+    } catch (e) {}
+  }
+  function undo() {
+    var i = -1;
+    for (var k = K.strokes.length - 1; k >= 0; k--) { if (K.strokes[k].mine) { i = k; break; } }
+    if (i < 0 && K.strokes.length) i = K.strokes.length - 1;
+    if (i < 0) return;
+    var s = K.strokes.splice(i, 1)[0];
+    redraw();
+    boardWrite();
+    if (K.ch) K.ch.send({ type: "broadcast", event: "undo", payload: { id: s.id } });
+  }
+
+  /* ---------- chat ---------- */
+  function renderChat() {
+    var box = $("rms-msgs"); if (!box) return;
+    box.innerHTML = K.chat.slice(-4).map(function (m) {
+      return '<div class="rms-bub' + (m.uid && m.uid === K.uid ? " mine" : "") + '"><span class="nc">' + esc(m.name) + "</span>" + esc(m.text) + "</div>";
+    }).join("");
+  }
+  function sendChat() {
+    var i = $("rms-msg"); if (!i) return;
+    var t = (i.value || "").trim(); if (!t) return;
+    var m = { uid: K.uid, name: K.me, text: t, ts: Date.now() };
+    K.chat.push(m); renderChat(); i.value = "";
+    if (K.ch) K.ch.send({ type: "broadcast", event: "chat", payload: m });
+    api({ room: "ms", tk: token(), c: K.code, t: t, n: K.me });
+  }
+
+  /* ---------- presence ---------- */
+  function renderPresence() {
+    var box = $("rms-cavs"); if (!box) return;
+    var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn }];
+    box.innerHTML = list.slice(0, 12).map(function (p) {
+      return '<div class="rms-av' + (p.mic === false ? " mute" : "") + '" title="' + esc(p.name || "") + '">' + esc(ini(p.name)) + "</div>";
+    }).join("") + '<span class="rms-cnt">' + list.length + " في الروم</span>";
+  }
+
+  /* ---------- realtime ---------- */
+  function sbLoad() {
+    if (K.sbp) return K.sbp;
+    K.sbp = import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm").then(function (m) {
+      K.sb = m.createClient(SB_URL, SB_KEY, { auth: { persistSession: false }, realtime: { params: { eventsPerSecond: 60 } } });
+      return K.sb;
+    }).catch(function () { return null; });
+    return K.sbp;
+  }
+  function joinChannel() {
+    return sbLoad().then(function (sb) {
+      if (!sb || !K.code) return;
+      var ch = sb.channel("room:" + K.code, { config: { presence: { key: K.uid || "anon" }, broadcast: { self: false } } });
+      K.ch = ch;
+      ch.on("broadcast", { event: "chat" }, function (m) { if (m && m.payload) { K.chat.push(m.payload); renderChat(); } });
+      ch.on("broadcast", { event: "stroke" }, function (m) {
+        if (m && m.payload) { K.strokes.push(m.payload); redraw(); }
+      });
+      ch.on("broadcast", { event: "undo" }, function (m) {
+        if (!m || !m.payload) return;
+        K.strokes = K.strokes.filter(function (s) { return s.id !== m.payload.id; });
+        redraw();
+      });
+      ch.on("broadcast", { event: "sig" }, function (m) { if (m && m.payload) onSignal(m.payload); });
+      ch.on("presence", { event: "sync" }, function () {
+        var st = ch.presenceState() || {};
+        K.presence = [];
+        Object.keys(st).forEach(function (k) {
+          (st[k] || []).forEach(function (p) { K.presence.push({ id: k, name: p.name || "", mic: p.mic !== false }); });
+        });
+        renderPresence(); syncPeers();
+      });
+      return ch.subscribe(function (status) {
+        if (status === "SUBSCRIBED") track();
+      });
+    }).catch(function () { return null; });
+  }
+  function track() {
+    if (K.ch && K.ch.track) K.ch.track({ name: K.me, mic: K.micOn, host: K.host, at: Date.now() });
+  }
+
+  /* ---------- voice ---------- */
+  function startVoice() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { K.micOn = false; paintMic(); return; }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      .then(function (st) { K.stream = st; K.micOn = true; paintMic(); track(); syncPeers(); })
+      .catch(function () { K.stream = null; K.micOn = false; paintMic(); toast("مش قادر أوصل للمايك — اسمع بس", true); });
+  }
+  function paintMic() {
+    var b = $("rms-mic"); if (!b) return;
+    b.classList.toggle("off", !K.micOn);
+    b.innerHTML = ic(K.micOn ? "mic" : "micoff", 22);
+  }
+  function toggleMic() {
+    K.micOn = !K.micOn;
+    if (K.stream) K.stream.getAudioTracks().forEach(function (t) { t.enabled = K.micOn; });
+    paintMic(); track();
+  }
+  function syncPeers() {
+    if (!K.stream) return;
+    K.presence.forEach(function (p) {
+      if (p.id && p.id !== K.uid && !K.pcs[p.id] && K.uid < p.id) peer(p.id, true);
+    });
+  }
+  function peer(remote, initiator) {
+    if (K.pcs[remote]) return K.pcs[remote];
+    var pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] });
+    K.pcs[remote] = pc;
+    if (K.stream) K.stream.getTracks().forEach(function (t) { pc.addTrack(t, K.stream); });
+    pc.onicecandidate = function (e) { if (e.candidate) sig(remote, "ice", { candidate: e.candidate }); };
+    pc.ontrack = function (e) {
+      var a = $("rms-aud-" + remote);
+      if (!a) { a = document.createElement("audio"); a.id = "rms-aud-" + remote; a.autoplay = true; a.playsInline = true; document.body.appendChild(a); }
+      a.srcObject = e.streams[0];
+      a.play().catch(function () {});
+    };
+    pc.onconnectionstatechange = function () {
+      if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+        try { pc.close(); } catch (_) {}
+        delete K.pcs[remote];
+      }
+    };
+    if (initiator) {
+      pc.createOffer().then(function (o) { return pc.setLocalDescription(o); })
+        .then(function () { sig(remote, "offer", { sdp: pc.localDescription }); }).catch(function () {});
+    }
+    return pc;
+  }
+  function sig(to, kind, extra) {
+    if (!K.ch) return;
+    var p = { to: to, from: K.uid, kind: kind };
+    for (var k in extra) if (extra.hasOwnProperty(k)) p[k] = extra[k];
+    K.ch.send({ type: "broadcast", event: "sig", payload: p });
+  }
+  function onSignal(p) {
+    var from = p.from, pc = K.pcs[from];
+    if (p.kind === "offer") {
+      if (!pc) pc = peer(from, false);
+      pc.setRemoteDescription(new RTCSessionDescription(p.sdp)).then(function () {
+        (K.ice[from] || []).forEach(function (c) { pc.addIceCandidate(new RTCIceCandidate(c)).catch(function () {}); });
+        K.ice[from] = [];
+        return pc.createAnswer();
+      }).then(function (a) { return pc.setLocalDescription(a); })
+        .then(function () { sig(from, "answer", { sdp: pc.localDescription }); }).catch(function () {});
+    } else if (p.kind === "answer" && pc) {
+      pc.setRemoteDescription(new RTCSessionDescription(p.sdp)).then(function () {
+        (K.ice[from] || []).forEach(function (c) { pc.addIceCandidate(new RTCIceCandidate(c)).catch(function () {}); });
+        K.ice[from] = [];
+      }).catch(function () {});
+    } else if (p.kind === "ice" && p.candidate) {
+      if (pc && pc.remoteDescription) pc.addIceCandidate(new RTCIceCandidate(p.candidate)).catch(function () {});
+      else { K.ice[from] = K.ice[from] || []; K.ice[from].push(p.candidate); }
+    }
+  }
+
+  /* ---------- wiring ---------- */
+  function wire() {
+    $("rms-back").onclick = closeAll;
+    $("rms-send").onclick = sendChat;
+    $("rms-msg").onkeydown = function (e) { if (e.key === "Enter") sendChat(); };
+    $("rms-mic").onclick = toggleMic;
+    $("rms-share").onclick = share;
+    Array.prototype.forEach.call(document.querySelectorAll(".rms-tile"), function (b) {
+      b.onclick = function () {
+        var a = b.getAttribute("data-act");
+        if (a === "leave") { closeAll(); return; }
+        if (a === "people") { peopleSheet(); return; }
+        if (a === "chat") { var i = $("rms-msg"); if (i) i.focus(); return; }
+        if (a === "pen" || a === "eraser") { K.tool = a; }
+        if (a === "board") { K.tool = "pen"; }
+        Array.prototype.forEach.call(document.querySelectorAll(".rms-tile"), function (x) { x.classList.remove("on"); });
+        b.classList.add("on");
+        drawStrip();
+      };
+    });
+  }
+  function share() {
+    if (!K.code) return;
+    var u = location.origin + location.pathname + "?room=" + K.code + (K.key ? "&k=" + K.key : "");
+    var done = function () { toast("اتنسخ — ابعته لصحابك"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done).catch(function () { openSheet('<h5>لينك الروم</h5><input id="rms-lnk" value="' + esc(u) + '" readonly>'); });
+    else openSheet('<h5>لينك الروم</h5><input id="rms-lnk" value="' + esc(u) + '" readonly>');
+  }
+  function peopleSheet() {
+    var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn }];
+    openSheet("<h5>الأعضاء (" + list.length + ")</h5>" + list.map(function (p) {
+      return '<div class="pr"><div class="rms-av' + (p.mic === false ? " mute" : "") + '">' + esc(ini(p.name)) + "</div><div style='flex:1'>" + esc(p.name || "طالب") +
+        (p.host ? ' <span class="rms-host">HOST</span>' : "") + '</div><div style="font-size:11px;color:#8d98a6">' + (p.mic === false ? "مايك مقفول" : "صوته شغال") + "</div></div>";
+    }).join(""));
+  }
+
+  /* ---------- close ---------- */
+  function closeAll() {
+    try { if (K.code) api({ room: "leave", tk: token(), c: K.code }); } catch (_) {}
+    try { if (K.ch && K.sb) K.sb.removeChannel(K.ch); } catch (_) {}
+    K.ch = null;
+    Object.keys(K.pcs).forEach(function (k) { try { K.pcs[k].close(); } catch (_) {} delete K.pcs[k]; });
+    if (K.stream) { try { K.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {} K.stream = null; }
+    clearInterval(K.beat); clearInterval(K.clock);
+    K.code = null; K.chat = []; K.strokes = []; K.presence = []; K.drawing = false; K.cur = null;
+    closeSheet();
+    if (K.open) { K.open = false; showList(); }
+    else { var r = $("rms-root"); if (r) r.classList.remove("on"); }
+  }
+
+  /* ---------- entry button ---------- */
+  function bootButton() {
+    mount();
+    if ($("rms-btn")) return true;
+    if (!(window.AX && window.AX.tk)) return false;
+    var b = el("button");
+    b.id = "rms-btn"; b.type = "button";
+    b.innerHTML = "<span>الرومات</span><b id='rms-cnt'>0</b>";
+    b.onclick = function () { if (K.open) return; showList(); };
+    document.body.appendChild(b);
+    api({ room: "list", tk: token() }).then(function (j) {
+      var c = $("rms-cnt");
+      if (c && j && j.ok) c.textContent = (j.rooms || []).length;
+    });
+    return true;
+  }
+
+  function boot() {
+    var m = location.search.match(/[?&]room=([a-z0-9]{4,10})/i);
+    if (!m) return false;
+    var k = (location.search.match(/[?&]k=([A-Za-z0-9]{8,64})/) || [])[1] || "";
+    setTimeout(function () { join(m[1].toLowerCase(), k); }, 500);
+    return true;
+  }
+
+  window.ROOMS = { open: showList, join: join, boot: boot, button: bootButton, state: K };
+
+  if (!window.__RMS_BOOTED) {
+    window.__RMS_BOOTED = 1;
+    var tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      var ok = false;
+      try { ok = bootButton(); } catch (e) { ok = false; }
+      if (ok) { try { boot(); } catch (e) {} clearInterval(t); return; }
+      if (tries > 25) clearInterval(t);
+    }, 1200);
+  }
+})();
