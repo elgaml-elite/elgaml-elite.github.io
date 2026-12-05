@@ -23,13 +23,12 @@ var app, sheetEl, scrimEl;
 function bootBtn(){
   mount();
   if(document.getElementById('rmBtn')) return;
-  if(!(window.AX&&AX.tk)) return;
   var b=document.createElement('button');
   b.id='rmBtn'; b.type='button';
   b.innerHTML='<span>الرومات</span><b id="rmCnt">0</b>';
   document.body.appendChild(b);
   b.onclick=function(){ open(); };
-  try{ gas({room:"list",tk:window.AX.tk}).then(function(j){ if(j&&j.ok){ var c=document.getElementById('rmCnt'); if(c) c.textContent=(j.rooms||[]).length; } }); }catch(e){}
+  try{ gas({room:"list",tk:(window.AX&&AX.tk)||""}).then(function(j){ if(j&&j.ok){ var c=document.getElementById('rmCnt'); if(c) c.textContent=(j.rooms||[]).length; } }); }catch(e){}
 }
 function mount(){
   if(document.getElementById('r2wrap')) return;
@@ -414,5 +413,5 @@ function bootFromUrl(){
   return true;
 }
 window.ELGR2={open:open,join:joinCode,boot:bootFromUrl};
-if(!window.__R2BOOT){ window.__R2BOOT=1; document.addEventListener('DOMContentLoaded',function(){ setTimeout(function(){ try{ bootBtn(); }catch(e){} },2400); }); }
+if(!window.__R2BOOT){ window.__R2BOOT=1; var __n=0; var __t=setInterval(function(){ __n++; try{ if(bootBtn()||__n>20){ clearInterval(__t); } }catch(e){ if(__n>20) clearInterval(__t); } },1200); }
 })();
