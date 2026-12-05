@@ -732,9 +732,9 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
   }
 
   function openRooms(){ try{ sbLoad(); }catch(e){}
+    if(ADMIN){ R.open=1; document.getElementById("rmOv").classList.add("on"); admList(); return; }
     if(!AX.tk){ alert("لازم تسجل دخول الأول عشان تدخل الرومات"); return; }
     R.open=1; document.getElementById("rmOv").classList.add("on");
-    if(ADMIN){ admList(); return; }
     listScreen();
   }
   window.__rmOpen=openRooms;
@@ -749,7 +749,7 @@ function avu(n){return "avatars/av_"+("0"+(parseInt(n,10)||1)).slice(-2)+".webp"
     var b=document.getElementById("rmBody");
     document.getElementById("rmTitle").textContent="الرومات";
     b.innerHTML='<div class="rmFull">جاري التحميل…</div>';
-    gas({room:"list",tk:AX.tk}).then(function(j){
+    gas({room:"list",tk:AX.tk||(typeof AT!=="undefined"?AT:"")}).then(function(j){
       if(!j||!j.ok){ b.innerHTML='<div class="rmFull">تعذر التحميل</div>'; return; }
       b.innerHTML='<div class="rmFull">عدد الرومات المفتوحة دلوقتي: <b style="font-size:26px">'+(j.n!=null?j.n:j.rooms.length)+'</b><br><small style="opacity:.6">الإدارة بتشوف العدد بس</small></div>';
     });
@@ -1754,6 +1754,19 @@ setInterval(owCheck,7000);
     if(navigator.share){ navigator.share({title:"روم على الجمل إيليت",text:"ادخل الروم معانا",url:url}).catch(function(){}); return; }
     prompt("ابعت اللينك ده:",url);
   }
+function audioStop(){try{Object.keys(AUD.pc).forEach(function(id){try{AUD.pc[id].close();}catch(e){}delete AUD.pc[id];});}catch(e){}
+    try{if(AUD.st&&AUD.st.getTracks)AUD.st.getTracks().forEach(function(t){try{t.stop();}catch(e){}});AUD.st=null;}catch(e){}
+    AUD.on=0;AUD.ready=0;AUD.req=0;AUD.mode={};AUD.ow={};AUD.fr={};AUD.hr={};AUD.st2=null;AUD.tp={};AUD.mode={};
+    try{Array.prototype.forEach.call(document.querySelectorAll('audio[id^="ra_"]'),function(a){try{a.srcObject=null;}catch(e){}try{a.remove();}catch(e){}});}catch(e){}
+    try{micBtn(0);}catch(e){}}
+  function hostBar(){try{var b=document.getElementById("rmBody");if(!b)return;var bar=document.getElementById("rmHB");
+    if(!bar){bar=document.createElement("div");bar.className="rmHostBar";bar.id="rmHB";bar.innerHTML='<button id="rmMuteAll">\u0643\u062a\u0645 \u0627\u0644\u0643\u0644</button><button id="rmVidBtn">\u0627\u0641\u062a\u062d \u0645\u0644\u0641 \u0644\u0644\u0643\u0644</button><button id="rmCloseRm">\u0627\u0642\u0641\u0644 \u0627\u0644\u0631\u0648\u0645</button>';var ch=document.getElementById("rmChat");if(ch&&ch.parentNode)ch.parentNode.insertBefore(bar,ch);else b.appendChild(bar);}
+    var m=document.getElementById("rmMuteAll");if(m){m.onclick=muteAll;var on=!!(R.mu&&R.mu.all);m.classList.toggle("on",on);m.textContent=on?"\u0641\u062a\u062d \u0627\u0644\u0643\u0644":"\u0643\u062a\u0645 \u0627\u0644\u0643\u0644";}
+    var v=document.getElementById("rmVidBtn");if(v)v.onclick=shareVideo;
+    var c=document.getElementById("rmCloseRm");if(c)c.onclick=closeRoom;
+    try{if(R.ch)R.ch.track({n:R.nm,a:parseInt(AX.av,10)||1,h:1,co:R.co?1:0,pid:R.pid});}catch(e){}
+    try{renderPresence(R.ch&&R.ch.presenceState?R.ch.presenceState():{});}catch(e){}
+  }catch(e){}}
   function leaveRoom(){
     try{ recStop(); }catch(e){}
     try{
