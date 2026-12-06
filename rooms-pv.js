@@ -423,7 +423,24 @@
     cv.addEventListener("pointerleave", up);
     redraw();
   }
-  function clampView() { var lo = mode() === "file" ? 1 : 0.02; V.z = Math.max(lo, Math.min(6, V.z)); }
+  function clampView() { var lo = mode() === "file" ? 1 : 0.02; V.z = Math.max(lo, Math.min(6, V.z)); clampPan(); }
+  function fileFit() {
+    var P = pdfState(), fc = $("rms-filecv"); if (!P.doc || !P.pw || !fc) return;
+    var d = window.devicePixelRatio || 1, cssW = fc.width / d, cssH = fc.height / d;
+    if (!(V.z >= 1)) V.z = 1;
+    V.x = cssW / 2;
+    var pg = Math.max(1, Math.min(P.pages || 1, P.pg || 1));
+    V.y = cssH / 2 - (pdfTop(pg) + (P.ph || 842) / 2) * V.z;
+    clampPan();
+  }
+  function clampPan() {
+    if (mode() !== "file") return;
+    var P = pdfState(), fc = $("rms-filecv"); if (!P.doc || !P.pw || !fc) return;
+    var d = window.devicePixelRatio || 1, cssW = fc.width / d, cssH = fc.height / d;
+    var pw = P.pw * V.z, th = pdfTotalH() * V.z;
+    if (pw <= cssW) V.x = cssW / 2; else V.x = Math.min(pw / 2, Math.max(cssW - pw / 2, V.x));
+    if (th <= cssH) V.y = cssH / 2; else V.y = Math.min(th / 2, Math.max(cssH - th / 2, V.y));
+  }
   function initView() {
     var r = cv.getBoundingClientRect();
     V.z = Math.max(0.05, r.width / 1200);
@@ -492,6 +509,7 @@
     doc.getPage(1).then(function (page) {
       var vp = page.getViewport({ scale: 1 });
       P.pw = Math.round(vp.width); P.ph = Math.round(vp.height);
+      if (mode() === "file") fileFit();
       drawFile();
     }).catch(function () {});
   }
@@ -1475,7 +1493,7 @@
     if(md) Array.prototype.forEach.call(md.querySelectorAll("[data-mode]"), function(b){
       b.onclick=function(){ var m9=b.getAttribute("data-mode");
         if(m9==="file" && !(K.pdf && K.pdf.pages)){ pdfOpenRoom(); return; }
-        K.mode=m9; paintMode(); redraw(); vwTell(true);
+        K.mode=m9; if (m9 === "file") fileFit(); paintMode(); redraw(); vwTell(true);
       };
     });
     var ppv=$("rms-pprev"), pnx=$("rms-pnext"), pcl=$("rms-pcls");
