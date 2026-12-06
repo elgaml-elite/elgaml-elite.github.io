@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>استرجاع نصوص أهم الموضوعات — الجمل</title>
+<style>
+:root{--bg:#07110f;--bg2:#0c2420;--gold:#d8b45a;--txt:#eaf1ee;--dim:#9fb3ac;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,#123a33 0,transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg));color:var(--txt);font-family:"Segoe UI",Tahoma,Arial,sans-serif;padding:18px 14px 40px}
+.wrap{max-width:760px;margin:0 auto}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 18px;font-weight:800;letter-spacing:.6px;color:var(--gold);font-size:15px}
+.brand span{color:var(--txt);font-weight:800}
+h1{font-size:20px;margin:0 0 8px;text-align:center}
+.lead{color:var(--dim);font-size:13px;line-height:1.9;text-align:center;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;backdrop-filter:blur(8px)}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--gold);font-weight:700}
+.key{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--dim);margin:0 0 6px;direction:ltr;text-align:right}
+textarea{width:100%;min-height:90px;resize:vertical;background:rgba(0,0,0,.35);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px;font-family:inherit;font-size:14px;line-height:1.9}
+textarea.raw{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;direction:ltr;text-align:left}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--txt);border-radius:11px;padding:8px 14px;font:700 13px inherit;cursor:pointer;margin-top:8px}
+.btn:active{transform:scale(.98)}
+.btn.ok{background:rgba(46,160,110,.22);border-color:rgba(46,160,110,.5)}
+.state{text-align:center;font-size:14px;line-height:2;padding:16px;border-radius:16px;border:1px dashed var(--line);background:rgba(255,255,255,.03)}
+.state.bad{border-color:rgba(220,120,90,.45);color:#ffd9cf}
+.state.good{border-color:rgba(46,160,110,.5);color:#d6f5e5}
+.foot{text-align:center;color:var(--dim);font-size:12px;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">𓂀 <span>ELGAML ELITE</span></div>
+  <h1>استرجاع نصوص أهم الموضوعات</h1>
+  <p class="lead">الصفحة دي بتقرا النسخة المحفوظة على الجهاز ده بس، وبتعرض اللي فيها.<br>مش بتبعت حاجة لأي مكان ومش بتكتب ولا بتغيّر أي حاجة.</p>
+  <div id="out"></div>
+  <div class="foot">إعداد الجمل</div>
+</div>
+<script>
+(function(){
+  var out=document.getElementById("out");
+  function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;}
+  function state(msg,cls){out.appendChild(el("div","state "+(cls||""),msg));}
+  function block(title,key,text,raw){
+    var c=el("div","card");c.appendChild(el("h2",null,title));
+    if(key)c.appendChild(el("div","key",key));
+    var ta=el("textarea",raw?"raw":"");
+    ta.readOnly=true;ta.value=text;c.appendChild(ta);
+    var b=el("button","btn","نسخ");b.type="button";
+    b.onclick=function(){
+      var done=function(){b.textContent="اتنسخ ✓";b.className="btn ok";setTimeout(function(){b.textContent="نسخ";b.className="btn";},1600);};
+      try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback);}else fallback();}catch(e){fallback();}
+      function fallback(){ta.focus();ta.select();try{document.execCommand("copy");done();}catch(e){b.textContent="اختار النص وانسخه";}}
+    };
+    c.appendChild(b);out.appendChild(c);
+  }
+  var raw=null;
+  try{raw=localStorage.getItem("eg_live");}catch(e){}
+  if(!raw){
+    state("مفيش نسخة محفوظة على الجهاز ده. الصفحة دي لازم تتفتح على الجهاز اللي كان فاتح المنصة قبل ما النصوص تتشال.","bad");
+    return;
+  }
+  var j=null;
+  try{j=JSON.parse(raw);}catch(e){}
+  if(!j){state("النسخة المحفوظة على الجهاز تالفة ومقدرتش أقراها.","bad");return;}
+  var cfg=j.cfg||null, texts=cfg&&cfg.texts?cfg.texts:null;
+  if(!texts){
+    state("النسخة المحفوظة على الجهاز مفيهاش نصوص خالص.","bad");
+    block("النسخة الخام المحفوظة","eg_live",raw,true);
+    return;
+  }
+  var keys=Object.keys(texts), tt=[], other=[];
+  keys.forEach(function(k){ if(/^tt_/.test(k)&&String(texts[k]||"").trim()) tt.push(k); else other.push(k); });
+  if(tt.length){
+    state("لقيت "+tt.length+" نص محفوظ على الجهاز ده. انسخ كل واحد وابعته.","good");
+    tt.forEach(function(k){ block("نص الموضوع","cfg.texts["+k+"]",String(texts[k]),false); });
+  } else {
+    state("النسخة المحفوظة على الجهاز مفيهاش أي نص موضوع (tt_) — يعني النصوص مش موجودة هنا كمان.","bad");
+  }
+  var t=texts, k2=Object.keys(t);
+  var summary=k2.map(function(k){return k+" = "+String(t[k]).slice(0,60);}).join("\n");
+  if(k2.length) block("كل المفاتيح اللي موجودة في texts ("+k2.length+")","cfg.texts","",false), out.lastChild.querySelector("textarea").value=summary;
+  block("الـ JSON الخام لـ texts","JSON.stringify(cfg.texts)",JSON.stringify(texts,null,2),true);
+  var found=[];
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var kk=localStorage.key(i); if(kk==="eg_live") continue;
+      var v=localStorage.getItem(kk)||"";
+      if(v.indexOf("tt_")>=0) found.push(kk);
+    }
+  }catch(e){}
+  if(found.length) block("مفاتيح تانية على الجهاز فيها tt_","localStorage: "+found.join(", "),found.map(function(kk){return kk+" = "+(localStorage.getItem(kk)||"").slice(0,400);}).join("\n\n"),false);
+})();
+</script>
+</body>
+</html>
