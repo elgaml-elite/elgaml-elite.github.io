@@ -16,7 +16,7 @@
     rooms: [], chat: [], strokes: [], presence: [],
     tool: "pen", color: INK[0], size: 4,
     uid: "", me: "", av: 1,
-    ch: null, sb: null, sbp: null, stream: null, micOn: true,
+    ch: null, sb: null, sbp: null, stream: null, streamP: null, micOn: true,
     pcs: {}, ice: {}, beat: 0, clock: 0, joinedAt: 0,
     drawing: false, cur: null, busy: false
   };
@@ -308,6 +308,7 @@
     paintMic();
     startClock();
     canvasSetup();
+    K.pcs = {}; K.ice = {};
     joinChannel().then(function () { loadStrokes(); }).then(function () { startVoice(); });
     clearInterval(K.beat);
     K.beat = setInterval(beat, 15000);
@@ -578,7 +579,7 @@
         K.strokes = K.strokes.filter(function (s) { return s.id !== m.payload.id; });
         redraw();
       });
-      ch.on("broadcast", { event: "sig" }, function (m) { if (m && m.payload) onSignal(m.payload); });
+      ch.on("broadcast", { event: "sig" }, function (m) { if (m && m.payload && (!m.payload.to || m.payload.to === K.uid)) onSignal(m.payload); });
       ch.on("presence", { event: "sync" }, function () {
         var st = ch.presenceState() || {};
         K.presence = [];
@@ -599,9 +600,9 @@
   /* ---------- voice ---------- */
   function startVoice() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { K.micOn = false; paintMic(); return; }
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
-      .then(function (st) { K.stream = st; K.micOn = true; paintMic(); track(); syncPeers(); })
-      .catch(function () { K.stream = null; K.micOn = false; paintMic(); toast("مش قادر أوصل للمايك — اسمع بس", true); });
+    K.streamP = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      .then(function (st) { K.stream = st; K.micOn = true; paintMic(); track(); syncPeers(); return st; })
+      .catch(function () { K.stream = null; K.micOn = false; paintMic(); toast("مش قادر أوصل للمايك — اسمع بس", true); return null; });
   }
   function paintMic() {
     var b = $("rms-mic"); if (!b) return;
@@ -649,16 +650,24 @@
     for (var k in extra) if (extra.hasOwnProperty(k)) p[k] = extra[k];
     K.ch.send({ type: "broadcast", event: "sig", payload: p });
   }
+  function streamReady() {
+    if (K.stream) return Promise.resolve();
+    if (!K.streamP) return Promise.resolve();
+    return Promise.race([K.streamP, new Promise(function (r) { setTimeout(r, 2500); })]);
+  }
   function onSignal(p) {
     var from = p.from, pc = K.pcs[from];
     if (p.kind === "offer") {
-      if (!pc) pc = peer(from, false);
-      pc.setRemoteDescription(new RTCSessionDescription(p.sdp)).then(function () {
-        (K.ice[from] || []).forEach(function (c) { pc.addIceCandidate(new RTCIceCandidate(c)).catch(function () {}); });
-        K.ice[from] = [];
-        return pc.createAnswer();
-      }).then(function (a) { return pc.setLocalDescription(a); })
-        .then(function () { sig(from, "answer", { sdp: pc.localDescription }); }).catch(function () {});
+      streamReady().then(function () {
+        var q = K.pcs[from];
+        if (!q) q = peer(from, false);
+        return q.setRemoteDescription(new RTCSessionDescription(p.sdp)).then(function () {
+          (K.ice[from] || []).forEach(function (c) { q.addIceCandidate(new RTCIceCandidate(c)).catch(function () {}); });
+          K.ice[from] = [];
+          return q.createAnswer();
+        }).then(function (a) { return q.setLocalDescription(a); })
+          .then(function () { sig(from, "answer", { sdp: q.localDescription }); });
+      }).catch(function () {});
     } else if (p.kind === "answer" && pc) {
       pc.setRemoteDescription(new RTCSessionDescription(p.sdp)).then(function () {
         (K.ice[from] || []).forEach(function (c) { pc.addIceCandidate(new RTCIceCandidate(c)).catch(function () {}); });
