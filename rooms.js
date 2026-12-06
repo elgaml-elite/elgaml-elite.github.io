@@ -8,7 +8,7 @@
   var SB_URL = "https://otljbkumceaglyqnyxig.supabase.co";
   var SB_KEY = "sb_publishable_zzwmu_3u4diJToLISyChuA_SE2tY39k";
   var INK = ["#111827", "#1d4ed8", "#b91c1c", "#047857"];
-  var SIZES = [2, 4, 8];
+  var SIZES = [2, 4, 8, 16, 32];
   var CAP_DEFAULT = 150;
 
   var DOCW = 2400, DOCH = 1800, MUA = false, HM = false, V = { z: 1, x: 0, y: 0, init: false }, ptrs = {}, G = null, PAN = null;
@@ -385,7 +385,7 @@
     });
     html += '<span class="div"></span>';
     SIZES.forEach(function (z) {
-      html += '<button data-size="' + z + '" class="' + (K.size === z ? "on" : "") + '" style="font-size:' + (8 + z * 2) + 'px">•</button>';
+      html += '<button data-size="' + z + '" class="' + (K.size === z ? "on" : "") + '" style="font-size:' + Math.min(30, 8 + z * 2) + 'px">•</button>';
     });
     html += '<span class="div"></span><button id="rms-undo">' + ic("undo", 15) + "</button>";
     s.innerHTML = html;
@@ -468,7 +468,7 @@
   }
   function line(c, s) {
     c.lineCap = "round"; c.lineJoin = "round";
-    c.strokeStyle = s.tool === "eraser" ? "#ffffff" : s.color;
+    c.strokeStyle = s.tool === "eraser" ? (String(s.layer || "").indexOf("f:") === 0 ? "rgba(140,140,140,.35)" : "#ffffff") : s.color;
     c.lineWidth = Math.max(0.5, s.ww || 1);
     var p = s.points || [];
     if (p.length === 1) {
@@ -565,17 +565,24 @@
       if (cv && cv.__ok) fctx.drawImage(cv, -pw / 2, top, pw, ph);
       var arr = storeFor("f:" + i);
       if (arr && arr.length) {
-        fctx.save(); fctx.translate(-pw / 2, top);
+        var isc = Math.max(1, Math.min(3, V.z * (window.devicePixelRatio || 1))), iw = Math.ceil(pw * isc), ih = Math.ceil(ph * isc);
+        var ic0 = window.__rmsInk || (window.__rmsInk = document.createElement("canvas"));
+        if (ic0.width !== iw || ic0.height !== ih) { ic0.width = iw; ic0.height = ih; }
+        var ix = ic0.getContext("2d"); ix.setTransform(1, 0, 0, 1, 0, 0); ix.clearRect(0, 0, iw, ih); ix.setTransform(isc, 0, 0, isc, 0, 0);
+        ix.lineCap = "round"; ix.lineJoin = "round";
         for (var n = 0; n < arr.length; n++) {
           var s2 = arr[n], pts = s2.points || []; if (!pts.length) continue;
-          fctx.strokeStyle = s2.tool === "eraser" ? "#ffffff" : s2.color;
-          fctx.lineWidth = Math.max(0.5, s2.ww || 1);
-          fctx.lineCap = "round"; fctx.lineJoin = "round";
-          fctx.beginPath();
-          for (var j = 0; j < pts.length; j++) { if (j) fctx.lineTo(pts[j][0], pts[j][1]); else fctx.moveTo(pts[j][0], pts[j][1]); }
-          fctx.stroke();
+          var er = s2.tool === "eraser";
+          ix.globalCompositeOperation = er ? "destination-out" : "source-over";
+          ix.strokeStyle = er ? "#000" : s2.color; ix.fillStyle = ix.strokeStyle;
+          ix.lineWidth = Math.max(0.5, s2.ww || 1);
+          ix.beginPath();
+          if (pts.length === 1) { ix.arc(pts[0][0], pts[0][1], ix.lineWidth / 2, 0, Math.PI * 2); ix.fill(); continue; }
+          for (var j = 0; j < pts.length; j++) { if (j) ix.lineTo(pts[j][0], pts[j][1]); else ix.moveTo(pts[j][0], pts[j][1]); }
+          ix.stroke();
         }
-        fctx.restore();
+        ix.globalCompositeOperation = "source-over";
+        fctx.drawImage(ic0, -pw / 2, top, pw, ph);
       }
       fctx.strokeStyle = "rgba(0,0,0,.12)"; fctx.lineWidth = 1; fctx.strokeRect(-pw / 2, top, pw, ph);
     }
@@ -1455,7 +1462,7 @@
         try { if (mr.state === "paused") { mr.resume(); REC.log.push("resumed " + (Date.now() - REC.t0)); } } catch (e) {}
       }, 1000);
       if (!micT) setTimeout(function () { if (REC.on) toast("التسجيل شغال من غير صوت — المايك مش متاح", true); }, 1400);
-      else { try { var st9 = micT.getSettings ? micT.getSettings() : null; if (st9) { var off = []; if (st9.echoCancellation === false) off.push("إلغاء الصدى"); if (st9.noiseSuppression === false) off.push("تنقية الضوضاء"); if (st9.autoGainControl === false) off.push("ضبط الصوت"); if (off.length) setTimeout(function () { if (REC.on) toast("المايك مش شغال فيه: " + off.join(" و ") + " — استعمل سماعات", true); }, 1400); } } catch (e) {} }
+      else { try { var st9 = micT.getSettings ? micT.getSettings() : null; if (st9) { var off = []; if (st9.echoCancellation === false) off.push("إلغاء الصدى"); if (off.length) setTimeout(function () { if (REC.on) toast("المايك مش شغال فيه: " + off.join(" و ") + " — استعمل سماعات", true); }, 1400); } } catch (e) {} }
       recDraw(); REC.iv = setInterval(recDraw, 100);
       recSend(1); REC.ping = setInterval(function () {
         recSend(1);
@@ -1465,16 +1472,11 @@
       toast("التسجيل شغال — الكل شايف إنك بتسجل · استخدم سماعات");
     } catch (e) { REC.on = 0; try { if (REC.ac) REC.ac.close(); } catch (x) {} REC.ac = null; toast("التسجيل مش اشتغل على الجهاز ده", true); recPaint(); }
     };
-    var rm0 = null; try { rm0 = roomMic(); } catch (e) {}
-    if (rm0 && rm0.clone) {
-      var cl0 = null; try { cl0 = rm0.clone(); cl0.enabled = true; } catch (e) { cl0 = null; }
-      if (cl0) { REC.ownMic = new MediaStream([cl0]); REC.cloned = 1; go(cl0); return; }
-    }
     REC.cloned = 0;
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000, googEchoCancellation: true, googNoiseSuppression: true, googAutoGainControl: true, googDucking: false }, video: false })
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false, channelCount: 1, sampleRate: 48000, googEchoCancellation: true, googNoiseSuppression: false, googAutoGainControl: false, googHighpassFilter: true, googDucking: false }, video: false })
         .then(function (st) { REC.ownMic = st; var t = st.getAudioTracks ? st.getAudioTracks()[0] : null; go(t || roomMic()); })
-        .catch(function () { go(roomMic()); });
+        .catch(function () { var rm = roomMic(); var cl = null; try { cl = rm && rm.clone ? rm.clone() : null; if (cl) { cl.enabled = true; REC.ownMic = new MediaStream([cl]); } } catch (e) { cl = null; } go(cl || rm); });
     } else go(roomMic());
   }
   function recStop() {
@@ -1592,7 +1594,7 @@
         if (a === "people") { peopleSheet(); return; }
         if (a === "chat") { var i = $("rms-msg"); if (i) i.focus(); return; }
         if (a === "pen" || a === "eraser") { K.tool = a; }
-        if (a === "board") { K.tool = "pen"; }
+        if (a === "board") { K.tool = "hand"; }
         Array.prototype.forEach.call(document.querySelectorAll(".rms-tile"), function (x) { x.classList.remove("on"); });
         b.classList.add("on");
         drawStrip();
