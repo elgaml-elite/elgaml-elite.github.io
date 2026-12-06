@@ -11,7 +11,7 @@
   var SIZES = [2, 4, 8];
   var CAP_DEFAULT = 150;
 
-  var DOCW = 2400, DOCH = 1800, V = { z: 1, x: 0, y: 0, init: false }, ptrs = {}, G = null, PAN = null;
+  var DOCW = 2400, DOCH = 1800, MUA = false, HM = false, V = { z: 1, x: 0, y: 0, init: false }, ptrs = {}, G = null, PAN = null;
   var K = {
     open: false, mounted: false, code: null, name: "", key: "", host: false, cap: CAP_DEFAULT,
     rooms: [], chat: [], strokes: [], presence: [],
@@ -278,6 +278,7 @@
         if (!K.code) showList();
         return;
       }
+      MUA = !j.host && !!(j.mu && j.mu.all); HM = !!j.host && !!(j.mu && j.mu.all);
       enterRoom(code, j.n || "روم", !!j.host, j.k || key || "", j.cap || CAP_DEFAULT);
     });
   }
@@ -336,6 +337,7 @@
       if (!j) return;
       if (!j.ok) { if (j.error === "gone") { toast("الروم اتقفل", true); closeAll(); } return; }
       if (j.host) { K.host = true; applyRole(); }
+      if (!K.host) { MUA = !!(j.mu && j.mu.all); if (MUA && K.micOn) { K.micOn = false; if (K.stream) K.stream.getAudioTracks().forEach(function (t) { t.enabled = false; }); paintMic(); track(); } } else { HM = !!(j.mu && j.mu.all); }
       (j.msgs || []).forEach(function (m) {
         var t = m.t || "";
         var seen = K.chat.some(function (x) { return x.text === t && x.name === (m.n || ""); });
@@ -409,17 +411,11 @@
     cv.addEventListener("pointerleave", up);
     redraw();
   }
-  function clampView() {
-    if (!cv) return;
-    var r = cv.getBoundingClientRect();
-    V.z = Math.max(0.05, Math.min(3, V.z));
-    V.x = Math.max(120 - DOCW * V.z, Math.min(r.width - 120, V.x));
-    V.y = Math.max(120 - DOCH * V.z, Math.min(r.height - 120, V.y));
-  }
+  function clampView() { V.z = Math.max(0.02, Math.min(6, V.z)); }
   function initView() {
     var r = cv.getBoundingClientRect();
     V.z = Math.max(0.05, r.width / 1200);
-    V.x = (r.width - DOCW * V.z) / 2; V.y = (r.height - DOCH * V.z) / 2;
+    V.x = r.width / 2; V.y = r.height / 2;
     V.init = true;
   }
   function fit() {
@@ -433,24 +429,36 @@
   }
   function pt(e) {
     var r = cv.getBoundingClientRect();
-    return [ ((e.clientX - r.left) - V.x) / V.z / DOCW, ((e.clientY - r.top) - V.y) / V.z / DOCH ];
+    return [ Math.round((((e.clientX - r.left) - V.x) / V.z) * 10) / 10, Math.round((((e.clientY - r.top) - V.y) / V.z) * 10) / 10 ];
   }
   function line(c, s) {
-    var w = DOCW, h = DOCH;
     c.lineCap = "round"; c.lineJoin = "round";
     c.strokeStyle = s.tool === "eraser" ? "#ffffff" : s.color;
-    c.lineWidth = Math.max(1, s.bw ? s.bw * w : (s.size / 360) * w);
+    c.lineWidth = Math.max(0.5, s.ww || 1);
     var p = s.points || [];
     if (p.length === 1) {
-      c.beginPath(); c.arc(p[0][0] * w, p[0][1] * h, c.lineWidth / 2, 0, Math.PI * 2);
+      c.beginPath(); c.arc(p[0][0], p[0][1], c.lineWidth / 2, 0, Math.PI * 2);
       c.fillStyle = c.strokeStyle; c.fill(); return;
     }
     c.beginPath();
-    for (var i = 0; i < p.length; i++) {
-      var x = p[i][0] * w, y = p[i][1] * h;
-      if (i) c.lineTo(x, y); else c.moveTo(x, y);
-    }
+    for (var i = 0; i < p.length; i++) { if (i) c.lineTo(p[i][0], p[i][1]); else c.moveTo(p[i][0], p[i][1]); }
     c.stroke();
+  }
+  function conv(o) {
+    if (!o || o.ww) return o;
+    o.points = (o.points || []).map(function (q) { return [q[0] * DOCW, q[1] * DOCH]; });
+    o.ww = o.bw ? o.bw * DOCW : ((o.size || 4) / 360) * DOCW;
+    return o;
+  }
+  function serS(s) {
+    var w2 = String(s.id).charAt(0) === "W";
+    return { id: s.id, t: s.tool, c: s.color, w: w2 ? Math.round(s.ww * 10) / 10 : s.size, p: s.points.map(function (q) { return w2 ? [Math.round(q[0]), Math.round(q[1])] : [Math.round(q[0] / DOCW * 1000), Math.round(q[1] / DOCH * 1000)]; }) };
+  }
+  function desS(o) {
+    var w2 = String(o.id || "").charAt(0) === "W";
+    var t = o.t === "e" ? "eraser" : (o.t === "h" ? "high" : (o.t && o.t.length > 1 ? o.t : "pen"));
+    if (w2) return { id: o.id, tool: t, color: o.c || INK[0], size: 4, ww: o.w || 2, points: (o.p || []).map(function (q) { return [q[0], q[1]]; }) };
+    return conv({ id: o.id || ("x" + Math.random()), tool: t, color: o.c || INK[0], size: o.w || 4, points: (o.p || []).map(function (q) { return [q[0] / 1000, q[1] / 1000]; }) });
   }
   function redraw() {
     if (!ctx) return;
@@ -479,7 +487,7 @@
     }
     if (K.tool === "hand" || e.button === 1) { PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; return; }
     K.drawing = true;
-    K.cur = { id: "s" + Date.now() + Math.random().toString(36).slice(2, 6), tool: K.tool, color: K.color, size: K.size, bw: (K.size / V.z) / DOCW, points: [pt(e)], mine: true }; K.sent = 0; K.segT = 0; flushSeg(true);
+    K.cur = { id: "W" + Date.now() + Math.random().toString(36).slice(2, 6), tool: K.tool, color: K.color, size: K.size, ww: Math.round((K.size / V.z) * 10) / 10, points: [pt(e)], mine: true }; K.sent = 0; K.segT = 0; flushSeg(true);
     redraw();
   }
   function move(e) {
@@ -519,15 +527,13 @@
     var n = K.cur.points.length; if (n <= K.sent) return;
     K.segT = now;
     var from = Math.max(0, K.sent - 1);
-    K.ch.send({ type: "broadcast", event: "seg", payload: { id: K.cur.id, tool: K.cur.tool, color: K.cur.color, size: K.cur.size, bw: K.cur.bw, i: from, pts: K.cur.points.slice(from) } });
+    K.ch.send({ type: "broadcast", event: "seg", payload: { id: K.cur.id, tool: K.cur.tool, color: K.cur.color, size: K.cur.size, ww: K.cur.ww, i: from, pts: K.cur.points.slice(from) } });
     K.sent = n;
   }
   function boardKey() { return "rms_board_" + (K.code || ""); }
   function boardWrite() {
     try {
-      localStorage.setItem(boardKey(), JSON.stringify(K.strokes.map(function (s) {
-        return { id: s.id, t: s.tool, c: s.color, w: s.size, p: s.points.map(function (q) { return [Math.round(q[0] * 1000), Math.round(q[1] * 1000)]; }) };
-      })));
+      localStorage.setItem(boardKey(), JSON.stringify(K.strokes.map(serS)));
     } catch (e) {}
   }
   function save(s) { saveSrv(s);
@@ -688,8 +694,8 @@
     f.value = "";
     f.click();
   }
-  function saveSrv(s){ if(!K.code||!token()) return; api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "a", s: { id: s.id, t: s.tool, c: s.color, w: s.size, p: s.points.map(function (q) { return [Math.round(q[0]*1000), Math.round(q[1]*1000)]; }) } }); }
-  function loadSrv(){ if(!K.code||!token()) return; api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "g" }).then(function (j) { if (!j || !j.ok || !j.s || !j.s.length) return; var have = {}; K.strokes.forEach(function (s) { have[s.id] = 1; }); j.s.forEach(function (o) { if (have[o.id]) return; K.strokes.push({ id: o.id || ("s" + Math.random()), tool: o.t || "pen", color: o.c || INK[0], size: o.w || 4, points: (o.p || []).map(function (q) { return [q[0] / 1000, q[1] / 1000]; }) }); }); boardWrite(); redraw(); }); }
+  function saveSrv(s){ if(!K.code||!token()) return; api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "a", s: serS(s) }); }
+  function loadSrv(){ if(!K.code||!token()) return; api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "g" }).then(function (j) { if (!j || !j.ok || !j.s || !j.s.length) return; var have = {}; K.strokes.forEach(function (s) { have[s.id] = 1; }); j.s.forEach(function (o) { if (have[o.id]) return; K.strokes.push(desS(o)); }); boardWrite(); redraw(); }); }
   function loadStrokes() {
     if (!K.code) return;
     try {
@@ -698,10 +704,7 @@
       if (raw) {
         var arr = JSON.parse(raw);
         if (arr && arr.length) {
-          K.strokes = arr.map(function (o) {
-            return { id: o.id || ("x" + Math.random()), tool: o.t || "pen", color: o.c || INK[0], size: o.w || 4,
-              points: (o.p || []).map(function (q) { return [q[0] / 1000, q[1] / 1000]; }) };
-          });
+          K.strokes = arr.map(desS);
           redraw();
         }
       }
@@ -769,19 +772,22 @@
       ch.on("broadcast", { event: "seg" }, function (m) {
         var p = m && m.payload; if (!p || !p.id || !p.pts) return;
         K.live = K.live || {};
-        var L = K.live[p.id] || (K.live[p.id] = { id: p.id, tool: p.tool, color: p.color, size: p.size, bw: p.bw, points: [] });
+        var L = K.live[p.id] || (K.live[p.id] = { id: p.id, tool: p.tool, color: p.color, size: p.size, ww: p.ww || (p.bw ? p.bw * DOCW : ((p.size || 4) / 360) * DOCW), points: [] });
+        var pts9 = p.ww ? p.pts : p.pts.map(function (q) { return [q[0] * DOCW, q[1] * DOCH]; });
         if (p.i > L.points.length) return;
-        L.points = L.points.slice(0, p.i).concat(p.pts);
+        L.points = L.points.slice(0, p.i).concat(pts9);
         redraw();
       });
       ch.on("broadcast", { event: "stroke" }, function (m) {
         if (!m || !m.payload) return;
         if (K.live) delete K.live[m.payload.id];
-        if (!K.strokes.some(function (s) { return s.id === m.payload.id; })) K.strokes.push(m.payload);
+        if (!K.strokes.some(function (s) { return s.id === m.payload.id; })) K.strokes.push(conv(m.payload));
         redraw();
       });
       ch.on("broadcast", { event: "muteall" }, function (m) {
         if (K.host) return;
+        if (m && m.payload && m.payload.on === 0) { MUA = false; toast("المضيف فتح المايكات"); return; }
+        MUA = true;
         K.micOn = false;
         if (K.stream) K.stream.getAudioTracks().forEach(function (t) { t.enabled = false; });
         paintMic(); track(); toast("المضيف كتم الكل");
@@ -814,7 +820,7 @@
   function startVoice() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { K.micOn = false; paintMic(); return; }
     K.streamP = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
-      .then(function (st) { K.stream = st; K.micOn = true; paintMic(); track(); syncPeers(); return st; })
+      .then(function (st) { K.stream = st; K.micOn = !MUA || K.host; if (!K.micOn) st.getAudioTracks().forEach(function (t) { t.enabled = false; }); paintMic(); track(); syncPeers(); return st; })
       .catch(function () { K.stream = null; K.micOn = false; paintMic(); toast("مش قادر أوصل للمايك — اسمع بس", true); return null; });
   }
   function applyRole() {
@@ -829,6 +835,7 @@
     b.innerHTML = ic(K.micOn ? "mic" : "micoff", 22);
   }
   function toggleMic() {
+    if (!K.host && MUA && !K.micOn) { toast("المضيف كاتم الكل", true); return; }
     K.micOn = !K.micOn;
     if (K.stream) K.stream.getAudioTracks().forEach(function (t) { t.enabled = K.micOn; });
     paintMic(); track();
@@ -926,7 +933,7 @@
     $("rms-send").onclick = sendChat;
     $("rms-msg").onkeydown = function (e) { if (e.key === "Enter") sendChat(); };
     $("rms-mic").onclick = toggleMic;
-    var ma = $("rms-muteall"); if (ma) ma.onclick = function () { if (!K.host) return; if (K.ch) K.ch.send({ type: "broadcast", event: "muteall", payload: { by: K.uid } }); toast("اتكتم الكل"); };
+    var ma = $("rms-muteall"); if (ma) ma.onclick = function () { if (!K.host) return; HM = !HM; api({ room: "mute", tk: token(), c: K.code, u: "all", on: HM ? 1 : 0 }); if (K.ch) K.ch.send({ type: "broadcast", event: "muteall", payload: { by: K.uid, on: HM ? 1 : 0 } }); ma.classList.toggle("on", HM); toast(HM ? "اتكتم الكل" : "اتفتحت المايكات"); };
     var pt9 = $("rms-ptoggle"); if (pt9) pt9.onclick = function () { if (!K.host) return; $("rms-root").classList.toggle("rms-nopanel"); };
     $("rms-share").onclick = share;
     Array.prototype.forEach.call(document.querySelectorAll(".rms-tile"), function (b) {
