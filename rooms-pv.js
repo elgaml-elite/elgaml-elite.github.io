@@ -431,6 +431,7 @@
     V.x = cssW / 2;
     var pg = Math.max(1, Math.min(P.pages || 1, P.pg || 1));
     V.y = cssH / 2 - (pdfTop(pg) + (P.ph || 842) / 2) * V.z;
+    if ((P.ph || 842) * V.z > cssH) V.y = 8 - pdfTop(pg) * V.z;
     clampPan();
   }
   function clampPan() {
