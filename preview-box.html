@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>معاينة: صندوق واحد للسبورة والملف</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  :root{--bg:#0c0d11;--card:#14171e;--line:rgba(255,255,255,.12);--gold:#e2b53b}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:#eef2f7;font-family:"Cairo","Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  .wrap{max-width:560px;margin:0 auto;padding:14px 12px 28px}
+  h1{font-size:15px;margin:0 0 4px;font-weight:800}
+  .sub{font-size:11.5px;color:#98a3b1;margin:0 0 12px;line-height:1.7}
+  .board{position:relative;width:100%;height:min(52vh,380px);border-radius:22px;background:#fff;border:1px solid rgba(0,0,0,.12);overflow:hidden;box-shadow:0 18px 40px -24px #000;touch-action:none}
+  .board canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #filecv{pointer-events:none}
+  #inkcv{touch-action:none}
+  .mode{position:absolute;top:8px;left:8px;z-index:6;display:flex;gap:4px;background:rgba(15,18,24,.84);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:3px}
+  .mode button{border:0;background:transparent;color:#cfd9e4;font:700 11px/1 inherit;padding:6px 10px;border-radius:8px;cursor:pointer}
+  .mode button.on{background:var(--gold);color:#151515}
+  .nav{position:absolute;bottom:10px;left:10px;display:none;align-items:center;gap:6px;z-index:6;background:rgba(15,18,24,.84);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:4px 6px}
+  .nav.on{display:flex}
+  .nav button{min-width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#eef3f9;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0}
+  .nav span{font-size:11px;font-weight:700;color:#dbe6f2;font-variant-numeric:tabular-nums}
+  .strip{display:flex;align-items:center;gap:6px;margin-top:10px;padding:6px 8px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-x:auto;scrollbar-width:none}
+  .strip::-webkit-scrollbar{display:none}
+  .strip button{flex:none;min-width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#dbe6f2;font:800 14px/1 inherit;cursor:pointer}
+  .strip button.on{background:var(--gold);color:#151515;border-color:var(--gold)}
+  .sw{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+  .sw.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+  .div{flex:none;width:1px;height:22px;background:var(--line);margin:0 2px}
+  .note{margin-top:12px;font-size:11.5px;line-height:1.9;color:#9aa6b4;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  .note b{color:#e8eef6}
+  .foot{margin-top:14px;text-align:center;font-size:11px;color:#6f7b89}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>معاينة: السبورة والملف في صندوق واحد</h1>
+  <p class="sub">نسخة معاينة بس، مش الروم. جرّب الزرار اللي جوه الصندوق، وحرّك الملف، واكتب عليه.</p>
+
+  <div class="board" id="box">
+    <canvas id="filecv"></canvas>
+    <canvas id="inkcv"></canvas>
+    <div class="mode" id="mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div>
+    <div class="nav" id="nav"><button type="button" id="pprev">‹</button><span id="ppg">1 / 3</span><button type="button" id="pnext">›</button></div>
+  </div>
+
+  <div class="strip">
+    <button type="button" data-tool="pen" class="on">قلم</button>
+    <button type="button" data-tool="hand">يد</button>
+    <button type="button" data-tool="eraser">ممحاة</button>
+    <span class="div"></span>
+    <button type="button" id="zin">+</button>
+    <button type="button" id="zout">−</button>
+    <button type="button" id="zfit">◎</button>
+  </div>
+
+  <div class="note">
+    <b>اللي بيتغير:</b> الملف بقى جوه نفس الصندوق بدل ما يفتح لوحده، وفيه زرار تبدّل بين <b>سبورة</b> و<b>الملف</b>، والقلم بيكتب على اللي ظاهر. الكتابة على السبورة لوحدها، والكتابة على كل صفحة من الملف لوحدها.
+    <br>
+    <b>الحركة:</b> اختار <b>يد</b> واسحب بإصبع واحد لفوق وتحت، أو بإصبعين للتكبير والتحريك. نفس الحركة اللي هتظهر على شاشة الطلبة.
+  </div>
+  <div class="foot">إعداد الجمل</div>
+</div>
+
+<script>
+(function(){
+  var PW = 1200, PAGE_RATIO = 2263/1600, PAGES = 3;
+  var V = { z: 1, x: 0, y: 0, init: 0 };
+  var mode = "board", page = 1, tool = "pen", color = "#111111", size = 4;
+  var board = [], fmarks = {}, cur = null, drawing = false, pan = null, ptrs = {}, G = null;
+  var box, ink, ctx, fileCv, fctx, pages = [];
+
+  function $(id){ return document.getElementById(id); }
+  function pageH(){ return PW * PAGE_RATIO; }
+
+  function makePage(n){
+    var w = 1600, h = Math.round(w * PAGE_RATIO);
+    var c = document.createElement("canvas"); c.width = w; c.height = h;
+    var x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0,0,w,h);
+    x.direction = "rtl"; x.textAlign = "right";
+    x.fillStyle = "#111";
+    x.font = "700 64px Cairo, Tajawal, Tahoma, sans-serif";
+    x.fillText("ملف تجريبي — صفحة " + n, w - 110, 150);
+    x.fillStyle = "#8a8f98";
+    x.font = "400 34px Cairo, Tajawal, Tahoma, sans-serif";
+    x.fillText("دي صفحة شكلية بس للعرض، مفيش فيها أي محتوى حقيقي", w - 110, 205);
+    x.strokeStyle = "#e3e6ea"; x.lineWidth = 3;
+    x.beginPath(); x.moveTo(110, 245); x.lineTo(w - 110, 245); x.stroke();
+    x.fillStyle = "#1b1f25";
+    var lines = [
+      "المسؤولية المدنية تنقسم إلى مسؤولية تقصيرية ومسؤولية عقدية،",
+      "ولكل واحدة منهما أساسها وشروطها في تحميل الضرر.",
+      "",
+      "في المسؤولية التقصيرية يشترط الخطأ والضرر وعلاقة السببية بينهما،",
+      "أما المسؤولية العقدية فتقوم على الإخلال بالالتزام التعاقدي.",
+      "",
+      "والفرق بين الالتزام ببذل عناية والالتزام بتحقيق نتيجة يظهر في",
+      "توزيع عبء الإثبات بين الدائن والمدين أمام المحكمة.",
+      "",
+      "وفي الالتزام ببذل عناية لا يُسأل المدين إلا إذا أثبت الدائن",
+      "أنه لم يبذل العناية الكافية في تنفيذ التزامه.",
+      "",
+      "أما الالتزام بتحقيق نتيجة فيُسأل المدين بمجرد عدم تحقق النتيجة",
+      "المتفق عليها، ولا يُعفى إلا بالقوة القاهرة أو السبب الأجنبي.",
+      "",
+      "ويرتب القانون على الإخلال بالالتزام آثاراً منها التنفيذ العيني",
+      "والفسخ والتعويض، ويُقدَّر التعويض بقدر الضرر المباشر.",
+      "",
+      "ولا يشمل التعويض في المسؤولية التقصيرية إلا الضرر المتوقع،",
+      "بينما يمتد في المسؤولية العقدية إلى الضرر غير المتوقع أيضاً.",
+      "",
+      "ويسقط حق الدائن في الفسخ إذا لم يتمسك به في الميعاد المقرر،",
+      "كما يسقط التعويض بالتقادم بعد انقضاء المدة القانونية.",
+      "",
+      "وتُقدَّر الخبرة الفنية بمعرفة الخبير الذي تندبه المحكمة،",
+      "وتُعد تقارير الخبرة من وسائل الإثبات التي تأخذ بها المحاكم.",
+      "",
+      "ويُشترط في الشهود أهلية الشهادة وأداؤها أمام القضاء،",
+      "ولا تُقبل شهادة من له مصلحة في الدعوى أو من تجاوز الحد.",
+      "",
+      "واليمين وسيلة إثبات أخيرة يوجهها الخصم إلى خصمه أو توجبها",
+      "المحكمة من تلقاء نفسها في الأحوال التي يحددها القانون."
+    ];
+    var y = 330, lh = 78;
+    for (var i = 0; i < lines.length && y < h - 120; i++){
+      if (lines[i]) x.fillText(lines[i], w - 110, y);
+      y += lh;
+    }
+    x.fillStyle = "#9aa3ad"; x.font = "700 30px Cairo, Tahoma, sans-serif";
+    x.fillText(String(n), w/2, h - 70);
+    return c;
+  }
+
+  function layerTag(){ return mode === "file" ? ("f:" + page) : "b"; }
+  function store(){ return mode === "file" ? (fmarks[page] = fmarks[page] || []) : board; }
+
+  function fit(){
+    var r = box.getBoundingClientRect();
+    var d = window.devicePixelRatio || 1;
+    ink.width = Math.max(1, Math.round(r.width*d)); ink.height = Math.max(1, Math.round(r.height*d));
+    fileCv.width = ink.width; fileCv.height = ink.height;
+    if (!V.init && r.width > 10){ V.z = Math.max(0.05, r.width / PW); V.x = r.width/2; V.y = r.height/2; V.init = 1; }
+    redraw();
+  }
+
+  function drawFile(){
+    var d = window.devicePixelRatio || 1;
+    fctx.setTransform(1,0,0,1,0,0);
+    fctx.clearRect(0,0,fileCv.width,fileCv.height);
+    if (mode !== "file") return;
+    var p = pages[page-1]; if (!p) return;
+    var h = pageH();
+    fctx.setTransform(d*V.z,0,0,d*V.z,d*V.x,d*V.y);
+    fctx.drawImage(p, -PW/2, -h/2, PW, h);
+  }
+
+  function line(c, s){
+    c.lineCap = "round"; c.lineJoin = "round";
+    c.strokeStyle = s.tool === "eraser" ? "#ffffff" : s.color;
+    c.lineWidth = Math.max(0.5, s.w);
+    var p = s.p;
+    if (p.length === 1){ c.beginPath(); c.arc(p[0][0], p[0][1], c.lineWidth/2, 0, Math.PI*2); c.fillStyle = c.strokeStyle; c.fill(); return; }
+    c.beginPath();
+    for (var i=0;i<p.length;i++){ if (i) c.lineTo(p[i][0], p[i][1]); else c.moveTo(p[i][0], p[i][1]); }
+    c.stroke();
+  }
+
+  function redraw(){
+    drawFile();
+    var d = window.devicePixelRatio || 1;
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,ink.width,ink.height);
+    ctx.setTransform(d*V.z,0,0,d*V.z,d*V.x,d*V.y);
+    store().forEach(function(s){ line(ctx, s); });
+    if (cur) line(ctx, cur);
+  }
+
+  function pt(e){
+    var r = ink.getBoundingClientRect();
+    return [ (e.clientX - r.left - V.x)/V.z, (e.clientY - r.top - V.y)/V.z ];
+  }
+  function zoomAt(cx, cy, nz){
+    var r = ink.getBoundingClientRect();
+    var px = cx - r.left, py = cy - r.top;
+    var dx = (px - V.x)/V.z, dy = (py - V.y)/V.z;
+    V.z = Math.max(0.08, Math.min(6, nz));
+    V.x = px - dx*V.z; V.y = py - dy*V.z;
+    redraw();
+  }
+  function two(){ var k = Object.keys(ptrs); if (k.length < 2) return null; var a = ptrs[k[0]], b = ptrs[k[1]]; return { d: Math.max(1, Math.hypot(a.x-b.x, a.y-b.y)), x: (a.x+b.x)/2, y: (a.y+b.y)/2 }; }
+
+  function down(e){
+    e.preventDefault();
+    try { ink.setPointerCapture(e.pointerId); } catch(_){}
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (Object.keys(ptrs).length >= 2){ var t = two(); G = { d: t.d, x: t.x, y: t.y, z: V.z, vx: V.x, vy: V.y }; cur = null; drawing = false; return; }
+    if (tool === "hand"){ pan = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; return; }
+    drawing = true;
+    cur = { tool: tool, color: color, w: size / V.z, p: [pt(e)] };
+    redraw();
+  }
+  function move(e){
+    if (ptrs[e.pointerId]){ ptrs[e.pointerId].x = e.clientX; ptrs[e.pointerId].y = e.clientY; }
+    if (G){
+      var t = two(); if (!t) return;
+      e.preventDefault();
+      var r = ink.getBoundingClientRect();
+      var nz = Math.max(0.08, Math.min(4, G.z * t.d / G.d));
+      var gx = ((G.x - r.left) - G.vx)/G.z, gy = ((G.y - r.top) - G.vy)/G.z;
+      V.z = nz; V.x = (t.x - r.left) - gx*nz; V.y = (t.y - r.top) - gy*nz;
+      redraw(); return;
+    }
+    if (pan){ e.preventDefault(); V.x = pan.vx + (e.clientX - pan.x); V.y = pan.vy + (e.clientY - pan.y); redraw(); return; }
+    if (!drawing || !cur) return;
+    e.preventDefault();
+    cur.p.push(pt(e));
+    redraw();
+  }
+  function up(e){
+    delete ptrs[e.pointerId];
+    if (G){ if (Object.keys(ptrs).length < 2) G = null; return; }
+    if (pan){ pan = null; return; }
+    if (!drawing || !cur) return;
+    drawing = false;
+    var s = cur; cur = null;
+    if (s.p.length) store().push(s);
+    redraw();
+  }
+
+  function paintMode(){
+    Array.prototype.forEach.call(document.querySelectorAll("#mode [data-mode]"), function(b){
+      b.classList.toggle("on", b.getAttribute("data-mode") === mode);
+    });
+    $("nav").classList.toggle("on", mode === "file");
+    $("ppg").textContent = page + " / " + PAGES;
+  }
+  function setMode(m){ mode = m; paintMode(); redraw(); }
+
+  function boot(){
+    box = $("box"); ink = $("inkcv"); fileCv = $("filecv");
+    ctx = ink.getContext("2d"); fctx = fileCv.getContext("2d");
+    for (var i=1;i<=PAGES;i++) pages.push(makePage(i));
+    fit();
+    window.addEventListener("resize", fit);
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(box);
+
+    ink.addEventListener("wheel", function(e){
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey){ zoomAt(e.clientX, e.clientY, V.z * Math.exp(-e.deltaY*0.01)); }
+      else { V.x -= e.deltaX; V.y -= e.deltaY; redraw(); }
+    }, { passive: false });
+    ink.addEventListener("pointerdown", down);
+    ink.addEventListener("pointermove", move);
+    ink.addEventListener("pointerup", up);
+    ink.addEventListener("pointercancel", up);
+    ink.addEventListener("pointerleave", up);
+
+    Array.prototype.forEach.call(document.querySelectorAll("#mode [data-mode]"), function(b){
+      b.onclick = function(){ setMode(b.getAttribute("data-mode")); };
+    });
+    $("pprev").onclick = function(){ page = Math.max(1, page-1); paintMode(); redraw(); };
+    $("pnext").onclick = function(){ page = Math.min(PAGES, page+1); paintMode(); redraw(); };
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tool]"), function(b){
+      b.onclick = function(){
+        tool = b.getAttribute("data-tool");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-tool]"), function(x){ x.classList.toggle("on", x === b); });
+      };
+    });
+    $("zin").onclick = function(){ var r = ink.getBoundingClientRect(); zoomAt(r.left + r.width/2, r.top + r.height/2, V.z*1.3); };
+    $("zout").onclick = function(){ var r = ink.getBoundingClientRect(); zoomAt(r.left + r.width/2, r.top + r.height/2, V.z/1.3); };
+    $("zfit").onclick = function(){ V.init = 0; fit(); };
+    paintMode();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
