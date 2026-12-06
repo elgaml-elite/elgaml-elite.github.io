@@ -638,7 +638,7 @@
     var P = pdfState();
     if (P.url === url && P.doc) { P.pg = Math.max(1, Math.min(P.pages || 1, pg || P.pg)); pdfRender(); return; }
     toast("بجهز الملف…");
-    pdfLib().then(function (m) { return m.getDocument({ url: url }).promise; }).then(function (doc) {
+    pdfLib().then(function (m) { return m.getDocument({ url: url, disableFontFace: true, useSystemFonts: false }).promise; }).then(function (doc) {
       P.doc = doc; P.pages = doc.numPages; P.url = url; P.n = name || P.n;
       P.pg = Math.max(1, Math.min(doc.numPages, pg || 1));
       pdfRender();
@@ -646,7 +646,7 @@
   }
   function pdfLocal(buf, name) {
     var P = pdfState();
-    pdfLib().then(function (m) { return m.getDocument({ data: new Uint8Array(buf) }).promise; }).then(function (doc) {
+    pdfLib().then(function (m) { return m.getDocument({ data: new Uint8Array(buf), disableFontFace: true, useSystemFonts: false }).promise; }).then(function (doc) {
       P.doc = doc; P.pages = doc.numPages; P.url = "local"; P.n = name; P.pg = 1; pdfRender();
     }).catch(function () { toast("مش قادر أفتح الملف", true); });
   }
