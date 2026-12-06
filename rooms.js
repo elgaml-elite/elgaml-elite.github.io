@@ -142,7 +142,15 @@
     ".rms-fab{position:absolute!important;right:12px!important;bottom:12px!important;top:auto!important;left:auto!important;width:68px!important;height:68px!important;background:linear-gradient(160deg,#ff5a6e,#e01934)!important;color:#fff!important;border:2px solid rgba(255,255,255,.28)!important;box-shadow:0 18px 34px -14px rgba(224,25,52,.85)!important;z-index:5!important}",
     ".rms-fab.off{background:linear-gradient(160deg,#2a2f39,#14171d)!important;color:#8d98a6!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 14px 28px -16px #000!important}",
     ".rms-fab svg{width:27px!important;height:27px!important}",
-    ".rms-rh #rms-share{position:static!important;top:auto!important;left:auto!important;width:36px!important;height:36px!important;margin:0!important;flex:0 0 auto}"
+    ".rms-rh #rms-share{position:static!important;top:auto!important;left:auto!important;width:36px!important;height:36px!important;margin:0!important;flex:0 0 auto}",
+    ".rms-strip,.rms-grid{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;max-width:100%;min-width:0;scrollbar-width:none}",
+    ".rms-strip::-webkit-scrollbar,.rms-grid::-webkit-scrollbar{display:none}",
+    ".rms-strip>*,.rms-grid>*{flex:0 0 auto!important}",
+    ".rms-grid{gap:9px!important}",
+    ".rms-tile{width:78px!important}",
+    ".rms-ho{display:none!important}.rms-ishost .rms-ho{display:flex!important}",
+    ".rms-guest .rms-sheet,.rms-nopanel .rms-sheet{display:none!important}",
+    ".rms-nopanel .rms-msgs{max-height:240px!important}"
   ].join("\n");
 
   /* ---------- api + session ---------- */
@@ -283,6 +291,8 @@
       '<div class="rms-rh"><button class="rms-x" id="rms-back">' + ic("leave", 16) + "</button>" +
       '<button class="rms-x" id="rms-imgbtn" title="ابعت صورة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg></button>' +
       '<button class="rms-x" id="rms-pdfbtn" title="ملف PDF"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg></button>' +
+      '<button class="rms-x rms-ho" id="rms-muteall" title="كتم الكل">' + ic("micoff", 17) + "</button>" +
+      '<button class="rms-x rms-ho" id="rms-ptoggle" title="لوحة التحكم"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
       '<div class="t"><h4>' + esc(name) + (host ? ' <span class="rms-host">HOST</span>' : "") + "</h4>" +
       "<p>روم صوتي · " + (cap || CAP_DEFAULT) + " حد أقصى</p></div>" +
       '<div class="rms-timer"><i></i><span id="rms-clock">00:00</span></div></div>' +
@@ -304,6 +314,7 @@
     $("rms-root").classList.add("on");
     document.body.classList.add("rms-open");
     K.open = true;
+    applyRole();
     wire();
     drawStrip();
     paintMic();
@@ -322,7 +333,7 @@
     api({ room: "beat", tk: token(), c: K.code, since: 0 }).then(function (j) {
       if (!j) return;
       if (!j.ok) { if (j.error === "gone") { toast("الروم اتقفل", true); closeAll(); } return; }
-      if (j.host) K.host = true;
+      if (j.host) { K.host = true; applyRole(); }
       (j.msgs || []).forEach(function (m) {
         var t = m.t || "";
         var seen = K.chat.some(function (x) { return x.text === t && x.name === (m.n || ""); });
@@ -400,7 +411,7 @@
     var w = c.canvas.width, h = c.canvas.height;
     c.lineCap = "round"; c.lineJoin = "round";
     c.strokeStyle = s.tool === "eraser" ? "#ffffff" : s.color;
-    c.lineWidth = Math.max(1, s.size * (window.devicePixelRatio || 1));
+    c.lineWidth = Math.max(1, s.bw ? s.bw * w : s.size * (window.devicePixelRatio || 1));
     var p = s.points || [];
     if (p.length === 1) {
       c.beginPath(); c.arc(p[0][0] * w, p[0][1] * h, c.lineWidth / 2, 0, Math.PI * 2);
@@ -417,6 +428,7 @@
     if (!ctx) return;
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     K.strokes.forEach(function (s) { line(ctx, s); });
+    if (K.live) Object.keys(K.live).forEach(function (k) { line(ctx, K.live[k]); });
     if (K.cur) line(ctx, K.cur);
   }
   function down(e) {
@@ -424,7 +436,7 @@
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     K.drawing = true;
-    K.cur = { id: "s" + Date.now() + Math.random().toString(36).slice(2, 6), tool: K.tool, color: K.color, size: K.size, points: [pt(e)], mine: true };
+    K.cur = { id: "s" + Date.now() + Math.random().toString(36).slice(2, 6), tool: K.tool, color: K.color, size: K.size, bw: K.size / Math.max(1, cv.getBoundingClientRect().width), points: [pt(e)], mine: true }; K.sent = 0; K.segT = 0; flushSeg(true);
     redraw();
   }
   function move(e) {
@@ -432,16 +444,28 @@
     e.preventDefault();
     K.cur.points.push(pt(e));
     redraw();
+    flushSeg(false);
   }
   function up(e) {
     if (!K.drawing || !K.cur) return;
     K.drawing = false;
+    flushSeg(true);
     var s = K.cur; K.cur = null;
     if (!s.points.length) return;
     K.strokes.push(s);
     redraw();
     save(s);
     if (K.ch) K.ch.send({ type: "broadcast", event: "stroke", payload: s });
+  }
+  function flushSeg(force) {
+    if (!K.cur || !K.ch) return;
+    var now = Date.now();
+    if (!force && now - K.segT < 35) return;
+    var n = K.cur.points.length; if (n <= K.sent) return;
+    K.segT = now;
+    var from = Math.max(0, K.sent - 1);
+    K.ch.send({ type: "broadcast", event: "seg", payload: { id: K.cur.id, tool: K.cur.tool, color: K.cur.color, size: K.cur.size, bw: K.cur.bw, i: from, pts: K.cur.points.slice(from) } });
+    K.sent = n;
   }
   function boardKey() { return "rms_board_" + (K.code || ""); }
   function boardWrite() {
@@ -686,8 +710,25 @@
         if (m.payload.pg) { P.pg = m.payload.pg; pdfRender(); }
       });
       ch.on("broadcast", { event: "chat" }, function (m) { if (m && m.payload && !K.chat.some(function (c) { return c.ts === m.payload.ts && c.uid === m.payload.uid; })) { K.chat.push(m.payload); renderChat(); } });
+      ch.on("broadcast", { event: "seg" }, function (m) {
+        var p = m && m.payload; if (!p || !p.id || !p.pts) return;
+        K.live = K.live || {};
+        var L = K.live[p.id] || (K.live[p.id] = { id: p.id, tool: p.tool, color: p.color, size: p.size, bw: p.bw, points: [] });
+        if (p.i > L.points.length) return;
+        L.points = L.points.slice(0, p.i).concat(p.pts);
+        redraw();
+      });
       ch.on("broadcast", { event: "stroke" }, function (m) {
-        if (m && m.payload && !K.strokes.some(function (s) { return s.id === m.payload.id; })) { K.strokes.push(m.payload); redraw(); }
+        if (!m || !m.payload) return;
+        if (K.live) delete K.live[m.payload.id];
+        if (!K.strokes.some(function (s) { return s.id === m.payload.id; })) K.strokes.push(m.payload);
+        redraw();
+      });
+      ch.on("broadcast", { event: "muteall" }, function (m) {
+        if (K.host) return;
+        K.micOn = false;
+        if (K.stream) K.stream.getAudioTracks().forEach(function (t) { t.enabled = false; });
+        paintMic(); track(); toast("المضيف كتم الكل");
       });
       ch.on("broadcast", { event: "undo" }, function (m) {
         if (!m || !m.payload) return;
@@ -718,6 +759,12 @@
     K.streamP = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
       .then(function (st) { K.stream = st; K.micOn = true; paintMic(); track(); syncPeers(); return st; })
       .catch(function () { K.stream = null; K.micOn = false; paintMic(); toast("مش قادر أوصل للمايك — اسمع بس", true); return null; });
+  }
+  function applyRole() {
+    var r = $("rms-root"); if (!r) return;
+    r.classList.toggle("rms-ishost", !!K.host);
+    r.classList.toggle("rms-guest", !K.host);
+    if (!K.host) r.classList.remove("rms-nopanel");
   }
   function paintMic() {
     var b = $("rms-mic"); if (!b) return;
@@ -822,6 +869,8 @@
     $("rms-send").onclick = sendChat;
     $("rms-msg").onkeydown = function (e) { if (e.key === "Enter") sendChat(); };
     $("rms-mic").onclick = toggleMic;
+    var ma = $("rms-muteall"); if (ma) ma.onclick = function () { if (!K.host) return; if (K.ch) K.ch.send({ type: "broadcast", event: "muteall", payload: { by: K.uid } }); toast("اتكتم الكل"); };
+    var pt9 = $("rms-ptoggle"); if (pt9) pt9.onclick = function () { if (!K.host) return; $("rms-root").classList.toggle("rms-nopanel"); };
     $("rms-share").onclick = share;
     Array.prototype.forEach.call(document.querySelectorAll(".rms-tile"), function (b) {
       b.onclick = function () {
@@ -862,24 +911,17 @@
     clearInterval(K.beat); clearInterval(K.clock);
     K.code = null; K.chat = []; K.strokes = []; K.presence = []; K.drawing = false; K.cur = null;
     closeSheet();
-    if (K.open) { K.open = false; showList(); }
-    else { var r = $("rms-root"); if (r) r.classList.remove("on"); document.body.classList.remove("rms-open"); }
+    K.open = false;
+    var r = $("rms-root"); if (r) r.classList.remove("on");
+    document.body.classList.remove("rms-open");
+    var pv9 = $("rms-pdfview"); if (pv9) pv9.classList.remove("on");
+    var iv9 = $("rms-imgview"); if (iv9) iv9.classList.remove("on");
   }
 
   /* ---------- entry button ---------- */
   function bootButton() {
     mount();
-    if ($("rms-btn")) return true;
-    
-    var b = el("button");
-    b.id = "rms-btn"; b.type = "button";
-    b.innerHTML = "<span>الرومات</span><b id='rms-cnt'>0</b>";
-    b.onclick = function () { if (K.open) return; showList(); };
-    document.body.appendChild(b);
-    if (token()) api({ room: "list", tk: token() }).then(function (j) {
-      var c = $("rms-cnt");
-      if (c && j && j.ok) c.textContent = (j.rooms || []).length;
-    });
+    var o = $("rms-btn"); if (o && o.parentNode) o.parentNode.removeChild(o);
     return true;
   }
 
@@ -887,10 +929,16 @@
     var m = location.search.match(/[?&]room=([a-z0-9]{4,10})/i);
     if (!m) return false;
     var k = (location.search.match(/[?&]k=([A-Za-z0-9]{8,64})/) || [])[1] || "";
-    setTimeout(function () { join(m[1].toLowerCase(), k); }, 500);
+    var tries9 = 0, code9 = m[1].toLowerCase();
+    var iv8 = setInterval(function () {
+      tries9++;
+      if (who()) { clearInterval(iv8); join(code9, k); return; }
+      if (tries9 > 60) { clearInterval(iv8); }
+    }, 1000);
     return true;
   }
 
+  window.__rmOpen = function () { if (!K.open) showList(); };
   window.ROOMS = { open: showList, join: join, boot: boot, button: bootButton, state: K };
 
   if (!window.__RMS_BOOTED) {
