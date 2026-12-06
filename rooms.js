@@ -91,7 +91,7 @@
     ".rms-mode button{border:0;background:transparent;color:#cfd9e4;font:700 11px/1 inherit;padding:6px 10px;border-radius:8px;cursor:pointer}",
     ".rms-mode button.on{background:#e2b53b;color:#151515}",
     ".rms-fnav{position:absolute;bottom:10px;left:10px;display:none;align-items:center;gap:6px;z-index:5;background:rgba(15,18,24,.84);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:4px 6px}",
-    ".rms-fnav.on{display:flex}",
+    ".rms-fnav.on{display:flex}#rms-pprev,#rms-pnext{display:none!important}",
     ".rms-fnav button{min-width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#eef3f9;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0}",
     ".rms-fnav span{font-size:11px;font-weight:700;color:#dbe6f2;font-variant-numeric:tabular-nums}",
     ".rms-tag{position:absolute;top:10px;left:10px;font-size:10px;font-weight:700;color:#334155;background:rgba(0,0,0,.06);border:1px solid rgba(0,0,0,.1);padding:4px 9px;border-radius:8px}",
@@ -423,7 +423,25 @@
     cv.addEventListener("pointerleave", up);
     redraw();
   }
-  function clampView() { V.z = Math.max(0.02, Math.min(6, V.z)); }
+  function clampView() { var lo = mode() === "file" ? 1 : 0.02; V.z = Math.max(lo, Math.min(6, V.z)); clampPan(); }
+  function fileFit() {
+    var P = pdfState(), fc = $("rms-filecv"); if (!P.doc || !P.pw || !fc) return;
+    var d = window.devicePixelRatio || 1, cssW = fc.width / d, cssH = fc.height / d;
+    if (!(V.z >= 1)) V.z = 1;
+    V.x = cssW / 2;
+    var pg = Math.max(1, Math.min(P.pages || 1, P.pg || 1));
+    V.y = cssH / 2 - (pdfTop(pg) + (P.ph || 842) / 2) * V.z;
+    if ((P.ph || 842) * V.z > cssH) V.y = 8 - pdfTop(pg) * V.z;
+    clampPan();
+  }
+  function clampPan() {
+    if (mode() !== "file") return;
+    var P = pdfState(), fc = $("rms-filecv"); if (!P.doc || !P.pw || !fc) return;
+    var d = window.devicePixelRatio || 1, cssW = fc.width / d, cssH = fc.height / d;
+    var pw = P.pw * V.z, th = pdfTotalH() * V.z;
+    if (pw <= cssW) V.x = cssW / 2; else V.x = Math.min(pw / 2, Math.max(cssW - pw / 2, V.x));
+    if (th <= cssH) V.y = cssH / 2; else V.y = Math.min(th / 2, Math.max(cssH - th / 2, V.y));
+  }
   function initView() {
     var r = cv.getBoundingClientRect();
     V.z = Math.max(0.05, r.width / 1200);
@@ -482,9 +500,45 @@
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.setTransform(d * V.z, 0, 0, d * V.z, d * V.x, d * V.y);
     var lk = layerTag();
-    store().forEach(function (s) { line(ctx, s); });
+    if (mode() !== "file") store().forEach(function (s) { line(ctx, s); });
     if (K.live) Object.keys(K.live).forEach(function (k) { var l = K.live[k]; if ((l.layer || "b") === lk) line(ctx, l); });
     if (K.cur && (K.cur.layer || "b") === lk) line(ctx, K.cur);
+  }
+  function pdfNat(doc) {
+    var P = pdfState();
+    if (P.pw && P.ph) return;
+    doc.getPage(1).then(function (page) {
+      var vp = page.getViewport({ scale: 1 });
+      P.pw = Math.round(vp.width); P.ph = Math.round(vp.height);
+      if (mode() === "file") fileFit();
+      drawFile();
+    }).catch(function () {});
+  }
+  function pdfGap() { var P = pdfState(); return Math.round((P.pw || 595) * 0.06); }
+  function pdfTop(i) { var P = pdfState(); return -pdfTotalH() / 2 + (i - 1) * ((P.ph || 842) + pdfGap()); }
+  function pdfTotalH() { var P = pdfState(), n = P.pages || 0, ph = P.ph || 842; return n * ph + Math.max(0, n - 1) * pdfGap(); }
+  function pdfCv(i, need) {
+    var P = pdfState(); if (!P.doc || !P.pw) return null;
+    P.cvs = P.cvs || {};
+    if (P.cvs[i]) return P.cvs[i];
+    if (!need) return null;
+    var w = Math.min(1400, Math.round(P.pw * Math.min(2, window.devicePixelRatio || 1)));
+    var oc = document.createElement("canvas");
+    oc.width = w; oc.height = Math.round(w * (P.ph || 842) / (P.pw || 595));
+    P.cvs[i] = oc;
+    P.doc.getPage(i).then(function (page) {
+      var base = page.getViewport({ scale: 1 });
+      var vp = page.getViewport({ scale: w / base.width });
+      return page.render({ canvasContext: oc.getContext("2d"), viewport: vp }).promise;
+    }).then(function () { oc.__ok = 1; if (mode() === "file") drawFile(); }).catch(function () { delete P.cvs[i]; });
+    return null;
+  }
+  function fileActivePage() {
+    var P = pdfState(), fc = $("rms-filecv"); if (!P.doc || !P.pw || !fc) return 1;
+    var d = window.devicePixelRatio || 1, cssH = fc.height / d;
+    var wy = (cssH / 2 - V.y) / (V.z || 1), i = 1;
+    for (var k = 1; k <= (P.pages || 1); k++) { if (pdfTop(k) <= wy) i = k; }
+    return i;
   }
   function drawFile() {
     var fc = $("rms-filecv"); if (!fc) return;
@@ -493,11 +547,40 @@
     fctx.setTransform(1, 0, 0, 1, 0, 0);
     fctx.clearRect(0, 0, fc.width, fc.height);
     if (mode() !== "file") return;
-    var P = K.pdf; if (!P || !P.oc) return;
-    var w = P.w || 1200, h = P.h || 1200;
+    var P = K.pdf; if (!P || !P.doc || !P.pages) return;
+    if (!P.pw) { pdfNat(P.doc); return; }
+    var pw = P.pw, ph = P.ph, gap = pdfGap(), cssH = fc.height / d;
     fctx.setTransform(d * V.z, 0, 0, d * V.z, d * V.x, d * V.y);
     try { fctx.imageSmoothingQuality = "high"; } catch (e) {}
-    fctx.drawImage(P.oc, -w / 2, -h / 2, w, h);
+    var wy0 = -V.y / V.z, wy1 = (cssH - V.y) / V.z;
+    for (var i = 1; i <= P.pages; i++) {
+      var top = pdfTop(i);
+      if (top > wy1 + ph || top + ph < wy0 - ph) continue;
+      var cv = pdfCv(i, true);
+      fctx.fillStyle = "#fff";
+      fctx.fillRect(-pw / 2, top, pw, ph);
+      if (cv && cv.__ok) fctx.drawImage(cv, -pw / 2, top, pw, ph);
+      var arr = storeFor("f:" + i);
+      if (arr && arr.length) {
+        fctx.save(); fctx.translate(-pw / 2, top);
+        for (var n = 0; n < arr.length; n++) {
+          var s2 = arr[n], pts = s2.points || []; if (!pts.length) continue;
+          fctx.strokeStyle = s2.tool === "eraser" ? "#ffffff" : s2.color;
+          fctx.lineWidth = Math.max(0.5, s2.ww || 1);
+          fctx.lineCap = "round"; fctx.lineJoin = "round";
+          fctx.beginPath();
+          for (var j = 0; j < pts.length; j++) { if (j) fctx.lineTo(pts[j][0], pts[j][1]); else fctx.moveTo(pts[j][0], pts[j][1]); }
+          fctx.stroke();
+        }
+        fctx.restore();
+      }
+      fctx.strokeStyle = "rgba(0,0,0,.12)"; fctx.lineWidth = 1; fctx.strokeRect(-pw / 2, top, pw, ph);
+    }
+    var act = fileActivePage();
+    if (act !== P.pg) {
+      P.pg = act; var pp = $("rms-ppg"); if (pp) pp.textContent = act + " / " + P.pages;
+      if (K.ch) { clearTimeout(drawFile.__t); drawFile.__t = setTimeout(function () { try { K.ch.send({ type: "broadcast", event: "pd", payload: { pg: act } }); } catch (e) {} }, 500); }
+    }
   }
   var VWT = 0;
   function vwTell(force) {
@@ -534,6 +617,7 @@
       if (K.cur) { var gid = K.cur.id; K.cur = null; K.drawing = false; if (K.ch) K.ch.send({ type: "broadcast", event: "undo", payload: { id: gid } }); }
       var t2 = two(); G = { d: t2.d, x: t2.x, y: t2.y, z: V.z, vx: V.x, vy: V.y }; PAN = null; redraw(); return;
     }
+    if (!K.host) { PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; if (!K.guestNote) { K.guestNote = 1; toast("إنت في وضع المشاهدة — الرسم للمضيف بس"); } return; }
     if (K.tool === "hand" || e.button === 1) { PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; return; }
     K.drawing = true;
     K.cur = { id: "W" + Date.now() + Math.random().toString(36).slice(2, 6), tool: K.tool, color: K.color, size: K.size, ww: Math.round((K.size / V.z) * 10) / 10, points: [pt(e)], mine: true, layer: layerTag() }; K.sent = 0; K.segT = 0; flushSeg(true);
@@ -564,6 +648,12 @@
     flushSeg(true);
     var s = K.cur; K.cur = null;
     if (!s.points.length) return;
+    var lay = layerTag();
+    if (String(lay).indexOf("f:") === 0) {
+      var P9 = pdfState(), pg9 = parseInt(String(lay).slice(2), 10) || 1;
+      var ox = -(P9.pw || 595) / 2, oy = pdfTop(pg9);
+      s.points = s.points.map(function (q) { return [Math.round((q[0] - ox) * 10) / 10, Math.round((q[1] - oy) * 10) / 10]; });
+    }
     store().push(s);
     redraw();
     if ((s.layer || "b") === "b") save(s);
@@ -714,13 +804,13 @@
     pdfLib().then(function (m) { return m.getDocument({ url: url, disableFontFace: true, useSystemFonts: false }).promise; }).then(function (doc) {
       P.doc = doc; P.pages = doc.numPages; P.url = url; P.n = name || P.n;
       P.pg = Math.max(1, Math.min(doc.numPages, pg || 1));
-      pdfRender();
+      pdfNat(doc); pdfRender();
     }).catch(function () { toast("مش قادر أفتح الملف", true); });
   }
   function pdfLocal(buf, name) {
     var P = pdfState();
     pdfLib().then(function (m) { return m.getDocument({ data: new Uint8Array(buf), disableFontFace: true, useSystemFonts: false }).promise; }).then(function (doc) {
-      P.doc = doc; P.pages = doc.numPages; P.url = "local"; P.n = name; P.pg = 1; pdfRender();
+      P.doc = doc; P.pages = doc.numPages; P.url = "local"; P.n = name; P.pg = 1; pdfNat(doc); pdfRender();
     }).catch(function () { toast("مش قادر أفتح الملف", true); });
   }
   function pdfGo(pg) {
@@ -918,7 +1008,7 @@
     var r = $("rms-root"); if (!r) return;
     r.classList.toggle("rms-ishost", !!K.host);
     r.classList.toggle("rms-guest", !K.host);
-    if (!K.host) r.classList.remove("rms-nopanel");
+    if (!K.host) { r.classList.remove("rms-nopanel"); if (K.tool !== "hand") K.tool = "hand"; }
   }
   function paintMic() {
     var b = $("rms-mic"); if (!b) return;
@@ -1081,6 +1171,7 @@
       return [Math.max(0, Math.min(10000, Math.round((e.clientX - r.left) / r.width * 10000))), Math.max(0, Math.min(10000, Math.round((e.clientY - r.top) / r.height * 10000)))];
     }
     cv.addEventListener("pointerdown", function (e) {
+      if (!K.host) return;
       if (!MK.pen[which] || MK.cur) return;
       e.preventDefault(); e.stopPropagation(); try { cv.setPointerCapture(e.pointerId); } catch (z) {}
       mkNew(which === "pdf" ? mkKeyPdf() : mkKeyImg(), which, e.pointerId, pt(e)); mkDrawAll();
@@ -1405,7 +1496,7 @@
     if(md) Array.prototype.forEach.call(md.querySelectorAll("[data-mode]"), function(b){
       b.onclick=function(){ var m9=b.getAttribute("data-mode");
         if(m9==="file" && !(K.pdf && K.pdf.pages)){ pdfOpenRoom(); return; }
-        K.mode=m9; paintMode(); redraw(); vwTell(true);
+        K.mode=m9; if (m9 === "file") fileFit(); paintMode(); redraw(); vwTell(true);
       };
     });
     var ppv=$("rms-pprev"), pnx=$("rms-pnext"), pcl=$("rms-pcls");
