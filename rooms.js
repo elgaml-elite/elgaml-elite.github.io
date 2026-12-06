@@ -1206,7 +1206,7 @@
     var e = recBar(); if (!e) return; var now = Date.now(), names = [];
     var rc = K.recs || {}; Object.keys(rc).forEach(function (k) { if (now - rc[k].t > 26000) delete rc[k]; else names.push(rc[k].n); });
     var b = $("rms-rec"); if (b) { b.classList.toggle("on", !!REC.on); b.title = REC.on ? "إيقاف التسجيل" : "تسجيل الروم"; }
-    if (REC.on) { e.innerHTML = '<i></i><span>🔴 إنت بتسجل — ' + recFmt((now - REC.t0) / 1000) + '</span><button type="button" id="rms-recstop">إيقاف</button>'; e.style.display = "flex"; var sp = $("rms-recstop"); if (sp) sp.onclick = recStop; }
+    if (REC.on) { e.innerHTML = '<i></i><span>🔴 إنت بتسجل — ' + recFmt((now - REC.t0) / 1000) + (REC.size ? ' · ' + (Math.round(REC.size / 1048576 * 10) / 10) + ' ميجا' : '') + '</span><button type="button" id="rms-recstop">إيقاف</button>'; e.style.display = "flex"; var sp = $("rms-recstop"); if (sp) sp.onclick = recStop; }
     else if (names.length) { e.innerHTML = '<i></i><span>🔴 ' + names.map(esc).join(" و ") + (names.length > 1 ? " بيسجلوا" : " بيسجل") + " الروم</span>"; e.style.display = "flex"; }
     else if (REC.rcShow && REC.rc) { e.innerHTML = '<span>في تسجيل لسه محفوظ على الجهاز من قبل كده</span><button type="button" id="rms-rcsv">💾 حفظ</button><button type="button" id="rms-rcdl">🗑 مسح</button>'; e.style.display = "flex"; var s1 = $("rms-rcsv"), s2 = $("rms-rcdl"); if (s1) s1.onclick = recRcSave; if (s2) s2.onclick = recRcDel; }
     else if (REC.url) { e.innerHTML = '<span>التسجيل جاهز</span><button type="button" id="rms-recsv">💾 حفظ التسجيل</button>'; e.style.display = "flex"; var sv = $("rms-recsv"); if (sv) sv.onclick = function () { recSave(); }; }
@@ -1256,7 +1256,7 @@
   var RDB = null;
   function rdb() { return new Promise(function (ok, no) { if (RDB) return ok(RDB); try { var q = indexedDB.open("egrec", 1); q.onupgradeneeded = function () { var d = q.result; if (!d.objectStoreNames.contains("c")) d.createObjectStore("c", { keyPath: ["s", "n"] }); if (!d.objectStoreNames.contains("m")) d.createObjectStore("m", { keyPath: "s" }); }; q.onsuccess = function () { RDB = q.result; ok(RDB); }; q.onerror = function () { no(q.error); }; } catch (e) { no(e); } }); }
   function rput(store, val) { return rdb().then(function (d) { return new Promise(function (ok, no) { var t = d.transaction(store, "readwrite"); t.objectStore(store).put(val); t.oncomplete = function () { ok(); }; t.onerror = t.onabort = function () { no(t.error || new Error("idb")); }; }); }); }
-  function rget(s) { return rdb().then(function (d) { return new Promise(function (ok, no) { var t = d.transaction("c", "readonly"), rq = t.objectStore("c").getAll(IDBKeyRange.bound([s, 0], [s, 1e12])); rq.onsuccess = function () { ok(rq.result.map(function (r) { return r.b; })); }; rq.onerror = function () { no(rq.error); }; }); }); }
+  function rget(s) { return rdb().then(function (d) { return new Promise(function (ok, no) { var t = d.transaction("c", "readonly"), rq = t.objectStore("c").getAll(IDBKeyRange.bound([s, 0], [s, 1e12])); rq.onsuccess = function () { ok(rq.result.map(function (r) { return { n: r.n, b: r.b }; })); }; rq.onerror = function () { no(rq.error); }; }); }); }
   function rdel(s) { return rdb().then(function (d) { return new Promise(function (ok) { var t = d.transaction(["c", "m"], "readwrite"); t.objectStore("c").delete(IDBKeyRange.bound([s, 0], [s, 1e12])); t.objectStore("m").delete(s); t.oncomplete = function () { ok(); }; t.onerror = t.onabort = function () { ok(); }; }); }); }
   function rmeta() { return rdb().then(function (d) { return new Promise(function (ok) { var rq = d.transaction("m", "readonly").objectStore("m").getAll(); rq.onsuccess = function () { ok(rq.result || []); }; rq.onerror = function () { ok([]); }; }); }); }
   function recName(t, mt) { var ext = /mp4/.test(mt || "") ? "mp4" : "webm", d = new Date(t || Date.now()), p = function (n) { return (n < 10 ? "0" : "") + n; }; return "ELGAML-room-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + "." + ext; }
@@ -1276,7 +1276,19 @@
     try {
       var c = document.createElement("canvas"); c.width = 1280; c.height = 720;
       REC.cv = c; REC.ctx = c.getContext("2d");
-      REC.ac = new AC(); try { REC.ac.resume(); } catch (e) {} REC.dst = REC.ac.createMediaStreamDestination(); (function () { var m = REC.ac.createGain(); m.gain.value = 0.85; m.connect(REC.dst); REC.mix = m; })(); REC.src = {};
+      try { c.style.cssText = "position:fixed;left:-4px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:0"; (document.getElementById("rms-root") || document.body).appendChild(c); } catch (e) {}
+      try { REC.ac = new AC({ sampleRate: 48000, latencyHint: "interactive" }); } catch (e) { REC.ac = new AC(); }
+      try { REC.ac.resume(); } catch (e) {}
+      REC.dst = REC.ac.createMediaStreamDestination();
+      (function () {
+        var m = REC.ac.createGain(); m.gain.value = 0.9;
+        var lim = REC.ac.createDynamicsCompressor();
+        try { lim.threshold.value = -6; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.25; } catch (e) {}
+        m.connect(lim); lim.connect(REC.dst); REC.mix = m;
+      })();
+      REC.src = {};
+      REC.mem = []; REC.got = 0; REC.dbEver = 0; REC.dbFail = 0; REC.lastT = Date.now();
+      REC.userStop = 0; REC.starve = 0; REC.err = ""; REC.finishOnce = null;
       recSync(); REC.ai = setInterval(recSync, 800);
       var vs = c.captureStream(10); var ms = new MediaStream(vs.getVideoTracks().concat(REC.dst.stream.getAudioTracks()));
       var built = recBuild(ms);
@@ -1288,34 +1300,70 @@
       try { if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { if (e && e.quota && e.quota - e.usage < 400e6) toast("مساحة الجهاز قليلة — التسجيل ممكن يقف لو المساحة خلصت", true); }); } catch (e) {}
       try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { REC.wl = w; }).catch(function () {}); } catch (e) {}
       mr.ondataavailable = function (e) {
-        if (!e.data || !e.data.size) return; var n = REC.n++; REC.size += e.data.size;
-        if (!REC.db) { REC.chunks.push(e.data); return; }
-        REC.wq = REC.wq.then(function () { return rput("c", { s: REC.s, n: n, b: e.data }); }).catch(function () { REC.db = 0; REC.chunks.push(e.data); if (!REC.full) { REC.full = 1; toast("التخزين مش متاح — التسجيل بيتحفظ في الذاكرة", true); } });
+        if (!e.data || !e.data.size) return;
+        var n = REC.n++; REC.size += e.data.size; REC.got++; REC.lastT = Date.now();
+        if (!REC.db) { REC.chunks.push({ n: n, b: e.data }); return; }
+        REC.wq = REC.wq.then(function () {
+          return rput("c", { s: REC.s, n: n, b: e.data }).then(function () { REC.dbEver = 1; });
+        }).catch(function () {
+          REC.dbFail = (REC.dbFail || 0) + 1;
+          REC.chunks.push({ n: n, b: e.data });
+          if (REC.dbFail >= 3 && REC.db) { REC.db = 0; toast("التخزين على الجهاز مش متاح — التسجيل بيتحفظ في الذاكرة", true); }
+        });
       };
-      mr.onstop = function () { if (REC.on) { REC.on = 0; clearInterval(REC.iv); clearInterval(REC.ai); clearInterval(REC.ping); clearInterval(REC.pt); REC.stops = (REC.stops || 0) + 1; try { if (REC.wl) { REC.wl.release(); REC.wl = null; } } catch (e) {} try { if (REC.ac) REC.ac.close(); } catch (e) {} REC.ac = null; if (REC.stops < 3) { toast("التسجيل وقف فجأة — بحاول تاني…", true); setTimeout(function () { recStart(); }, 500); return; } } recFinish(); };
-      REC.t0 = Date.now(); REC.on = 1; mr.start(4000);
+      mr.onerror = function (ev) {
+        var er = (ev && (ev.error || (ev.target && ev.target.error))) || {};
+        REC.err = (er.name || "خطأ") + (er.message ? ": " + er.message : "");
+        toast("التسجيل فيه مشكلة: " + REC.err, true);
+      };
+      mr.onstop = function () {
+        clearInterval(REC.iv); clearInterval(REC.ai); clearInterval(REC.ping); clearInterval(REC.pt);
+        try { if (REC.wl) { REC.wl.release(); REC.wl = null; } } catch (e) {}
+        if (!REC.userStop) { toast("التسجيل وقف من غير ما تدوس إيقاف — بحفظ اللي اتسجل", true); recSend(0); }
+        if (REC.finishOnce) { REC.finishOnce(); return; }
+        REC.on = 0; recFinish();
+      };
+      REC.t0 = Date.now(); REC.on = 1; mr.start(1000);
       recDraw(); REC.iv = setInterval(recDraw, 66);
-      recSend(1); REC.ping = setInterval(function () { recSend(1); }, 8000); recPaint(); REC.pt = setInterval(recPaint, 1000);
+      recSend(1); REC.ping = setInterval(function () {
+        recSend(1);
+        if (REC.on && REC.got && Date.now() - REC.lastT > 12000 && !REC.starve) { REC.starve = 1; toast("التسجيل مش بياخد بيانات — أوقف وابدأ من جديد", true); }
+      }, 8000); recPaint(); REC.pt = setInterval(recPaint, 1000);
       setTimeout(function () { if (REC.on && REC.n === 0) toast("التسجيل مش بياخد بيانات — جرب تقفل الصفحة وتفتحها تاني", true); }, 15000);
       toast("التسجيل شغال — الكل شايف إنك بتسجل · استخدم سماعات");
     } catch (e) { REC.on = 0; try { if (REC.ac) REC.ac.close(); } catch (x) {} REC.ac = null; toast("التسجيل مش اشتغل على الجهاز ده", true); recPaint(); }
   }
   function recStop() {
-    if (!REC.on) return; REC.on = 0;
+    if (!REC.on) return;
+    REC.userStop = 1;
     clearInterval(REC.iv); clearInterval(REC.ai); clearInterval(REC.ping); clearInterval(REC.pt);
     try { if (REC.wl) { REC.wl.release(); REC.wl = null; } } catch (e) {}
-    try { if (REC.mr && REC.mr.state !== "inactive") REC.mr.stop(); else recFinish(); } catch (e) { recFinish(); }
     recSend(0);
+    var done = 0;
+    var fin = function () { if (done) return; done = 1; REC.on = 0; recFinish(); };
+    REC.finishOnce = fin;
+    try { if (REC.mr && REC.mr.state !== "inactive") REC.mr.stop(); else fin(); } catch (e) { fin(); }
+    setTimeout(fin, 1500);
   }
   function recFinish() {
     try { if (REC.ac) REC.ac.close(); } catch (e) {} REC.ac = null; REC.src = {};
+    try { if (REC.cv && REC.cv.parentNode) REC.cv.parentNode.removeChild(REC.cv); } catch (e) {}
     var s = REC.s, mt = REC.mt, t = REC.s;
-    (REC.wq || Promise.resolve()).then(function () { return REC.db ? rget(s) : []; }).then(function (bl) {
-      bl = bl.concat(REC.chunks || []); REC.chunks = [];
-      if (!bl.length) { toast("التسجيل طلع فاضي", true); recPaint(); return; }
-      REC.nm = recName(t, mt); REC.url = URL.createObjectURL(new Blob(bl, { type: mt })); REC.sid = REC.db ? s : 0; REC.size2 = bl.reduce(function (a, b) { return a + (b.size || 0); }, 0);
-      if (REC.db) rput("m", { s: s, t: t, mt: mt, done: 1 }).catch(function () {});
-      toast("التسجيل جاهز — دوس حفظ التسجيل"); recPaint();
+    (REC.wq || Promise.resolve()).then(function () {
+      if (!REC.dbEver) return [];
+      return rget(s).catch(function () { return []; });
+    }).then(function (rows) {
+      var all = [], seen = {}, parts = [];
+      (rows || []).forEach(function (o) { if (o && o.b) all.push(o); });
+      (REC.chunks || []).forEach(function (o) { if (o && o.b) all.push(o); });
+      all.sort(function (a, b) { return (a.n || 0) - (b.n || 0); });
+      all.forEach(function (o) { if (!o.b || !o.b.size) return; var k = String(o.n); if (seen[k]) return; seen[k] = 1; parts.push(o.b); });
+      REC.chunks = [];
+      if (!parts.length) { toast(REC.err ? ("التسجيل طلع فاضي — " + REC.err) : "التسجيل طلع فاضي", true); recPaint(); return; }
+      REC.nm = recName(t, mt); REC.url = URL.createObjectURL(new Blob(parts, { type: mt })); REC.sid = (REC.dbEver && REC.db) ? s : 0; REC.size2 = parts.reduce(function (a, b) { return a + (b.size || 0); }, 0);
+      if (REC.dbEver && REC.db) rput("m", { s: s, t: t, mt: mt, done: 1 }).catch(function () {});
+      toast("التسجيل جاهز — " + parts.length + " جزء · " + (Math.round(REC.size2 / 1048576 * 10) / 10) + " ميجا");
+      recPaint();
       if (REC.autosave) { REC.autosave = 0; recSave(); }
     }).catch(function () { toast("التسجيل فشل يتحفظ", true); });
   }
@@ -1326,7 +1374,7 @@
       rget(m.s).then(function (bl) { if (!bl.length) { rdel(m.s); return; } if (REC.on) return; REC.rc = m; REC.rcShow = 1; recPaint(); });
     }); } catch (e) {}
   }
-  function recRcSave() { var m = REC.rc; if (!m) return; rget(m.s).then(function (bl) { if (!bl.length) return; REC.nm = recName(m.t, m.mt); REC.url = URL.createObjectURL(new Blob(bl, { type: m.mt })); REC.rcShow = 0; recSave(); rdel(m.s); REC.rc = null; recPaint(); }); }
+  function recRcSave() { var m = REC.rc; if (!m) return; rget(m.s).then(function (bl) { if (!bl.length) return; REC.nm = recName(m.t, m.mt); REC.url = URL.createObjectURL(new Blob(bl.map(function (o) { return o.b; }), { type: m.mt })); REC.rcShow = 0; recSave(); rdel(m.s); REC.rc = null; recPaint(); }); }
   function recRcDel() { var m = REC.rc; if (!m) return; REC.rcShow = 0; REC.rc = null; rdel(m.s).then(function () { recPaint(); }); }
   function recSave() { try { if (!REC.url) return; var a = document.createElement("a"); a.href = REC.url; a.download = REC.nm || "room.webm"; a.style.display = "none"; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500); } catch (e) {} }
   function recToggle() { if (REC.on) recStop(); else { REC.stops = 0; recStart(); } }
@@ -1336,6 +1384,15 @@
     if (rh && !$("rms-rec")) {
       var b = document.createElement("button"); b.id = "rms-rec"; b.type = "button"; b.innerHTML = '<span class="d"></span>'; b.onclick = recToggle;
       var t = rh.querySelector(".t"); if (t) rh.insertBefore(b, t); else rh.appendChild(b);
+    }
+    if (!REC.vis) {
+      REC.vis = 1;
+      document.addEventListener("visibilitychange", function () {
+        if (!REC.on || document.visibilityState !== "visible") return;
+        try { if (REC.ac && REC.ac.state !== "running") REC.ac.resume(); } catch (e) {}
+        try { if (navigator.wakeLock && !REC.wl) navigator.wakeLock.request("screen").then(function (w) { REC.wl = w; }).catch(function () {}); } catch (e) {}
+        try { recDraw(); } catch (e) {}
+      });
     }
     recPaint(); setTimeout(recRecover, 1500);
   }
