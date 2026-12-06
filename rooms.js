@@ -17,7 +17,7 @@
     tool: "pen", color: INK[0], size: 4,
     uid: "", me: "", av: 1,
     ch: null, sb: null, sbp: null, stream: null, streamP: null, micOn: true,
-    pcs: {}, ice: {}, beat: 0, clock: 0, joinedAt: 0,
+    pcs: {}, ice: {}, imgTry: 1, imgFid: null, beat: 0, clock: 0, joinedAt: 0,
     drawing: false, cur: null, busy: false
   };
 
@@ -276,7 +276,7 @@
   function enterRoom(code, name, host, key, cap) {
     mount();
     K.code = code; K.name = name; K.host = !!host; K.key = key || ""; K.cap = cap || CAP_DEFAULT;
-    K.strokes = []; K.chat = []; K.presence = []; K.joinedAt = Date.now(); var iv0=$("rms-imgview"); if(iv0) iv0.classList.remove("on"); K.img = null;
+    K.strokes = []; K.chat = []; K.presence = []; K.joinedAt = Date.now(); var iv0=$("rms-imgview"); if(iv0) iv0.classList.remove("on"); K.img = null; K.imgTry = 1; K.imgFid = null;
     K.tool = "pen"; K.color = INK[0]; K.size = 4; K.drawing = false; K.cur = null;
     var app = $("rms-app");
     app.innerHTML =
@@ -309,7 +309,7 @@
     startClock();
     canvasSetup();
     K.pcs = {}; K.ice = {};
-    joinChannel().then(function () { loadStrokes(); }).then(function () { startVoice(); });
+    joinChannel().then(function () { loadStrokes(); }).then(function () { startVoice(); loadImg(); });
     clearInterval(K.beat);
     K.beat = setInterval(beat, 15000);
     beat();
@@ -453,21 +453,37 @@
   function save(s) { saveSrv(s);
     boardWrite();
   }
-  function showImg(src, who) {
+  function showImg(src, who, fid) {
     var box = $("rms-imgview"); if (!box || !src) return;
-    var el = $("rms-imgel"); if (el) el.src = src;
+    var el = $("rms-imgel");
+    if (el) {
+      el.onerror = function () {
+        if (fid && String(el.src).indexOf("googleusercontent") < 0) el.src = "https://lh3.googleusercontent.com/d/" + fid + "=w1400";
+        el.onerror = null;
+      };
+      el.src = src;
+    }
     var w = $("rms-imgwho"); if (w) w.textContent = who ? (who + " · صورة") : "صورة";
     box.classList.add("on"); K.img = src;
   }
   function hideImg(bc) {
     var box = $("rms-imgview"); if (box) box.classList.remove("on");
     K.img = null;
+    K.imgFid = null;
     if (bc && K.ch) K.ch.send({ type: "broadcast", event: "img", payload: { u: "" } });
+    if (bc && K.code && token()) api({ room: "img", tk: token(), c: K.code, op: "c" }).then(function () {});
   }
   function loadImg() {
     if (!K.code || !token()) return;
     api({ room: "img", tk: token(), c: K.code, k: K.key || "", op: "g" }).then(function (j) {
-      if (j && j.ok && j.v && j.v.u) showImg(j.v.u, j.v.n || "");
+      if (j && j.ok && j.v && j.v.u && !K.img) showImg(j.v.u, j.v.n || "", j.v.fid || null);
+    });
+  }
+  function saveImg(data, who) {
+    if (!K.code || !token() || !K.imgTry) return;
+    api({ room: "img", tk: token(), c: K.code, op: "a", d: data, n: who || K.me }).then(function (j) {
+      if (j && j.ok) { K.imgFid = j.fid || null; return; }
+      if (j && j.error === "drive") K.imgTry = 0;
     });
   }
   function onImgPick(e) {
@@ -488,6 +504,7 @@
           if (d.length > 90000) { toast("الصورة كبيرة — جرّب صورة أصغر", true); return; }
           showImg(d, K.me);
           if (K.ch) K.ch.send({ type: "broadcast", event: "img", payload: { u: d, n: K.me } });
+          saveImg(d, K.me);
         };
         im.onerror = function () { toast("مش قادر أقرا الصورة", true); };
         im.src = fr.result;
