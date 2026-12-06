@@ -100,6 +100,8 @@
     ".rms-bub.mine{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3);border-inline-start-color:#22c55e;color:#d9ffe9;margin:0 auto 6px 0}",
     ".rms-bub .nc{display:block;font-size:9.5px;font-weight:800;color:#8fe6ff;letter-spacing:.3px;margin-bottom:2px}",
     ".rms-bub.mine .nc{color:#5ee89a}",
+    ".rms-chtog{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 auto 4px;padding:3px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#dbe6f2;font-size:12px;cursor:pointer;flex:0 0 auto}.rms-chtog i{font-style:normal;transition:transform .25s}",
+    "#rms-app.chc .rms-msgs,#rms-app.chc .rms-chatbar{display:none!important}#rms-app.chc .rms-chtog i{transform:rotate(180deg)}",
     ".rms-chatbar{display:flex;align-items:center;gap:8px;padding:0 16px 8px}",
     ".rms-chatbar input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;color:#eef2f7;font-size:12px;font-family:inherit;outline:none}",
     ".rms-chatbar button{width:42px;height:42px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;cursor:pointer}",
@@ -312,7 +314,7 @@
       '<div class="rms-timer"><i></i><span id="rms-clock">00:00</span></div></div>' +
       '<div class="rms-cavs" id="rms-cavs"></div>' +
       '<div class="rms-stage"><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div></div>' +
-      '<div class="rms-msgs" id="rms-msgs"></div>' +
+      '<button type="button" class="rms-chtog" id="rms-chtog" aria-label="الشات">💬 <i>▾</i></button><div class="rms-msgs" id="rms-msgs"></div>' +
       '<div class="rms-chatbar"><input id="rms-msg" placeholder="اكتب رسالة…" maxlength="200"><button id="rms-send">' + ic("send", 17) + "</button></div>" +
       '<div class="rms-strip" id="rms-strip"></div>' +
       '<div class="rms-sheet">' +
@@ -424,15 +426,15 @@
     cv.addEventListener("pointerleave", up);
     redraw();
   }
-  function clampView() { var lo = mode() === "file" ? 1 : 0.02; V.z = Math.max(lo, Math.min(6, V.z)); clampPan(); }
+  function fitZ() { var P = pdfState(), fc = $("rms-filecv"); if (!P.doc || !P.pw || !fc) return 1; var d = window.devicePixelRatio || 1, cw = fc.width / d, ch = fc.height / d; if (!(cw > 0 && ch > 0)) return 1; return Math.max(0.05, Math.min(cw / P.pw, ch / (P.ph || 842))); }
+  function clampView() { var lo = mode() === "file" ? fitZ() : 0.02; V.z = Math.max(lo, Math.min(6, V.z)); clampPan(); }
   function fileFit() {
     var P = pdfState(), fc = $("rms-filecv"); if (!P.doc || !P.pw || !fc) return;
     var d = window.devicePixelRatio || 1, cssW = fc.width / d, cssH = fc.height / d;
-    if (!(V.z >= 1)) V.z = 1;
+    V.z = fitZ();
     V.x = cssW / 2;
     var pg = Math.max(1, Math.min(P.pages || 1, P.pg || 1));
     V.y = cssH / 2 - (pdfTop(pg) + (P.ph || 842) / 2) * V.z;
-    if ((P.ph || 842) * V.z > cssH) V.y = 8 - pdfTop(pg) * V.z;
     clampPan();
   }
   function clampPan() {
@@ -1536,6 +1538,7 @@
 
   /* ---------- wiring ---------- */
   function wire() {
+    var ct0 = $("rms-chtog"); if (ct0 && !ct0._w) { ct0._w = 1; ct0.onclick = function () { var ap = $("rms-app"); if (!ap) return; ap.classList.toggle("chc"); setTimeout(function () { try { fit(); if (mode() === "file") { fileFit(); drawFile(); } else redraw(); vwTell(true); } catch (e) {} }, 80); }; }
     var rb0=$("rms-back"), sh0=$("rms-share"); if(rb0&&sh0&&sh0.parentNode!==rb0.parentNode){ rb0.parentNode.insertBefore(sh0, rb0); }
     if(!$("rms-imgview")){ var iv=document.createElement("div"); iv.id="rms-imgview"; iv.innerHTML='<button class="x" id="rms-imgx">×</button><img id="rms-imgel" alt=""><div class="who" id="rms-imgwho"></div>'; $("rms-root").appendChild(iv); }
     if(!$("rms-imgfile")){ var fi=document.createElement("input"); fi.type="file"; fi.id="rms-imgfile"; fi.accept="image/*"; fi.style.display="none"; fi.onchange=onImgPick; $("rms-root").appendChild(fi); }
