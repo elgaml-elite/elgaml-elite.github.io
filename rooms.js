@@ -401,7 +401,7 @@
     if (window.ResizeObserver && cv.parentNode) { new ResizeObserver(function () { fit(); }).observe(cv.parentNode); }
     cv.addEventListener("wheel", function (e) {
       e.preventDefault();
-      if (e.ctrlKey || e.metaKey) { zoomAt(e.clientX, e.clientY, V.z * Math.exp(-e.deltaY * 0.01)); }
+      if (e.ctrlKey || e.metaKey || (!e.deltaX && Math.abs(e.deltaY) >= 50)) { zoomAt(e.clientX, e.clientY, V.z * Math.exp(-e.deltaY * 0.01)); }
       else { V.x -= e.deltaX; V.y -= e.deltaY; clampView(); redraw(); }
     }, { passive: false });
     cv.addEventListener("pointerdown", down);
@@ -473,7 +473,7 @@
   function zoomAt(cx, cy, nz) {
     var r = cv.getBoundingClientRect(); var px = cx - r.left, py = cy - r.top;
     var dx = (px - V.x) / V.z, dy = (py - V.y) / V.z;
-    V.z = Math.max(0.05, Math.min(3, nz)); V.x = px - dx * V.z; V.y = py - dy * V.z; clampView(); redraw();
+    V.z = Math.max(0.05, Math.min(6, nz)); V.x = px - dx * V.z; V.y = py - dy * V.z; clampView(); redraw();
   }
   function two() { var k = Object.keys(ptrs); if (k.length < 2) return null; var a = ptrs[k[0]], b = ptrs[k[1]]; return { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
   function down(e) {
