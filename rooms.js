@@ -469,11 +469,10 @@
       if (j && j.ok && j.v && j.v.u) showImg(j.v.u, j.v.n || "");
     });
   }
-  function pickImg() {
-    var f = $("rms-imgfile"); if (!f || !K.code) return;
-    f.value = "";
-    f.onchange = function () {
-      var file = f.files && f.files[0]; if (!file) return;
+  function onImgPick(e) {
+    var f = (e && e.target) ? e.target : $("rms-imgfile");
+    var file = f && f.files && f.files[0]; if (!file) return;
+    (function (file) {
       toast("بجهز الصورة…");
       var fr = new FileReader();
       fr.onload = function () {
@@ -493,7 +492,11 @@
         im.src = fr.result;
       };
       fr.readAsDataURL(file);
-    };
+    })(file);
+  }
+  function pickImg() {
+    var f = $("rms-imgfile"); if (!f || !K.code) return;
+    f.value = "";
     f.click();
   }
   function saveSrv(s){ if(!K.code||!token()) return; api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "a", s: { id: s.id, t: s.tool, c: s.color, w: s.size, p: s.points.map(function (q) { return [Math.round(q[0]*1000), Math.round(q[1]*1000)]; }) } }); }
@@ -672,7 +675,7 @@
     var rb0=$("rms-back"), sh0=$("rms-share"); if(rb0&&sh0&&sh0.parentNode!==rb0.parentNode){ rb0.parentNode.insertBefore(sh0, rb0); }
     var bd0=$("rms-board"), mc0=$("rms-mic"); if(bd0&&mc0&&mc0.parentNode!==bd0){ bd0.appendChild(mc0); }
     if(!$("rms-imgview")){ var iv=document.createElement("div"); iv.id="rms-imgview"; iv.innerHTML='<button class="x" id="rms-imgx">×</button><img id="rms-imgel" alt=""><div class="who" id="rms-imgwho"></div>'; $("rms-root").appendChild(iv); }
-    if(!$("rms-imgfile")){ var fi=document.createElement("input"); fi.type="file"; fi.id="rms-imgfile"; fi.accept="image/*"; fi.style.display="none"; $("rms-root").appendChild(fi); }
+    if(!$("rms-imgfile")){ var fi=document.createElement("input"); fi.type="file"; fi.id="rms-imgfile"; fi.accept="image/*"; fi.style.display="none"; fi.onchange=onImgPick; $("rms-root").appendChild(fi); }
     var ib=$("rms-imgbtn"); if(ib) ib.onclick=pickImg;
     var ix=$("rms-imgx"); if(ix) ix.onclick=function(){ hideImg(true); };
     $("rms-back").onclick = closeAll;
