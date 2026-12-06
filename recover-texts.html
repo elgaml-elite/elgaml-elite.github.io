@@ -18,7 +18,7 @@ h1{font-size:20px;margin:0 0 8px;text-align:center}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;backdrop-filter:blur(8px)}
 .card h2{font-size:14px;margin:0 0 8px;color:var(--gold);font-weight:700}
 .key{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--dim);margin:0 0 6px;direction:ltr;text-align:right}
-textarea{width:100%;min-height:90px;resize:vertical;background:rgba(0,0,0,.35);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px;font-family:inherit;font-size:14px;line-height:1.9}
+textarea{width:100%!important;display:block;min-height:90px;resize:vertical;background:rgba(0,0,0,.35);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px;font-family:inherit;font-size:14px;line-height:1.9}
 textarea.raw{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;direction:ltr;text-align:left}
 .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--txt);border-radius:11px;padding:8px 14px;font:700 13px inherit;cursor:pointer;margin-top:8px}
 .btn:active{transform:scale(.98)}
@@ -80,7 +80,7 @@ textarea.raw{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;
   }
   var t=texts, k2=Object.keys(t);
   var summary=k2.map(function(k){return k+" = "+String(t[k]).slice(0,60);}).join("\n");
-  if(k2.length) block("كل المفاتيح اللي موجودة في texts ("+k2.length+")","cfg.texts","",false), out.lastChild.querySelector("textarea").value=summary;
+  if(k2.length) block("كل المفاتيح اللي موجودة في texts ("+k2.length+")","cfg.texts",summary,false);
   block("الـ JSON الخام لـ texts","JSON.stringify(cfg.texts)",JSON.stringify(texts,null,2),true);
   var found=[];
   try{
