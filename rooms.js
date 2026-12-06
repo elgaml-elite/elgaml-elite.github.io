@@ -1402,7 +1402,7 @@
     try {
       var c = document.createElement("canvas"); c.width = 960; c.height = 540;
       REC.cv = c; REC.ctx = c.getContext("2d");
-      try { c.style.cssText = "position:fixed;left:-4px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:0"; (document.getElementById("rms-root") || document.body).appendChild(c); } catch (e) {}
+      try { c.style.cssText = "position:fixed;left:0;top:0;width:480px;height:270px;opacity:.01;pointer-events:none;z-index:-1"; document.body.appendChild(c); } catch (e) {}
       REC.src = {};
       REC.mem = []; REC.got = 0; REC.dbEver = 0; REC.dbFail = 0; REC.lastT = Date.now();
       REC.userStop = 0; REC.starve = 0; REC.err = ""; REC.finishOnce = null;
@@ -1412,11 +1412,17 @@
       var built = recBuild(ms);
       if (!built) { try { REC.ac.close(); } catch (e) {} REC.ac = null; toast("التسجيل مش اشتغل على الجهاز ده", true); return; }
       var mr = built.mr;
+      REC.log = [];
+      try { ms.getTracks().forEach(function (tk) {
+        tk.onended = function () { REC.log.push(tk.kind + " ended " + (Date.now() - REC.t0)); if (REC.on && !REC.userStop) toast("مسار " + (tk.kind === "audio" ? "الصوت" : "الفيديو") + " وقف — " + (Date.now() - REC.t0) / 1000 + "ث", true); };
+        tk.onmute = function () { REC.log.push(tk.kind + " mute " + (Date.now() - REC.t0)); };
+        tk.onunmute = function () { REC.log.push(tk.kind + " unmute " + (Date.now() - REC.t0)); };
+      }); } catch (e) {}
       REC.mr = mr; REC.mt = built.mt; REC.chunks = []; REC.size = 0; REC.n = 0; REC.s = Date.now(); REC.db = 1; REC.wq = Promise.resolve(); REC.full = 0;
       if (REC.url) { try { URL.revokeObjectURL(REC.url); } catch (e) {} REC.url = ""; }
       rput("m", { s: REC.s, t: REC.s, mt: REC.mt, done: 0 }).catch(function () { REC.db = 0; });
       try { if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { if (e && e.quota && e.quota - e.usage < 400e6) toast("مساحة الجهاز قليلة — التسجيل ممكن يقف لو المساحة خلصت", true); }); } catch (e) {}
-      try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { REC.wl = w; }).catch(function () {}); } catch (e) {}
+      try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { REC.wl = w; w.onrelease = function () { if (REC.wl === w) REC.wl = null; }; }).catch(function () {}); } catch (e) {}
       mr.ondataavailable = function (e) {
         if (!e.data || !e.data.size) return;
         var n = REC.n++; REC.size += e.data.size; REC.got++; REC.lastT = Date.now();
@@ -1435,13 +1441,17 @@
         toast("التسجيل فيه مشكلة: " + REC.err, true);
       };
       mr.onstop = function () {
-        clearInterval(REC.iv); clearInterval(REC.ai); clearInterval(REC.ping); clearInterval(REC.pt);
+        clearInterval(REC.iv); clearInterval(REC.ai); clearInterval(REC.ping); clearInterval(REC.pt); clearInterval(REC.wd); try { if (REC.cv && REC.cv.parentNode) REC.cv.parentNode.removeChild(REC.cv); } catch (e) {}
         try { if (REC.wl) { REC.wl.release(); REC.wl = null; } } catch (e) {}
         if (!REC.userStop) { toast("التسجيل وقف من غير ما تدوس إيقاف — بحفظ اللي اتسجل", true); recSend(0); }
         if (REC.finishOnce) { REC.finishOnce(); return; }
         REC.on = 0; recFinish();
       };
       REC.t0 = Date.now(); REC.on = 1; mr.start(1000);
+      clearInterval(REC.wd); REC.wd = setInterval(function () {
+        if (!REC.on || REC.userStop) return;
+        try { if (mr.state === "paused") { mr.resume(); REC.log.push("resumed " + (Date.now() - REC.t0)); } } catch (e) {}
+      }, 1000);
       if (!micT) setTimeout(function () { if (REC.on) toast("التسجيل شغال من غير صوت — المايك مش متاح", true); }, 1400);
       else { try { var st9 = micT.getSettings ? micT.getSettings() : null; if (st9) { var off = []; if (st9.echoCancellation === false) off.push("إلغاء الصدى"); if (st9.noiseSuppression === false) off.push("تنقية الضوضاء"); if (st9.autoGainControl === false) off.push("ضبط الصوت"); if (off.length) setTimeout(function () { if (REC.on) toast("المايك مش شغال فيه: " + off.join(" و ") + " — استعمل سماعات", true); }, 1400); } } catch (e) {} }
       recDraw(); REC.iv = setInterval(recDraw, 66);
@@ -1462,7 +1472,7 @@
   function recStop() {
     if (!REC.on) return;
     REC.userStop = 1;
-    clearInterval(REC.iv); clearInterval(REC.ai); clearInterval(REC.ping); clearInterval(REC.pt);
+    clearInterval(REC.iv); clearInterval(REC.ai); clearInterval(REC.ping); clearInterval(REC.pt); clearInterval(REC.wd); try { if (REC.cv && REC.cv.parentNode) REC.cv.parentNode.removeChild(REC.cv); } catch (e) {}
     try { if (REC.wl) { REC.wl.release(); REC.wl = null; } } catch (e) {}
     recSend(0);
     var done = 0;
@@ -1517,7 +1527,7 @@
       document.addEventListener("visibilitychange", function () {
         if (!REC.on || document.visibilityState !== "visible") return;
         try { if (REC.ac && REC.ac.state !== "running") REC.ac.resume(); } catch (e) {}
-        try { if (navigator.wakeLock && !REC.wl) navigator.wakeLock.request("screen").then(function (w) { REC.wl = w; }).catch(function () {}); } catch (e) {}
+        try { if (navigator.wakeLock && !REC.wl) navigator.wakeLock.request("screen").then(function (w) { REC.wl = w; w.onrelease = function () { if (REC.wl === w) REC.wl = null; }; }).catch(function () {}); } catch (e) {}
         try { recDraw(); } catch (e) {}
       });
     }
