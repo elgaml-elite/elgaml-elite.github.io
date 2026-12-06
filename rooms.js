@@ -90,10 +90,10 @@
     ".rms-mode{position:absolute;top:8px;left:8px;z-index:6;display:flex;gap:4px;background:rgba(15,18,24,.82);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:3px}",
     ".rms-mode button{border:0;background:transparent;color:#cfd9e4;font:700 11px/1 inherit;padding:6px 10px;border-radius:8px;cursor:pointer}",
     ".rms-mode button.on{background:#e2b53b;color:#151515}",
-    ".rms-pdfnav{position:absolute;bottom:10px;left:10px;display:none;align-items:center;gap:6px;z-index:5;background:rgba(15,18,24,.84);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:4px 6px}",
-    ".rms-pdfnav.on{display:flex}",
-    ".rms-pdfnav button{min-width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#eef3f9;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0}",
-    ".rms-pdfnav span{font-size:11px;font-weight:700;color:#dbe6f2;font-variant-numeric:tabular-nums}",
+    ".rms-fnav{position:absolute;bottom:10px;left:10px;display:none;align-items:center;gap:6px;z-index:5;background:rgba(15,18,24,.84);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:4px 6px}",
+    ".rms-fnav.on{display:flex}",
+    ".rms-fnav button{min-width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#eef3f9;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0}",
+    ".rms-fnav span{font-size:11px;font-weight:700;color:#dbe6f2;font-variant-numeric:tabular-nums}",
     ".rms-tag{position:absolute;top:10px;left:10px;font-size:10px;font-weight:700;color:#334155;background:rgba(0,0,0,.06);border:1px solid rgba(0,0,0,.1);padding:4px 9px;border-radius:8px}",
     ".rms-msgs{display:flex;flex-direction:column;gap:2px;max-height:150px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:0 16px 6px;justify-content:flex-start}",
     ".rms-bub{display:block;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);border-inline-start:3px solid rgba(143,230,255,.55);border-radius:16px;padding:8px 11px;font-size:12px;color:#e6edf5;max-width:84%;line-height:1.4;margin:0 0 6px auto;word-break:break-word}",
@@ -308,7 +308,7 @@
       "<p>روم صوتي · " + (cap || CAP_DEFAULT) + " حد أقصى</p></div>" +
       '<div class="rms-timer"><i></i><span id="rms-clock">00:00</span></div></div>' +
       '<div class="rms-cavs" id="rms-cavs"></div>' +
-      '<div class="rms-stage"><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-pdfnav" id="rms-pdfnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div></div>' +
+      '<div class="rms-stage"><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div></div>' +
       '<div class="rms-msgs" id="rms-msgs"></div>' +
       '<div class="rms-chatbar"><input id="rms-msg" placeholder="اكتب رسالة…" maxlength="200"><button id="rms-send">' + ic("send", 17) + "</button></div>" +
       '<div class="rms-strip" id="rms-strip"></div>' +
@@ -674,7 +674,7 @@
     Array.prototype.forEach.call(w.querySelectorAll("[data-mode]"), function (b) {
       b.classList.toggle("on", b.getAttribute("data-mode") === mode());
     });
-    var n = $("rms-pdfnav"); if (n) n.classList.toggle("on", mode() === "file" && !!(K.pdf && K.pdf.pages));
+    var n = $("rms-fnav"); if (n) n.classList.toggle("on", mode() === "file" && !!(K.pdf && K.pdf.pages));
   }
   function pdfShow(on) {
     var v = $("rms-pdfview"); if (v) v.classList.remove("on");
@@ -1135,7 +1135,7 @@
     if (cv && !$("rms-pdfstage")) {
       var sg = document.createElement("div"); sg.id = "rms-pdfstage"; cv.parentNode.insertBefore(sg, cv); sg.appendChild(cv);
       var o = document.createElement("canvas"); o.id = "rms-pdfmk"; sg.appendChild(o); mkBindDraw(o, "pdf");
-      var nav = document.querySelector("#rms-pdfview .rms-pdfnav");
+      var nav = document.querySelector("#rms-pdfview .rms-fnav");
       if (nav) {
         var pb = document.createElement("button"); pb.className = "mkb"; pb.id = "rms-pdfpen"; pb.textContent = "✎"; pb.onclick = function () { mkSetPen("pdf", !MK.pen.pdf); };
         var ub = document.createElement("button"); ub.className = "mkb"; ub.id = "rms-pdfundo"; ub.textContent = "↶"; ub.onclick = function () { mkUndo("pdf"); };
@@ -1345,7 +1345,7 @@
     var ib=$("rms-imgbtn"); if(ib) ib.onclick=pickImg;
     if(!$("rms-pdfview")){
       var pv=document.createElement("div"); pv.id="rms-pdfview";
-      pv.innerHTML='<div class="rms-pdfbar"><button class="x" id="rms-pdfx">×</button><span id="rms-pdfname"></span><span id="rms-pdfpg"></span><button class="x" id="rms-pdfup" title="ملف تاني"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/></svg></button></div><div class="rms-pdfwrap" id="rms-pdfwrap"><canvas id="rms-pdfcv"></canvas></div><div class="rms-pdfnav"><button id="rms-pdfprev">‹</button><button id="rms-pdfzo">−</button><button id="rms-pdfzi">+</button><button id="rms-pdfnext">›</button></div>';
+      pv.innerHTML='<div class="rms-pdfbar"><button class="x" id="rms-pdfx">×</button><span id="rms-pdfname"></span><span id="rms-pdfpg"></span><button class="x" id="rms-pdfup" title="ملف تاني"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/></svg></button></div><div class="rms-pdfwrap" id="rms-pdfwrap"><canvas id="rms-pdfcv"></canvas></div><div class="rms-fnav"><button id="rms-pdfprev">‹</button><button id="rms-pdfzo">−</button><button id="rms-pdfzi">+</button><button id="rms-pdfnext">›</button></div>';
       (document.body||document.documentElement).appendChild(pv);
       var pst=document.createElement("style");
       pst.textContent = "#rms-pdfview{position:fixed;inset:0;z-index:140;background:rgba(8,10,14,.98);display:none;flex-direction:column}#rms-pdfview.on{display:flex}#rms-pdfbar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px;color:#e8eef6;font-size:12px;font-weight:700}#rms-pdfbar .x{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}#rms-pdfname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}#rms-pdfpg{opacity:.75;font-variant-numeric:tabular-nums}#rms-pdfwrap{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:6px}#rms-pdfcv{background:#fff;border-radius:8px;box-shadow:0 18px 40px -18px #000}#rms-pdfnav{display:flex;gap:10px;justify-content:center;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 12px)}#rms-pdfnav button{min-width:46px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#e8f0f8;font-size:18px;font-weight:800;cursor:pointer}";
