@@ -458,7 +458,7 @@
     var el = $("rms-imgel");
     if (el) {
       el.onerror = function () {
-        if (fid && String(el.src).indexOf("googleusercontent") < 0) el.src = "https://lh3.googleusercontent.com/d/" + fid + "=w1400";
+        if (fid && String(fid).indexOf("_") < 0 && String(el.src).indexOf("googleusercontent") < 0) el.src = "https://lh3.googleusercontent.com/d/" + fid + "=w1400";
         el.onerror = null;
       };
       el.src = src;
@@ -482,10 +482,13 @@
   }
   function saveImg(data, who) {
     if (!K.code || !token() || !K.imgTry) return;
-    api({ room: "img", tk: token(), c: K.code, op: "a", d: data, n: who || K.me }).then(function (j) {
-      if (j && j.ok) { K.imgFid = j.fid || null; return; }
-      if (j && j.error === "drive") K.imgTry = 0;
-    });
+    var b64 = String(data).split(",")[1] || "";
+    if (b64.length < 100) { K.imgTry = 0; return; }
+    api({ room: "img", tk: token(), c: K.code, op: "a", d: b64, n: who || K.me }).then(function (j) {
+      if (j && j.ok) { K.imgFid = j.p || null; return; }
+      if (j && j.error === "big") { toast("الصورة كبيرة — جرّب صورة أصغر", true); return; }
+      if (j) K.imgTry = 0;
+    }).catch(function () { K.imgTry = 0; });
   }
   function onImgPick(e) {
     var f = (e && e.target) ? e.target : $("rms-imgfile");
