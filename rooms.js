@@ -476,7 +476,8 @@
   function loadImg() {
     if (!K.code || !token()) return;
     api({ room: "img", tk: token(), c: K.code, k: K.key || "", op: "g" }).then(function (j) {
-      if (j && j.ok && j.v && j.v.u && !K.img) showImg(j.v.u, j.v.n || "", j.v.fid || null);
+      var o = (j && (j.im || j.v)) || null;
+      if (j && j.ok && o && o.u && !K.img) showImg(o.u, o.n || "", o.fid || null);
     });
   }
   function saveImg(data, who) {
