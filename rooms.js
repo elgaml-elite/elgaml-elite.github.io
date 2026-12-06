@@ -138,8 +138,8 @@
     "#rms-app{width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 6px)!important;overflow:hidden}",
     "#rms-rh,#rms-cavs,.rms-msgs,.rms-strip,.rms-sheet{flex:0 0 auto}",
     ".rms-stage{flex:1 1 auto!important;min-height:0;display:flex;padding:0 12px 6px}",
-    ".rms-board{flex:1 1 auto!important;height:auto!important;min-height:120px;width:100%}",
-    ".rms-msgs{max-height:min(34vh,240px);min-height:64px;flex:0 1 auto!important}",
+    ".rms-board{flex:1 1 auto!important;height:auto!important;min-height:150px;width:100%}",
+    ".rms-msgs{flex:0 0 auto!important;height:clamp(96px,15.5vh,150px)!important;max-height:none!important;min-height:0!important;margin:0 12px;padding:6px 4px 4px;border-top:1px solid rgba(255,255,255,.08);border-radius:14px 14px 0 0}",
     "#rms-toast{top:calc(env(safe-area-inset-top,0px) + 54px)!important;bottom:auto!important;padding:7px 12px;border-radius:10px;font-size:11.5px;transform:translate(-50%,-8px)!important}",
     "#rms-toast.on{transform:translate(-50%,0)!important}",
     "#rms-toast.bad{background:#2a1218!important;border:1px solid rgba(224,96,127,.45);color:#ffc9d5}",
@@ -161,7 +161,7 @@
     ".rms-tile{width:78px!important}",
     ".rms-ho{display:none!important}.rms-ishost .rms-ho{display:flex!important}",
     ".rms-guest .rms-sheet,.rms-nopanel .rms-sheet{display:none!important}",
-    ".rms-nopanel .rms-msgs{max-height:240px!important}"
+    ".rms-nopanel .rms-msgs{max-height:none!important}"
   ].join("\n");
 
   /* ---------- api + session ---------- */
