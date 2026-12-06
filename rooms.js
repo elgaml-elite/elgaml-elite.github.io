@@ -330,6 +330,7 @@
     K.open = true; pushH();
     applyRole();
     wire();
+    audWatch();
     paintMode();
     drawStrip();
     paintMic();
@@ -1022,6 +1023,41 @@
     if (K.stream) K.stream.getAudioTracks().forEach(function (t) { t.enabled = K.micOn; });
     paintMic(); track();
   }
+  function audEl(remote) {
+    var a = $("rms-aud-" + remote);
+    if (!a) { a = document.createElement("audio"); a.id = "rms-aud-" + remote; a.autoplay = true; a.setAttribute("playsinline", ""); a.playsInline = true; a.muted = false; a.volume = 1; a.style.display = "none"; document.body.appendChild(a); }
+    return a;
+  }
+  function audPlay(a) { if (!a) return; try { var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  function audAttach(remote, st) {
+    if (!remote || !st) return;
+    var a = audEl(remote);
+    try { if (a.srcObject !== st) a.srcObject = st; } catch (e) { a.srcObject = st; }
+    a.muted = false;
+    audPlay(a);
+    clearTimeout(a.__t1); clearTimeout(a.__t2);
+    a.__t1 = setTimeout(function () { audPlay(a); }, 400);
+    a.__t2 = setTimeout(function () { audPlay(a); }, 1600);
+  }
+  function audResumeAll() {
+    (K.presence || []).forEach(function (p) { if (p && p.id && p.id !== K.uid) { var a = $("rms-aud-" + p.id); if (a && a.paused) audPlay(a); } });
+  }
+  function audWatch() {
+    if (K.audIv) return;
+    document.addEventListener("pointerdown", audResumeAll, true);
+    K.audIv = setInterval(function () {
+      if (!$("rms-app")) { clearInterval(K.audIv); K.audIv = null; return; }
+      (K.presence || []).forEach(function (p) {
+        if (!p || !p.id || p.id === K.uid) return;
+        var a = $("rms-aud-" + p.id), pc = K.pcs[p.id], live = null;
+        if (pc) { try { pc.getReceivers().forEach(function (r) { if (r.track && r.track.kind === "audio" && r.track.readyState === "live") live = r.track; }); } catch (e) {} }
+        if (!a) { if (live) audAttach(p.id, new MediaStream([live])); return; }
+        if (a.paused) audPlay(a);
+        var has = 0; try { has = a.srcObject && a.srcObject.getAudioTracks ? a.srcObject.getAudioTracks().length : 0; } catch (e) { has = 0; }
+        if (!has && live) audAttach(p.id, new MediaStream([live]));
+      });
+    }, 4000);
+  }
   function syncPeers() {
     if (!K.stream) return;
     K.presence.forEach(function (p) {
@@ -1035,15 +1071,15 @@
     if (K.stream) K.stream.getTracks().forEach(function (t) { pc.addTrack(t, K.stream); });
     pc.onicecandidate = function (e) { if (e.candidate) sig(remote, "ice", { candidate: e.candidate }); };
     pc.ontrack = function (e) {
-      var a = $("rms-aud-" + remote);
-      if (!a) { a = document.createElement("audio"); a.id = "rms-aud-" + remote; a.autoplay = true; a.playsInline = true; document.body.appendChild(a); }
-      a.srcObject = e.streams[0];
-      a.play().catch(function () {});
+      try { if (e.track) e.track.onunmute = function () { audAttach(remote, (e.streams && e.streams[0]) || new MediaStream([e.track])); }; } catch (_) {}
+      try { if (e.track) e.track.onended = function () { var a9 = $("rms-aud-" + remote); if (a9) { try { a9.srcObject = null; } catch (_) {} } }; } catch (_) {}
+      audAttach(remote, (e.streams && e.streams[0]) || (e.track ? new MediaStream([e.track]) : null));
     };
     pc.onconnectionstatechange = function () {
       if (pc.connectionState === "failed" || pc.connectionState === "closed") {
         try { pc.close(); } catch (_) {}
         delete K.pcs[remote];
+        try { var a8 = $("rms-aud-" + remote); if (a8) a8.srcObject = null; } catch (_) {}
       }
     };
     if (initiator) {
@@ -1297,7 +1333,7 @@
     var e = recBar(); if (!e) return; var now = Date.now(), names = [];
     var rc = K.recs || {}; Object.keys(rc).forEach(function (k) { if (now - rc[k].t > 26000) delete rc[k]; else names.push(rc[k].n); });
     var b = $("rms-rec"); if (b) { b.classList.toggle("on", !!REC.on); b.title = REC.on ? "إيقاف التسجيل" : "تسجيل الروم"; }
-    if (REC.on) { e.innerHTML = '<i></i><span>🔴 إنت بتسجل — ' + recFmt((now - REC.t0) / 1000) + (REC.size ? ' · ' + (Math.round(REC.size / 1048576 * 10) / 10) + ' ميجا' : '') + '</span><button type="button" id="rms-recstop">إيقاف</button>'; e.style.display = "flex"; var sp = $("rms-recstop"); if (sp) sp.onclick = recStop; }
+    if (REC.on) { e.innerHTML = '<i></i><span>🔴 إنت بتسجل — ' + recFmt((now - REC.t0) / 1000) + (REC.size ? ' · ' + (Math.round(REC.size / 1048576 * 10) / 10) + ' ميجا' : '') + (REC.noAud ? ' · ⚠ من غير صوت' : '') + '</span><button type="button" id="rms-recstop">إيقاف</button>'; e.style.display = "flex"; var sp = $("rms-recstop"); if (sp) sp.onclick = recStop; }
     else if (names.length) { e.innerHTML = '<i></i><span>🔴 ' + names.map(esc).join(" و ") + (names.length > 1 ? " بيسجلوا" : " بيسجل") + " الروم</span>"; e.style.display = "flex"; }
     else if (REC.rcShow && REC.rc) { e.innerHTML = '<span>في تسجيل لسه محفوظ على الجهاز من قبل كده</span><button type="button" id="rms-rcsv">💾 حفظ</button><button type="button" id="rms-rcdl">🗑 مسح</button>'; e.style.display = "flex"; var s1 = $("rms-rcsv"), s2 = $("rms-rcdl"); if (s1) s1.onclick = recRcSave; if (s2) s2.onclick = recRcDel; }
     else if (REC.url) { e.innerHTML = '<span>التسجيل جاهز</span><button type="button" id="rms-recsv">💾 حفظ التسجيل</button>'; e.style.display = "flex"; var sv = $("rms-recsv"); if (sv) sv.onclick = function () { recSave(); }; }
@@ -1355,15 +1391,22 @@
   function recStart() {
     if (REC.on) return;
     var MR = window.MediaRecorder; if (!MR || !HTMLCanvasElement.prototype.captureStream) { toast("المتصفح ده مش بيدعم التسجيل — جرب Chrome", true); return; }
+    var roomMic = function () {
+      if (!K.stream || !K.stream.getAudioTracks) return null;
+      var mts = K.stream.getAudioTracks();
+      for (var mi = 0; mi < mts.length; mi++) { if (mts[mi].readyState === "live" && mts[mi].enabled !== false) return mts[mi]; }
+      for (var mj = 0; mj < mts.length; mj++) { if (mts[mj].readyState === "live") return mts[mj]; }
+      return null;
+    };
+    var go = function (micT) {
     try {
       var c = document.createElement("canvas"); c.width = 960; c.height = 540;
       REC.cv = c; REC.ctx = c.getContext("2d");
       try { c.style.cssText = "position:fixed;left:-4px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:0"; (document.getElementById("rms-root") || document.body).appendChild(c); } catch (e) {}
-      REC.src = {}; REC.ownMic = null;
+      REC.src = {};
       REC.mem = []; REC.got = 0; REC.dbEver = 0; REC.dbFail = 0; REC.lastT = Date.now();
       REC.userStop = 0; REC.starve = 0; REC.err = ""; REC.finishOnce = null;
-      var micT = null;
-      if (K.stream && K.stream.getAudioTracks) { var mts = K.stream.getAudioTracks(); for (var mi = 0; mi < mts.length; mi++) { if (mts[mi].readyState === "live") { micT = mts[mi]; break; } } }
+      REC.noAud = !micT;
       var vs = c.captureStream(10);
       var ms = new MediaStream(vs.getVideoTracks().concat(micT ? [micT] : []));
       var built = recBuild(ms);
@@ -1409,6 +1452,12 @@
       setTimeout(function () { if (REC.on && REC.n === 0) toast("التسجيل مش بياخد بيانات — جرب تقفل الصفحة وتفتحها تاني", true); }, 15000);
       toast("التسجيل شغال — الكل شايف إنك بتسجل · استخدم سماعات");
     } catch (e) { REC.on = 0; try { if (REC.ac) REC.ac.close(); } catch (x) {} REC.ac = null; toast("التسجيل مش اشتغل على الجهاز ده", true); recPaint(); }
+    };
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000, googEchoCancellation: true, googNoiseSuppression: true, googAutoGainControl: true, googDucking: false }, video: false })
+        .then(function (st) { REC.ownMic = st; var t = st.getAudioTracks ? st.getAudioTracks()[0] : null; go(t || roomMic()); })
+        .catch(function () { go(roomMic()); });
+    } else go(roomMic());
   }
   function recStop() {
     if (!REC.on) return;
