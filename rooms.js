@@ -1244,15 +1244,7 @@
       var tm = recFmt((Date.now() - REC.t0) / 1000); x.fillStyle = "rgba(0,0,0,.6)"; x.fillRect(4, 4, Math.round(88 * kk + 14), Math.round(18 * kk + 8)); x.fillStyle = "rgba(220,38,38,.95)"; x.beginPath(); x.arc(14 * kk + 4, 14 * kk + 4, 6 * kk + 1, 0, 7); x.fill(); x.fillStyle = "#fff"; x.font = "700 " + Math.round(11 * kk + 2) + "px sans-serif"; x.textAlign = "left"; x.fillText("REC " + tm, 28 * kk + 4, 18 * kk + 4);
     } catch (e) {}
   }
-  function recSync() {
-    try {
-      if (!REC.ac) return; var seen = {};
-      function add(tr, key, stm) { seen[key] = 1; if (REC.src[key] || tr.readyState !== "live") return; try { var s = REC.ac.createMediaStreamSource(stm || new MediaStream([tr])); s.connect(REC.mix || REC.dst); REC.src[key] = s; } catch (e) {} }
-      if (K.stream) K.stream.getAudioTracks().forEach(function (t) { add(t, "l" + t.id); });
-      Array.prototype.forEach.call(document.querySelectorAll('audio[id^="rms-aud-"]'), function (el) { var ss = el.srcObject, at = ss && ss.getAudioTracks && ss.getAudioTracks()[0]; if (at) add(at, "r" + el.id + ":" + at.id, ss); });
-      Object.keys(REC.src).forEach(function (k) { if (!seen[k]) { try { REC.src[k].disconnect(); } catch (e) {} delete REC.src[k]; } });
-    } catch (e) {}
-  }
+  function recSync() { return; /* v26: recording is the mic track only - no Web Audio mix, no remote audio, no echo of our own */ }
   var RDB = null;
   function rdb() { return new Promise(function (ok, no) { if (RDB) return ok(RDB); try { var q = indexedDB.open("egrec", 1); q.onupgradeneeded = function () { var d = q.result; if (!d.objectStoreNames.contains("c")) d.createObjectStore("c", { keyPath: ["s", "n"] }); if (!d.objectStoreNames.contains("m")) d.createObjectStore("m", { keyPath: "s" }); }; q.onsuccess = function () { RDB = q.result; ok(RDB); }; q.onerror = function () { no(q.error); }; } catch (e) { no(e); } }); }
   function rput(store, val) { return rdb().then(function (d) { return new Promise(function (ok, no) { var t = d.transaction(store, "readwrite"); t.objectStore(store).put(val); t.oncomplete = function () { ok(); }; t.onerror = t.onabort = function () { no(t.error || new Error("idb")); }; }); }); }
@@ -1264,33 +1256,25 @@
   function recBuild(ms) {
     var L = recMimeList(), MR = window.MediaRecorder;
     for (var i = 0; i < L.length; i++) {
-      try { var o = { videoBitsPerSecond: 1800000, audioBitsPerSecond: 128000, mimeType: L[i] }; var m = new MR(ms, o); return { mr: m, mt: m.mimeType || L[i] }; } catch (e) {}
+      try { var o = { videoBitsPerSecond: 900000, audioBitsPerSecond: 96000, mimeType: L[i] }; var m = new MR(ms, o); return { mr: m, mt: m.mimeType || L[i] }; } catch (e) {}
     }
-    try { var m2 = new MR(ms, { videoBitsPerSecond: 1800000, audioBitsPerSecond: 128000 }); return { mr: m2, mt: m2.mimeType || "" }; } catch (e) {}
+    try { var m2 = new MR(ms, { videoBitsPerSecond: 900000, audioBitsPerSecond: 96000 }); return { mr: m2, mt: m2.mimeType || "" }; } catch (e) {}
     return null;
   }
   function recStart() {
     if (REC.on) return;
     var MR = window.MediaRecorder; if (!MR || !HTMLCanvasElement.prototype.captureStream) { toast("المتصفح ده مش بيدعم التسجيل — جرب Chrome", true); return; }
-    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) { toast("المتصفح ده مش بيدعم تسجيل الصوت", true); return; }
     try {
-      var c = document.createElement("canvas"); c.width = 1280; c.height = 720;
+      var c = document.createElement("canvas"); c.width = 960; c.height = 540;
       REC.cv = c; REC.ctx = c.getContext("2d");
       try { c.style.cssText = "position:fixed;left:-4px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:0"; (document.getElementById("rms-root") || document.body).appendChild(c); } catch (e) {}
-      try { REC.ac = new AC({ sampleRate: 48000, latencyHint: "interactive" }); } catch (e) { REC.ac = new AC(); }
-      try { REC.ac.resume(); } catch (e) {}
-      REC.dst = REC.ac.createMediaStreamDestination();
-      (function () {
-        var m = REC.ac.createGain(); m.gain.value = 0.9;
-        var lim = REC.ac.createDynamicsCompressor();
-        try { lim.threshold.value = -6; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.25; } catch (e) {}
-        m.connect(lim); lim.connect(REC.dst); REC.mix = m;
-      })();
-      REC.src = {};
+      REC.src = {}; REC.ownMic = null;
       REC.mem = []; REC.got = 0; REC.dbEver = 0; REC.dbFail = 0; REC.lastT = Date.now();
       REC.userStop = 0; REC.starve = 0; REC.err = ""; REC.finishOnce = null;
-      recSync(); REC.ai = setInterval(recSync, 800);
-      var vs = c.captureStream(10); var ms = new MediaStream(vs.getVideoTracks().concat(REC.dst.stream.getAudioTracks()));
+      var micT = null;
+      if (K.stream && K.stream.getAudioTracks) { var mts = K.stream.getAudioTracks(); for (var mi = 0; mi < mts.length; mi++) { if (mts[mi].readyState === "live") { micT = mts[mi]; break; } } }
+      var vs = c.captureStream(10);
+      var ms = new MediaStream(vs.getVideoTracks().concat(micT ? [micT] : []));
       var built = recBuild(ms);
       if (!built) { try { REC.ac.close(); } catch (e) {} REC.ac = null; toast("التسجيل مش اشتغل على الجهاز ده", true); return; }
       var mr = built.mr;
@@ -1324,6 +1308,8 @@
         REC.on = 0; recFinish();
       };
       REC.t0 = Date.now(); REC.on = 1; mr.start(1000);
+      if (!micT) setTimeout(function () { if (REC.on) toast("التسجيل شغال من غير صوت — المايك مش متاح", true); }, 1400);
+      else { try { var st9 = micT.getSettings ? micT.getSettings() : null; if (st9 && st9.echoCancellation === false) setTimeout(function () { if (REC.on) toast("المايك من غير إلغاء صدى — استعمل سماعات", true); }, 1400); } catch (e) {} }
       recDraw(); REC.iv = setInterval(recDraw, 66);
       recSend(1); REC.ping = setInterval(function () {
         recSend(1);
@@ -1347,6 +1333,7 @@
   }
   function recFinish() {
     try { if (REC.ac) REC.ac.close(); } catch (e) {} REC.ac = null; REC.src = {};
+    try { if (REC.ownMic) REC.ownMic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} REC.ownMic = null;
     try { if (REC.cv && REC.cv.parentNode) REC.cv.parentNode.removeChild(REC.cv); } catch (e) {}
     var s = REC.s, mt = REC.mt, t = REC.s;
     (REC.wq || Promise.resolve()).then(function () {
