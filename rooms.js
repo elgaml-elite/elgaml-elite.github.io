@@ -774,7 +774,7 @@
         if (m.payload.pg) { P.pg = m.payload.pg; pdfRender(); }
       });
       ch.on("broadcast", { event: "chat" }, function (m) { if (m && m.payload && !K.chat.some(function (c) { return c.ts === m.payload.ts && c.uid === m.payload.uid; })) { K.chat.push(m.payload); renderChat(); } });
-      mkBind(ch);
+      mkBind(ch); recBind(ch);
       ch.on("broadcast", { event: "seg" }, function (m) {
         var p = m && m.payload; if (!p || !p.id || !p.pts) return;
         K.live = K.live || {};
@@ -825,7 +825,7 @@
   /* ---------- voice ---------- */
   function startVoice() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { K.micOn = false; paintMic(); return; }
-    K.streamP = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+    K.streamP = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 48000, channelCount: 1, googEchoCancellation: true, googAutoGainControl: true, googNoiseSuppression: true, googDucking: false, googHighpassFilter: true }, video: false })
       .then(function (st) { K.stream = st; K.micOn = !MUA || K.host; if (!K.micOn) st.getAudioTracks().forEach(function (t) { t.enabled = false; }); paintMic(); track(); syncPeers(); return st; })
       .catch(function () { K.stream = null; K.micOn = false; paintMic(); toast("مش قادر أوصل للمايك — اسمع بس", true); return null; });
   }
@@ -1101,6 +1101,159 @@
     }
   }
 
+  /* ---------- room recording (ported from the pre-rebuild recorder, app.js at fc888b2) ---------- */
+  var REC = { on: 0, t0: 0, chunks: [], size: 0, mr: null, cv: null, ctx: null, ac: null, dst: null, src: {}, iv: null, ai: null, pn: null, url: "", nm: "", mt: "" };
+  function recFmt(s) { s = Math.floor(s); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60, p = function (n) { return (n < 10 ? "0" : "") + n; }; return (h ? h + ":" : "") + p(m) + ":" + p(r); }
+  function recSend(on) { try { if (K.ch) K.ch.send({ type: "broadcast", event: "rec", payload: { from: K.uid, n: K.me, on: on ? 1 : 0 } }); } catch (e) {} }
+  function recBar() {
+    var app = $("rms-app"); if (!app) return null;
+    var e = $("rms-recbar");
+    if (!$("rms-reccss")) {
+      var s = document.createElement("style"); s.id = "rms-reccss";
+      s.textContent = "#rms-recbar{flex:0 0 auto;display:none;align-items:center;justify-content:center;gap:8px;padding:6px 10px;margin:0 12px 6px;border-radius:12px;background:#b91c1c;color:#fff;font:700 13px/1.3 inherit;text-align:center}#rms-recbar i{width:9px;height:9px;border-radius:50%;background:#fff;animation:rcB 1s infinite}#rms-recbar button{border:0;border-radius:10px;background:#fff;color:#b91c1c;font:700 12px/1 inherit;padding:7px 12px;cursor:pointer}@keyframes rcB{50%{opacity:.2}}#rms-rec{flex:none;width:38px;height:38px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);cursor:pointer}#rms-rec .d{width:14px;height:14px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.28)}#rms-rec.on{background:#dc2626}#rms-rec.on .d{width:12px;height:12px;border-radius:3px;background:#fff;box-shadow:none}@media (max-width:430px){.rms-rh{gap:4px!important;padding:0 8px 6px!important}.rms-rh p{display:none!important}.rms-rh h4{font-size:13px!important}.rms-rh .rms-x{width:32px!important;height:32px!important}#rms-rec{width:32px!important;height:32px!important}}";
+      document.head.appendChild(s);
+    }
+    if (!e) { e = document.createElement("div"); e.id = "rms-recbar"; var rh = app.querySelector(".rms-rh"); if (rh && rh.nextSibling) app.insertBefore(e, rh.nextSibling); else app.appendChild(e); }
+    return e;
+  }
+  function recPaint() {
+    var e = recBar(); if (!e) return; var now = Date.now(), names = [];
+    var rc = K.recs || {}; Object.keys(rc).forEach(function (k) { if (now - rc[k].t > 26000) delete rc[k]; else names.push(rc[k].n); });
+    var b = $("rms-rec"); if (b) { b.classList.toggle("on", !!REC.on); b.title = REC.on ? "إيقاف التسجيل" : "تسجيل الروم"; }
+    if (REC.on) { e.innerHTML = '<i></i><span>🔴 إنت بتسجل — ' + recFmt((now - REC.t0) / 1000) + '</span><button type="button" id="rms-recstop">إيقاف</button>'; e.style.display = "flex"; var sp = $("rms-recstop"); if (sp) sp.onclick = recStop; }
+    else if (names.length) { e.innerHTML = '<i></i><span>🔴 ' + names.map(esc).join(" و ") + (names.length > 1 ? " بيسجلوا" : " بيسجل") + " الروم</span>"; e.style.display = "flex"; }
+    else if (REC.rcShow && REC.rc) { e.innerHTML = '<span>في تسجيل لسه محفوظ على الجهاز من قبل كده</span><button type="button" id="rms-rcsv">💾 حفظ</button><button type="button" id="rms-rcdl">🗑 مسح</button>'; e.style.display = "flex"; var s1 = $("rms-rcsv"), s2 = $("rms-rcdl"); if (s1) s1.onclick = recRcSave; if (s2) s2.onclick = recRcDel; }
+    else if (REC.url) { e.innerHTML = '<span>التسجيل جاهز</span><button type="button" id="rms-recsv">💾 حفظ التسجيل</button>'; e.style.display = "flex"; var sv = $("rms-recsv"); if (sv) sv.onclick = function () { recSave(); }; }
+    else e.style.display = "none";
+  }
+  function recNote(p) {
+    if (!p || !p.from || p.from === K.uid) return; K.recs = K.recs || {};
+    if (p.on) K.recs[p.from] = { n: p.n || "حد", t: Date.now() }; else delete K.recs[p.from];
+    recPaint(); if (!REC.pn) REC.pn = setInterval(function () { if (!$("rms-app")) { clearInterval(REC.pn); REC.pn = null; return; } recPaint(); }, 2000);
+  }
+  function recBind(ch) { ch.on("broadcast", { event: "rec" }, function (m) { recNote(m && m.payload); }); }
+  function recFit(w, h, W, H) { var s = Math.min(W / Math.max(1, w), H / Math.max(1, h)); return { s: s, x: (W - w * s) / 2, y: (H - h * s) / 2, w: w * s, h: h * s }; }
+  function recDraw() {
+    try {
+      var c = REC.cv, x = REC.ctx; if (!c || !x) return; var W = c.width, H = c.height, kk = Math.max(.9, Math.min(1.5, W / 900));
+      x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#0c2420"; x.fillRect(0, 0, W, H);
+      var pv = $("rms-pdfview"), iv = $("rms-imgview");
+      if (pv && pv.classList.contains("on") && $("rms-pdfcv") && $("rms-pdfcv").width > 10) {
+        var pc = $("rms-pdfcv"), f = recFit(pc.width, pc.height, W, H); x.drawImage(pc, f.x, f.y, f.w, f.h);
+        var pm = $("rms-pdfmk"); if (pm && pm.width > 10) x.drawImage(pm, f.x, f.y, f.w, f.h);
+      } else if (iv && iv.classList.contains("on") && $("rms-imgel") && $("rms-imgel").naturalWidth) {
+        var im = $("rms-imgel"), f2 = recFit(im.naturalWidth, im.naturalHeight, W, H); x.drawImage(im, f2.x, f2.y, f2.w, f2.h);
+        var mk = $("rms-imgmk"); if (mk && mk.width > 10) x.drawImage(mk, f2.x, f2.y, f2.w, f2.h);
+      } else if (cv) {
+        var r = cv.getBoundingClientRect(), f3 = recFit(r.width, r.height, W, H);
+        x.save(); x.beginPath(); x.rect(f3.x, f3.y, f3.w, f3.h); x.clip(); x.fillStyle = "#fff"; x.fillRect(f3.x, f3.y, f3.w, f3.h);
+        x.translate(f3.x, f3.y); x.scale(f3.s, f3.s); x.translate(V.x, V.y); x.scale(V.z, V.z);
+        K.strokes.forEach(function (s) { line(x, s); });
+        if (K.live) Object.keys(K.live).forEach(function (k) { line(x, K.live[k]); });
+        if (K.cur) line(x, K.cur);
+        x.restore();
+      }
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      try { var ms = (K.chat || []).slice(-3), fs = Math.max(11, Math.round(13 * kk + 4)), lh = fs + 8, y0 = H - 4 - ms.length * (lh + 3); x.font = "600 " + fs + "px sans-serif"; x.textBaseline = "middle"; try { x.direction = "rtl"; } catch (e) {} x.textAlign = "right"; ms.forEach(function (m, i) { var tx = (m.name || "") + ": " + String(m.text || "").slice(0, 70), w = Math.min(W - 12, x.measureText(tx).width + 16), yy = y0 + i * (lh + 3); x.fillStyle = "rgba(0,0,0,.62)"; x.fillRect(W - 6 - w, yy, w, lh); x.fillStyle = "#fff"; x.fillText(tx, W - 6 - 8, yy + lh / 2); }); x.textBaseline = "alphabetic"; try { x.direction = "ltr"; } catch (e) {} } catch (e) {}
+      var tm = recFmt((Date.now() - REC.t0) / 1000); x.fillStyle = "rgba(0,0,0,.6)"; x.fillRect(4, 4, Math.round(88 * kk + 14), Math.round(18 * kk + 8)); x.fillStyle = "rgba(220,38,38,.95)"; x.beginPath(); x.arc(14 * kk + 4, 14 * kk + 4, 6 * kk + 1, 0, 7); x.fill(); x.fillStyle = "#fff"; x.font = "700 " + Math.round(11 * kk + 2) + "px sans-serif"; x.textAlign = "left"; x.fillText("REC " + tm, 28 * kk + 4, 18 * kk + 4);
+    } catch (e) {}
+  }
+  function recSync() {
+    try {
+      if (!REC.ac) return; var seen = {};
+      function add(tr, key, stm) { seen[key] = 1; if (REC.src[key] || tr.readyState !== "live") return; try { var s = REC.ac.createMediaStreamSource(stm || new MediaStream([tr])); s.connect(REC.mix || REC.dst); REC.src[key] = s; } catch (e) {} }
+      if (K.stream) K.stream.getAudioTracks().forEach(function (t) { add(t, "l" + t.id); });
+      Array.prototype.forEach.call(document.querySelectorAll('audio[id^="rms-aud-"]'), function (el) { var ss = el.srcObject, at = ss && ss.getAudioTracks && ss.getAudioTracks()[0]; if (at) add(at, "r" + el.id + ":" + at.id, ss); });
+      Object.keys(REC.src).forEach(function (k) { if (!seen[k]) { try { REC.src[k].disconnect(); } catch (e) {} delete REC.src[k]; } });
+    } catch (e) {}
+  }
+  var RDB = null;
+  function rdb() { return new Promise(function (ok, no) { if (RDB) return ok(RDB); try { var q = indexedDB.open("egrec", 1); q.onupgradeneeded = function () { var d = q.result; if (!d.objectStoreNames.contains("c")) d.createObjectStore("c", { keyPath: ["s", "n"] }); if (!d.objectStoreNames.contains("m")) d.createObjectStore("m", { keyPath: "s" }); }; q.onsuccess = function () { RDB = q.result; ok(RDB); }; q.onerror = function () { no(q.error); }; } catch (e) { no(e); } }); }
+  function rput(store, val) { return rdb().then(function (d) { return new Promise(function (ok, no) { var t = d.transaction(store, "readwrite"); t.objectStore(store).put(val); t.oncomplete = function () { ok(); }; t.onerror = t.onabort = function () { no(t.error || new Error("idb")); }; }); }); }
+  function rget(s) { return rdb().then(function (d) { return new Promise(function (ok, no) { var t = d.transaction("c", "readonly"), rq = t.objectStore("c").getAll(IDBKeyRange.bound([s, 0], [s, 1e12])); rq.onsuccess = function () { ok(rq.result.map(function (r) { return r.b; })); }; rq.onerror = function () { no(rq.error); }; }); }); }
+  function rdel(s) { return rdb().then(function (d) { return new Promise(function (ok) { var t = d.transaction(["c", "m"], "readwrite"); t.objectStore("c").delete(IDBKeyRange.bound([s, 0], [s, 1e12])); t.objectStore("m").delete(s); t.oncomplete = function () { ok(); }; t.onerror = t.onabort = function () { ok(); }; }); }); }
+  function rmeta() { return rdb().then(function (d) { return new Promise(function (ok) { var rq = d.transaction("m", "readonly").objectStore("m").getAll(); rq.onsuccess = function () { ok(rq.result || []); }; rq.onerror = function () { ok([]); }; }); }); }
+  function recName(t, mt) { var ext = /mp4/.test(mt || "") ? "mp4" : "webm", d = new Date(t || Date.now()), p = function (n) { return (n < 10 ? "0" : "") + n; }; return "ELGAML-room-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + "." + ext; }
+  function recMimeList() { return ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1", "video/webm;codecs=vp8,opus", "video/webm"]; }
+  function recBuild(ms) {
+    var L = recMimeList(), MR = window.MediaRecorder;
+    for (var i = 0; i < L.length; i++) {
+      try { var o = { videoBitsPerSecond: 1800000, audioBitsPerSecond: 128000, mimeType: L[i] }; var m = new MR(ms, o); return { mr: m, mt: m.mimeType || L[i] }; } catch (e) {}
+    }
+    try { var m2 = new MR(ms, { videoBitsPerSecond: 1800000, audioBitsPerSecond: 128000 }); return { mr: m2, mt: m2.mimeType || "" }; } catch (e) {}
+    return null;
+  }
+  function recStart() {
+    if (REC.on) return;
+    var MR = window.MediaRecorder; if (!MR || !HTMLCanvasElement.prototype.captureStream) { toast("المتصفح ده مش بيدعم التسجيل — جرب Chrome", true); return; }
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) { toast("المتصفح ده مش بيدعم تسجيل الصوت", true); return; }
+    try {
+      var c = document.createElement("canvas"); c.width = 1280; c.height = 720;
+      REC.cv = c; REC.ctx = c.getContext("2d");
+      REC.ac = new AC(); try { REC.ac.resume(); } catch (e) {} REC.dst = REC.ac.createMediaStreamDestination(); (function () { var m = REC.ac.createGain(); m.gain.value = 0.85; m.connect(REC.dst); REC.mix = m; })(); REC.src = {};
+      recSync(); REC.ai = setInterval(recSync, 800);
+      var vs = c.captureStream(10); var ms = new MediaStream(vs.getVideoTracks().concat(REC.dst.stream.getAudioTracks()));
+      var built = recBuild(ms);
+      if (!built) { try { REC.ac.close(); } catch (e) {} REC.ac = null; toast("التسجيل مش اشتغل على الجهاز ده", true); return; }
+      var mr = built.mr;
+      REC.mr = mr; REC.mt = built.mt; REC.chunks = []; REC.size = 0; REC.n = 0; REC.s = Date.now(); REC.db = 1; REC.wq = Promise.resolve(); REC.full = 0;
+      if (REC.url) { try { URL.revokeObjectURL(REC.url); } catch (e) {} REC.url = ""; }
+      rput("m", { s: REC.s, t: REC.s, mt: REC.mt, done: 0 }).catch(function () { REC.db = 0; });
+      try { if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { if (e && e.quota && e.quota - e.usage < 400e6) toast("مساحة الجهاز قليلة — التسجيل ممكن يقف لو المساحة خلصت", true); }); } catch (e) {}
+      try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { REC.wl = w; }).catch(function () {}); } catch (e) {}
+      mr.ondataavailable = function (e) {
+        if (!e.data || !e.data.size) return; var n = REC.n++; REC.size += e.data.size;
+        if (!REC.db) { REC.chunks.push(e.data); return; }
+        REC.wq = REC.wq.then(function () { return rput("c", { s: REC.s, n: n, b: e.data }); }).catch(function () { REC.db = 0; REC.chunks.push(e.data); if (!REC.full) { REC.full = 1; toast("التخزين مش متاح — التسجيل بيتحفظ في الذاكرة", true); } });
+      };
+      mr.onstop = function () { if (REC.on) { REC.on = 0; clearInterval(REC.iv); clearInterval(REC.ai); clearInterval(REC.ping); clearInterval(REC.pt); REC.stops = (REC.stops || 0) + 1; try { if (REC.wl) { REC.wl.release(); REC.wl = null; } } catch (e) {} try { if (REC.ac) REC.ac.close(); } catch (e) {} REC.ac = null; if (REC.stops < 3) { toast("التسجيل وقف فجأة — بحاول تاني…", true); setTimeout(function () { recStart(); }, 500); return; } } recFinish(); };
+      REC.t0 = Date.now(); REC.on = 1; mr.start(4000);
+      recDraw(); REC.iv = setInterval(recDraw, 66);
+      recSend(1); REC.ping = setInterval(function () { recSend(1); }, 8000); recPaint(); REC.pt = setInterval(recPaint, 1000);
+      setTimeout(function () { if (REC.on && REC.n === 0) toast("التسجيل مش بياخد بيانات — جرب تقفل الصفحة وتفتحها تاني", true); }, 15000);
+      toast("التسجيل شغال — الكل شايف إنك بتسجل · استخدم سماعات");
+    } catch (e) { REC.on = 0; try { if (REC.ac) REC.ac.close(); } catch (x) {} REC.ac = null; toast("التسجيل مش اشتغل على الجهاز ده", true); recPaint(); }
+  }
+  function recStop() {
+    if (!REC.on) return; REC.on = 0;
+    clearInterval(REC.iv); clearInterval(REC.ai); clearInterval(REC.ping); clearInterval(REC.pt);
+    try { if (REC.wl) { REC.wl.release(); REC.wl = null; } } catch (e) {}
+    try { if (REC.mr && REC.mr.state !== "inactive") REC.mr.stop(); else recFinish(); } catch (e) { recFinish(); }
+    recSend(0);
+  }
+  function recFinish() {
+    try { if (REC.ac) REC.ac.close(); } catch (e) {} REC.ac = null; REC.src = {};
+    var s = REC.s, mt = REC.mt, t = REC.s;
+    (REC.wq || Promise.resolve()).then(function () { return REC.db ? rget(s) : []; }).then(function (bl) {
+      bl = bl.concat(REC.chunks || []); REC.chunks = [];
+      if (!bl.length) { toast("التسجيل طلع فاضي", true); recPaint(); return; }
+      REC.nm = recName(t, mt); REC.url = URL.createObjectURL(new Blob(bl, { type: mt })); REC.sid = REC.db ? s : 0; REC.size2 = bl.reduce(function (a, b) { return a + (b.size || 0); }, 0);
+      if (REC.db) rput("m", { s: s, t: t, mt: mt, done: 1 }).catch(function () {});
+      toast("التسجيل جاهز — دوس حفظ التسجيل"); recPaint();
+      if (REC.autosave) { REC.autosave = 0; recSave(); }
+    }).catch(function () { toast("التسجيل فشل يتحفظ", true); });
+  }
+  function recRecover() {
+    try { if (!window.indexedDB) return; rmeta().then(function (ms) {
+      var now = Date.now(), old = []; ms.forEach(function (m) { if (m.s === REC.s) return; if (m.done || now - m.t > 3 * 864e5) rdel(m.s); else old.push(m); });
+      if (!old.length || REC.on) return; var m = old[0];
+      rget(m.s).then(function (bl) { if (!bl.length) { rdel(m.s); return; } if (REC.on) return; REC.rc = m; REC.rcShow = 1; recPaint(); });
+    }); } catch (e) {}
+  }
+  function recRcSave() { var m = REC.rc; if (!m) return; rget(m.s).then(function (bl) { if (!bl.length) return; REC.nm = recName(m.t, m.mt); REC.url = URL.createObjectURL(new Blob(bl, { type: m.mt })); REC.rcShow = 0; recSave(); rdel(m.s); REC.rc = null; recPaint(); }); }
+  function recRcDel() { var m = REC.rc; if (!m) return; REC.rcShow = 0; REC.rc = null; rdel(m.s).then(function () { recPaint(); }); }
+  function recSave() { try { if (!REC.url) return; var a = document.createElement("a"); a.href = REC.url; a.download = REC.nm || "room.webm"; a.style.display = "none"; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500); } catch (e) {} }
+  function recToggle() { if (REC.on) recStop(); else { REC.stops = 0; recStart(); } }
+  function recInit() {
+    recBar();
+    var rh = document.querySelector("#rms-app .rms-rh");
+    if (rh && !$("rms-rec")) {
+      var b = document.createElement("button"); b.id = "rms-rec"; b.type = "button"; b.innerHTML = '<span class="d"></span>'; b.onclick = recToggle;
+      var t = rh.querySelector(".t"); if (t) rh.insertBefore(b, t); else rh.appendChild(b);
+    }
+    recPaint(); setTimeout(recRecover, 1500);
+  }
+
   /* ---------- wiring ---------- */
   function wire() {
     var rb0=$("rms-back"), sh0=$("rms-share"); if(rb0&&sh0&&sh0.parentNode!==rb0.parentNode){ rb0.parentNode.insertBefore(sh0, rb0); }
@@ -1125,7 +1278,7 @@
     var pzi=$("rms-pdfzi"); if(pzi) pzi.onclick=function(){ var P=pdfState(); P.scale=Math.min(3,(P.scale||1)*1.25); pdfRender(); };
     var pzo=$("rms-pdfzo"); if(pzo) pzo.onclick=function(){ var P=pdfState(); P.scale=Math.max(.25,(P.scale||1)/1.25); pdfRender(); };
     var ix=$("rms-imgx"); if(ix) ix.onclick=function(){ hideImg(true); };
-    mkInit();
+    mkInit(); recInit();
     $("rms-back").onclick = closeAll;
     $("rms-send").onclick = sendChat;
     $("rms-msg").onkeydown = function (e) { if (e.key === "Enter") sendChat(); };
@@ -1167,6 +1320,7 @@
   function pushH() { try { if (!HS) { history.pushState({ rms: 1 }, "", location.href); HS = true; } } catch (_) {} }
   window.addEventListener("popstate", function () { if (HS) { HS = false; if (K.open) closeAll(true); } });
   function closeAll(fromPop) {
+    try { if (REC.on) { REC.autosave = 1; recStop(); } } catch (_) {}
     if (HS && fromPop !== true) { HS = false; try { history.back(); } catch (_) {} }
     try { if (K.code) api({ room: "leave", tk: token(), c: K.code }); } catch (_) {}
     try { if (K.ch && K.sb) K.sb.removeChannel(K.ch); } catch (_) {}
