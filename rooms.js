@@ -11,6 +11,7 @@
   var SIZES = [2, 4, 8];
   var CAP_DEFAULT = 150;
 
+  var DOCW = 2400, DOCH = 1800, V = { z: 1, x: 0, y: 0, init: false }, ptrs = {}, G = null, PAN = null;
   var K = {
     open: false, mounted: false, code: null, name: "", key: "", host: false, cap: CAP_DEFAULT,
     rooms: [], chat: [], strokes: [], presence: [],
@@ -83,7 +84,7 @@
     ".rms-av.mute{opacity:.45}",
     ".rms-cnt{font-size:11px;color:#98a3b1;font-weight:600;white-space:nowrap}",
     ".rms-stage{padding:0 16px 8px}",
-    ".rms-board{position:relative;width:100%;height:min(46vh,320px);border-radius:22px;background:#fff;background-image:radial-gradient(rgba(0,0,0,.055) 1px,transparent 1px);background-size:22px 22px;border:1px solid rgba(0,0,0,.12);overflow:hidden;box-shadow:0 18px 40px -24px rgba(0,0,0,.9)}",
+    ".rms-board{position:relative;width:100%;height:min(46vh,320px);border-radius:22px;background:#fff;border:1px solid rgba(0,0,0,.12);overflow:hidden;box-shadow:0 18px 40px -24px rgba(0,0,0,.9)}",
     ".rms-board canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}",
     ".rms-tag{position:absolute;top:10px;left:10px;font-size:10px;font-weight:700;color:#334155;background:rgba(0,0,0,.06);border:1px solid rgba(0,0,0,.1);padding:4px 9px;border-radius:8px}",
     ".rms-msgs{display:flex;flex-direction:column;gap:2px;max-height:150px;overflow:hidden;padding:0 16px 6px;justify-content:flex-end}",
@@ -219,7 +220,7 @@
     $("rms-new").onclick = newRoomSheet;
     $("rms-root").classList.add("on");
     document.body.classList.add("rms-open");
-    K.open = true;
+    K.open = true; pushH();
     loadRooms();
   }
   function loadRooms() {
@@ -271,12 +272,13 @@
       if (!j || !j.ok) {
         if (j && j.error === "key") toast("الروم ده بالدعوة — اطلب لينك الدعوة", true);
         else if (j && j.error === "gone") toast("الروم ده اتقفل", true);
+        else if (j && j.error === "throttle") toast("جربت أكواد غلط كتير — استنى شوية وجرب تاني", true);
         else if (j && j.error === "full") toast("الروم مليان", true);
         else toast("مقدرتش أدخل الروم", true);
         if (!K.code) showList();
         return;
       }
-      enterRoom(code, j.n || "روم", !!j.host, key || "", j.cap || CAP_DEFAULT);
+      enterRoom(code, j.n || "روم", !!j.host, j.k || key || "", j.cap || CAP_DEFAULT);
     });
   }
 
@@ -284,7 +286,7 @@
   function enterRoom(code, name, host, key, cap) {
     mount();
     K.code = code; K.name = name; K.host = !!host; K.key = key || ""; K.cap = cap || CAP_DEFAULT;
-    K.strokes = []; K.chat = []; K.presence = []; K.joinedAt = Date.now(); var iv0=$("rms-imgview"); if(iv0) iv0.classList.remove("on"); K.img = null; K.imgTry = 1; K.imgFid = null; K.pdf = null; K.pdfP = K.pdfP || null; var pv0=$("rms-pdfview"); if(pv0) pv0.classList.remove("on");
+    V.init = false; G = null; PAN = null; ptrs = {}; K.live = {}; K.strokes = []; K.chat = []; K.presence = []; K.joinedAt = Date.now(); var iv0=$("rms-imgview"); if(iv0) iv0.classList.remove("on"); K.img = null; K.imgTry = 1; K.imgFid = null; K.pdf = null; K.pdfP = K.pdfP || null; var pv0=$("rms-pdfview"); if(pv0) pv0.classList.remove("on");
     K.tool = "pen"; K.color = INK[0]; K.size = 4; K.drawing = false; K.cur = null;
     var app = $("rms-app");
     app.innerHTML =
@@ -313,7 +315,7 @@
       "</div></div>";
     $("rms-root").classList.add("on");
     document.body.classList.add("rms-open");
-    K.open = true;
+    K.open = true; pushH();
     applyRole();
     wire();
     drawStrip();
@@ -358,6 +360,8 @@
     var html = '<button data-tool="pen" class="' + (K.tool === "pen" ? "on" : "") + '">' + ic("pen", 16) + "</button>" +
       '<button data-tool="high" class="' + (K.tool === "high" ? "on" : "") + '">' + ic("board", 16) + "</button>" +
       '<button data-tool="eraser" class="' + (K.tool === "eraser" ? "on" : "") + '">' + ic("eraser", 16) + "</button>" +
+      '<button data-tool="hand" class="' + (K.tool === "hand" ? "on" : "") + '" title="تحريك"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>' +
+      '<button id="rms-zin" title="تكبير">+</button><button id="rms-zout" title="تصغير">−</button><button id="rms-zfit" title="رجوع للمنتصف">◎</button>' +
       '<span class="div"></span>';
     INK.forEach(function (c) {
       html += '<span class="sw' + (K.color === c ? " on" : "") + '" data-color="' + c + '" style="background:' + c + '"></span>';
@@ -368,6 +372,11 @@
     });
     html += '<span class="div"></span><button id="rms-undo">' + ic("undo", 15) + "</button>";
     s.innerHTML = html;
+    var zi = $("rms-zin"), zo = $("rms-zout"), zf = $("rms-zfit");
+    function cen() { var r = cv.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+    if (zi) zi.onclick = function () { var c = cen(); zoomAt(c[0], c[1], V.z * 1.3); };
+    if (zo) zo.onclick = function () { var c = cen(); zoomAt(c[0], c[1], V.z / 1.3); };
+    if (zf) zf.onclick = function () { initView(); redraw(); };
     Array.prototype.forEach.call(s.querySelectorAll("[data-tool]"), function (b) {
       b.onclick = function () { K.tool = b.getAttribute("data-tool"); drawStrip(); };
     });
@@ -388,6 +397,11 @@
     fit();
     window.addEventListener("resize", fit);
     if (window.ResizeObserver && cv.parentNode) { new ResizeObserver(function () { fit(); }).observe(cv.parentNode); }
+    cv.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey) { zoomAt(e.clientX, e.clientY, V.z * Math.exp(-e.deltaY * 0.01)); }
+      else { V.x -= e.deltaX; V.y -= e.deltaY; clampView(); redraw(); }
+    }, { passive: false });
     cv.addEventListener("pointerdown", down);
     cv.addEventListener("pointermove", move);
     cv.addEventListener("pointerup", up);
@@ -395,23 +409,37 @@
     cv.addEventListener("pointerleave", up);
     redraw();
   }
+  function clampView() {
+    if (!cv) return;
+    var r = cv.getBoundingClientRect();
+    V.z = Math.max(0.05, Math.min(3, V.z));
+    V.x = Math.max(120 - DOCW * V.z, Math.min(r.width - 120, V.x));
+    V.y = Math.max(120 - DOCH * V.z, Math.min(r.height - 120, V.y));
+  }
+  function initView() {
+    var r = cv.getBoundingClientRect();
+    V.z = Math.max(0.05, r.width / 1200);
+    V.x = (r.width - DOCW * V.z) / 2; V.y = (r.height - DOCH * V.z) / 2;
+    V.init = true;
+  }
   function fit() {
     if (!cv) return;
     var r = cv.getBoundingClientRect();
     var d = window.devicePixelRatio || 1;
     cv.width = Math.max(1, Math.round(r.width * d));
     cv.height = Math.max(1, Math.round(r.height * d));
+    if (!V.init && r.width > 10) initView();
     redraw();
   }
   function pt(e) {
     var r = cv.getBoundingClientRect();
-    return [ (e.clientX - r.left) / Math.max(1, r.width), (e.clientY - r.top) / Math.max(1, r.height) ];
+    return [ ((e.clientX - r.left) - V.x) / V.z / DOCW, ((e.clientY - r.top) - V.y) / V.z / DOCH ];
   }
   function line(c, s) {
-    var w = c.canvas.width, h = c.canvas.height;
+    var w = DOCW, h = DOCH;
     c.lineCap = "round"; c.lineJoin = "round";
     c.strokeStyle = s.tool === "eraser" ? "#ffffff" : s.color;
-    c.lineWidth = Math.max(1, s.bw ? s.bw * w : s.size * (window.devicePixelRatio || 1));
+    c.lineWidth = Math.max(1, s.bw ? s.bw * w : (s.size / 360) * w);
     var p = s.points || [];
     if (p.length === 1) {
       c.beginPath(); c.arc(p[0][0] * w, p[0][1] * h, c.lineWidth / 2, 0, Math.PI * 2);
@@ -426,20 +454,44 @@
   }
   function redraw() {
     if (!ctx) return;
+    var d = window.devicePixelRatio || 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.setTransform(d * V.z, 0, 0, d * V.z, d * V.x, d * V.y);
     K.strokes.forEach(function (s) { line(ctx, s); });
     if (K.live) Object.keys(K.live).forEach(function (k) { line(ctx, K.live[k]); });
     if (K.cur) line(ctx, K.cur);
   }
+  function zoomAt(cx, cy, nz) {
+    var r = cv.getBoundingClientRect(); var px = cx - r.left, py = cy - r.top;
+    var dx = (px - V.x) / V.z, dy = (py - V.y) / V.z;
+    V.z = Math.max(0.05, Math.min(3, nz)); V.x = px - dx * V.z; V.y = py - dy * V.z; clampView(); redraw();
+  }
+  function two() { var k = Object.keys(ptrs); if (k.length < 2) return null; var a = ptrs[k[0]], b = ptrs[k[1]]; return { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
   function down(e) {
     if (!cv) return;
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (Object.keys(ptrs).length >= 2) {
+      if (K.cur) { var gid = K.cur.id; K.cur = null; K.drawing = false; if (K.ch) K.ch.send({ type: "broadcast", event: "undo", payload: { id: gid } }); }
+      var t2 = two(); G = { d: t2.d, x: t2.x, y: t2.y, z: V.z, vx: V.x, vy: V.y }; PAN = null; redraw(); return;
+    }
+    if (K.tool === "hand" || e.button === 1) { PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; return; }
     K.drawing = true;
-    K.cur = { id: "s" + Date.now() + Math.random().toString(36).slice(2, 6), tool: K.tool, color: K.color, size: K.size, bw: K.size / Math.max(1, cv.getBoundingClientRect().width), points: [pt(e)], mine: true }; K.sent = 0; K.segT = 0; flushSeg(true);
+    K.cur = { id: "s" + Date.now() + Math.random().toString(36).slice(2, 6), tool: K.tool, color: K.color, size: K.size, bw: (K.size / V.z) / DOCW, points: [pt(e)], mine: true }; K.sent = 0; K.segT = 0; flushSeg(true);
     redraw();
   }
   function move(e) {
+    if (ptrs[e.pointerId]) { ptrs[e.pointerId].x = e.clientX; ptrs[e.pointerId].y = e.clientY; }
+    if (G) {
+      var t3 = two(); if (!t3) return; e.preventDefault();
+      var r = cv.getBoundingClientRect();
+      var nz = Math.max(0.05, Math.min(3, G.z * t3.d / G.d));
+      var gx = ((G.x - r.left) - G.vx) / G.z, gy = ((G.y - r.top) - G.vy) / G.z;
+      V.z = nz; V.x = (t3.x - r.left) - gx * nz; V.y = (t3.y - r.top) - gy * nz; clampView(); redraw(); return;
+    }
+    if (PAN) { e.preventDefault(); V.x = PAN.vx + (e.clientX - PAN.x); V.y = PAN.vy + (e.clientY - PAN.y); clampView(); redraw(); return; }
     if (!K.drawing || !K.cur) return;
     e.preventDefault();
     K.cur.points.push(pt(e));
@@ -447,6 +499,9 @@
     flushSeg(false);
   }
   function up(e) {
+    delete ptrs[e.pointerId];
+    if (G) { if (Object.keys(ptrs).length < 2) G = null; return; }
+    if (PAN) { PAN = null; return; }
     if (!K.drawing || !K.cur) return;
     K.drawing = false;
     flushSeg(true);
@@ -705,6 +760,7 @@
       ch.on("broadcast", { event: "img" }, function (m) { if (!m || !m.payload) return; if (m.payload.u) showImg(m.payload.u, m.payload.n || ""); else hideImg(false); });
       ch.on("broadcast", { event: "pd" }, function (m) {
         if (!m || !m.payload) return;
+        if (m.payload.cl) { pdfShow(false); return; }
         if (m.payload.up) { if (!(K.pdf && K.pdf.url === "local")) pdfOpenRoom(); return; }
         var P = pdfState();
         if (m.payload.pg) { P.pg = m.payload.pg; pdfRender(); }
@@ -733,6 +789,7 @@
       ch.on("broadcast", { event: "undo" }, function (m) {
         if (!m || !m.payload) return;
         K.strokes = K.strokes.filter(function (s) { return s.id !== m.payload.id; });
+        if (K.live) delete K.live[m.payload.id];
         redraw();
       });
       ch.on("broadcast", { event: "sig" }, function (m) { if (m && m.payload && (!m.payload.to || m.payload.to === K.uid)) onSignal(m.payload); });
@@ -858,7 +915,7 @@
     }
     if(!$("rms-pdffile")){ var pf=document.createElement("input"); pf.type="file"; pf.id="rms-pdffile"; pf.accept="application/pdf"; pf.style.display="none"; pf.onchange=onPdfPick; $("rms-root").appendChild(pf); }
     var pb=$("rms-pdfbtn"); if(pb) pb.onclick=pdfOpenRoom;
-    var px=$("rms-pdfx"); if(px) px.onclick=function(){ pdfShow(false); };
+    var px=$("rms-pdfx"); if(px) px.onclick=function(){ pdfShow(false); if (K.ch && K.host) K.ch.send({ type: "broadcast", event: "pd", payload: { cl: 1 } }); };
     var pu=$("rms-pdfup"); if(pu) pu.onclick=pdfPick;
     var ppr=$("rms-pdfprev"); if(ppr) ppr.onclick=function(){ pdfGo(pdfState().pg-1); };
     var pnx=$("rms-pdfnext"); if(pnx) pnx.onclick=function(){ pdfGo(pdfState().pg+1); };
@@ -902,7 +959,11 @@
   }
 
   /* ---------- close ---------- */
-  function closeAll() {
+  var HS = false;
+  function pushH() { try { if (!HS) { history.pushState({ rms: 1 }, "", location.href); HS = true; } } catch (_) {} }
+  window.addEventListener("popstate", function () { if (HS) { HS = false; if (K.open) closeAll(true); } });
+  function closeAll(fromPop) {
+    if (HS && fromPop !== true) { HS = false; try { history.back(); } catch (_) {} }
     try { if (K.code) api({ room: "leave", tk: token(), c: K.code }); } catch (_) {}
     try { if (K.ch && K.sb) K.sb.removeChannel(K.ch); } catch (_) {}
     K.ch = null;
