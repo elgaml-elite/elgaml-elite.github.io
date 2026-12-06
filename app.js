@@ -623,4 +623,4 @@ if(ios&&!standalone())setTimeout(function(){show("ios")},4000);
 
 ;window.EGAV=108;
 
-;(function(){function updChk(){try{if(/admin/.test(location.hostname))return;var x=new XMLHttpRequest();x.open("GET","index.html?u="+Date.now(),true);x.onload=function(){try{var m=/app\.js\?v=(\d+)/.exec(x.responseText);if(!m)return;var nv=+m[1];if(!(nv>187))return;var g=0;try{g=+sessionStorage.getItem("eg_uv")||0}catch(e){}if(g===nv)return;try{sessionStorage.setItem("eg_uv",String(nv))}catch(e){}location.reload();}catch(e){}};x.send();}catch(e){}}setInterval(updChk,45000);})();
+;(function(){function updChk(){try{if(/admin/.test(location.hostname))return;var x=new XMLHttpRequest();x.open("GET","index.html?u="+Date.now(),true);x.onload=function(){try{var m=/app\.js\?v=(\d+)/.exec(x.responseText);if(!m)return;var nv=+m[1];if(!(nv>187))return;var g=0;try{g=+sessionStorage.getItem("eg_uv")||0}catch(e){}if(g===nv)return;if(document.body&&document.body.classList.contains("rms-open"))return;try{sessionStorage.setItem("eg_uv",String(nv))}catch(e){}location.reload();}catch(e){}};x.send();}catch(e){}}setInterval(updChk,45000);})();
