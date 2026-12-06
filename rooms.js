@@ -1463,7 +1463,7 @@
       }, 1000);
       if (!micT) setTimeout(function () { if (REC.on) toast("التسجيل شغال من غير صوت — المايك مش متاح", true); }, 1400);
       else { try { var st9 = micT.getSettings ? micT.getSettings() : null; if (st9) { var off = []; if (st9.echoCancellation === false) off.push("إلغاء الصدى"); if (off.length) setTimeout(function () { if (REC.on) toast("المايك مش شغال فيه: " + off.join(" و ") + " — استعمل سماعات", true); }, 1400); } } catch (e) {} }
-      recDraw(); REC.iv = setInterval(recDraw, 100);
+      recDraw(); REC.iv = setInterval(recDraw, 66);
       recSend(1); REC.ping = setInterval(function () {
         recSend(1);
         if (REC.on && REC.got && Date.now() - REC.lastT > 12000 && !REC.starve) { REC.starve = 1; toast("التسجيل مش بياخد بيانات — أوقف وابدأ من جديد", true); }
