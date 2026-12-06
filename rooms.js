@@ -427,8 +427,8 @@
   function save(s) { saveSrv(s);
     boardWrite();
   }
-  function saveSrv(s){ if(!K.code||!token()) return; api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: "pen", p: 1, op: "a", s: { id: s.id, t: s.tool, c: s.color, w: s.size, p: s.points.map(function (q) { return [Math.round(q[0]*1000), Math.round(q[1]*1000)]; }) } }); }
-  function loadSrv(){ if(!K.code||!token()) return; api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: "pen", p: 1, op: "g" }).then(function (j) { if (!j || !j.ok || !j.s || !j.s.length) return; var have = {}; K.strokes.forEach(function (s) { have[s.id] = 1; }); j.s.forEach(function (o) { if (have[o.id]) return; K.strokes.push({ id: o.id || ("s" + Math.random()), tool: o.t || "pen", color: o.c || INK[0], size: o.w || 4, points: (o.p || []).map(function (q) { return [q[0] / 1000, q[1] / 1000]; }) }); }); boardWrite(); redraw(); }); }
+  function saveSrv(s){ if(!K.code||!token()) return; api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "a", s: { id: s.id, t: s.tool, c: s.color, w: s.size, p: s.points.map(function (q) { return [Math.round(q[0]*1000), Math.round(q[1]*1000)]; }) } }); }
+  function loadSrv(){ if(!K.code||!token()) return; api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "g" }).then(function (j) { if (!j || !j.ok || !j.s || !j.s.length) return; var have = {}; K.strokes.forEach(function (s) { have[s.id] = 1; }); j.s.forEach(function (o) { if (have[o.id]) return; K.strokes.push({ id: o.id || ("s" + Math.random()), tool: o.t || "pen", color: o.c || INK[0], size: o.w || 4, points: (o.p || []).map(function (q) { return [q[0] / 1000, q[1] / 1000]; }) }); }); boardWrite(); redraw(); }); }
   function loadStrokes() {
     if (!K.code) return;
     try {
