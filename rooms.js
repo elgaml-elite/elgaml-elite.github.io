@@ -125,7 +125,7 @@
     "#rms-toast.bad{background:linear-gradient(180deg,#ff9db5,#e0607f)}",
     "#rms-root{overflow:hidden!important;height:100dvh!important;max-height:100dvh!important}",
     "#rms-root.on{display:flex!important;flex-direction:column}",
-    "#rms-app{height:100%!important;min-height:0!important;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 6px)!important;overflow:hidden}",
+    "#rms-app{width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 6px)!important;overflow:hidden}",
     "#rms-rh,#rms-cavs,.rms-msgs,.rms-strip,.rms-sheet{flex:0 0 auto}",
     ".rms-stage{flex:1 1 auto!important;min-height:0;display:flex;padding:0 12px 6px}",
     ".rms-board{flex:1 1 auto!important;height:auto!important;min-height:120px;width:100%}",
@@ -550,7 +550,7 @@
       el.src = src;
     }
     var w = $("rms-imgwho"); if (w) w.textContent = who ? (who + " · صورة") : "صورة";
-    box.classList.add("on"); K.img = src;
+    box.classList.add("on"); K.img = src; mkImgOpen();
   }
   function hideImg(bc) {
     var box = $("rms-imgview"); if (box) box.classList.remove("on");
@@ -592,6 +592,7 @@
           var q = 0.6, d = c3.toDataURL("image/jpeg", q);
           while (d.length > 90000 && q > 0.3) { q -= 0.1; d = c3.toDataURL("image/jpeg", q); }
           if (d.length > 90000) { toast("الصورة كبيرة — جرّب صورة أصغر", true); return; }
+          mkClearImg();
           showImg(d, K.me);
           if (K.ch) K.ch.send({ type: "broadcast", event: "img", payload: { u: d, n: K.me } });
           saveImg(d, K.me);
@@ -631,7 +632,7 @@
       var ctx = cv.getContext("2d");
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       return page.render({ canvasContext: ctx, viewport: vp }).promise;
-    }).then(function () { pdfLabel(); }).catch(function () {});
+    }).then(function () { pdfLabel(); mkPdfSync(); }).catch(function () {});
   }
   function pdfLoad(url, name, pg) {
     var P = pdfState();
@@ -769,6 +770,7 @@
         if (m.payload.pg) { P.pg = m.payload.pg; pdfRender(); }
       });
       ch.on("broadcast", { event: "chat" }, function (m) { if (m && m.payload && !K.chat.some(function (c) { return c.ts === m.payload.ts && c.uid === m.payload.uid; })) { K.chat.push(m.payload); renderChat(); } });
+      mkBind(ch);
       ch.on("broadcast", { event: "seg" }, function (m) {
         var p = m && m.payload; if (!p || !p.id || !p.pts) return;
         K.live = K.live || {};
@@ -905,6 +907,196 @@
     }
   }
 
+  /* ---------- marks layer: page space (PDF) and image space; points are integers 0..10000 of the page/image ---------- */
+  var MK = { s: {}, live: {}, pen: { pdf: false, img: false }, cur: null, loaded: {}, key: { pdf: "", img: "" }, mine: [], iz: { z: 1, x: 0, y: 0 } };
+  function mkHash(s) { var h = 5381; for (var i = 0; i < s.length; i++) { h = ((h << 5) + h + s.charCodeAt(i)) | 0; } return (h >>> 0).toString(36); }
+  function mkKeyPdf() { var P = pdfState(); return { f: "p" + mkHash(String(K.code || "") + "|" + (P.n || "") + "|" + (P.pages || 0)), p: P.pg || 1 }; }
+  function mkKeyImg() { return { f: "i" + mkHash(String(K.code || "")), p: 1 }; }
+  function mkK(o) { return o.f + "|" + o.p; }
+  function mkList(k) { return MK.s[k] || (MK.s[k] = []); }
+  function mkSize(cv, w, h) { var d = Math.min(2, window.devicePixelRatio || 1); cv.__d = d; cv.width = Math.max(1, Math.round(w * d)); cv.height = Math.max(1, Math.round(h * d)); cv.style.width = w + "px"; cv.style.height = h + "px"; }
+  function mkDraw(cv, k) {
+    if (!cv || !k) return;
+    var d = cv.__d || 1, W = cv.width / d, H = cv.height / d, c = cv.getContext("2d");
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.setTransform(d, 0, 0, d, 0, 0);
+    c.lineCap = "round"; c.lineJoin = "round";
+    var arr = mkList(k).slice();
+    Object.keys(MK.live).forEach(function (i) { if (MK.live[i].k === k) arr.push(MK.live[i]); });
+    arr.forEach(function (s) {
+      var p = s.p || []; if (!p.length) return;
+      c.strokeStyle = s.c; c.fillStyle = s.c; c.lineWidth = Math.max(1.2, (s.w || 0.0035) * W);
+      if (p.length === 1) { c.beginPath(); c.arc(p[0][0] / 10000 * W, p[0][1] / 10000 * H, c.lineWidth / 2, 0, 6.2832); c.fill(); return; }
+      c.beginPath();
+      for (var i = 0; i < p.length; i++) { var x = p[i][0] / 10000 * W, y = p[i][1] / 10000 * H; if (i) c.lineTo(x, y); else c.moveTo(x, y); }
+      c.stroke();
+    });
+  }
+  function mkDrawAll() { mkDraw($("rms-pdfmk"), MK.key.pdf); mkDraw($("rms-imgmk"), MK.key.img); }
+  function mkLoad(kk) {
+    var k = mkK(kk); if (MK.loaded[k] || !K.code || !token()) return; MK.loaded[k] = 1;
+    api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: kk.f, p: kk.p, op: "g" }).then(function (j) {
+      if (!j || !j.ok) { MK.loaded[k] = 0; return; }
+      var have = {}; mkList(k).forEach(function (s) { have[s.id] = 1; });
+      (j.s || []).forEach(function (s) { if (!have[s.id]) mkList(k).push({ id: s.id, c: s.c, w: s.w, t: "p", p: s.p }); });
+      mkDrawAll();
+    }).catch(function () { MK.loaded[k] = 0; });
+  }
+  function mkPdfSync() {
+    var cv = $("rms-pdfcv"), o = $("rms-pdfmk"); if (!cv || !o) return;
+    var w = parseFloat(cv.style.width) || cv.clientWidth, h = parseFloat(cv.style.height) || cv.clientHeight;
+    mkSize(o, w, h);
+    var kk = mkKeyPdf(); MK.key.pdf = mkK(kk); mkDraw(o, MK.key.pdf); mkLoad(kk);
+  }
+  function mkImgApply() { var st = $("rms-imgstage"); if (st) st.style.transform = "translate(" + MK.iz.x + "px," + MK.iz.y + "px) scale(" + MK.iz.z + ")"; }
+  function mkImgSync() {
+    var im = $("rms-imgel"), o = $("rms-imgmk"); if (!im || !o) return;
+    var w = im.offsetWidth, h = im.offsetHeight; if (!w || !h) return;
+    mkSize(o, w, h);
+    var kk = mkKeyImg(); MK.key.img = mkK(kk); mkDraw(o, MK.key.img); mkLoad(kk);
+  }
+  function mkImgOpen() {
+    var im = $("rms-imgel"); if (!im) return;
+    MK.iz = { z: 1, x: 0, y: 0 }; mkImgApply();
+    if (im.complete && im.naturalWidth) mkImgSync(); else im.addEventListener("load", mkImgSync, { once: true });
+  }
+  function mkClearImg() {
+    var kk = mkKeyImg(), k = mkK(kk); MK.s[k] = []; MK.loaded[k] = 1; mkDrawAll();
+    if (K.code && token()) api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: kk.f, p: kk.p, op: "c" });
+    if (K.ch) K.ch.send({ type: "broadcast", event: "mclr", payload: { k: k } });
+  }
+  function mkFlush(force) {
+    var s = MK.cur; if (!s || !K.ch) return;
+    var now = Date.now(); if (!force && now - (s.t0 || 0) < 35) return;
+    var n = s.p.length; if (n <= s.sent) return;
+    s.t0 = now; var from = Math.max(0, s.sent - 1);
+    K.ch.send({ type: "broadcast", event: "mseg", payload: { k: s.k, id: s.id, c: s.c, w: s.w, i: from, pts: s.p.slice(from) } });
+    s.sent = n;
+  }
+  function mkEnd(keep) {
+    var s = MK.cur; if (!s) return; mkFlush(true);
+    MK.cur = null; delete MK.live[s.id];
+    var o = { id: s.id, c: s.c, w: s.w, t: "p", p: s.p };
+    mkList(s.k).push(o); MK.mine.push({ id: s.id, k: s.k, kk: s.kk });
+    if (K.code && token()) api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: s.kk.f, p: s.kk.p, op: "a", s: o });
+    if (K.ch) K.ch.send({ type: "broadcast", event: "mstroke", payload: { k: s.k, s: o } });
+    mkDrawAll();
+  }
+  function mkNew(kk, which, pid, pt) {
+    var s = { id: "M" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), k: mkK(kk), kk: kk, c: K.color || "#b91c1c", w: 0.0035, t: "p", p: [pt], sent: 0, t0: 0, pid: pid, which: which };
+    MK.cur = s; MK.live[s.id] = s; return s;
+  }
+  function mkBindDraw(cv, which) {
+    function pt(e) {
+      var r = cv.getBoundingClientRect();
+      return [Math.max(0, Math.min(10000, Math.round((e.clientX - r.left) / r.width * 10000))), Math.max(0, Math.min(10000, Math.round((e.clientY - r.top) / r.height * 10000)))];
+    }
+    cv.addEventListener("pointerdown", function (e) {
+      if (!MK.pen[which] || MK.cur) return;
+      e.preventDefault(); e.stopPropagation(); try { cv.setPointerCapture(e.pointerId); } catch (z) {}
+      mkNew(which === "pdf" ? mkKeyPdf() : mkKeyImg(), which, e.pointerId, pt(e)); mkDrawAll();
+    });
+    cv.addEventListener("pointermove", function (e) {
+      var s = MK.cur; if (!s || s.pid !== e.pointerId) return;
+      e.preventDefault(); var q = pt(e), l = s.p[s.p.length - 1];
+      if (Math.abs(q[0] - l[0]) + Math.abs(q[1] - l[1]) < 3) return;
+      s.p.push(q); mkDraw(cv, s.k); mkFlush(false);
+      if (s.p.length >= 380) { var kk = s.kk, pid = s.pid; mkEnd(); mkNew(kk, which, pid, q); }
+    });
+    var end = function (e) { var s = MK.cur; if (!s || s.pid !== e.pointerId) return; mkEnd(); };
+    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  }
+  function mkUndo(which) {
+    var key = which === "pdf" ? MK.key.pdf : MK.key.img, i = -1;
+    for (var n = MK.mine.length - 1; n >= 0; n--) { if (MK.mine[n].k === key) { i = n; break; } }
+    if (i < 0) return;
+    var m = MK.mine.splice(i, 1)[0];
+    MK.s[m.k] = mkList(m.k).filter(function (x) { return x.id !== m.id; }); mkDrawAll();
+    if (K.code && token()) api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: m.kk.f, p: m.kk.p, op: "d", ids: [m.id] });
+    if (K.ch) K.ch.send({ type: "broadcast", event: "mundo", payload: { k: m.k, id: m.id } });
+  }
+  function mkBind(ch) {
+    ch.on("broadcast", { event: "mseg" }, function (m) {
+      var p = m && m.payload; if (!p || !p.id || !p.pts) return;
+      var L = MK.live[p.id] || (MK.live[p.id] = { id: p.id, k: p.k, c: p.c, w: p.w, t: "p", p: [] });
+      if (p.i > L.p.length) return; L.p = L.p.slice(0, p.i).concat(p.pts); mkDrawAll();
+    });
+    ch.on("broadcast", { event: "mstroke" }, function (m) {
+      var p = m && m.payload; if (!p || !p.s) return; delete MK.live[p.s.id];
+      var l = mkList(p.k); if (!l.some(function (x) { return x.id === p.s.id; })) l.push(p.s); mkDrawAll();
+    });
+    ch.on("broadcast", { event: "mundo" }, function (m) { var p = m && m.payload; if (!p) return; MK.s[p.k] = mkList(p.k).filter(function (x) { return x.id !== p.id; }); mkDrawAll(); });
+    ch.on("broadcast", { event: "mclr" }, function (m) { var p = m && m.payload; if (!p) return; MK.s[p.k] = []; MK.loaded[p.k] = 1; mkDrawAll(); });
+  }
+  function mkSetPen(which, on) {
+    MK.pen[which] = on;
+    var o = $(which === "pdf" ? "rms-pdfmk" : "rms-imgmk"), b = $(which === "pdf" ? "rms-pdfpen" : "rms-imgpen");
+    if (o) o.style.pointerEvents = on ? "auto" : "none";
+    if (b) b.classList.toggle("on", on);
+  }
+  function mkImgZoomAt(cx, cy, nz) {
+    var st = $("rms-imgstage"); if (!st) return;
+    nz = Math.max(0.5, Math.min(8, nz)); var r = st.getBoundingClientRect();
+    var L = r.left - MK.iz.x, T = r.top - MK.iz.y, ux = (cx - L - MK.iz.x) / MK.iz.z, uy = (cy - T - MK.iz.y) / MK.iz.z;
+    MK.iz.x = cx - L - nz * ux; MK.iz.y = cy - T - nz * uy; MK.iz.z = nz; mkImgApply();
+  }
+  function mkInit() {
+    if (!$("rms-mkcss")) {
+      var st = document.createElement("style"); st.id = "rms-mkcss";
+      st.textContent = "#rms-pdfstage{position:relative;display:inline-block;line-height:0;transform-origin:0 0;flex:none}#rms-pdfmk,#rms-imgmk{position:absolute;left:0;top:0;pointer-events:none;touch-action:none}#rms-imgview{touch-action:none;overflow:hidden}#rms-imgstage{position:relative;line-height:0;transform-origin:0 0;flex:none}#rms-imgview #rms-imgstage img{max-width:calc(100vw - 24px);max-height:calc(100vh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:block}#rms-imgtb{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;display:flex;gap:8px;z-index:2}#rms-imgtb button,#rms-pdfnav .mkb{min-width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:#fff;font-size:17px;font-weight:800;cursor:pointer}#rms-imgtb button.on,#rms-pdfnav .mkb.on{background:#e2b53b;color:#111;border-color:#e2b53b}";
+      document.head.appendChild(st);
+    }
+    var cv = $("rms-pdfcv");
+    if (cv && !$("rms-pdfstage")) {
+      var sg = document.createElement("div"); sg.id = "rms-pdfstage"; cv.parentNode.insertBefore(sg, cv); sg.appendChild(cv);
+      var o = document.createElement("canvas"); o.id = "rms-pdfmk"; sg.appendChild(o); mkBindDraw(o, "pdf");
+      var nav = document.querySelector("#rms-pdfview .rms-pdfnav");
+      if (nav) {
+        var pb = document.createElement("button"); pb.className = "mkb"; pb.id = "rms-pdfpen"; pb.textContent = "✎"; pb.onclick = function () { mkSetPen("pdf", !MK.pen.pdf); };
+        var ub = document.createElement("button"); ub.className = "mkb"; ub.id = "rms-pdfundo"; ub.textContent = "↶"; ub.onclick = function () { mkUndo("pdf"); };
+        nav.appendChild(pb); nav.appendChild(ub);
+      }
+      var wrap = $("rms-pdfwrap"), t0 = 0, ratio = 1;
+      function td(e) { var a = e.touches[0], b = e.touches[1]; return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); }
+      if (wrap) {
+        wrap.addEventListener("touchstart", function (e) { if (e.touches.length === 2 && !MK.pen.pdf) { t0 = td(e); ratio = 1; } }, { passive: true });
+        wrap.addEventListener("touchmove", function (e) { if (e.touches.length === 2 && t0) { e.preventDefault(); ratio = Math.max(0.5, Math.min(3, td(e) / t0)); sg.style.transform = "scale(" + ratio + ")"; } }, { passive: false });
+        wrap.addEventListener("touchend", function (e) { if (t0 && e.touches.length < 2) { var r = ratio; t0 = 0; ratio = 1; sg.style.transform = ""; if (Math.abs(r - 1) > 0.04) { var P = pdfState(); P.scale = Math.max(0.6, Math.min(3, (P.scale || 1) * r)); pdfRender(); } } });
+        wrap.addEventListener("wheel", function (e) { if (!e.ctrlKey) return; e.preventDefault(); var P = pdfState(); P.scale = Math.max(0.6, Math.min(3, (P.scale || 1) * (e.deltaY < 0 ? 1.12 : 1 / 1.12))); clearTimeout(wrap.__wt); wrap.__wt = setTimeout(pdfRender, 120); }, { passive: false });
+      }
+    }
+    var im = $("rms-imgel"), iv = $("rms-imgview");
+    if (im && iv && !$("rms-imgstage")) {
+      var g = document.createElement("div"); g.id = "rms-imgstage"; im.parentNode.insertBefore(g, im); g.appendChild(im);
+      var o2 = document.createElement("canvas"); o2.id = "rms-imgmk"; g.appendChild(o2); mkBindDraw(o2, "img");
+      im.addEventListener("load", mkImgSync);
+      var tb = document.createElement("div"); tb.id = "rms-imgtb";
+      tb.innerHTML = '<button id="rms-imgpen">✎</button><button id="rms-imgundo">↶</button><button id="rms-imgzo">−</button><button id="rms-imgzi">+</button><button id="rms-imgrs">◎</button>';
+      iv.appendChild(tb);
+      $("rms-imgpen").onclick = function () { mkSetPen("img", !MK.pen.img); };
+      $("rms-imgundo").onclick = function () { mkUndo("img"); };
+      $("rms-imgzi").onclick = function () { var r = iv.getBoundingClientRect(); mkImgZoomAt(r.left + r.width / 2, r.top + r.height / 2, MK.iz.z * 1.3); };
+      $("rms-imgzo").onclick = function () { var r = iv.getBoundingClientRect(); mkImgZoomAt(r.left + r.width / 2, r.top + r.height / 2, MK.iz.z / 1.3); };
+      $("rms-imgrs").onclick = function () { MK.iz = { z: 1, x: 0, y: 0 }; mkImgApply(); };
+      var P1 = {}, last = 0;
+      iv.addEventListener("pointerdown", function (e) { if (e.target.closest && e.target.closest("#rms-imgtb,#rms-imgx")) return; if (MK.pen.img && e.target.id === "rms-imgmk") return; P1[e.pointerId] = { x: e.clientX, y: e.clientY }; last = 0; });
+      iv.addEventListener("pointermove", function (e) {
+        var p = P1[e.pointerId]; if (!p) return;
+        var ids = Object.keys(P1);
+        if (ids.length === 1) { MK.iz.x += e.clientX - p.x; MK.iz.y += e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; mkImgApply(); return; }
+        if (ids.length === 2) {
+          var a = P1[ids[0]], b = P1[ids[1]], d0 = Math.hypot(a.x - b.x, a.y - b.y), mx0 = (a.x + b.x) / 2, my0 = (a.y + b.y) / 2;
+          p.x = e.clientX; p.y = e.clientY;
+          var d1 = Math.hypot(a.x - b.x, a.y - b.y), mx1 = (a.x + b.x) / 2, my1 = (a.y + b.y) / 2;
+          if (d0 > 0) mkImgZoomAt(mx1, my1, MK.iz.z * d1 / d0);
+          MK.iz.x += mx1 - mx0; MK.iz.y += my1 - my0; mkImgApply();
+        }
+      });
+      var up2 = function (e) { delete P1[e.pointerId]; };
+      iv.addEventListener("pointerup", up2); iv.addEventListener("pointercancel", up2);
+      iv.addEventListener("wheel", function (e) { e.preventDefault(); mkImgZoomAt(e.clientX, e.clientY, MK.iz.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: false });
+    }
+  }
+
   /* ---------- wiring ---------- */
   function wire() {
     var rb0=$("rms-back"), sh0=$("rms-share"); if(rb0&&sh0&&sh0.parentNode!==rb0.parentNode){ rb0.parentNode.insertBefore(sh0, rb0); }
@@ -929,6 +1121,7 @@
     var pzi=$("rms-pdfzi"); if(pzi) pzi.onclick=function(){ var P=pdfState(); P.scale=Math.min(3,(P.scale||1)*1.25); pdfRender(); };
     var pzo=$("rms-pdfzo"); if(pzo) pzo.onclick=function(){ var P=pdfState(); P.scale=Math.max(.6,(P.scale||1)/1.25); pdfRender(); };
     var ix=$("rms-imgx"); if(ix) ix.onclick=function(){ hideImg(true); };
+    mkInit();
     $("rms-back").onclick = closeAll;
     $("rms-send").onclick = sendChat;
     $("rms-msg").onkeydown = function (e) { if (e.key === "Enter") sendChat(); };
