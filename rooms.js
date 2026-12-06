@@ -1256,9 +1256,9 @@
   function recBuild(ms) {
     var L = recMimeList(), MR = window.MediaRecorder;
     for (var i = 0; i < L.length; i++) {
-      try { var o = { videoBitsPerSecond: 900000, audioBitsPerSecond: 96000, mimeType: L[i] }; var m = new MR(ms, o); return { mr: m, mt: m.mimeType || L[i] }; } catch (e) {}
+      try { var o = { videoBitsPerSecond: 900000, audioBitsPerSecond: 128000, mimeType: L[i] }; var m = new MR(ms, o); return { mr: m, mt: m.mimeType || L[i] }; } catch (e) {}
     }
-    try { var m2 = new MR(ms, { videoBitsPerSecond: 900000, audioBitsPerSecond: 96000 }); return { mr: m2, mt: m2.mimeType || "" }; } catch (e) {}
+    try { var m2 = new MR(ms, { videoBitsPerSecond: 900000, audioBitsPerSecond: 128000 }); return { mr: m2, mt: m2.mimeType || "" }; } catch (e) {}
     return null;
   }
   function recStart() {
@@ -1309,7 +1309,7 @@
       };
       REC.t0 = Date.now(); REC.on = 1; mr.start(1000);
       if (!micT) setTimeout(function () { if (REC.on) toast("التسجيل شغال من غير صوت — المايك مش متاح", true); }, 1400);
-      else { try { var st9 = micT.getSettings ? micT.getSettings() : null; if (st9 && st9.echoCancellation === false) setTimeout(function () { if (REC.on) toast("المايك من غير إلغاء صدى — استعمل سماعات", true); }, 1400); } catch (e) {} }
+      else { try { var st9 = micT.getSettings ? micT.getSettings() : null; if (st9) { var off = []; if (st9.echoCancellation === false) off.push("إلغاء الصدى"); if (st9.noiseSuppression === false) off.push("تنقية الضوضاء"); if (st9.autoGainControl === false) off.push("ضبط الصوت"); if (off.length) setTimeout(function () { if (REC.on) toast("المايك مش شغال فيه: " + off.join(" و ") + " — استعمل سماعات", true); }, 1400); } } catch (e) {} }
       recDraw(); REC.iv = setInterval(recDraw, 66);
       recSend(1); REC.ping = setInterval(function () {
         recSend(1);
