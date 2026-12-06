@@ -116,6 +116,8 @@
     ".rms-tile.on{background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;border-color:transparent}",
     ".rms-fab{position:absolute;top:-26px;right:16px;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;border:0;box-shadow:0 16px 30px -14px #000;cursor:pointer}",
     ".rms-fab.off{background:rgba(255,255,255,.08);color:#ff9db5}",
+    ".rms-x.micbtn.off{color:#ff9db5;border-color:rgba(255,157,181,.4);background:rgba(255,90,110,.14)}",
+    ".rms-x.micbtn.on{color:#8ff0c0;border-color:rgba(143,240,192,.4);background:rgba(34,197,94,.16)}",
     ".rms-share{position:absolute;top:-22px;left:16px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(24,27,34,.92);border:1px solid rgba(255,255,255,.14);color:#cfd9e4;cursor:pointer}",
     /* sheet overlay */
     "#rms-scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:85;display:none}",
@@ -302,6 +304,7 @@
       '<div class="rms-rh"><button class="rms-x" id="rms-back">' + ic("leave", 16) + "</button>" +
       '<button class="rms-x" id="rms-imgbtn" title="ابعت صورة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg></button>' +
       '<button class="rms-x" id="rms-pdfbtn" title="ملف PDF"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg></button>' +
+      '<button class="rms-x rms-micbtn" id="rms-mic" title="المايك">' + ic("mic", 17) + "</button>" +
       '<button class="rms-x rms-ho" id="rms-muteall" title="كتم الكل">' + ic("micoff", 17) + "</button>" +
       '<button class="rms-x rms-ho" id="rms-ptoggle" title="لوحة التحكم"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
       '<div class="t"><h4>' + esc(name) + (host ? ' <span class="rms-host">HOST</span>' : "") + "</h4>" +
@@ -312,7 +315,7 @@
       '<div class="rms-msgs" id="rms-msgs"></div>' +
       '<div class="rms-chatbar"><input id="rms-msg" placeholder="اكتب رسالة…" maxlength="200"><button id="rms-send">' + ic("send", 17) + "</button></div>" +
       '<div class="rms-strip" id="rms-strip"></div>' +
-      '<div class="rms-sheet"><button class="rms-fab" id="rms-mic">' + ic("mic", 22) + "</button>" +
+      '<div class="rms-sheet">' +
       '<button class="rms-share" id="rms-share" title="ابعت اللينك">' + ic("copy", 15) + "</button>" +
       '<div class="rms-grid">' +
       '<button class="rms-tile on" data-act="pen">' + ic("pen", 18) + "<span>قلم</span></button>" +
@@ -920,7 +923,8 @@
   function paintMic() {
     var b = $("rms-mic"); if (!b) return;
     b.classList.toggle("off", !K.micOn);
-    b.innerHTML = ic(K.micOn ? "mic" : "micoff", 22);
+    b.classList.toggle("on", !!K.micOn);
+    b.innerHTML = ic(K.micOn ? "mic" : "micoff", 17);
   }
   function toggleMic() {
     if (!K.host && MUA && !K.micOn) { toast("المضيف كاتم الكل", true); return; }
@@ -1339,7 +1343,6 @@
   /* ---------- wiring ---------- */
   function wire() {
     var rb0=$("rms-back"), sh0=$("rms-share"); if(rb0&&sh0&&sh0.parentNode!==rb0.parentNode){ rb0.parentNode.insertBefore(sh0, rb0); }
-    var bd0=$("rms-board"), mc0=$("rms-mic"); if(bd0&&mc0&&mc0.parentNode!==bd0){ bd0.appendChild(mc0); }
     if(!$("rms-imgview")){ var iv=document.createElement("div"); iv.id="rms-imgview"; iv.innerHTML='<button class="x" id="rms-imgx">×</button><img id="rms-imgel" alt=""><div class="who" id="rms-imgwho"></div>'; $("rms-root").appendChild(iv); }
     if(!$("rms-imgfile")){ var fi=document.createElement("input"); fi.type="file"; fi.id="rms-imgfile"; fi.accept="image/*"; fi.style.display="none"; fi.onchange=onImgPick; $("rms-root").appendChild(fi); }
     var ib=$("rms-imgbtn"); if(ib) ib.onclick=pickImg;
