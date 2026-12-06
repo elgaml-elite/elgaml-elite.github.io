@@ -133,6 +133,12 @@
     "#rms-toast.on{transform:translate(-50%,0)!important}",
     "#rms-toast.bad{background:#2a1218!important;border:1px solid rgba(224,96,127,.45);color:#ffc9d5}",
     "body.rms-open #rms-btn,body.rms-open .eginst{display:none!important}",
+    "#rms-imgview{position:fixed;inset:0;z-index:96;background:rgba(6,7,10,.97);display:none;align-items:center;justify-content:center;padding:12px}",
+    "#rms-imgview.on{display:flex}",
+    "#rms-imgview img{max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 24px 60px -20px #000}",
+    "#rms-imgview .x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);border:0;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;cursor:pointer}",
+    "#rms-imgview .who{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;color:#e8eef6;background:rgba(255,255,255,.1);padding:7px 14px;border-radius:11px}",
+    "#rms-imgbtn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#cfd9e4;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer}",
     ".rms-fab{position:absolute!important;right:12px!important;bottom:12px!important;top:auto!important;left:auto!important;width:68px!important;height:68px!important;background:linear-gradient(160deg,#ff5a6e,#e01934)!important;color:#fff!important;border:2px solid rgba(255,255,255,.28)!important;box-shadow:0 18px 34px -14px rgba(224,25,52,.85)!important;z-index:5!important}",
     ".rms-fab.off{background:linear-gradient(160deg,#2a2f39,#14171d)!important;color:#8d98a6!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 14px 28px -16px #000!important}",
     ".rms-fab svg{width:27px!important;height:27px!important}",
@@ -270,11 +276,12 @@
   function enterRoom(code, name, host, key, cap) {
     mount();
     K.code = code; K.name = name; K.host = !!host; K.key = key || ""; K.cap = cap || CAP_DEFAULT;
-    K.strokes = []; K.chat = []; K.presence = []; K.joinedAt = Date.now();
+    K.strokes = []; K.chat = []; K.presence = []; K.joinedAt = Date.now(); var iv0=$("rms-imgview"); if(iv0) iv0.classList.remove("on"); K.img = null;
     K.tool = "pen"; K.color = INK[0]; K.size = 4; K.drawing = false; K.cur = null;
     var app = $("rms-app");
     app.innerHTML =
       '<div class="rms-rh"><button class="rms-x" id="rms-back">' + ic("leave", 16) + "</button>" +
+      '<button class="rms-x" id="rms-imgbtn" title="ابعت صورة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg></button>' +
       '<div class="t"><h4>' + esc(name) + (host ? ' <span class="rms-host">HOST</span>' : "") + "</h4>" +
       "<p>روم صوتي · " + (cap || CAP_DEFAULT) + " حد أقصى</p></div>" +
       '<div class="rms-timer"><i></i><span id="rms-clock">00:00</span></div></div>' +
@@ -445,6 +452,50 @@
   function save(s) { saveSrv(s);
     boardWrite();
   }
+  function showImg(src, who) {
+    var box = $("rms-imgview"); if (!box || !src) return;
+    var el = $("rms-imgel"); if (el) el.src = src;
+    var w = $("rms-imgwho"); if (w) w.textContent = who ? (who + " · صورة") : "صورة";
+    box.classList.add("on"); K.img = src;
+  }
+  function hideImg(bc) {
+    var box = $("rms-imgview"); if (box) box.classList.remove("on");
+    K.img = null;
+    if (bc && K.ch) K.ch.send({ type: "broadcast", event: "img", payload: { u: "" } });
+  }
+  function loadImg() {
+    if (!K.code || !token()) return;
+    api({ room: "img", tk: token(), c: K.code, k: K.key || "", op: "g" }).then(function (j) {
+      if (j && j.ok && j.v && j.v.u) showImg(j.v.u, j.v.n || "");
+    });
+  }
+  function pickImg() {
+    var f = $("rms-imgfile"); if (!f || !K.code) return;
+    f.value = "";
+    f.onchange = function () {
+      var file = f.files && f.files[0]; if (!file) return;
+      toast("بجهز الصورة…");
+      var fr = new FileReader();
+      fr.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          var mx = 720, sc = Math.min(1, mx / Math.max(im.width, im.height));
+          var c3 = document.createElement("canvas");
+          c3.width = Math.max(1, Math.round(im.width * sc)); c3.height = Math.max(1, Math.round(im.height * sc));
+          c3.getContext("2d").drawImage(im, 0, 0, c3.width, c3.height);
+          var q = 0.6, d = c3.toDataURL("image/jpeg", q);
+          while (d.length > 90000 && q > 0.3) { q -= 0.1; d = c3.toDataURL("image/jpeg", q); }
+          if (d.length > 90000) { toast("الصورة كبيرة — جرّب صورة أصغر", true); return; }
+          showImg(d, K.me);
+          if (K.ch) K.ch.send({ type: "broadcast", event: "img", payload: { u: d, n: K.me } });
+        };
+        im.onerror = function () { toast("مش قادر أقرا الصورة", true); };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    };
+    f.click();
+  }
   function saveSrv(s){ if(!K.code||!token()) return; api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "a", s: { id: s.id, t: s.tool, c: s.color, w: s.size, p: s.points.map(function (q) { return [Math.round(q[0]*1000), Math.round(q[1]*1000)]; }) } }); }
   function loadSrv(){ if(!K.code||!token()) return; api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "g" }).then(function (j) { if (!j || !j.ok || !j.s || !j.s.length) return; var have = {}; K.strokes.forEach(function (s) { have[s.id] = 1; }); j.s.forEach(function (o) { if (have[o.id]) return; K.strokes.push({ id: o.id || ("s" + Math.random()), tool: o.t || "pen", color: o.c || INK[0], size: o.w || 4, points: (o.p || []).map(function (q) { return [q[0] / 1000, q[1] / 1000]; }) }); }); boardWrite(); redraw(); }); }
   function loadStrokes() {
@@ -514,6 +565,7 @@
       if (!sb || !K.code) return;
       var ch = sb.channel("room:" + K.code, { config: { presence: { key: K.uid || "anon" }, broadcast: { self: false } } });
       K.ch = ch;
+      ch.on("broadcast", { event: "img" }, function (m) { if (!m || !m.payload) return; if (m.payload.u) showImg(m.payload.u, m.payload.n || ""); else hideImg(false); });
       ch.on("broadcast", { event: "chat" }, function (m) { if (m && m.payload && !K.chat.some(function (c) { return c.ts === m.payload.ts && c.uid === m.payload.uid; })) { K.chat.push(m.payload); renderChat(); } });
       ch.on("broadcast", { event: "stroke" }, function (m) {
         if (m && m.payload && !K.strokes.some(function (s) { return s.id === m.payload.id; })) { K.strokes.push(m.payload); redraw(); }
@@ -619,6 +671,10 @@
   function wire() {
     var rb0=$("rms-back"), sh0=$("rms-share"); if(rb0&&sh0&&sh0.parentNode!==rb0.parentNode){ rb0.parentNode.insertBefore(sh0, rb0); }
     var bd0=$("rms-board"), mc0=$("rms-mic"); if(bd0&&mc0&&mc0.parentNode!==bd0){ bd0.appendChild(mc0); }
+    if(!$("rms-imgview")){ var iv=document.createElement("div"); iv.id="rms-imgview"; iv.innerHTML='<button class="x" id="rms-imgx">×</button><img id="rms-imgel" alt=""><div class="who" id="rms-imgwho"></div>'; $("rms-root").appendChild(iv); }
+    if(!$("rms-imgfile")){ var fi=document.createElement("input"); fi.type="file"; fi.id="rms-imgfile"; fi.accept="image/*"; fi.style.display="none"; $("rms-root").appendChild(fi); }
+    var ib=$("rms-imgbtn"); if(ib) ib.onclick=pickImg;
+    var ix=$("rms-imgx"); if(ix) ix.onclick=function(){ hideImg(true); };
     $("rms-back").onclick = closeAll;
     $("rms-send").onclick = sendChat;
     $("rms-msg").onkeydown = function (e) { if (e.key === "Enter") sendChat(); };
