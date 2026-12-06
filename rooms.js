@@ -1456,7 +1456,7 @@
       }, 1000);
       if (!micT) setTimeout(function () { if (REC.on) toast("التسجيل شغال من غير صوت — المايك مش متاح", true); }, 1400);
       else { try { var st9 = micT.getSettings ? micT.getSettings() : null; if (st9) { var off = []; if (st9.echoCancellation === false) off.push("إلغاء الصدى"); if (st9.noiseSuppression === false) off.push("تنقية الضوضاء"); if (st9.autoGainControl === false) off.push("ضبط الصوت"); if (off.length) setTimeout(function () { if (REC.on) toast("المايك مش شغال فيه: " + off.join(" و ") + " — استعمل سماعات", true); }, 1400); } } catch (e) {} }
-      recDraw(); REC.iv = setInterval(recDraw, 66);
+      recDraw(); REC.iv = setInterval(recDraw, 100);
       recSend(1); REC.ping = setInterval(function () {
         recSend(1);
         if (REC.on && REC.got && Date.now() - REC.lastT > 12000 && !REC.starve) { REC.starve = 1; toast("التسجيل مش بياخد بيانات — أوقف وابدأ من جديد", true); }
@@ -1465,6 +1465,12 @@
       toast("التسجيل شغال — الكل شايف إنك بتسجل · استخدم سماعات");
     } catch (e) { REC.on = 0; try { if (REC.ac) REC.ac.close(); } catch (x) {} REC.ac = null; toast("التسجيل مش اشتغل على الجهاز ده", true); recPaint(); }
     };
+    var rm0 = null; try { rm0 = roomMic(); } catch (e) {}
+    if (rm0 && rm0.clone) {
+      var cl0 = null; try { cl0 = rm0.clone(); cl0.enabled = true; } catch (e) { cl0 = null; }
+      if (cl0) { REC.ownMic = new MediaStream([cl0]); REC.cloned = 1; go(cl0); return; }
+    }
+    REC.cloned = 0;
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: 48000, googEchoCancellation: true, googNoiseSuppression: true, googAutoGainControl: true, googDucking: false }, video: false })
         .then(function (st) { REC.ownMic = st; var t = st.getAudioTracks ? st.getAudioTracks()[0] : null; go(t || roomMic()); })
