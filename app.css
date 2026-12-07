@@ -711,3 +711,14 @@ a.row.lkr i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--
 /* v115b: drive frame keeps the video aspect so nothing is cropped */
 #mov.mv-v .mvd.mfrw{aspect-ratio:16/9!important;height:auto!important;min-height:0!important}
 #mov.mv-v .mvd.mfrw .mfr{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+
+html body #app.eg .qc .qopt.ok,html body #app.eg .qc button.row.qopt.ok{background:linear-gradient(180deg,#2bd48c,#13945f)!important;color:#fff!important;border:2px solid #b9ffe0!important;box-shadow:0 8px 24px rgba(19,148,95,.55),inset 0 1.5px 0 rgba(255,255,255,.5)!important;opacity:1!important;text-shadow:0 1px 2px rgba(0,0,0,.3)!important}
+html body #app.eg .qc .qopt.bad,html body #app.eg .qc button.row.qopt.bad{background:linear-gradient(180deg,#e2505e,#b3222f)!important;color:#fff!important;border:2px solid #ffb3ba!important;opacity:1!important;text-shadow:0 1px 2px rgba(0,0,0,.3)!important}
+.qsc{margin:14px 0 4px;padding:14px 16px;border-radius:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.18);color:#eef3f9;font:inherit}
+.qsc b{font-size:15px;font-weight:800}
+.qsc span{font-size:12.5px;color:#cfd9e4}
+.qsc.done{background:linear-gradient(180deg,rgba(43,212,140,.28),rgba(19,148,95,.22));border-color:rgba(43,212,140,.55)}
+.qsc.done b{color:#8ef0c0}
+.qsk{padding:6px 0}
+.qskr{height:76px;margin:10px 0;border-radius:18px;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.16),rgba(255,255,255,.08));background-size:200% 100%;animation:qskm 1.1s linear infinite}
+@keyframes qskm{0%{background-position:200% 0}100%{background-position:-200% 0}}
