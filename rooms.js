@@ -812,7 +812,7 @@
     var b64 = String(data).split(",")[1] || "";
     if (b64.length < 100) { K.imgTry = 0; return; }
     api({ room: "img", tk: token(), c: K.code, op: "a", d: b64, n: who || K.me }).then(function (j) {
-      if (j && j.ok) { K.imgFid = j.p || null; return; }
+      if (j && j.ok) { K.imgFid = j.p || null; try { if (K.ch) K.ch.send({ type: "broadcast", event: "img", payload: { r: 1, n: who || K.me } }); } catch (e) {} return; }
       if (j && j.error === "big") { toast("الصورة كبيرة — جرّب صورة أصغر", true); return; }
       if (j) K.imgTry = 0;
     }).catch(function () { K.imgTry = 0; });
@@ -1061,7 +1061,7 @@
       if (!sb || !K.code) return;
       var ch = sb.channel("room:" + K.code, { config: { presence: { key: K.uid || "anon" }, broadcast: { self: false } } });
       K.ch = ch;
-      ch.on("broadcast", { event: "img" }, function (m) { if (!m || !m.payload) return; if (m.payload.u) showImg(m.payload.u, m.payload.n || ""); else hideImg(false); });
+      ch.on("broadcast", { event: "img" }, function (m) { if (!m || !m.payload) return; if (m.payload.r) { K.img = null; loadImg(); return; } if (m.payload.u) showImg(m.payload.u, m.payload.n || ""); else hideImg(false); });
       ch.on("broadcast", { event: "pd" }, function (m) {
         if (!m || !m.payload) return;
         if (m.payload.cl) { pdfShow(false); return; }
