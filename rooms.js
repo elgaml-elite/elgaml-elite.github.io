@@ -435,7 +435,7 @@
         j.mem.forEach(function (m) { if (m && m.k) live[m.k] = { id: m.k, name: m.n || "طالب", av: m.a || 0, host: !!m.h, mic: true }; });
         (K.presence || []).forEach(function (p) { if (p && live[p.id] && p.mic === false) live[p.id].mic = false; });
         K.srv = live;
-        K.presence = Object.keys(live).map(function (k4) { return live[k4]; });
+        K.presence = uniqPresence(Object.keys(live).map(function (k4) { return live[k4]; }));
         renderPresence();
       }
       (j.msgs || []).forEach(function (m) {
@@ -1027,6 +1027,18 @@
   }
 
   /* ---------- presence ---------- */
+  function uniqPresence(list) {
+    var by = {}, out = [];
+    (list || []).forEach(function (p) {
+      if (!p || !p.id) return;
+      var kk = String(p.name || "").trim() || String(p.id);
+      var cur = by[kk];
+      if (!cur) { by[kk] = p; out.push(p); return; }
+      if (p.host) cur.host = true;
+      if (p.mic === false) cur.mic = false;
+    });
+    return out;
+  }
   function renderPresence() {
     var box = $("rms-cavs"); if (!box) return;
     var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn }];
@@ -1110,7 +1122,9 @@
         });
         K.presence = Object.keys(seen).map(function (k2) { return seen[k2]; });
         });
-        if (K.srv) { var have = {}; K.presence.forEach(function (p) { have[p.id] = 1; }); Object.keys(K.srv).forEach(function (k5) { if (!have[k5]) K.presence.push(K.srv[k5]); }); }
+        var allp = K.presence.slice(0);
+        if (K.srv) { var have = {}; allp.forEach(function (p) { have[p.id] = 1; }); Object.keys(K.srv).forEach(function (k5) { if (!have[k5]) allp.push(K.srv[k5]); }); }
+        K.presence = uniqPresence(allp);
         renderPresence(); syncPeers();
         if (K.host) vwTell(true);
       });
