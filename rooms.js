@@ -284,11 +284,12 @@
   }
   function loadRooms() {
     var box = $("rms-rooms"); if (!box) return;
-    if (!who()) { box.innerHTML = '<div class="rms-empty">سجّل دخول الأول عشان تدخل الرومات</div>'; return; }
+    if (!who() && !window.ADMIN) { box.innerHTML = '<div class="rms-empty">سجّل دخول الأول عشان تدخل الرومات</div>'; return; }
     api({ room: "list", tk: token() }).then(function (j) {
       var b = $("rms-rooms"); if (!b) return;
       if (!j || !j.ok) { if (b.__h) return; b.__h = "err"; b.innerHTML = '<div class="rms-empty">مش قادر أجيب الرومات دلوقتي — جرّب تاني</div>'; return; }
       K.rooms = j.rooms || [];
+      try { window.__rmN = (j.n != null ? j.n : K.rooms.length); } catch (e) {}
       var html;
       if (!K.rooms.length) html = '<div class="rms-empty">مفيش رومات شغالة دلوقتي — افتح واحد وابعت اللينك لصحابك</div>';
       else {
