@@ -7,6 +7,12 @@
   var VER = (function () {
     try { var s = (document.currentScript && document.currentScript.src) || ""; var m = s.match(/rooms\.js\?v=(\d+)/); return m ? m[1] : "41"; } catch (e) { return "41"; }
   })();
+  var ICE = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }, { urls: "stun:stun.cloudflare.com:3478" }];
+  function iceLoad() {
+    return api({ turn: "1" }).then(function (j) {
+      if (j && j.iceServers && j.iceServers.length) { ICE = j.iceServers; }
+    }).catch(function () {});
+  }
   if (window.ROOMS) return;
   var SB_URL = "https://otljbkumceaglyqnyxig.supabase.co";
   var SB_KEY = "sb_publishable_zzwmu_3u4diJToLISyChuA_SE2tY39k";
@@ -373,7 +379,7 @@
     startClock();
     canvasSetup();
     K.pcs = {}; K.ice = {};
-    joinChannel().then(function () { loadStrokes(); }).then(function () { startVoice(); loadImg(); pdfJoin(); });
+    joinChannel().then(function () { return iceLoad(); }).then(function () { loadStrokes(); }).then(function () { startVoice(); loadImg(); pdfJoin(); });
     clearInterval(K.beat);
     K.beat = setInterval(beat, 15000);
     beat();
@@ -1121,7 +1127,7 @@
   }
   function peer(remote, initiator) {
     if (K.pcs[remote]) return K.pcs[remote];
-    var pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] });
+    var pc = new RTCPeerConnection({ iceServers: ICE });
     K.pcs[remote] = pc;
     if (K.stream) K.stream.getTracks().forEach(function (t) { pc.addTrack(t, K.stream); });
     else if (initiator) { try { pc.addTransceiver("audio", { direction: "recvonly" }); } catch (_) {} }
