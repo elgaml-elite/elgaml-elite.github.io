@@ -284,7 +284,16 @@
   }
   function loadRooms() {
     var box = $("rms-rooms"); if (!box) return;
-    if (!who() && !window.ADMIN) { box.innerHTML = '<div class="rms-empty">سجّل دخول الأول عشان تدخل الرومات</div>'; return; }
+    if (!who()) { box.innerHTML = '<div class="rms-empty">سجّل دخول الأول عشان تدخل الرومات</div>'; return; }
+    if (window.ADMIN) {
+      api({ room: "count" }).then(function (j) {
+        var b = $("rms-rooms"); if (!b) return;
+        var n = (j && j.ok && typeof j.n === "number") ? j.n : null;
+        if (n != null) { try { window.__rmN = n; } catch (e) {} }
+        b.innerHTML = '<div class="rms-empty">عدد الرومات المفتوحة دلوقتي: <b>' + (n == null ? "؟" : n) + '</b></div>';
+      }).catch(function () { var b = $("rms-rooms"); if (b) b.innerHTML = '<div class="rms-empty">مش قادر أجيب عدد الرومات دلوقتي — جرّب تاني</div>'; });
+      return;
+    }
     api({ room: "list", tk: token() }).then(function (j) {
       var b = $("rms-rooms"); if (!b) return;
       if (!j || !j.ok) { if (b.__h) return; b.__h = "err"; b.innerHTML = '<div class="rms-empty">مش قادر أجيب الرومات دلوقتي — جرّب تاني</div>'; return; }
@@ -1913,7 +1922,7 @@
   }
 
   window.__rmOpen = function () { if (!K.open) showList(); };
-  window.ROOMS = { open: showList, join: join, boot: boot, button: bootButton, state: K };
+  window.ROOMS = { open: showList, join: join, boot: boot, button: bootButton, state: K, close: function () { try { closeAll(); } catch (e) {} }, closeSheet: closeSheet };
 
   if (!window.__RMS_BOOTED) {
     window.__RMS_BOOTED = 1;
