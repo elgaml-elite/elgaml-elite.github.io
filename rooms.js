@@ -37,6 +37,7 @@
   function el(tag, cls, html) { var n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function ini(n) { return (String(n || "؟").trim().charAt(0)) || "؟"; }
+  function avImg(av, name) { var k = +av || 0; if (k < 1 || k > 12) return esc(ini(name)); return '<img src="avatars/av_' + ("0" + k).slice(-2) + '.webp" alt="">'; }
   function dur(ms) { var s = Math.max(0, Math.floor(ms / 1000)), m = Math.floor(s / 60), h = Math.floor(m / 60); s %= 60; m %= 60; return (h ? h + ":" : "") + (m < 10 && h ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s; }
 
   var SPR = {
@@ -92,6 +93,9 @@
     ".rms-cavs::-webkit-scrollbar{display:none}",
     ".rms-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#0a0a0c;background:linear-gradient(150deg,#fff,#c6d0db 40%,#eef5fb 62%,#9aa6b4);flex:0 0 auto;box-shadow:0 0 0 2px rgba(255,255,255,.12)}",
     ".rms-av.mute{opacity:.45}",
+    ".rms-av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}",
+    ".rms-cav{width:22px;height:22px;border-radius:50%;overflow:hidden;flex:0 0 auto;display:inline-block;vertical-align:-7px;margin-left:6px;background:#2a3140}.rms-cav img{width:100%;height:100%;object-fit:cover;display:block}",
+    ".rms-bub .nc{color:#fff}",
     ".rms-cnt{font-size:11px;color:#98a3b1;font-weight:600;white-space:nowrap}",
     ".rms-stage{padding:0 16px 8px}",
     ".rms-board{position:relative;width:100%;height:min(46vh,320px);border-radius:22px;background:#fff;border:1px solid rgba(0,0,0,.12);overflow:hidden;box-shadow:0 18px 40px -24px rgba(0,0,0,.9)}",
@@ -978,7 +982,7 @@
     var atBot = !box.__r || box.scrollHeight - box.scrollTop - box.clientHeight < 48;
     var st0 = box.scrollTop;
     box.innerHTML = K.chat.slice(-200).map(function (m) {
-      return '<div class="rms-bub' + (m.uid && m.uid === K.uid ? " mine" : "") + '"><span class="nc">' + esc(m.name) + "</span>" + esc(m.text) + "</div>";
+      return '<div class="rms-bub' + (m.uid && m.uid === K.uid ? " mine" : "") + '"><span class="rms-cav">' + avImg(m.av, m.name) + '</span><span class="nc">' + esc(m.name) + "</span>" + esc(m.text) + "</div>";
     }).join("");
     box.__r = 1;
     box.scrollTop = atBot ? box.scrollHeight : st0;
@@ -986,7 +990,7 @@
   function sendChat() {
     var i = $("rms-msg"); if (!i) return;
     var t = (i.value || "").trim(); if (!t) return;
-    var m = { uid: K.uid, name: K.me, text: t, ts: Date.now() };
+    var m = { uid: K.uid, name: K.me, av: K.av, text: t, ts: Date.now() };
     K.chat.push(m); renderChat(); i.value = "";
     if (K.ch) K.ch.send({ type: "broadcast", event: "chat", payload: m });
     api({ room: "ms", tk: token(), c: K.code, t: t, n: K.me });
@@ -997,7 +1001,7 @@
     var box = $("rms-cavs"); if (!box) return;
     var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn }];
     box.innerHTML = list.slice(0, 12).map(function (p) {
-      return '<div class="rms-av' + (p.mic === false ? " mute" : "") + '" title="' + esc(p.name || "") + '">' + esc(ini(p.name)) + "</div>";
+      return '<div class="rms-av' + (p.mic === false ? " mute" : "") + '" title="' + esc(p.name || "") + '">' + avImg(p.av, p.name) + "</div>";
     }).join("") + '<span class="rms-cnt">' + list.length + " في الروم</span>";
   }
 
@@ -1071,7 +1075,7 @@
         Object.keys(st).forEach(function (k) {
           (st[k] || []).forEach(function (p) {
             var id = p.uid || k;
-            seen[id] = { id: id, name: p.name || "", mic: p.mic !== false, host: !!p.host, v: p.v || "", ct: p.ct || "?", rx: p.rx || "none" };
+            seen[id] = { id: id, name: p.name || "", av: p.av || 0, mic: p.mic !== false, host: !!p.host, v: p.v || "", ct: p.ct || "?", rx: p.rx || "none" };
           });
         });
         K.presence = Object.keys(seen).map(function (k2) { return seen[k2]; });
@@ -1085,7 +1089,7 @@
     }).catch(function () { return null; });
   }
   function track() {
-    if (K.ch && K.ch.track) K.ch.track({ uid: K.uid, name: K.me, mic: K.micOn, host: K.host, v: VER, at: Date.now(), ct: connType(), rx: K.rx || "none" });
+    if (K.ch && K.ch.track) K.ch.track({ uid: K.uid, name: K.me, av: K.av, mic: K.micOn, host: K.host, v: VER, at: Date.now(), ct: connType(), rx: K.rx || "none" });
   }
 
   /* ---------- voice ---------- */
@@ -1777,10 +1781,10 @@
   function peopleSheet() {
     if (!K.host) { toast("قايمة الأعضاء لصاحب الروم بس", true); return; }
     var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn }];
-    var hint = K.host ? '<div style="font-size:11px;color:#8d98a6;margin:-4px 0 10px">تحت كل طالب: نوع نتّه · البنج · هل صوتك واصل له</div>' : "";
+    var hint = K.host ? '<div style="font-size:11px;color:#eef3f9;margin:-4px 0 10px">تحت كل طالب: نوع نتّه · البنج · هل صوتك واصل له</div>' : "";
     openSheet(hint + "<h5>الأعضاء (" + list.length + ")</h5>" + list.map(function (p) {
-      return '<div class="pr"><div class="rms-av' + (p.mic === false ? " mute" : "") + '">' + esc(ini(p.name)) + "</div><div style='flex:1'>" + esc(p.name || "طالب") +
-        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (K.host && p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10.5px;color:#8d98a6;margin-top:1px">…</div>' : "") + '</div><div style="font-size:11px;color:#8d98a6">' + (p.mic === false ? "مايك مقفول" : "المايك مفتوح") + "</div></div>";
+      return '<div class="pr"><div class="rms-av' + (p.mic === false ? " mute" : "") + '">' + avImg(p.av, p.name) + "</div><div style='flex:1;color:#fff'>" + esc(p.name || "طالب") +
+        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (K.host && p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10.5px;color:#eef3f9;margin-top:1px">…</div>' : "") + '</div><div style="font-size:11px;color:#eef3f9">' + (p.mic === false ? "مايك مقفول" : "المايك مفتوح") + "</div></div>";
     }).join(""));
     if (K.host) dgPoll();
   }
