@@ -1908,6 +1908,18 @@
     return true;
   }
 
+  function refreshCount() {
+    if (!window.ADMIN) return;
+    try {
+      api({ room: "count" }).then(function (j) {
+        if (!j || !j.ok || typeof j.n !== "number") return;
+        window.__rmN = j.n;
+        try { document.querySelectorAll("#rmAdm").forEach(function (e) { e.textContent = j.n; }); } catch (e) {}
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  window.__rmRefresh = refreshCount;
+
   function boot() {
     var m = location.search.match(/[?&]room=([a-z0-9]{4,10})/i);
     if (!m) return false;
@@ -1931,7 +1943,7 @@
       tries++;
       var ok = false;
       try { ok = bootButton(); } catch (e) { ok = false; }
-      if (ok) { try { boot(); } catch (e) {} clearInterval(t); return; }
+      if (ok) { try { boot(); } catch (e) {} try { refreshCount(); if (window.ADMIN) setInterval(refreshCount, 60000); } catch (e) {} clearInterval(t); return; }
       if (tries > 25) clearInterval(t);
     }, 1200);
   }
