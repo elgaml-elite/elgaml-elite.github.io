@@ -18,7 +18,7 @@
     tool: "pen", color: INK[0], size: 4,
     uid: "", me: "", av: 1,
     ch: null, sb: null, sbp: null, stream: null, streamP: null, micOn: true,
-    pcs: {}, ice: {}, imgTry: 1, imgFid: null, beat: 0, clock: 0, joinedAt: 0,
+    pcs: {}, ice: {}, imgTry: 1, imgFid: null, beat: 0, clock: 0, lst: 0, joinedAt: 0,
     drawing: false, cur: null, busy: false
   };
 
@@ -184,6 +184,16 @@
   }
 
   /* ---------- toast + sheet ---------- */
+  function seenAdd(c) {
+    try {
+      var a = JSON.parse(localStorage.getItem("eg_rooms_seen") || "[]");
+      if (!Array.isArray(a)) a = [];
+      if (a.indexOf(c) < 0) { a.push(c); if (a.length > 60) a = a.slice(a.length - 60); localStorage.setItem("eg_rooms_seen", JSON.stringify(a)); }
+    } catch (e) {}
+  }
+  function seenHas(c) {
+    try { var a = JSON.parse(localStorage.getItem("eg_rooms_seen") || "[]"); return Array.isArray(a) && a.indexOf(c) >= 0; } catch (e) { return false; }
+  }
   function toast(msg, bad) {
     var t = $("rms-toast");
     if (!t) { t = el("div"); t.id = "rms-toast"; document.body.appendChild(t); }
@@ -234,20 +244,32 @@
     document.body.classList.add("rms-open");
     K.open = true; pushH();
     loadRooms();
+    clearInterval(K.lst);
+    K.lst = setInterval(function () {
+      if (!K.open || K.code || !$("rms-rooms")) { clearInterval(K.lst); K.lst = 0; return; }
+      loadRooms();
+    }, 5000);
   }
   function loadRooms() {
     var box = $("rms-rooms"); if (!box) return;
     if (!who()) { box.innerHTML = '<div class="rms-empty">سجّل دخول الأول عشان تدخل الرومات</div>'; return; }
     api({ room: "list", tk: token() }).then(function (j) {
-      if (!j || !j.ok) { box.innerHTML = '<div class="rms-empty">مش قادر أجيب الرومات دلوقتي — جرّب تاني</div>'; return; }
+      var b = $("rms-rooms"); if (!b) return;
+      if (!j || !j.ok) { if (b.__h) return; b.__h = "err"; b.innerHTML = '<div class="rms-empty">مش قادر أجيب الرومات دلوقتي — جرّب تاني</div>'; return; }
       K.rooms = j.rooms || [];
-      if (!K.rooms.length) { box.innerHTML = '<div class="rms-empty">مفيش رومات شغالة دلوقتي — افتح واحد وابعت اللينك لصحابك</div>'; return; }
-      box.innerHTML = K.rooms.map(function (r) {
-        return '<div class="rms-row" data-code="' + esc(r.code) + '"><div class="n">' + esc(r.n || "روم") +
-          '<div class="c">' + (r.cnt || 0) + " / " + (r.cap || CAP_DEFAULT) + " · " + esc(r.host || "") + "</div></div>" +
-          '<span class="k">' + esc(r.code) + "</span></div>";
-      }).join("");
-      Array.prototype.forEach.call(box.querySelectorAll("[data-code]"), function (n) {
+      var html;
+      if (!K.rooms.length) html = '<div class="rms-empty">مفيش رومات شغالة دلوقتي — افتح واحد وابعت اللينك لصحابك</div>';
+      else {
+        K.rooms.forEach(function (r) { if (r && r.code) seenAdd(r.code); });
+        html = K.rooms.map(function (r) {
+          return '<div class="rms-row" data-code="' + esc(r.code) + '"><div class="n">' + esc(r.n || "روم") +
+            '<div class="c">' + (r.cnt || 0) + " / " + (r.cap || CAP_DEFAULT) + " · " + esc(r.host || "") + "</div></div>" +
+            '<span class="k">' + esc(r.code) + "</span></div>";
+        }).join("");
+      }
+      if (b.__h === html) return;
+      b.__h = html; b.innerHTML = html;
+      Array.prototype.forEach.call(b.querySelectorAll("[data-code]"), function (n) {
         n.onclick = function () { joinByCode(n.getAttribute("data-code")); };
       });
     });
@@ -283,7 +305,7 @@
     api({ room: "join", tk: token(), c: code, k: key || "" }).then(function (j) {
       if (!j || !j.ok) {
         if (j && j.error === "key") toast("الروم ده بالدعوة — اطلب لينك الدعوة", true);
-        else if (j && j.error === "gone") toast("الروم ده اتقفل", true);
+        else if (j && j.error === "gone") toast(seenHas(code) ? "الروم ده اتقفل" : "الكود مش صح — اتأكد من كود الروم", true);
         else if (j && j.error === "throttle") toast("جربت أكواد غلط كتير — استنى شوية وجرب تاني", true);
         else if (j && j.error === "full") toast("الروم مليان", true);
         else toast("مقدرتش أدخل الروم", true);
@@ -298,7 +320,7 @@
   /* ---------- room ---------- */
   function enterRoom(code, name, host, key, cap) {
     mount();
-    K.code = code; K.name = name; K.host = !!host; K.key = key || ""; K.cap = cap || CAP_DEFAULT;
+    K.code = code; seenAdd(code); K.name = name; K.host = !!host; K.key = key || ""; K.cap = cap || CAP_DEFAULT;
     V.init = false; G = null; PAN = null; ptrs = {}; K.live = {}; K.strokes = []; K.chat = []; K.presence = []; K.joinedAt = Date.now(); var iv0=$("rms-imgview"); if(iv0) iv0.classList.remove("on"); K.img = null; K.imgTry = 1; K.imgFid = null; K.pdf = null; K.pdfP = K.pdfP || null; var pv0=$("rms-pdfview"); if(pv0) pv0.classList.remove("on");
     K.tool = "pen"; K.color = INK[0]; K.size = 4; K.drawing = false; K.cur = null; K.mode = "board"; K.fmarks = {};
     var app = $("rms-app");
@@ -1656,7 +1678,7 @@
     K.ch = null;
     Object.keys(K.pcs).forEach(function (k) { try { K.pcs[k].close(); } catch (_) {} delete K.pcs[k]; });
     if (K.stream) { try { K.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {} K.stream = null; }
-    clearInterval(K.beat); clearInterval(K.clock);
+    clearInterval(K.beat); clearInterval(K.clock); clearInterval(K.lst); K.lst = 0;
     K.code = null; K.chat = []; K.strokes = []; K.presence = []; K.drawing = false; K.cur = null;
     closeSheet();
     K.open = false;
