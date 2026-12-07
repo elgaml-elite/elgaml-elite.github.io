@@ -4,6 +4,9 @@
    and the Supabase JS client loaded on demand for realtime.
    No code, ids or styles carried over from the previous rooms implementation. */
 (function () {
+  var VER = (function () {
+    try { var s = (document.currentScript && document.currentScript.src) || ""; var m = s.match(/rooms\.js\?v=(\d+)/); return m ? m[1] : "41"; } catch (e) { return "41"; }
+  })();
   if (window.ROOMS) return;
   var SB_URL = "https://otljbkumceaglyqnyxig.supabase.co";
   var SB_KEY = "sb_publishable_zzwmu_3u4diJToLISyChuA_SE2tY39k";
@@ -175,9 +178,18 @@
       .catch(function () { return { error: "net" }; });
   }
   function token() { return (window.AX && window.AX.tk) || ""; }
+  function devTag() {
+    try {
+      var k = "eg_rms_dev", d = localStorage.getItem(k) || "";
+      if (!d) { d = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 5); localStorage.setItem(k, d); }
+      return d;
+    } catch (e) { return ""; }
+  }
   function who() {
     var tk = token();
-    K.uid = String(tk).split("|")[0].toLowerCase();
+    var acct = String(tk).split("|")[0].toLowerCase();
+    var dt = devTag();
+    K.uid = acct + (dt ? "-" + dt : "");
     K.me = (window.AX && window.AX.nm) || "طالب";
     K.av = (window.AX && window.AX.av) || 1;
     return !!tk;
@@ -321,7 +333,7 @@
   function enterRoom(code, name, host, key, cap) {
     mount();
     K.code = code; seenAdd(code); K.name = name; K.host = !!host; K.key = key || ""; K.cap = cap || CAP_DEFAULT;
-    V.init = false; G = null; PAN = null; ptrs = {}; K.live = {}; K.strokes = []; K.chat = []; K.presence = []; K.joinedAt = Date.now(); var iv0=$("rms-imgview"); if(iv0) iv0.classList.remove("on"); K.img = null; K.imgTry = 1; K.imgFid = null; K.pdf = null; K.pdfP = K.pdfP || null; var pv0=$("rms-pdfview"); if(pv0) pv0.classList.remove("on");
+    V.init = false; G = null; PAN = null; ptrs = {}; K.live = {}; K.strokes = []; K.chat = []; K.presence = []; K.rt = {}; K.rtT = {}; K.stDone = false; K.joinedAt = Date.now(); var iv0=$("rms-imgview"); if(iv0) iv0.classList.remove("on"); K.img = null; K.imgTry = 1; K.imgFid = null; K.pdf = null; K.pdfP = K.pdfP || null; var pv0=$("rms-pdfview"); if(pv0) pv0.classList.remove("on");
     K.tool = "pen"; K.color = INK[0]; K.size = 4; K.drawing = false; K.cur = null; K.mode = "board"; K.fmarks = {};
     var app = $("rms-app");
     app.innerHTML =
@@ -1026,15 +1038,16 @@
     }).catch(function () { return null; });
   }
   function track() {
-    if (K.ch && K.ch.track) K.ch.track({ name: K.me, mic: K.micOn, host: K.host, v: "38", at: Date.now() });
+    if (K.ch && K.ch.track) K.ch.track({ name: K.me, mic: K.micOn, host: K.host, v: VER, at: Date.now() });
   }
 
   /* ---------- voice ---------- */
   function startVoice() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { K.micOn = false; paintMic(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { K.micOn = false; K.stDone = true; paintMic(); return; }
     K.streamP = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 48000, channelCount: 1, googEchoCancellation: true, googAutoGainControl: true, googNoiseSuppression: true, googDucking: false, googHighpassFilter: true }, video: false })
-      .then(function (st) { K.stream = st; K.micOn = !MUA || K.host; if (!K.micOn) st.getAudioTracks().forEach(function (t) { t.enabled = false; }); paintMic(); track(); syncPeers(); return st; })
-      .catch(function () { K.stream = null; K.micOn = false; paintMic(); toast("مش قادر أوصل للمايك — اسمع بس", true); return null; });
+      .then(function (st) { K.stream = st; K.stDone = true; K.micOn = !MUA || K.host; if (!K.micOn) st.getAudioTracks().forEach(function (t) { t.enabled = false; }); paintMic(); track(); syncPeers(); return st; })
+      .catch(function () { K.stream = null; K.stDone = true; K.micOn = false; paintMic(); toast("مش قادر أوصل للمايك — اسمع بس", true); return null; });
+    setTimeout(function () { K.stDone = true; syncPeers(); }, 6000);
   }
   function applyRole() {
     var r = $("rms-root"); if (!r) return;
@@ -1078,7 +1091,16 @@
     document.addEventListener("pointerdown", audResumeAll, true);
     K.audIv = setInterval(function () {
       if (!$("rms-app")) { clearInterval(K.audIv); K.audIv = null; return; }
-      try { K.rt = K.rt || {}; (K.presence || []).forEach(function (p) { if (p && p.id && p.id !== K.uid && K.uid < p.id && !K.pcs[p.id]) { K.rt[p.id] = (K.rt[p.id] || 0) + 1; if (K.rt[p.id] <= 6) peer(p.id, true); } }); } catch (e) {}
+      try {
+        K.rt = K.rt || {}; K.rtT = K.rtT || {};
+        var nowT = Date.now();
+        (K.presence || []).forEach(function (p) {
+          if (!p || !p.id || p.id === K.uid || K.pcs[p.id] || !(K.uid < p.id)) return;
+          if (!K.stDone && K.streamP) return;
+          var n = K.rt[p.id] || 0, gap = Math.min(4000 * Math.pow(2, n), 60000);
+          if (!K.rtT[p.id] || nowT - K.rtT[p.id] >= gap) { K.rtT[p.id] = nowT; K.rt[p.id] = n + 1; peer(p.id, true); }
+        });
+      } catch (e) {}
       (K.presence || []).forEach(function (p) {
         if (!p || !p.id || p.id === K.uid) return;
         var a = $("rms-aud-" + p.id), pc = K.pcs[p.id], live = null;
@@ -1092,7 +1114,9 @@
   }
   function syncPeers() {
     K.presence.forEach(function (p) {
-      if (p.id && p.id !== K.uid && !K.pcs[p.id] && K.uid < p.id) peer(p.id, true);
+      if (!p || !p.id || p.id === K.uid || K.pcs[p.id] || !(K.uid < p.id)) return;
+      if (!K.stDone && K.streamP) return;
+      peer(p.id, true);
     });
   }
   function peer(remote, initiator) {
@@ -1108,7 +1132,19 @@
       audAttach(remote, (e.streams && e.streams[0]) || (e.track ? new MediaStream([e.track]) : null));
     };
     pc.onconnectionstatechange = function () {
+      if (pc.connectionState === "connected") { K.rt = K.rt || {}; K.rtT = K.rtT || {}; K.rt[remote] = 0; K.rtT[remote] = 0; }
+      if (pc.connectionState === "disconnected") {
+        clearTimeout(pc.__dgT);
+        pc.__dgT = setTimeout(function () {
+          if (K.pcs[remote] !== pc) return;
+          if (pc.connectionState !== "disconnected" && pc.connectionState !== "failed") return;
+          try { pc.close(); } catch (_) {}
+          delete K.pcs[remote];
+          try { var a7 = $("rms-aud-" + remote); if (a7) a7.srcObject = null; } catch (_) {}
+        }, 8000);
+      }
       if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+        clearTimeout(pc.__dgT);
         try { pc.close(); } catch (_) {}
         delete K.pcs[remote];
         try { var a8 = $("rms-aud-" + remote); if (a8) a8.srcObject = null; } catch (_) {}
