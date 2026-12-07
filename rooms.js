@@ -300,12 +300,14 @@
       K.rooms = j.rooms || [];
       try { window.__rmN = (j.n != null ? j.n : K.rooms.length); } catch (e) {}
       var html;
-      if (!K.rooms.length) html = '<div class="rms-empty">مفيش رومات شغالة دلوقتي — افتح واحد وابعت اللينك لصحابك</div>';
+      if (!K.rooms.length) html = '<div class="rms-empty">مفيش رومات مفتوحة دلوقتي — افتح واحد وابعت اللينك لصحابك</div>';
       else {
         K.rooms.forEach(function (r) { if (r && r.code) seenAdd(r.code); });
         html = K.rooms.map(function (r) {
+          var n2 = (r.c != null ? r.c : (r.cnt || 0)), hs = r.h || r.host || "";
+          var st = n2 > 0 ? "نشط دلوقتي" : "محدش جوه دلوقتي";
           return '<div class="rms-row" data-code="' + esc(r.code) + '"><div class="n">' + esc(r.n || "روم") +
-            '<div class="c">' + (r.cnt || 0) + " / " + (r.cap || CAP_DEFAULT) + " · " + esc(r.host || "") + "</div></div>" +
+            '<div class="c">' + n2 + " / " + (r.cap || CAP_DEFAULT) + " · " + esc(hs) + " · " + st + "</div></div>" +
             '<span class="k">' + esc(r.code) + "</span></div>";
         }).join("");
       }
@@ -428,6 +430,14 @@
       if (!j.ok) { if (j.error === "gone") { toast("الروم اتقفل", true); closeAll(); } return; }
       if (j.host) { K.host = true; applyRole(); }
       if (!K.host) { MUA = !!(j.mu && j.mu.all); if (MUA && K.micOn) { K.micOn = false; if (K.stream) K.stream.getAudioTracks().forEach(function (t) { t.enabled = false; }); paintMic(); track(); } } else { HM = !!(j.mu && j.mu.all); }
+      if (j.mem && j.mem.length) {
+        var live = {};
+        j.mem.forEach(function (m) { if (m && m.k) live[m.k] = { id: m.k, name: m.n || "طالب", av: m.a || 0, host: !!m.h, mic: true }; });
+        (K.presence || []).forEach(function (p) { if (p && live[p.id] && p.mic === false) live[p.id].mic = false; });
+        K.srv = live;
+        K.presence = Object.keys(live).map(function (k4) { return live[k4]; });
+        renderPresence();
+      }
       (j.msgs || []).forEach(function (m) {
         var t = m.t || "";
         var seen = K.chat.some(function (x) { return x.text === t && x.name === (m.n || ""); });
@@ -1100,6 +1110,7 @@
         });
         K.presence = Object.keys(seen).map(function (k2) { return seen[k2]; });
         });
+        if (K.srv) { var have = {}; K.presence.forEach(function (p) { have[p.id] = 1; }); Object.keys(K.srv).forEach(function (k5) { if (!have[k5]) K.presence.push(K.srv[k5]); }); }
         renderPresence(); syncPeers();
         if (K.host) vwTell(true);
       });
@@ -1839,7 +1850,7 @@
     }, 2500);
   }
   function peopleSheet() {
-    if (!K.host) { toast("قايمة الأعضاء لصاحب الروم بس", true); return; }
+    if (!K.host) { try { closeSheet(); } catch (e) {} toast("قايمة الأعضاء لصاحب الروم بس", true); return; }
     var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn }];
     var hint = K.host ? '<div style="font-size:11px;color:#eef3f9;margin:-4px 0 10px">تحت كل طالب: نوع نتّه · البنج · هل صوتك واصل له</div>' : "";
     openSheet(hint + "<h5>الأعضاء (" + list.length + ")</h5>" + list.map(function (p) {
