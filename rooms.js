@@ -356,7 +356,7 @@
       '<div class="rms-cavs" id="rms-cavs"></div>' +
       '<div class="rms-stage"><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div></div>' +
       '<button type="button" class="rms-chtog" id="rms-chtog" aria-label="الشات">💬 <i>▾</i></button><div class="rms-msgs" id="rms-msgs"></div>' +
-      '<div class="rms-chatbar"><input id="rms-msg" placeholder="اكتب رسالة…" maxlength="200"><button id="rms-send" type="button" aria-label="إرسال" title="إرسال">' + ic("send", 17) + "</button></div>" +
+      '<div class="rms-chatbar"><input id="rms-msg" placeholder="اكتب رسالة…" maxlength="2000"><span id="rms-mcnt" style="font-size:9px;color:#8d98a6;min-width:22px;text-align:center">0</span><button id="rms-send" type="button" aria-label="إرسال" title="إرسال">' + ic("send", 17) + "</button></div>" +
       '<div class="rms-strip" id="rms-strip"></div>' +
       '<div class="rms-sheet">' +
       '<button class="rms-share" id="rms-share" title="ابعت اللينك">' + ic("copy", 15) + "</button>" +
@@ -845,11 +845,11 @@
       oc.width = w; oc.height = h;
       var octx = oc.getContext("2d");
       var vp = page.getViewport({ scale: w / base.width });
-      return page.render({ canvasContext: octx, viewport: vp }).promise.then(function () {
+      return page.render({ canvasContext: octx, canvas: oc, viewport: vp }).promise.then(function () {
         P.oc = oc; P.w = 1200; P.h = 1200 * h / w;
         pdfLabel(); drawFile();
       });
-    }).catch(function () {});
+    }).catch(function (err) { try { toast("مشكلة في عرض الصفحة: " + ((err && err.message) || err), true); } catch (e) {} });
   }
   function pdfLoad(url, name, pg) {
     var P = pdfState();
@@ -1037,18 +1037,18 @@
         var st = ch.presenceState() || {};
         K.presence = [];
         Object.keys(st).forEach(function (k) {
-          (st[k] || []).forEach(function (p) { K.presence.push({ id: k, name: p.name || "", mic: p.mic !== false, host: !!p.host, v: p.v || "" }); });
+          (st[k] || []).forEach(function (p) { K.presence.push({ id: k, name: p.name || "", mic: p.mic !== false, host: !!p.host, v: p.v || "", ct: p.ct || "?", rx: p.rx || "none" }); });
         });
         renderPresence(); syncPeers();
         if (K.host) vwTell(true);
       });
       return ch.subscribe(function (status) {
-        if (status === "SUBSCRIBED") track();
+        if (status === "SUBSCRIBED") { track(); setTimeout(track, 1200); setTimeout(track, 4000); if (!K.ptrack) K.ptrack = setInterval(function () { track(); }, 20000); if (!K.rxIv) K.rxIv = setInterval(rxSample, 2000); rxSample(); }
       });
     }).catch(function () { return null; });
   }
   function track() {
-    if (K.ch && K.ch.track) K.ch.track({ name: K.me, mic: K.micOn, host: K.host, v: VER, at: Date.now() });
+    if (K.ch && K.ch.track) K.ch.track({ name: K.me, mic: K.micOn, host: K.host, v: VER, at: Date.now(), ct: connType(), rx: K.rx || "none" });
   }
 
   /* ---------- voice ---------- */
@@ -1652,6 +1652,8 @@
     $("rms-back").onclick = closeAll;
     $("rms-send").onclick = sendChat;
     $("rms-msg").onkeydown = function (e) { if (e.key === "Enter") sendChat(); };
+    var mcEl = $("rms-msg"), mcN = $("rms-mcnt");
+    if (mcEl && mcN) { var mcUpd = function () { mcN.textContent = String(mcEl.value.length); mcN.style.color = mcEl.value.length > 1800 ? "#f87171" : "#8d98a6"; }; mcEl.addEventListener("input", mcUpd); mcUpd(); }
     $("rms-mic").onclick = toggleMic;
     var ma = $("rms-muteall"); if (ma) ma.onclick = function () { if (!K.host) return; HM = !HM; api({ room: "mute", tk: token(), c: K.code, u: "all", on: HM ? 1 : 0 }); if (K.ch) K.ch.send({ type: "broadcast", event: "muteall", payload: { by: K.uid, on: HM ? 1 : 0 } }); ma.classList.toggle("on", HM); toast(HM ? "اتكتم الكل" : "اتفتحت المايكات"); };
     var pt9 = $("rms-ptoggle"); if (pt9) pt9.onclick = function () { if (!K.host) return; $("rms-root").classList.toggle("rms-nopanel"); };
@@ -1677,10 +1679,36 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done).catch(function () { openSheet('<h5>لينك الروم</h5><input id="rms-lnk" value="' + esc(u) + '" readonly>'); });
     else openSheet('<h5>لينك الروم</h5><input id="rms-lnk" value="' + esc(u) + '" readonly>');
   }
-  function dgFmt(kbps, loss) {
-    var s = kbps === null || kbps === undefined ? "…" : kbps + "kbps";
-    if (loss !== null && loss !== undefined) s += " · فقد " + loss + "%";
-    return s;
+  function dgCt(v) { return v === "wifi" ? "واي فاي" : v === "cell" ? "داتا" : "غير معروف"; }
+  function dgRx(v) { return v === "ok" ? "صوتك واصل" : v === "no" ? "مش واصل" : "مفيش صوت شغال"; }
+  function hostUid() { var h = ""; (K.presence || []).forEach(function (x) { if (x.host) h = x.id; }); return h; }
+  function connType() {
+    try {
+      var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!c) return "?";
+      var t = String(c.type || "");
+      if (t === "wifi") return "wifi";
+      if (t === "cellular") return "cell";
+      return "?";
+    } catch (e) { return "?"; }
+  }
+  function rxSample() {
+    if (K.host || !K.open) return;
+    var hid = hostUid(), ks = Object.keys(K.pcs || {});
+    var pc = hid ? K.pcs[hid] : (ks.length === 1 ? K.pcs[ks[0]] : null);
+    if (!pc) { if (K.rx !== "none") { K.rx = "none"; track(); } return; }
+    var hasTrack = false;
+    try { (pc.getReceivers() || []).forEach(function (r) { if (r.track && r.track.kind === "audio") hasTrack = true; }); } catch (e) {}
+    pc.getStats().then(function (rep2) {
+      var inb = null;
+      rep2.forEach(function (r) { if (r.type === "inbound-rtp" && (r.kind === "audio" || r.mediaType === "audio")) inb = r; });
+      var t = Date.now(), pv = pc.__rx, bps = 0;
+      if (inb && pv && pv.bytes != null && inb.bytesReceived != null && t > pv.t) bps = (inb.bytesReceived - pv.bytes) * 8 / (t - pv.t);
+      var lvl = inb && inb.audioLevel != null ? inb.audioLevel : 0;
+      pc.__rx = { t: t, bytes: inb ? inb.bytesReceived : null };
+      var nx = (!inb && !hasTrack) ? "none" : (bps > 0 || lvl > 0) ? "ok" : "no";
+      if (nx !== K.rx) { K.rx = nx; track(); }
+    }).catch(function () {});
   }
   function dgPoll() {
     if (K.dgIv) return;
@@ -1690,50 +1718,27 @@
       Array.prototype.slice.call(rows, 0, 40).forEach(function (el) {
         var id = el.getAttribute("data-dg"), pc = K.pcs[id], pr = null;
         (K.presence || []).forEach(function (x) { if (x.id === id) pr = x; });
-        var ver = pr ? (pr.v ? "v" + pr.v : "قديم") : "";
-        if (!pc) { el.textContent = "فشل الاتصال · مفيش اتصال · " + ver; return; }
-        pc.getStats().then(function (rep) {
-          var inb = null, rin = null, codec = "";
-          rep.forEach(function (r) {
-            if (r.type === "codec" && r.mimeType) codec = String(r.mimeType).replace("audio/", "");
-            if (r.type === "inbound-rtp" && (r.kind === "audio" || r.mediaType === "audio")) inb = r;
-            if (r.type === "remote-inbound-rtp" && (r.kind === "audio" || r.mediaType === "audio")) rin = r;
+        var ct = dgCt(pr && pr.ct), rx = dgRx(pr && pr.rx);
+        if (!pc) { el.textContent = ct + " · — · " + rx; return; }
+        pc.getStats().then(function (rep2) {
+          var rtt = null;
+          rep2.forEach(function (r) {
+            if (r.type === "candidate-pair" && r.currentRoundTripTime != null && (r.selected || r.nominated || r.state === "succeeded")) {
+              if (rtt === null || r.selected || r.nominated) rtt = r.currentRoundTripTime;
+            }
           });
-          var t = Date.now(), cs = pc.connectionState, ics = pc.iceConnectionState, o = pc.__dg;
-          var rk = null, rl = null, ik = null, il = null;
-          if (o && t > o.t) {
-            var dt = t - o.t;
-            if (rin && o.rb != null && rin.bytesReceived != null) {
-              rk = Math.round((rin.bytesReceived - o.rb) * 8 / dt);
-              var dp = (rin.packetsReceived || 0) - (o.rp || 0), dl = (rin.packetsLost || 0) - (o.rl || 0);
-              if (dp + dl > 0) rl = Math.round(Math.max(0, dl) * 100 / (dp + dl));
-            }
-            if (inb && o.ib != null && inb.bytesReceived != null) {
-              ik = Math.round((inb.bytesReceived - o.ib) * 8 / dt);
-              var dp2 = (inb.packetsReceived || 0) - (o.ip || 0), dl2 = (inb.packetsLost || 0) - (o.il || 0);
-              if (dp2 + dl2 > 0) il = Math.round(Math.max(0, dl2) * 100 / (dp2 + dl2));
-            }
-          }
-          pc.__dg = { t: t, rb: rin ? rin.bytesReceived : null, rp: rin ? rin.packetsReceived : null, rl: rin ? rin.packetsLost : null, ib: inb ? inb.bytesReceived : null, ip: inb ? inb.packetsReceived : null, il: inb ? inb.packetsLost : null };
-          var dOut = rin ? dgFmt(rk, rl) : "مش بيتبعت";
-          var dIn = inb ? dgFmt(ik, il) : "مفيش";
-          var detail = "صوتك للطالب " + dOut + " · منه ليك " + dIn + (codec ? " · " + codec : "") + " · " + cs + "/" + ics;
-          var out;
-          if (cs === "failed" || cs === "closed" || cs === "disconnected" || ics === "failed" || ics === "closed") out = "فشل الاتصال · " + detail;
-          else if (rk === null && ik === null) out = "بيقيس… · " + detail;
-          else if ((rk || 0) > 0) out = "الصوت واصل · " + detail;
-          else out = "مفيش صوت داخل · " + detail;
-          el.textContent = out + " · " + ver;
-        }).catch(function () { el.textContent = "فشل الاتصال · " + pc.connectionState + "/" + pc.iceConnectionState + " · " + ver; });
+          var ping = rtt == null ? "—" : Math.round(rtt * 1000) + "ms";
+          el.textContent = ct + " · " + ping + " · " + rx;
+        }).catch(function () { el.textContent = ct + " · — · " + rx; });
       });
-    }, 2000);
+    }, 2500);
   }
   function peopleSheet() {
     var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn }];
-    var hint = K.host ? '<div style="font-size:11px;color:#8d98a6;margin:-4px 0 10px">اتكلم وانت فاتح الليستة دي — لو مكتوب «الصوت واصل» والرقم بيزيد يبقى صوتك واصل للطالب</div>' : "";
+    var hint = K.host ? '<div style="font-size:11px;color:#8d98a6;margin:-4px 0 10px">تحت كل طالب: نوع نتّه · البنج · هل صوتك واصل له</div>' : "";
     openSheet(hint + "<h5>الأعضاء (" + list.length + ")</h5>" + list.map(function (p) {
       return '<div class="pr"><div class="rms-av' + (p.mic === false ? " mute" : "") + '">' + esc(ini(p.name)) + "</div><div style='flex:1'>" + esc(p.name || "طالب") +
-        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (K.host && p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10px;color:#8d98a6;direction:ltr;text-align:left;word-break:break-word">…</div>' : "") + '</div><div style="font-size:11px;color:#8d98a6">' + (p.mic === false ? "مايك مقفول" : "المايك مفتوح") + "</div></div>";
+        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (K.host && p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10.5px;color:#8d98a6;margin-top:1px">…</div>' : "") + '</div><div style="font-size:11px;color:#8d98a6">' + (p.mic === false ? "مايك مقفول" : "المايك مفتوح") + "</div></div>";
     }).join(""));
     if (K.host) dgPoll();
   }
