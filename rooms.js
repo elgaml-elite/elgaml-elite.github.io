@@ -1631,6 +1631,11 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done).catch(function () { openSheet('<h5>لينك الروم</h5><input id="rms-lnk" value="' + esc(u) + '" readonly>'); });
     else openSheet('<h5>لينك الروم</h5><input id="rms-lnk" value="' + esc(u) + '" readonly>');
   }
+  function dgFmt(kbps, loss) {
+    var s = kbps === null || kbps === undefined ? "…" : kbps + "kbps";
+    if (loss !== null && loss !== undefined) s += " · فقد " + loss + "%";
+    return s;
+  }
   function dgPoll() {
     if (K.dgIv) return;
     K.dgIv = setInterval(function () {
@@ -1640,28 +1645,49 @@
         var id = el.getAttribute("data-dg"), pc = K.pcs[id], pr = null;
         (K.presence || []).forEach(function (x) { if (x.id === id) pr = x; });
         var ver = pr ? (pr.v ? "v" + pr.v : "قديم") : "";
-        if (!pc) { el.textContent = "مفيش اتصال · " + ver; return; }
-        var base = pc.connectionState + "/" + pc.iceConnectionState;
+        if (!pc) { el.textContent = "فشل الاتصال · مفيش اتصال · " + ver; return; }
         pc.getStats().then(function (rep) {
-          var inb = null, codecs = {};
-          rep.forEach(function (r) { if (r.type === "codec") codecs[r.id] = r.mimeType; if (r.type === "inbound-rtp" && (r.kind === "audio" || r.mediaType === "audio")) inb = r; });
-          var t = Date.now(), out = base;
-          if (inb) {
-            var o = pc.__dg, kb = "", ls = "";
-            if (o && t > o.t) { kb = Math.round((inb.bytesReceived - o.b) * 8 / (t - o.t)); var dp = (inb.packetsReceived - o.p), dl = (inb.packetsLost - o.l); ls = dp + dl > 0 ? Math.round(Math.max(0, dl) * 100 / (dp + dl)) : 0; }
-            pc.__dg = { t: t, b: inb.bytesReceived, p: inb.packetsReceived, l: inb.packetsLost };
-            out += " · " + (kb === "" ? "…" : kb + "kbps") + (ls === "" ? "" : " · فقد " + ls + "%") + " · jitter " + Math.round((inb.jitter || 0) * 1000) + "ms · " + String(codecs[inb.codecId] || "?").replace("audio/", "");
-          } else out += " · مفيش صوت داخل";
+          var inb = null, rin = null, codec = "";
+          rep.forEach(function (r) {
+            if (r.type === "codec" && r.mimeType) codec = String(r.mimeType).replace("audio/", "");
+            if (r.type === "inbound-rtp" && (r.kind === "audio" || r.mediaType === "audio")) inb = r;
+            if (r.type === "remote-inbound-rtp" && (r.kind === "audio" || r.mediaType === "audio")) rin = r;
+          });
+          var t = Date.now(), cs = pc.connectionState, ics = pc.iceConnectionState, o = pc.__dg;
+          var rk = null, rl = null, ik = null, il = null;
+          if (o && t > o.t) {
+            var dt = t - o.t;
+            if (rin && o.rb != null && rin.bytesReceived != null) {
+              rk = Math.round((rin.bytesReceived - o.rb) * 8 / dt);
+              var dp = (rin.packetsReceived || 0) - (o.rp || 0), dl = (rin.packetsLost || 0) - (o.rl || 0);
+              if (dp + dl > 0) rl = Math.round(Math.max(0, dl) * 100 / (dp + dl));
+            }
+            if (inb && o.ib != null && inb.bytesReceived != null) {
+              ik = Math.round((inb.bytesReceived - o.ib) * 8 / dt);
+              var dp2 = (inb.packetsReceived || 0) - (o.ip || 0), dl2 = (inb.packetsLost || 0) - (o.il || 0);
+              if (dp2 + dl2 > 0) il = Math.round(Math.max(0, dl2) * 100 / (dp2 + dl2));
+            }
+          }
+          pc.__dg = { t: t, rb: rin ? rin.bytesReceived : null, rp: rin ? rin.packetsReceived : null, rl: rin ? rin.packetsLost : null, ib: inb ? inb.bytesReceived : null, ip: inb ? inb.packetsReceived : null, il: inb ? inb.packetsLost : null };
+          var dOut = rin ? dgFmt(rk, rl) : "مش بيتبعت";
+          var dIn = inb ? dgFmt(ik, il) : "مفيش";
+          var detail = "صوتك للطالب " + dOut + " · منه ليك " + dIn + (codec ? " · " + codec : "") + " · " + cs + "/" + ics;
+          var out;
+          if (cs === "failed" || cs === "closed" || cs === "disconnected" || ics === "failed" || ics === "closed") out = "فشل الاتصال · " + detail;
+          else if (rk === null && ik === null) out = "بيقيس… · " + detail;
+          else if ((rk || 0) > 0) out = "الصوت واصل · " + detail;
+          else out = "مفيش صوت داخل · " + detail;
           el.textContent = out + " · " + ver;
-        }).catch(function () { el.textContent = base + " · " + ver; });
+        }).catch(function () { el.textContent = "فشل الاتصال · " + pc.connectionState + "/" + pc.iceConnectionState + " · " + ver; });
       });
     }, 2000);
   }
   function peopleSheet() {
     var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn }];
-    openSheet("<h5>الأعضاء (" + list.length + ")</h5>" + list.map(function (p) {
+    var hint = K.host ? '<div style="font-size:11px;color:#8d98a6;margin:-4px 0 10px">اتكلم وانت فاتح الليستة دي — لو مكتوب «الصوت واصل» والرقم بيزيد يبقى صوتك واصل للطالب</div>' : "";
+    openSheet(hint + "<h5>الأعضاء (" + list.length + ")</h5>" + list.map(function (p) {
       return '<div class="pr"><div class="rms-av' + (p.mic === false ? " mute" : "") + '">' + esc(ini(p.name)) + "</div><div style='flex:1'>" + esc(p.name || "طالب") +
-        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (K.host && p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10px;color:#8d98a6;direction:ltr;text-align:left;word-break:break-word">…</div>' : "") + '</div><div style="font-size:11px;color:#8d98a6">' + (p.mic === false ? "مايك مقفول" : "صوته شغال") + "</div></div>";
+        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (K.host && p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10px;color:#8d98a6;direction:ltr;text-align:left;word-break:break-word">…</div>' : "") + '</div><div style="font-size:11px;color:#8d98a6">' + (p.mic === false ? "مايك مقفول" : "المايك مفتوح") + "</div></div>";
     }).join(""));
     if (K.host) dgPoll();
   }
