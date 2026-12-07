@@ -324,8 +324,17 @@
       var n = ($("rms-nm").value || "").trim();
       if (!n) { toast("اكتب اسم للروم", true); return; }
       if (!who()) { toast("سجّل دخول الأول", true); return; }
-      var b = $("rms-ok"); b.disabled = true; b.textContent = "بيفتح…";
+      var b = $("rms-ok"); b.disabled = true; b.textContent = "بجهّز الروم…";
+      var t0 = Date.now(), hint = 0;
+      var iv = setInterval(function () {
+        var el = $("rms-ok"); if (!el) { clearInterval(iv); return; }
+        var sc = Math.round((Date.now() - t0) / 1000);
+        el.textContent = "بجهّز الروم… " + sc + "ث";
+        if (sc >= 20 && !hint) { hint = 1; toast("السيرفر بياخد وقت — استنى شوية كمان", false); }
+        if (sc >= 45) { clearInterval(iv); el.disabled = false; el.textContent = "افتح"; toast("الروم لسه بيتفتح — لو ظهر في القايمة ادخل منه", true); }
+      }, 1000);
       api({ room: "create", tk: token(), n: n, cap: CAP_DEFAULT }).then(function (j) {
+        clearInterval(iv);
         if (!j || !j.ok) { toast("مقدرتش أفتح الروم", true); b.disabled = false; b.textContent = "افتح"; return; }
         closeSheet(); enterRoom(j.code, n, true, j.k || "", CAP_DEFAULT);
       });
@@ -368,6 +377,7 @@
     var app = $("rms-app");
     app.innerHTML =
       '<div class="rms-rh"><button class="rms-x" id="rms-back">' + ic("leave", 16) + "</button>" +
+      '<button class="rms-x rms-ho" id="rms-end" title="اقفل الروم">' + ic("close", 16) + "</button>" +
       '<button class="rms-x" id="rms-imgbtn" title="ابعت صورة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg></button>' +
       '<button class="rms-x" id="rms-pdfbtn" title="ملف PDF"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg></button>' +
       '<button class="rms-x rms-ho" id="rms-platbtn" title="افتح ملف من المنصة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9l1.6 2H18.5A1.5 1.5 0 0 1 20 7.5v10A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z"/></svg></button>' +
@@ -1107,7 +1117,16 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { K.micOn = false; K.stDone = true; paintMic(); return; }
     K.streamP = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 48000, channelCount: 1, googEchoCancellation: true, googAutoGainControl: true, googNoiseSuppression: true, googDucking: false, googHighpassFilter: true }, video: false })
       .then(function (st) { K.stream = st; K.stDone = true; K.micOn = !MUA || K.host; if (!K.micOn) st.getAudioTracks().forEach(function (t) { t.enabled = false; }); paintMic(); track(); syncPeers(); return st; })
-      .catch(function () { K.stream = null; K.stDone = true; K.micOn = false; paintMic(); toast("مش قادر أوصل للمايك — اسمع بس", true); return null; });
+      .catch(function (err) { K.stream = null; K.stDone = true; K.micOn = false; paintMic();
+        var nm = String((err && (err.name || err.code)) || "");
+        var msg = /NotAllowed|Permission|Security/i.test(nm)
+          ? "المتصفح رافض المايك — دوس على أيقونة القفل جنب عنوان الموقع ← المايك ← سماح، وبعدها اضغط زرار المايك تاني"
+          : /NotFound|Devices/i.test(nm)
+            ? "مفيش مايك متاح على الجهاز — وصّل مايك أو سماعة واضغط المايك تاني"
+            : /NotReadable|Track/i.test(nm)
+              ? "المايك مشغول بتطبيق تاني — اقفله واضغط المايك تاني"
+              : "مش قادر أوصل للمايك — اسمح للمتصفح بالمايك من أيقونة القفل جنب العنوان واضغط المايك تاني (تقدر تسمع بس)";
+        toast(msg, true); return null; });
     setTimeout(function () { K.stDone = true; syncPeers(); }, 6000);
   }
   function applyRole() {
@@ -1124,9 +1143,27 @@
   }
   function toggleMic() {
     if (!K.host && MUA && !K.micOn) { toast("المضيف كاتم الكل", true); return; }
-    K.micOn = !K.micOn;
-    if (K.stream) K.stream.getAudioTracks().forEach(function (t) { t.enabled = K.micOn; });
-    paintMic(); track();
+    if (K.micOn) {
+      K.micOn = false;
+      if (K.stream) K.stream.getAudioTracks().forEach(function (t) { t.enabled = false; });
+      paintMic(); track(); return;
+    }
+    if (K.stream && K.stream.getAudioTracks && K.stream.getAudioTracks().length) {
+      K.micOn = true;
+      K.stream.getAudioTracks().forEach(function (t) { t.enabled = true; });
+      paintMic(); track(); return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast("المتصفح ده مش بيدعم المايك", true); paintMic(); return; }
+    toast("بفتح المايك…", false);
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+      K.stream = st; K.stDone = true; K.micOn = true; paintMic(); track(); syncPeers();
+    }).catch(function (err) {
+      K.micOn = false; paintMic();
+      var nm = String((err && (err.name || err.code)) || "");
+      toast(/NotAllowed|Permission|Security/i.test(nm)
+        ? "المتصفح رافض المايك — دوس على أيقونة القفل جنب عنوان الموقع ← المايك ← سماح، وبعدها اضغط المايك تاني"
+        : "مش قادر أشغّل المايك — اتأكد إن فيه مايك متاح ومش مستخدم في تطبيق تاني", true);
+    });
   }
   function audEl(remote) {
     var a = $("rms-aud-" + remote);
@@ -1703,6 +1740,19 @@
     var ix=$("rms-imgx"); if(ix) ix.onclick=function(){ hideImg(true); };
     mkInit(); recInit();
     $("rms-back").onclick = closeAll;
+    var endB = $("rms-end");
+    if (endB) endB.onclick = function () {
+      if (!K.host) return;
+      if (!confirm("تقفل الروم لكل اللي فيه؟ مش هيقدروا يدخلوا تاني.")) return;
+      var cd = K.code;
+      endB.disabled = true;
+      api({ room: "close", tk: token(), c: cd }).then(function (j) {
+        var okc = !!(j && j.ok);
+        toast(okc ? "الروم اتقفل" : "مقدرتش أقفل الروم — جرّب تاني", !okc);
+        endB.disabled = false;
+        if (okc) { closeAll(); showList(); }
+      });
+    };
     $("rms-send").onclick = sendChat;
     $("rms-msg").onkeydown = function (e) { if (e.key === "Enter") sendChat(); };
     var mcEl = $("rms-msg"), mcN = $("rms-mcnt");
@@ -1943,7 +1993,7 @@
       tries++;
       var ok = false;
       try { ok = bootButton(); } catch (e) { ok = false; }
-      if (ok) { try { boot(); } catch (e) {} try { refreshCount(); setInterval(refreshCount, 20000); } catch (e) {} clearInterval(t); return; }
+      if (ok) { try { boot(); } catch (e) {} try { refreshCount(); setInterval(refreshCount, 60000); } catch (e) {} clearInterval(t); return; }
       if (tries > 25) clearInterval(t);
     }, 1200);
   }
