@@ -173,7 +173,14 @@
     ".rms-tile{width:78px!important}",
     ".rms-ho{display:none!important}.rms-ishost .rms-ho{display:flex!important}",
     ".rms-guest .rms-sheet,.rms-nopanel .rms-sheet{display:none!important}",
-    ".rms-nopanel .rms-msgs{max-height:none!important}"
+    ".rms-nopanel .rms-msgs{max-height:none!important}",
+    ".plat-l{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}",
+    "#rms-sheet .plat-i{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:right;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#e8eef6;font:inherit;font-size:13px;padding:11px 12px;border-radius:12px;cursor:pointer}",
+    "#rms-sheet .plat-i b{font-weight:800}",
+    "#rms-pv{position:fixed;inset:0;z-index:140;background:#05060a;display:none}",
+    "#rms-pv.on{display:block}",
+    "#rms-pv iframe{width:100%;height:100%;border:0}",
+    "#rms-pv .x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:20px;z-index:2;cursor:pointer}"
   ].join("\n");
 
   /* ---------- api + session ---------- */
@@ -347,6 +354,7 @@
       '<div class="rms-rh"><button class="rms-x" id="rms-back">' + ic("leave", 16) + "</button>" +
       '<button class="rms-x" id="rms-imgbtn" title="ابعت صورة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg></button>' +
       '<button class="rms-x" id="rms-pdfbtn" title="ملف PDF"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg></button>' +
+      '<button class="rms-x rms-ho" id="rms-platbtn" title="افتح ملف من المنصة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9l1.6 2H18.5A1.5 1.5 0 0 1 20 7.5v10A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z"/></svg></button>' +
       '<button class="rms-x rms-micbtn" id="rms-mic" title="المايك">' + ic("mic", 17) + "</button>" +
       '<button class="rms-x rms-ho" id="rms-muteall" title="كتم الكل">' + ic("micoff", 17) + "</button>" +
       '<button class="rms-x rms-ho" id="rms-ptoggle" title="لوحة التحكم"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
@@ -1039,6 +1047,11 @@
         if (K.stream) K.stream.getAudioTracks().forEach(function (t) { t.enabled = false; });
         paintMic(); track(); toast("المضيف كتم الكل");
       });
+      ch.on("broadcast", { event: "pv" }, function (m) {
+        if (!m || !m.payload) return;
+        if (m.payload.cl) { platPreviewClose(false); return; }
+        if (m.payload.u) platPreview("https://drive.google.com/file/d/" + m.payload.u + "/view", m.payload.n || "");
+      });
       ch.on("broadcast", { event: "undo" }, function (m) {
         if (!m || !m.payload) return;
         K.strokes = K.strokes.filter(function (s) { return s.id !== m.payload.id; });
@@ -1051,7 +1064,14 @@
         var st = ch.presenceState() || {};
         K.presence = [];
         Object.keys(st).forEach(function (k) {
-          (st[k] || []).forEach(function (p) { K.presence.push({ id: k, name: p.name || "", mic: p.mic !== false, host: !!p.host, v: p.v || "", ct: p.ct || "?", rx: p.rx || "none" }); });
+          var seen = {};
+        Object.keys(st).forEach(function (k) {
+          (st[k] || []).forEach(function (p) {
+            var id = p.uid || k;
+            seen[id] = { id: id, name: p.name || "", mic: p.mic !== false, host: !!p.host, v: p.v || "", ct: p.ct || "?", rx: p.rx || "none" };
+          });
+        });
+        K.presence = Object.keys(seen).map(function (k2) { return seen[k2]; });
         });
         renderPresence(); syncPeers();
         if (K.host) vwTell(true);
@@ -1062,7 +1082,7 @@
     }).catch(function () { return null; });
   }
   function track() {
-    if (K.ch && K.ch.track) K.ch.track({ name: K.me, mic: K.micOn, host: K.host, v: VER, at: Date.now(), ct: connType(), rx: K.rx || "none" });
+    if (K.ch && K.ch.track) K.ch.track({ uid: K.uid, name: K.me, mic: K.micOn, host: K.host, v: VER, at: Date.now(), ct: connType(), rx: K.rx || "none" });
   }
 
   /* ---------- voice ---------- */
@@ -1644,6 +1664,7 @@
     }
     if(!$("rms-pdffile")){ var pf=document.createElement("input"); pf.type="file"; pf.id="rms-pdffile"; pf.accept="application/pdf"; pf.style.display="none"; pf.onchange=onPdfPick; $("rms-root").appendChild(pf); }
     var pb=$("rms-pdfbtn"); if(pb) pb.onclick=pdfOpenRoom;
+    var plb=$("rms-platbtn"); if(plb) plb.onclick=platPick;
     var px=$("rms-pdfx"); if(px) px.onclick=function(){ pdfShow(false); if (K.ch && K.host) K.ch.send({ type: "broadcast", event: "pd", payload: { cl: 1 } }); };
     var md=$("rms-mode");
     if(md) Array.prototype.forEach.call(md.querySelectorAll("[data-mode]"), function(b){
@@ -1750,6 +1771,7 @@
     }, 2500);
   }
   function peopleSheet() {
+    if (!K.host) { toast("قايمة الأعضاء لصاحب الروم بس", true); return; }
     var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn }];
     var hint = K.host ? '<div style="font-size:11px;color:#8d98a6;margin:-4px 0 10px">تحت كل طالب: نوع نتّه · البنج · هل صوتك واصل له</div>' : "";
     openSheet(hint + "<h5>الأعضاء (" + list.length + ")</h5>" + list.map(function (p) {
@@ -1757,6 +1779,86 @@
         (p.host ? ' <span class="rms-host">HOST</span>' : "") + (K.host && p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10.5px;color:#8d98a6;margin-top:1px">…</div>' : "") + '</div><div style="font-size:11px;color:#8d98a6">' + (p.mic === false ? "مايك مقفول" : "المايك مفتوح") + "</div></div>";
     }).join(""));
     if (K.host) dgPoll();
+  }
+
+  /* ---------- platform file picker ---------- */
+  function driveId(u) {
+    var t = String(u || "");
+    var m = t.match(/\/d\/([A-Za-z0-9_-]{10,})/) || t.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+    return m ? m[1] : "";
+  }
+  function platPreview(u, n) {
+    var v = $("rms-pv");
+    if (!v) {
+      v = document.createElement("div"); v.id = "rms-pv";
+      v.innerHTML = '<button class="x" aria-label="قفل">×</button><iframe allow="autoplay" referrerpolicy="no-referrer"></iframe>';
+      document.body.appendChild(v);
+      v.querySelector(".x").onclick = function () { platPreviewClose(true); };
+    }
+    var f = v.querySelector("iframe");
+    f.src = "https://drive.google.com/file/d/" + driveId(u) + "/preview";
+    v.classList.add("on");
+    if (n) toast(n);
+  }
+  function platPreviewClose(bc) {
+    var v = $("rms-pv");
+    if (v) { v.classList.remove("on"); var f = v.querySelector("iframe"); if (f) f.src = "about:blank"; }
+    if (bc && K.ch && K.host) K.ch.send({ type: "broadcast", event: "pv", payload: { cl: 1 } });
+  }
+  function platShare(id, nm) {
+    if (K.ch) K.ch.send({ type: "broadcast", event: "pv", payload: { u: id, n: nm } });
+    platPreview("https://drive.google.com/file/d/" + id + "/view", nm);
+  }
+  function platOpen(id, nm) {
+    if (!K.code || !token() || !id) return;
+    toast("بجيب الملف…");
+    api({ room: "pdf", tk: token(), c: K.code, op: "d", id: id, n: nm }).then(function (j) {
+      if (j && j.ok) { toast("الملف اتفتح للروم"); if (K.ch) K.ch.send({ type: "broadcast", event: "pd", payload: { up: 1 } }); pdfOpenRoom(); return; }
+      if (j && (j.error === "big" || j.error === "pdf")) { toast(j.error === "big" ? "الملف كبير — بيتفتح بالعارض" : "الملف مش PDF — بيتفتح بالعارض", true); platShare(id, nm); return; }
+      toast("مش قادر أفتح الملف ده", true);
+    });
+  }
+  function platStep(sub) {
+    var D = window.EG_DATA || [];
+    var head = "<h5>افتح ملف من المنصة</h5>";
+    if (!sub) {
+      var rows = D.map(function (x, i) {
+        return '<button class="plat-i" data-plat-s="' + i + '"><b>' + esc(x.name) + '</b><span style="font-size:10px;color:#8d98a6">' + esc(x.sub || "") + "</span></button>";
+      }).join("");
+      openSheet(head + '<div class="plat-l">' + (rows || '<div style="color:#8d98a6;font-size:12px">مفيش مواد</div>') + "</div>");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-plat-s]"), function (b) {
+        b.onclick = function () { platStep(D[+b.getAttribute("data-plat-s")]); };
+      });
+      return;
+    }
+    var types = [["lec", "محاضرات"], ["sum", "ملخصات"], ["book", "كتب"], ["vid", "فيديوهات"]];
+    var rows2 = types.map(function (t) {
+      var arr = sub[t[0]] || [];
+      return '<button class="plat-i" data-plat-t="' + t[0] + '"><b>' + t[1] + '</b><span style="font-size:10px;color:#8d98a6">' + arr.length + "</span></button>";
+    }).join("");
+    openSheet(head + '<div style="font-size:11px;color:#8d98a6;margin:-4px 0 8px">' + esc(sub.name) + '</div><div class="plat-l">' + rows2 + "</div>");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-plat-t]"), function (b) {
+      b.onclick = function () {
+        var arr = sub[b.getAttribute("data-plat-t")] || [];
+        var rows3 = arr.map(function (f, i) {
+          return '<button class="plat-i" data-plat-f="' + i + '"><b>' + esc(f.t || ("ملف " + (f.n || (i + 1)))) + "</b></button>";
+        }).join("");
+        openSheet("<h5>" + esc(sub.name) + '</h5><div class="plat-l">' + (rows3 || '<div style="color:#8d98a6;font-size:12px">مفيش ملفات</div>') + "</div>");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-plat-f]"), function (c) {
+          c.onclick = function () {
+            var f = arr[+c.getAttribute("data-plat-f")]; if (!f) return;
+            var id = driveId(f.u), nm = String(f.t || sub.name).slice(0, 60);
+            if (!id) { if (f.u) window.open(f.u, "_blank"); else toast("الملف مش متاح", true); return; }
+            closeSheet();
+            platOpen(id, nm);
+          };
+        });
+      };
+    });
+  }
+  function platPick() {
+    if (!K.host) { toast("دي لصاحب الروم بس", true); return; }
+    platStep(null);
   }
 
   /* ---------- close ---------- */
