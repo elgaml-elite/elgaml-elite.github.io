@@ -64,7 +64,7 @@
     "#rms-btn{position:fixed;inset-inline-start:16px;bottom:78px;z-index:60;display:flex;align-items:center;gap:8px;padding:11px 16px;border-radius:22px;border:1px solid rgba(255,255,255,.16);background:rgba(20,22,28,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#eef2f7;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}",
     "#rms-btn b{background:linear-gradient(180deg,#5ee89a,#22c55e);color:#04220f;border-radius:11px;padding:2px 7px;font-size:12px}",
     ".rms-hd{display:flex;align-items:center;gap:10px;padding:0 16px 10px}",
-    ".rms-hd .t{flex:1;min-width:0}",
+    ".rms-hd .t{flex:1;min-width:0;overflow:hidden}.rms-hd h4{font-size:16px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rms-hd p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rms-me{color:#f3d98b;font-weight:800;cursor:pointer;text-decoration:underline;text-underline-offset:2px}",
     ".rms-hd h3{font-size:17px;font-weight:800;letter-spacing:.2px}",
     ".rms-hd p{font-size:11px;color:#8d98a6;margin-top:3px}",
     ".rms-x{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#cfd9e4;display:flex;align-items:center;justify-content:center;cursor:pointer}",
@@ -206,6 +206,8 @@
     K.uid = acct + (dt ? "-" + dt : "");
     K.me = (window.AX && window.AX.nm) || "طالب";
     K.av = (window.AX && window.AX.av) || 1;
+    try { var _meEl = document.getElementById("rms-me"); if (_meEl) { _meEl.textContent = K.me && K.me !== "طالب" ? "إنت: " + K.me : ""; _meEl.onclick = function () { try { if (confirm("تسجيل الخروج من الحساب ده على الجهاز؟")) { localStorage.removeItem("eg_tk"); localStorage.removeItem("eg_an"); localStorage.removeItem("eg_av"); location.reload(); } } catch (e) {} }; } } catch (e) {}
+    try { if (tk && window.API && !window.__rmsMeChk) { window.__rmsMeChk = 1; fetch(window.API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acct: "me", tk: tk }) }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok && j.name && j.name !== K.me) { K.me = j.name; K.av = j.avatar || K.av; try { if (window.AX) { window.AX.nm = j.name; window.AX.av = K.av; } } catch (e) {} try { localStorage.setItem("eg_an", j.name); localStorage.setItem("eg_av", String(K.av)); } catch (e) {} try { var _e2 = document.getElementById("rms-me"); if (_e2) _e2.textContent = "إنت: " + j.name; } catch (e) {} try { renderChat(); } catch (e) {} } }).catch(function () {}); } } catch (e) {}
     return !!tk;
   }
 
@@ -359,7 +361,7 @@
       '<button class="rms-x rms-ho" id="rms-muteall" title="كتم الكل">' + ic("micoff", 17) + "</button>" +
       '<button class="rms-x rms-ho" id="rms-ptoggle" title="لوحة التحكم"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
       '<div class="t"><h4>' + esc(name) + (host ? ' <span class="rms-host">HOST</span>' : "") + "</h4>" +
-      "<p>روم صوتي · " + (cap || CAP_DEFAULT) + " حد أقصى</p></div>" +
+      "<p>روم صوتي · " + (cap || CAP_DEFAULT) + " حد أقصى · <span class=\"rms-me\" id=\"rms-me\"></span></p></div>" +
       '<div class="rms-timer"><i></i><span id="rms-clock">00:00</span></div></div>' +
       '<div class="rms-cavs" id="rms-cavs"></div>' +
       '<div class="rms-stage"><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div></div>' +
