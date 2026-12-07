@@ -993,7 +993,7 @@
         var st = ch.presenceState() || {};
         K.presence = [];
         Object.keys(st).forEach(function (k) {
-          (st[k] || []).forEach(function (p) { K.presence.push({ id: k, name: p.name || "", mic: p.mic !== false }); });
+          (st[k] || []).forEach(function (p) { K.presence.push({ id: k, name: p.name || "", mic: p.mic !== false, host: !!p.host, v: p.v || "" }); });
         });
         renderPresence(); syncPeers();
         if (K.host) vwTell(true);
@@ -1004,7 +1004,7 @@
     }).catch(function () { return null; });
   }
   function track() {
-    if (K.ch && K.ch.track) K.ch.track({ name: K.me, mic: K.micOn, host: K.host, at: Date.now() });
+    if (K.ch && K.ch.track) K.ch.track({ name: K.me, mic: K.micOn, host: K.host, v: "38", at: Date.now() });
   }
 
   /* ---------- voice ---------- */
@@ -1056,6 +1056,7 @@
     document.addEventListener("pointerdown", audResumeAll, true);
     K.audIv = setInterval(function () {
       if (!$("rms-app")) { clearInterval(K.audIv); K.audIv = null; return; }
+      try { K.rt = K.rt || {}; (K.presence || []).forEach(function (p) { if (p && p.id && p.id !== K.uid && K.uid < p.id && !K.pcs[p.id]) { K.rt[p.id] = (K.rt[p.id] || 0) + 1; if (K.rt[p.id] <= 6) peer(p.id, true); } }); } catch (e) {}
       (K.presence || []).forEach(function (p) {
         if (!p || !p.id || p.id === K.uid) return;
         var a = $("rms-aud-" + p.id), pc = K.pcs[p.id], live = null;
@@ -1068,7 +1069,6 @@
     }, 4000);
   }
   function syncPeers() {
-    if (!K.stream) return;
     K.presence.forEach(function (p) {
       if (p.id && p.id !== K.uid && !K.pcs[p.id] && K.uid < p.id) peer(p.id, true);
     });
@@ -1078,6 +1078,7 @@
     var pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] });
     K.pcs[remote] = pc;
     if (K.stream) K.stream.getTracks().forEach(function (t) { pc.addTrack(t, K.stream); });
+    else if (initiator) { try { pc.addTransceiver("audio", { direction: "recvonly" }); } catch (_) {} }
     pc.onicecandidate = function (e) { if (e.candidate) sig(remote, "ice", { candidate: e.candidate }); };
     pc.ontrack = function (e) {
       try { if (e.track) e.track.onunmute = function () { audAttach(remote, (e.streams && e.streams[0]) || new MediaStream([e.track])); }; } catch (_) {}
@@ -1608,12 +1609,39 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done).catch(function () { openSheet('<h5>لينك الروم</h5><input id="rms-lnk" value="' + esc(u) + '" readonly>'); });
     else openSheet('<h5>لينك الروم</h5><input id="rms-lnk" value="' + esc(u) + '" readonly>');
   }
+  function dgPoll() {
+    if (K.dgIv) return;
+    K.dgIv = setInterval(function () {
+      var rows = document.querySelectorAll("[data-dg]");
+      if (!rows.length || !K.host) { clearInterval(K.dgIv); K.dgIv = null; return; }
+      Array.prototype.slice.call(rows, 0, 40).forEach(function (el) {
+        var id = el.getAttribute("data-dg"), pc = K.pcs[id], pr = null;
+        (K.presence || []).forEach(function (x) { if (x.id === id) pr = x; });
+        var ver = pr ? (pr.v ? "v" + pr.v : "قديم") : "";
+        if (!pc) { el.textContent = "مفيش اتصال · " + ver; return; }
+        var base = pc.connectionState + "/" + pc.iceConnectionState;
+        pc.getStats().then(function (rep) {
+          var inb = null, codecs = {};
+          rep.forEach(function (r) { if (r.type === "codec") codecs[r.id] = r.mimeType; if (r.type === "inbound-rtp" && (r.kind === "audio" || r.mediaType === "audio")) inb = r; });
+          var t = Date.now(), out = base;
+          if (inb) {
+            var o = pc.__dg, kb = "", ls = "";
+            if (o && t > o.t) { kb = Math.round((inb.bytesReceived - o.b) * 8 / (t - o.t)); var dp = (inb.packetsReceived - o.p), dl = (inb.packetsLost - o.l); ls = dp + dl > 0 ? Math.round(Math.max(0, dl) * 100 / (dp + dl)) : 0; }
+            pc.__dg = { t: t, b: inb.bytesReceived, p: inb.packetsReceived, l: inb.packetsLost };
+            out += " · " + (kb === "" ? "…" : kb + "kbps") + (ls === "" ? "" : " · فقد " + ls + "%") + " · jitter " + Math.round((inb.jitter || 0) * 1000) + "ms · " + String(codecs[inb.codecId] || "?").replace("audio/", "");
+          } else out += " · مفيش صوت داخل";
+          el.textContent = out + " · " + ver;
+        }).catch(function () { el.textContent = base + " · " + ver; });
+      });
+    }, 2000);
+  }
   function peopleSheet() {
     var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn }];
     openSheet("<h5>الأعضاء (" + list.length + ")</h5>" + list.map(function (p) {
       return '<div class="pr"><div class="rms-av' + (p.mic === false ? " mute" : "") + '">' + esc(ini(p.name)) + "</div><div style='flex:1'>" + esc(p.name || "طالب") +
-        (p.host ? ' <span class="rms-host">HOST</span>' : "") + '</div><div style="font-size:11px;color:#8d98a6">' + (p.mic === false ? "مايك مقفول" : "صوته شغال") + "</div></div>";
+        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (K.host && p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10px;color:#8d98a6;direction:ltr;text-align:left;word-break:break-word">…</div>' : "") + '</div><div style="font-size:11px;color:#8d98a6">' + (p.mic === false ? "مايك مقفول" : "صوته شغال") + "</div></div>";
     }).join(""));
+    if (K.host) dgPoll();
   }
 
   /* ---------- close ---------- */
