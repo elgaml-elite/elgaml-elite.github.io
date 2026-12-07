@@ -831,6 +831,7 @@
   function pdfShow(on) {
     var v = $("rms-pdfview"); if (v) v.classList.remove("on");
     if (!on) { if (K.pdf) K.pdf.oc = null; if (mode() === "file") { K.mode = "board"; } }
+    else { K.mode = "file"; if (K.pdf && K.pdf.doc) fileFit(); }
     paintMode(); drawFile();
   }
   function pdfLabel() {
