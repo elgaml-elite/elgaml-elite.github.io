@@ -17,6 +17,7 @@
   var SB_URL = "https://otljbkumceaglyqnyxig.supabase.co";
   var SB_KEY = "sb_publishable_zzwmu_3u4diJToLISyChuA_SE2tY39k";
   var INK = ["#111827", "#1d4ed8", "#b91c1c", "#047857"];
+  var INKN = { "#111827": "أسود", "#1d4ed8": "أزرق", "#b91c1c": "أحمر", "#047857": "أخضر" };
   var SIZES = [2, 4, 8, 16, 32];
   var CAP_DEFAULT = 150;
 
@@ -355,7 +356,7 @@
       '<div class="rms-cavs" id="rms-cavs"></div>' +
       '<div class="rms-stage"><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div></div>' +
       '<button type="button" class="rms-chtog" id="rms-chtog" aria-label="الشات">💬 <i>▾</i></button><div class="rms-msgs" id="rms-msgs"></div>' +
-      '<div class="rms-chatbar"><input id="rms-msg" placeholder="اكتب رسالة…" maxlength="200"><button id="rms-send">' + ic("send", 17) + "</button></div>" +
+      '<div class="rms-chatbar"><input id="rms-msg" placeholder="اكتب رسالة…" maxlength="200"><button id="rms-send" type="button" aria-label="إرسال" title="إرسال">' + ic("send", 17) + "</button></div>" +
       '<div class="rms-strip" id="rms-strip"></div>' +
       '<div class="rms-sheet">' +
       '<button class="rms-share" id="rms-share" title="ابعت اللينك">' + ic("copy", 15) + "</button>" +
@@ -421,15 +422,17 @@
       '<button id="rms-zin" title="تكبير">+</button><button id="rms-zout" title="تصغير">−</button><button id="rms-zfit" title="رجوع للمنتصف">◎</button>' +
       '<span class="div"></span>';
     INK.forEach(function (c) {
-      html += '<span class="sw' + (K.color === c ? " on" : "") + '" data-color="' + c + '" style="background:' + c + '"></span>';
+      html += '<span class="sw' + (K.color === c ? " on" : "") + '" data-color="' + c + '" role="button" tabindex="0" aria-label="لون ' + (INKN[c] || "") + '" title="لون ' + (INKN[c] || "") + '" style="background:' + c + '"></span>';
     });
     html += '<span class="div"></span>';
     SIZES.forEach(function (z) {
       html += '<button data-size="' + z + '" class="' + (K.size === z ? "on" : "") + '" style="font-size:' + Math.min(30, 8 + z * 2) + 'px">•</button>';
     });
-    html += '<span class="div"></span><button id="rms-undo">' + ic("undo", 15) + "</button>";
+    html += '<span class="div"></span><button id="rms-undo" aria-label="تراجع" title="تراجع">' + ic("undo", 15) + "</button>";
+    html += '<button id="rms-pdfbtn" type="button" aria-label="إرسال ملف PDF" title="إرسال ملف PDF" style="font-size:11px;font-weight:800">PDF</button>';
     s.innerHTML = html;
-    var zi = $("rms-zin"), zo = $("rms-zout"), zf = $("rms-zfit");
+    var zi = $("rms-zin"), zo = $("rms-zout"), zf = $("rms-zfit"), pb = $("rms-pdfbtn");
+    if (pb) pb.onclick = function (e) { e.preventDefault(); pdfPick(); };
     function cen() { var r = cv.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
     if (zi) zi.onclick = function () { var c = cen(); zoomAt(c[0], c[1], V.z * 1.3); };
     if (zo) zo.onclick = function () { var c = cen(); zoomAt(c[0], c[1], V.z / 1.3); };
@@ -795,6 +798,7 @@
 
   var PDF_CDN = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.min.mjs";
   var PDF_WK = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.worker.min.mjs";
+  var PDF_SF = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/standard_fonts/";
   function pdfLib() {
     if (!K.pdfP) K.pdfP = import(PDF_CDN).then(function (m) { m.GlobalWorkerOptions.workerSrc = PDF_WK; return m; });
     return K.pdfP;
@@ -851,7 +855,7 @@
     var P = pdfState();
     if (P.url === url && P.doc) { P.pg = Math.max(1, Math.min(P.pages || 1, pg || P.pg)); pdfRender(); return; }
     toast("بجهز الملف…");
-    pdfLib().then(function (m) { return m.getDocument({ url: url, disableFontFace: true, useSystemFonts: false }).promise; }).then(function (doc) {
+    pdfLib().then(function (m) { return m.getDocument({ url: url, disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF }).promise; }).then(function (doc) {
       P.doc = doc; P.pages = doc.numPages; P.url = url; P.n = name || P.n;
       P.pg = Math.max(1, Math.min(doc.numPages, pg || 1));
       pdfNat(doc); pdfRender();
@@ -859,7 +863,7 @@
   }
   function pdfLocal(buf, name) {
     var P = pdfState();
-    pdfLib().then(function (m) { return m.getDocument({ data: new Uint8Array(buf), disableFontFace: true, useSystemFonts: false }).promise; }).then(function (doc) {
+    pdfLib().then(function (m) { return m.getDocument({ data: new Uint8Array(buf), disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF }).promise; }).then(function (doc) {
       P.doc = doc; P.pages = doc.numPages; P.url = "local"; P.n = name; P.pg = 1; pdfNat(doc); pdfRender();
     }).catch(function () { toast("مش قادر أفتح الملف", true); });
   }
