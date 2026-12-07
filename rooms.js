@@ -1943,7 +1943,7 @@
       tries++;
       var ok = false;
       try { ok = bootButton(); } catch (e) { ok = false; }
-      if (ok) { try { boot(); } catch (e) {} try { refreshCount(); if (window.ADMIN) setInterval(refreshCount, 60000); } catch (e) {} clearInterval(t); return; }
+      if (ok) { try { boot(); } catch (e) {} try { refreshCount(); setInterval(refreshCount, 20000); } catch (e) {} clearInterval(t); return; }
       if (tries > 25) clearInterval(t);
     }, 1200);
   }
