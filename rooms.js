@@ -284,7 +284,6 @@
   }
   function loadRooms() {
     var box = $("rms-rooms"); if (!box) return;
-    if (!who()) { box.innerHTML = '<div class="rms-empty">سجّل دخول الأول عشان تدخل الرومات</div>'; return; }
     if (window.ADMIN) {
       api({ room: "count" }).then(function (j) {
         var b = $("rms-rooms"); if (!b) return;
@@ -294,6 +293,7 @@
       }).catch(function () { var b = $("rms-rooms"); if (b) b.innerHTML = '<div class="rms-empty">مش قادر أجيب عدد الرومات دلوقتي — جرّب تاني</div>'; });
       return;
     }
+    if (!who()) { box.innerHTML = '<div class="rms-empty">سجّل دخول الأول عشان تدخل الرومات</div>'; return; }
     api({ room: "list", tk: token() }).then(function (j) {
       var b = $("rms-rooms"); if (!b) return;
       if (!j || !j.ok) { if (b.__h) return; b.__h = "err"; b.innerHTML = '<div class="rms-empty">مش قادر أجيب الرومات دلوقتي — جرّب تاني</div>'; return; }
