@@ -575,8 +575,12 @@
     P.doc.getPage(i).then(function (page) {
       var base = page.getViewport({ scale: 1 });
       var vp = page.getViewport({ scale: w / base.width });
-      return page.render({ canvasContext: oc.getContext("2d"), viewport: vp }).promise;
-    }).then(function () { oc.__ok = 1; if (mode() === "file") drawFile(); }).catch(function () { delete P.cvs[i]; });
+      return page.render({ canvasContext: oc.getContext("2d"), canvas: oc, viewport: vp }).promise;
+    }).then(function () { oc.__ok = 1; oc.__err = ""; if (mode() === "file") drawFile(); }).catch(function (e) {
+      oc.__err = String((e && e.message) || e || "err").slice(0, 90);
+      try { toast("مشكلة في عرض الصفحة: " + oc.__err, true); } catch (x) {}
+      if (mode() === "file") drawFile();
+    });
     return null;
   }
   function fileActivePage() {
@@ -606,6 +610,7 @@
       fctx.fillStyle = "#fff";
       fctx.fillRect(-pw / 2, top, pw, ph);
       if (cv && cv.__ok) fctx.drawImage(cv, -pw / 2, top, pw, ph);
+      if (cv && !cv.__ok) { fctx.fillStyle = cv.__err ? "#b91c1c" : "#64748b"; fctx.font = "600 14px system-ui,sans-serif"; fctx.textAlign = "center"; fctx.fillText(cv.__err ? "مش قادر يعرض الصفحة" : "بجهز الصفحة…", 0, top + ph / 2); }
       var arr = storeFor("f:" + i);
       if (arr && arr.length) {
         var isc = Math.max(1, Math.min(3, V.z * (window.devicePixelRatio || 1))), iw = Math.ceil(pw * isc), ih = Math.ceil(ph * isc);
@@ -855,16 +860,24 @@
     var P = pdfState();
     if (P.url === url && P.doc) { P.pg = Math.max(1, Math.min(P.pages || 1, pg || P.pg)); pdfRender(); return; }
     toast("بجهز الملف…");
-    pdfLib().then(function (m) { return m.getDocument({ url: url, disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF }).promise; }).then(function (doc) {
-      P.doc = doc; P.pages = doc.numPages; P.url = url; P.n = name || P.n;
-      P.pg = Math.max(1, Math.min(doc.numPages, pg || 1));
-      pdfNat(doc); pdfRender();
-    }).catch(function () { toast("مش قادر أفتح الملف", true); });
+    var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var tm = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} toast("الملف بطّأ في التحميل — جرّب تاني", true); }, 25000);
+    fetch(url, ctl ? { signal: ctl.signal } : undefined)
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
+      .then(function (buf) { return pdfLib().then(function (m) { return m.getDocument({ data: new Uint8Array(buf), disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF }).promise; }); })
+      .then(function (doc) {
+        clearTimeout(tm);
+        P.doc = doc; P.pages = doc.numPages; P.url = url; P.n = name || P.n;
+        P.cvs = {}; P.pw = 0; P.ph = 0;
+        P.pg = Math.max(1, Math.min(doc.numPages, pg || 1));
+        pdfNat(doc); pdfRender(); if (mode() === "file") drawFile();
+      })
+      .catch(function (e) { clearTimeout(tm); toast("مش قادر أفتح الملف: " + String((e && e.message) || e).slice(0, 60), true); });
   }
   function pdfLocal(buf, name) {
     var P = pdfState();
     pdfLib().then(function (m) { return m.getDocument({ data: new Uint8Array(buf), disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF }).promise; }).then(function (doc) {
-      P.doc = doc; P.pages = doc.numPages; P.url = "local"; P.n = name; P.pg = 1; pdfNat(doc); pdfRender();
+      P.doc = doc; P.pages = doc.numPages; P.url = "local"; P.n = name; P.pg = 1; P.cvs = {}; P.pw = 0; P.ph = 0; pdfNat(doc); pdfRender(); if (mode() === "file") drawFile();
     }).catch(function () { toast("مش قادر أفتح الملف", true); });
   }
   function pdfGo(pg) {
@@ -1634,7 +1647,7 @@
     var md=$("rms-mode");
     if(md) Array.prototype.forEach.call(md.querySelectorAll("[data-mode]"), function(b){
       b.onclick=function(){ var m9=b.getAttribute("data-mode");
-        if(m9==="file" && !(K.pdf && K.pdf.pages)){ pdfOpenRoom(); return; }
+        if(m9==="file" && !(K.pdf && K.pdf.pages)){ K.mode="file"; paintMode(); drawFile(); pdfOpenRoom(); return; }
         K.mode=m9; if (m9 === "file") fileFit(); paintMode(); redraw(); vwTell(true);
       };
     });
@@ -1706,7 +1719,9 @@
       if (inb && pv && pv.bytes != null && inb.bytesReceived != null && t > pv.t) bps = (inb.bytesReceived - pv.bytes) * 8 / (t - pv.t);
       var lvl = inb && inb.audioLevel != null ? inb.audioLevel : 0;
       pc.__rx = { t: t, bytes: inb ? inb.bytesReceived : null };
-      var nx = (!inb && !hasTrack) ? "none" : (bps > 0 || lvl > 0) ? "ok" : "no";
+      var hmic = true;
+      (K.presence || []).forEach(function (x) { if (x.host) hmic = x.mic !== false; });
+      var nx = (bps > 0 || lvl > 0) ? "ok" : (hmic ? "no" : "none");
       if (nx !== K.rx) { K.rx = nx; track(); }
     }).catch(function () {});
   }
