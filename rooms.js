@@ -107,7 +107,7 @@
     ".rms-fprog{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:7;background:rgba(10,13,18,.62);color:#eef3f9;font:700 13px/1.9 inherit;text-align:center;padding:18px}",
     ".rms-fprog.on{display:flex}",
     ".rms-fpb{width:min(72%,260px);height:8px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;margin:9px auto 0}",
-    ".rms-fpb i{display:block;height:100%;width:0;background:#e2b53b;transition:width .25s}",
+    ".rms-fpb i{display:block;height:100%;width:0;background:#e2b53b;transition:width .25s}.rms-fpb.ind i{width:34%;animation:rmsInd 1.1s linear infinite}@keyframes rmsInd{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}",
     ".rms-fnav{position:absolute;bottom:10px;left:10px;display:none;align-items:center;gap:6px;z-index:5;background:rgba(15,18,24,.84);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:4px 6px}",
     ".rms-fnav.on{display:flex}#rms-pprev,#rms-pnext{min-width:34px;font-size:19px;font-weight:900}",
     ".rms-fnav button{min-width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#eef3f9;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0}",
@@ -945,7 +945,7 @@
     var el = $("rms-fprog"); if (!el) return;
     if (!on) { el.classList.remove("on"); el.innerHTML = ""; return; }
     el.classList.add("on");
-    el.innerHTML = "<div>" + esc(txt || "") + (pct == null ? "" : '<div class="rms-fpb"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>') + "</div>";
+    el.innerHTML = "<div>" + esc(txt || "") + ((pct == null) ? '<div class="rms-fpb ind"><i></i></div>' : '<div class="rms-fpb"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>') + "</div>";
   }
   function pdfLoad(url, name, pg) {
     var P = pdfState(), key = pdfKey(url);
@@ -961,7 +961,7 @@
     var done = function () { P.pend = 0; P.pendKey = ""; clearInterval(stall); fProg(false); };
     var fail = function (msg) { done(); toast(msg, true); };
     pdfLib().then(function (m) {
-      var task = m.getDocument({ url: url, rangeChunkSize: 262144, disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF });
+      var task = m.getDocument({ url: url, rangeChunkSize: 1048576, disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF });
       task.onProgress = function (p) {
         last = Date.now();
         if (p && p.total) fProg(true, "بيحمّل الملف… " + (p.loaded / 1048576).toFixed(1) + " من " + (p.total / 1048576).toFixed(1) + " ميجا", Math.round(p.loaded * 100 / p.total));
@@ -971,7 +971,7 @@
         P.doc = doc; P.pages = doc.numPages; P.url = url; P.key = key; P.n = name || P.n;
         P.cvs = {}; P.pw = 0; P.ph = 0;
         P.pg = Math.max(1, Math.min(doc.numPages, P.pendPg || 1));
-        done(); pdfNat(doc); pdfRender(); if (mode() === "file") drawFile();
+        pdfNat(doc); pdfRender(); if (mode() === "file") drawFile();(function(){var t1=Date.now();var t2=setInterval(function(){if(!P.pend){clearInterval(t2);return;}fProg(true,"بجهز أول صفحة… "+Math.round((Date.now()-t1)/1000)+" ث",null);},700);var g=setInterval(function(){if(P.oc||Date.now()-t1>30000){clearInterval(g);clearInterval(t2);done();}},200);})();
       });
     }).catch(function (e) { fail("مش قادر أفتح الملف: " + String((e && e.message) || e).slice(0, 60)); });
   }
