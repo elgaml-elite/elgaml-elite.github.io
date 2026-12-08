@@ -615,7 +615,7 @@ a.row.lkr i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--
 
 /* v89b: exact video match for viewer + player */
 .tbov .mbd[data-pn]{background:transparent}
-.tbh3{font-size:12px;font-weight:700;opacity:.75;margin-top:1px}
+.tbh3{font-size:13px;font-weight:700;opacity:.92;margin-top:1px}
 .tbov .aup .aulogo{background-size:72% auto;background-repeat:no-repeat;background-position:center;cursor:default;margin-inline-start:0}
 .tbov .aup .asq img{width:72%;height:auto;display:block}
 .tbov .aup .ac2{display:flex;background:rgba(255,255,255,.30);border:1.5px solid rgba(255,255,255,.55);border-radius:24px;padding:8px 4px;width:100%;justify-content:space-around;margin-top:8px;gap:2px}
