@@ -30,7 +30,7 @@ function subjCards(L){return L.map(function(s,i){return '<a class="card sc2" hre
 function subjL(){return SUBJ.filter(function(s){return !s.hide})}
 function subjp(){return head()+'<div class="grid g2">'+subjCards(subjL())+'</div>'+foot()}
 function linksp(){return head()+'<div class="list">'+LINKS.map(function(x){return '<a class="row lkr" href="'+esc(x.u)+'" target="_blank" rel="noopener"><span class="t">'+esc(x.t)+'</span><i>\u2197</i></a>'}).join('')+'</div>'+foot()}
-function hSearch(q){q=String(q||"").trim().toLowerCase();if(!q)return"";var o=[];["lec","sum","vid","book","rec"].forEach(function(k){allItems(k).forEach(function(it){if(String(it.x.t||"").toLowerCase().indexOf(q)>=0)o.push([it,k])})});return o.length?'<div class="list">'+o.slice(0,20).map(function(a){return itemRow(a[0],a[1])}).join("")+'</div>':'<div class="empty">مفيش نتائج</div>'}
+function hSearch(q){q=String(q||"").trim().toLowerCase();if(!q)return"";var o=[];["lec","sum","vid","book","rec"].forEach(function(k){allItems(k).forEach(function(it){var sn=String((it.s&&it.s.name)||"").toLowerCase(),dn=String((it.s&&it.s.sub)||"").toLowerCase(),t=String(it.x.t||"").toLowerCase();var r=sn.indexOf(q)>=0?0:(dn.indexOf(q)>=0?1:(t.indexOf(q)>=0?2:-1));if(r>=0)o.push([it,k,r])})});o.sort(function(a,b){return a[2]-b[2]});return o.length?'<div class="list">'+o.slice(0,20).map(function(a){return itemRow(a[0],a[1])}).join("")+'</div>':'<div class="empty">مفيش نتائج</div>'}
 function shortCN(n){return n.split(" ")[0]}
 function swhV(){var liq=S.th==="liq",lux=S.th==="lux";
 var h='<h2 class="h2c">المظهر</h2><div class="thl">'+["liq","glass","lux"].map(function(o){return '<button type="button" data-sth="'+o+'" class="thr'+(S.th===o?" on":"")+'">'+TN(o)+'</button>'}).join("")+'</div>';
