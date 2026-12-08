@@ -218,7 +218,7 @@ function penSbFetch(id,pr,fresh){return penSbUrl(id,fresh).then(function(sb){
   var tot=Number(sb.size)||0;pr(0,tot);
   return penParts(sb.u,tot,pr).then(function(ab){return ab},function(){return Promise.reject({stale:sb.c?1:0})});
 })}
-function penDoc(id){if(!window.__RNG)return Promise.reject(0);return penSbUrl(id).then(function(sb){
+function penDoc(id){return penSbUrl(id).then(function(sb){
   if(!sb||!sb.ok||!sb.u||!sb.size)return Promise.reject(0);
   var T=new window.pdfjsLib.PDFDataRangeTransport(sb.size,null,false,null),ctl=[];
   T.requestDataRange=function(b,e){
@@ -226,7 +226,7 @@ function penDoc(id){if(!window.__RNG)return Promise.reject(0);return penSbUrl(id
     fetch(sb.u,{headers:{Range:"bytes="+b+"-"+(e-1)},signal:cc.signal}).then(function(r){
       if(r.status!==206&&r.status!==200)throw 0;
       return r.arrayBuffer();
-    }).then(function(ab){PEN.rg={b:((PEN.rg&&PEN.rg.b)||0)+ab.byteLength,r:((PEN.rg&&PEN.rg.r)||0)+1};T.onDataRange(b,new Uint8Array(ab))}).catch(function(){});
+    }).then(function(ab){PEN.rg={b:((PEN.rg&&PEN.rg.b)||0)+ab.byteLength,r:((PEN.rg&&PEN.rg.r)||0)+1};if(PEN.prog)PEN.prog(PEN.rg.b,sb.size);T.onDataRange(b,new Uint8Array(ab))}).catch(function(){});
   };
   T.abort=function(){ctl.forEach(function(cc){try{cc.abort()}catch(e){}})};
   return window.pdfjsLib.getDocument({range:T,rangeChunkSize:65536,disableAutoFetch:true,standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"}).promise;
