@@ -1507,6 +1507,7 @@
 
   /* ---------- room recording (ported from the pre-rebuild recorder, app.js at fc888b2) ---------- */
   var REC = { on: 0, t0: 0, chunks: [], size: 0, mr: null, cv: null, ctx: null, ac: null, dst: null, src: {}, iv: null, ai: null, pn: null, url: "", nm: "", mt: "" };
+  function recSize(b) { b = +b || 0; if (!b) return ""; if (b < 1048576) return Math.max(1, Math.round(b / 1024)) + " كيلو"; return (Math.round(b / 1048576 * 10) / 10) + " ميجا"; }
   function recFmt(s) { s = Math.floor(s); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60, p = function (n) { return (n < 10 ? "0" : "") + n; }; return (h ? h + ":" : "") + p(m) + ":" + p(r); }
   function recSend(on) { try { if (K.ch) K.ch.send({ type: "broadcast", event: "rec", payload: { from: K.uid, n: K.me, on: on ? 1 : 0 } }); } catch (e) {} }
   function recBar() {
@@ -1524,7 +1525,7 @@
     var e = recBar(); if (!e) return; var now = Date.now(), names = [];
     var rc = K.recs || {}; Object.keys(rc).forEach(function (k) { if (now - rc[k].t > 26000) delete rc[k]; else names.push(rc[k].n); });
     var b = $("rms-rec"); if (b) { b.classList.toggle("on", !!REC.on); b.title = REC.on ? "إيقاف التسجيل" : "تسجيل الروم"; }
-    if (REC.on) { e.innerHTML = '<i></i><span>🔴 إنت بتسجل — ' + recFmt((now - REC.t0) / 1000) + (REC.size ? ' · ' + (Math.round(REC.size / 1048576 * 10) / 10) + ' ميجا' : '') + (REC.noAud ? ' · ⚠ من غير صوت' : '') + '</span><button type="button" id="rms-recstop">إيقاف</button>'; e.style.display = "flex"; var sp = $("rms-recstop"); if (sp) sp.onclick = recStop; }
+    if (REC.on) { e.innerHTML = '<i></i><span>🔴 إنت بتسجل — ' + recFmt((now - REC.t0) / 1000) + (REC.size ? ' · ' + recSize(REC.size) : '') + (REC.noAud ? ' · ⚠ من غير صوت' : '') + '</span><button type="button" id="rms-recstop">إيقاف</button>'; e.style.display = "flex"; var sp = $("rms-recstop"); if (sp) sp.onclick = recStop; }
     else if (names.length) { e.innerHTML = '<i></i><span>🔴 ' + names.map(esc).join(" و ") + (names.length > 1 ? " بيسجلوا" : " بيسجل") + " الروم</span>"; e.style.display = "flex"; }
     else if (REC.rcShow && REC.rc) { e.innerHTML = '<span>في تسجيل لسه محفوظ على الجهاز من قبل كده</span><button type="button" id="rms-rcsv">💾 حفظ</button><button type="button" id="rms-rcdl">🗑 مسح</button>'; e.style.display = "flex"; var s1 = $("rms-rcsv"), s2 = $("rms-rcdl"); if (s1) s1.onclick = recRcSave; if (s2) s2.onclick = recRcDel; }
     else if (REC.url) { e.innerHTML = '<span>التسجيل جاهز</span><button type="button" id="rms-recsv">💾 حفظ التسجيل</button>'; e.style.display = "flex"; var sv = $("rms-recsv"); if (sv) sv.onclick = function () { recSave(); }; }
@@ -1691,7 +1692,7 @@
       if (!parts.length) { toast(REC.err ? ("التسجيل طلع فاضي — " + REC.err) : "التسجيل طلع فاضي", true); recPaint(); return; }
       REC.nm = recName(t, mt); REC.url = URL.createObjectURL(new Blob(parts, { type: mt })); REC.sid = (REC.dbEver && REC.db) ? s : 0; REC.size2 = parts.reduce(function (a, b) { return a + (b.size || 0); }, 0);
       if (REC.dbEver && REC.db) rput("m", { s: s, t: t, mt: mt, done: 1 }).catch(function () {});
-      toast("التسجيل جاهز — " + parts.length + " جزء · " + (Math.round(REC.size2 / 1048576 * 10) / 10) + " ميجا");
+      toast("التسجيل جاهز — " + parts.length + " جزء" + (recSize(REC.size2) ? " · " + recSize(REC.size2) : ""));
       recPaint();
       if (REC.autosave) { REC.autosave = 0; recSave(); }
     }).catch(function () { toast("التسجيل فشل يتحفظ", true); });
