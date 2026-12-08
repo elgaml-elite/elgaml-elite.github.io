@@ -64,10 +64,10 @@
     "#rms-app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:14px 0 18px}",
     "#rms-btn{position:fixed;inset-inline-start:16px;bottom:78px;z-index:60;display:flex;align-items:center;gap:8px;padding:11px 16px;border-radius:22px;border:1px solid rgba(255,255,255,.16);background:rgba(20,22,28,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#eef2f7;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}",
     "#rms-btn b{background:linear-gradient(180deg,#5ee89a,#22c55e);color:#04220f;border-radius:11px;padding:2px 7px;font-size:12px}",
-    ".rms-hd{display:flex;align-items:center;gap:10px;padding:0 16px 10px}",
-    ".rms-hd .t{flex:1;min-width:0;overflow:hidden}.rms-hd h4{font-size:16px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rms-hd p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rms-me{color:#f3d98b;font-weight:800;cursor:pointer;text-decoration:underline;text-underline-offset:2px}",
+    ".rms-hd{display:flex;align-items:center;gap:10px;row-gap:6px;flex-wrap:wrap;padding:0 16px 10px}",
+    ".rms-hd .t{flex:1 1 100%;order:-1;min-width:0;overflow:hidden}.rms-hd h4{font-size:16px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rms-hd p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rms-me{color:#f3d98b;font-weight:800;cursor:pointer;text-decoration:underline;text-underline-offset:2px}",
     ".rms-hd h3{font-size:17px;font-weight:800;letter-spacing:.2px}",
-    ".rms-hd p{font-size:11px;color:#8d98a6;margin-top:3px}",
+    ".rms-hd p{font-size:11px;color:#8d98a6;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}",
     ".rms-x{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#cfd9e4;display:flex;align-items:center;justify-content:center;cursor:pointer}",
     ".rms-code{display:flex;gap:8px;padding:0 16px 12px}",
     ".rms-code input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;color:#eef2f7;font-size:13px;font-family:inherit;outline:none}",
@@ -1612,7 +1612,7 @@
       }); } catch (e) {}
       REC.mr = mr; REC.mt = built.mt; REC.chunks = []; REC.size = 0; REC.n = 0; REC.s = Date.now(); REC.db = 1; REC.wq = Promise.resolve(); REC.full = 0;
       if (REC.url) { try { URL.revokeObjectURL(REC.url); } catch (e) {} REC.url = ""; }
-      rput("m", { s: REC.s, t: REC.s, mt: REC.mt, done: 0 }).catch(function () { REC.db = 0; });
+      rput("m", { s: REC.s, t: REC.s, mt: REC.mt, done: 0, code: (K.code || "") }).catch(function () { REC.db = 0; });
       try { if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { if (e && e.quota && e.quota - e.usage < 400e6) toast("مساحة الجهاز قليلة — التسجيل ممكن يقف لو المساحة خلصت", true); }); } catch (e) {}
       try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { REC.wl = w; w.onrelease = function () { if (REC.wl === w) REC.wl = null; }; }).catch(function () {}); } catch (e) {}
       mr.ondataavailable = function (e) {
@@ -1699,7 +1699,7 @@
   }
   function recRecover() {
     try { if (!window.indexedDB) return; rmeta().then(function (ms) {
-      var now = Date.now(), old = []; ms.forEach(function (m) { if (m.s === REC.s) return; if (m.done || now - m.t > 3 * 864e5) rdel(m.s); else old.push(m); });
+      var now = Date.now(), old = [], cc = String(K.code || ""); ms.forEach(function (m) { if (m.s === REC.s) return; if (m.done || now - m.t > 3 * 864e5) { rdel(m.s); return; } if (String(m.code || "") !== cc) return; old.push(m); });
       if (!old.length || REC.on) return; var m = old[0];
       rget(m.s).then(function (bl) { if (!bl.length) { rdel(m.s); return; } if (REC.on) return; REC.rc = m; REC.rcShow = 1; recPaint(); });
     }); } catch (e) {}
