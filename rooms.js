@@ -1927,10 +1927,10 @@
   }
   function peopleSheet() {
     if (!K.host) { try { closeSheet(); } catch (e) {} toast("قايمة الأعضاء لصاحب الروم بس", true); return; }
-    var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn }];
+    var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn, ms: micState() }];
     var hint = K.host ? '<div style="font-size:11px;color:#eef3f9;margin:-4px 0 10px">تحت كل طالب: نوع نتّه · البنج · هل صوتك واصل له</div>' : "";
     openSheet(hint + "<h5>الأعضاء (" + list.length + ")</h5>" + list.map(function (p) {
-      return '<div class="pr"><div class="rms-av' + (p.mic === false ? " mute" : "") + '">' + avImg(p.av, p.name) + "</div><div style='flex:1;color:#fff'>" + esc(p.name || "طالب") +
+      return '<div class="pr"><div class="rms-av' + (micMs(p) === 2 ? "" : " mute") + '">' + avImg(p.av, p.name) + "</div><div style='flex:1;color:#fff'>" + esc(p.name || "طالب") +
         (p.host ? ' <span class="rms-host">HOST</span>' : "") + (K.host && p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10.5px;color:#eef3f9;margin-top:1px">…</div>' : "") + '</div><div style="font-size:11px;color:#eef3f9">' + micLbl(p) + "</div></div>";
     }).join(""));
     if (K.host) dgPoll();
