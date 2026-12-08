@@ -181,14 +181,14 @@ function penSbmWarm(){try{
   for(i=0;i<as.length;i++){var v=String(as[i].getAttribute("data-open")||"");var m=v.match(/[A-Za-z0-9_-]{20,}/);if(!m)continue;var id=m[0];if(seen[id])continue;seen[id]=1;ids.push(id)}
   if(!ids.length)return;
   var sig=ids.join(",");if(penSbmWarm.s===sig)return;penSbmWarm.s=sig;
-  window.__sbmBusy=1;setTimeout(function(){window.__sbmBusy=0},7000);fetch(API+"?sbm="+encodeURIComponent(sig)+"&d="+did()).then(function(x){return x.json()}).then(function(j){
+  fetch(API+"?sbm="+encodeURIComponent(sig)+"&d="+did()).then(function(x){return x.json()}).then(function(j){
     if(!j||!j.ok||!j.u)return;
     for(var k in j.u){var o=j.u[k];if(o&&o.u){try{penPut("meta",{id:"sbu:"+k,u:o.u,exp:Date.now()+10800000,size:Number(o.size)||0})}catch(e){}}}
   }).catch(function(){});
 }catch(e){}}
 window.__penSbmWarm=penSbmWarm;
 document.addEventListener("pointerdown",function(){setTimeout(penSbmWarm,0)},true);
-setTimeout(penSbmWarm,0);
+setTimeout(penSbmWarm,1800);
 window.addEventListener("hashchange",function(){setTimeout(penSbmWarm,1500)});
 
 document.addEventListener("pointerdown",function(e){try{var t=e.target;if(!t||!t.closest)return;var a=t.closest("a[data-open]");if(!a)return;var id=a.getAttribute("data-open");if(id)penWarm(id)}catch(x){}},true);
