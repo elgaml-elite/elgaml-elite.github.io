@@ -160,7 +160,7 @@
     ".rms-stage{flex:1 1 auto!important;min-height:0;display:flex;padding:0 12px 6px}",
     ".rms-board{flex:1 1 auto!important;height:auto!important;min-height:150px;width:100%}",
     ".rms-msgs{flex:0 0 auto!important;height:clamp(96px,15.5vh,150px)!important;max-height:none!important;min-height:0!important;margin:0 12px;padding:6px 4px 4px;border-top:1px solid rgba(255,255,255,.08);border-radius:14px 14px 0 0}",
-    "#rms-toast{top:calc(env(safe-area-inset-top,0px) + 54px)!important;bottom:auto!important;padding:7px 12px;border-radius:10px;font-size:11.5px;transform:translate(-50%,-8px)!important}",
+    "#rms-toast{top:calc(env(safe-area-inset-top,0px) + 104px)!important;bottom:auto!important;padding:7px 12px;border-radius:10px;font-size:11.5px;transform:translate(-50%,-8px)!important}",
     "#rms-toast.on{transform:translate(-50%,0)!important}",
     "#rms-toast.bad{background:#2a1218!important;border:1px solid rgba(224,96,127,.45);color:#ffc9d5}",
     "body.rms-open #rms-btn,body.rms-open .eginst{display:none!important}",
@@ -198,6 +198,46 @@
     return fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); })
       .catch(function () { return { error: "net" }; });
+  }
+  /* ---- outbox ---- */
+  function obKey() { return "eg_ob_" + (K.code || ""); }
+  function obLoad() { try { return JSON.parse(localStorage.getItem(obKey()) || "[]") || []; } catch (e) { return []; } }
+  function obSave(a) { try { localStorage.setItem(obKey(), JSON.stringify(a.slice(-40))); } catch (e) {} }
+  var OBK = 0, OBT = 0, OBN = 0;
+  function obPush(body, key) {
+    if (!K.code || !token()) return;
+    body.tk = token(); body.c = K.code;
+    var a = obLoad();
+    if (key) { a = a.filter(function (x) { return x.k !== key; }); body.k = key; }
+    body.q = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    a.push(body); obSave(a); obFlush();
+  }
+  function obFlush() {
+    if (OBK || !K.code) return;
+    var a = obLoad(); if (!a.length) return;
+    OBK = 1;
+    var it = a[0], body = {};
+    for (var kk in it) { if (kk !== "k" && kk !== "q") body[kk] = it[kk]; }
+    api(body).then(function (j) {
+      OBK = 0;
+      if (j && !j.error) {
+        obSave(obLoad().filter(function (x) { return x.q !== it.q; }));
+        OBN = 0; obFlush();
+      } else {
+        OBN = Math.min(16, OBN + 1);
+        if (!OBT) OBT = setTimeout(function () { OBT = 0; obFlush(); }, Math.min(15000, 800 * Math.pow(2, OBN - 1)));
+      }
+    }, function () {
+      OBK = 0; OBN = Math.min(16, OBN + 1);
+      if (!OBT) OBT = setTimeout(function () { OBT = 0; obFlush(); }, Math.min(15000, 800 * Math.pow(2, OBN - 1)));
+    });
+  }
+  function savePg(pg) {
+    if (!K.host || !K.code || !token()) return;
+    var n = Math.max(1, parseInt(pg, 10) || 1);
+    if (K.pgSaved === n) return;
+    K.pgSaved = n;
+    obPush({ room: "pdf", op: "p", pg: n }, "pg");
   }
   function token() { return (window.AX && window.AX.tk) || ""; }
   function devTag() {
@@ -721,6 +761,7 @@
     if (act !== P.pg) {
       P.pg = act; var pp = $("rms-ppg"); if (pp) pp.textContent = act + " \u0645\u0646 " + P.pages;
       if (K.ch && K.host) { clearTimeout(drawFile.__t); drawFile.__t = setTimeout(function () { try { K.ch.send({ type: "broadcast", event: "pd", payload: { pg: act } }); } catch (e) {} }, 500); }
+      if (K.host) { clearTimeout(drawFile.__ps); drawFile.__ps = setTimeout(function () { try { savePg(fileActivePage()); } catch (e) {} }, 900); }
     }
   }
   var VWT = 0;
@@ -1013,7 +1054,7 @@
     if (fc) { var d = window.devicePixelRatio || 1, cssH = fc.height / d; V.y = cssH / 2 - (pdfTop(n) + (P.ph || 842) / 2) * V.z; clampPan(); }
     pdfLabel(); drawFile(); pdfRender();
     if (K.host) {
-      if (K.code && token()) api({ room: "pdf", tk: token(), c: K.code, op: "p", pg: n }).then(function () {});
+      savePg(n);
       if (K.ch) K.ch.send({ type: "broadcast", event: "pd", payload: { pg: n } });
       vwTell(true);
     }
@@ -1070,7 +1111,7 @@
     f.value = "";
     f.click();
   }
-  function saveSrv(s){ if(!K.code||!token()) return; api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "a", s: serS(s) }); }
+  function saveSrv(s){ if(!K.code||!token()) return; obPush({ room: "mk", k: K.key || "", f: K.code, p: 1, op: "a", s: serS(s) }, "srv" + s.id); }
   function loadSrv(){ if(!K.code||!token()) return; api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "g" }).then(function (j) { if (!j || !j.ok || !j.s || !j.s.length) return; var have = {}; K.strokes.forEach(function (s) { have[s.id] = 1; }); j.s.forEach(function (o) { if (have[o.id]) return; K.strokes.push(desS(o)); }); boardWrite(); redraw(); }); }
   function loadStrokes() {
     if (!K.code) return;
@@ -1185,7 +1226,8 @@
       var u = j.pd.u, pg = Math.max(1, Number(j.pd.pg) || 1);
       if (!K.pdf || K.pdf.key !== pdfKey(u)) { pdfShow(true); pdfLoad(u, j.pd.n, pg); return; }
       var P = pdfState();
-      if (P && P.pg !== pg) { P.pg = pg; try { pdfRender(); } catch (e) {} }
+      if (K.host) { if (P && P.pg) savePg(P.pg); }
+      else if (P && P.pg !== pg) { P.pg = pg; try { pdfRender(); } catch (e) {} }
       if (mode() !== "file") pdfShow(true);
     }).catch(function () {});
   }
@@ -1201,6 +1243,7 @@
     rxSample();
     if (was) {
       toast("\u0631\u062c\u0639 \u0627\u0644\u0627\u062a\u0635\u0627\u0644");
+      try { obFlush(); } catch (e) {}
       try { stateSync(); } catch (e) {}
       if (K.host) { try { vwTell(true); } catch (e) {} }
       else if (K.lastVw) { try { vwApply(K.lastVw); } catch (e) {} }
