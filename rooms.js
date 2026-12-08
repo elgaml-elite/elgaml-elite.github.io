@@ -918,6 +918,7 @@
     if (t) t.textContent = lab;
     if (nm) nm.textContent = P.n || "";
     if (pp) pp.textContent = lab;
+    var nv = $("rms-fnav"); if (nv) nv.classList.toggle("on", mode() === "file" && !!(P.pages));
   }
   function pdfRender() {
     var P = pdfState(); if (!P.doc) return;
