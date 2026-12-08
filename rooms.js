@@ -470,8 +470,8 @@
       if (!K.host) { MUA = !!(j.mu && j.mu.all); if (MUA && K.micOn) { K.micOn = false; if (K.stream) K.stream.getAudioTracks().forEach(function (t) { t.enabled = false; }); paintMic(); track(); } } else { HM = !!(j.mu && j.mu.all); }
       if (j.mem && j.mem.length) {
         var live = {};
-        j.mem.forEach(function (m) { if (m && m.k) live[m.k] = { id: m.k, name: m.n || "طالب", av: m.a || 0, host: !!m.h, mic: true }; });
-        (K.presence || []).forEach(function (p) { if (p && live[p.id] && p.mic === false) live[p.id].mic = false; });
+        j.mem.forEach(function (m) { if (!m || !m.k) return; var old = null; (K.presence || []).forEach(function (p) { if (p && p.id === m.k) old = p; }); live[m.k] = { id: m.k, name: m.n || "طالب", av: m.a || 0, host: !!m.h, mic: old ? old.mic !== false : true, ms: (old && old.ms != null) ? old.ms : (old && old.mic === false ? 1 : 2), v: old ? old.v : "", ct: old ? old.ct : "?", rx: old ? old.rx : "none" }; });
+        
         K.srv = live;
         K.presence = uniqPresence(Object.keys(live).map(function (k4) { return live[k4]; }));
         renderPresence();
@@ -1096,7 +1096,7 @@
       var cur = by[kk];
       if (!cur) { by[kk] = p; out.push(p); return; }
       if (p.host) cur.host = true;
-      if (p.mic === false) cur.mic = false;
+      if (p.mic === false) cur.mic = false; if (cur.ms == null && p.ms != null) cur.ms = p.ms; if ((!cur.ct || cur.ct === "?") && p.ct && p.ct !== "?") cur.ct = p.ct; if ((!cur.rx || cur.rx === "none") && p.rx && p.rx !== "none") cur.rx = p.rx;
     });
     return out;
   }
@@ -1244,7 +1244,7 @@
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
       K.stream = st; K.micAvail = true; K.stDone = true; K.micOn = true; paintMic(); track(); syncPeers();
     }).catch(function (err) {
-      K.micOn = false; paintMic();
+      K.micOn = false; K.micAvail = false; paintMic(); track();
       var nm = String((err && (err.name || err.code)) || "");
       toast(/NotAllowed|Permission|Security/i.test(nm)
         ? "المتصفح رافض المايك — دوس على أيقونة القفل جنب عنوان الموقع ← المايك ← سماح، وبعدها اضغط المايك تاني"
