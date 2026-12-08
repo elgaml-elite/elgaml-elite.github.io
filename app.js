@@ -40,11 +40,13 @@ else{var K=lux?LUXC:ACC;h+='<div class="sw">'+Object.keys(K).map(function(n){var
 return h+'<h2 class="h2c">خيارات</h2><div class="optw">'+pushBlock()+'</div>'}
 function setp(){return head()+acSettings()+swhV()+foot()}
 var ADMIN=false,AT="",ADMH="b2fdd4fc12438e792208e69307e931ab83f1a8886c59e7a01fc1ad4b94c26df4";window.ADMIN=false;
-function boot(cb){var m=location.search.match(/[?&]admin=([^&]+)/);try{if(m&&m[1]==="off"){localStorage.removeItem("eg_admin");localStorage.removeItem("eg_at");history.replaceState(null,"",location.pathname+location.hash)}}catch(e){}
+function boot(cb){var m=location.search.match(/[?&]admin=([^&]+)/);try{if(m&&m[1]==="off"){localStorage.removeItem("eg_admin");localStorage.removeItem("eg_at");try{sessionStorage.removeItem("eg_adm_s")}catch(e){}history.replaceState(null,"",location.pathname+location.hash)}}catch(e){}
 if(m&&m[1]!=="off"){try{var _q=location.search.replace(/([?&])admin=[^&]*/,"").replace(/^&/,"?");
 history.replaceState(null,"",location.pathname+_q+location.hash);
 }catch(e){}}
-if(m&&m[1]!=="off"&&window.crypto&&crypto.subtle){crypto.subtle.digest("SHA-256",new TextEncoder().encode(decodeURIComponent(m[1]))).then(function(b){var x=Array.from(new Uint8Array(b)).map(function(v){return("0"+v.toString(16)).slice(-2)}).join("");if(x===ADMH){ADMIN=true;window.ADMIN=true;;AT=decodeURIComponent(m[1])}cb()},function(){cb()});return}
+var _ak=(m&&m[1]!=="off")?decodeURIComponent(m[1]):null;
+if(!_ak){try{_ak=sessionStorage.getItem("eg_adm_s")||null}catch(e){}}
+if(_ak&&window.crypto&&crypto.subtle){crypto.subtle.digest("SHA-256",new TextEncoder().encode(_ak)).then(function(b){var x=Array.from(new Uint8Array(b)).map(function(v){return("0"+v.toString(16)).slice(-2)}).join("");if(x===ADMH){ADMIN=true;window.ADMIN=true;AT=_ak}cb()},function(){cb()});return}
 try{localStorage.removeItem("eg_admin");localStorage.removeItem("eg_at")}catch(e){}cb()}
 var API="https://script.google.com/macros/s/AKfycbyHsGL2hohSRjeYEIvfY7zqllfBMCNfmoNt1rM_yR-ZTk7VAm17GqaRNf3VxsSBQk_RbQ/exec";
 (function(){var wl=null,vid=null,want=0;
