@@ -714,8 +714,8 @@
     }
     var act = fileActivePage();
     if (act !== P.pg) {
-      P.pg = act; var pp = $("rms-ppg"); if (pp) pp.textContent = act + " / " + P.pages;
-      if (K.ch) { clearTimeout(drawFile.__t); drawFile.__t = setTimeout(function () { try { K.ch.send({ type: "broadcast", event: "pd", payload: { pg: act } }); } catch (e) {} }, 500); }
+      P.pg = act; var pp = $("rms-ppg"); if (pp) pp.textContent = act + " \u0645\u0646 " + P.pages;
+      if (K.ch && K.host) { clearTimeout(drawFile.__t); drawFile.__t = setTimeout(function () { try { K.ch.send({ type: "broadcast", event: "pd", payload: { pg: act } }); } catch (e) {} }, 500); }
     }
   }
   var VWT = 0;
@@ -914,7 +914,7 @@
   }
   function pdfLabel() {
     var P = pdfState(), t = $("rms-pdfpg"), nm = $("rms-pdfname"), pp = $("rms-ppg");
-    var lab = P.pages ? (P.pg + " / " + P.pages) : "";
+    var lab = P.pages ? (P.pg + " \u0645\u0646 " + P.pages) : "";
     if (t) t.textContent = lab;
     if (nm) nm.textContent = P.n || "";
     if (pp) pp.textContent = lab;
@@ -961,12 +961,17 @@
   }
   function pdfGo(pg) {
     var P = pdfState(); if (!P.doc) return;
-    if (!K.host) { try { toast("التقليب لصاحب الروم — إنت بتتابع معاه", true); } catch (e) {} return; }
     var n = Math.max(1, Math.min(P.pages || 1, pg));
     if (n === P.pg) return;
-    P.pg = n; pdfRender();
-    if (K.code && token()) api({ room: "pdf", tk: token(), c: K.code, op: "p", pg: n }).then(function () {});
-    if (K.ch) K.ch.send({ type: "broadcast", event: "pd", payload: { pg: n } });
+    P.pg = n;
+    var fc = $("rms-filecv");
+    if (fc) { var d = window.devicePixelRatio || 1, cssH = fc.height / d; V.y = cssH / 2 - (pdfTop(n) + (P.ph || 842) / 2) * V.z; clampPan(); }
+    pdfLabel(); drawFile(); pdfRender();
+    if (K.host) {
+      if (K.code && token()) api({ room: "pdf", tk: token(), c: K.code, op: "p", pg: n }).then(function () {});
+      if (K.ch) K.ch.send({ type: "broadcast", event: "pd", payload: { pg: n } });
+      vwTell(true);
+    }
   }
   function pdfOpenRoom() {
     if (!K.code || !token()) return;
@@ -1101,7 +1106,7 @@
         if (m.payload.cl) { pdfShow(false); return; }
         if (m.payload.up) { if (!(K.pdf && K.pdf.url === "local")) pdfOpenRoom(); return; }
         var P = pdfState();
-        if (m.payload.pg) { P.pg = m.payload.pg; pdfRender(); }
+        if (m.payload.pg) { P.pg = m.payload.pg; pdfRender(); var fcr = $("rms-filecv"); if (fcr && P.doc && P.pw) { var d2 = window.devicePixelRatio || 1, ch2 = fcr.height / d2; V.y = ch2 / 2 - (pdfTop(P.pg) + (P.ph || 842) / 2) * V.z; clampPan(); drawFile(); } }
       });
       ch.on("broadcast", { event: "vw" }, function (m) { if (K.host) return; vwApply(m && m.payload); });
       ch.on("broadcast", { event: "chat" }, function (m) { if (m && m.payload && !K.chat.some(function (c) { return c.ts === m.payload.ts && c.uid === m.payload.uid; })) { K.chat.push(m.payload); renderChat(); } });
