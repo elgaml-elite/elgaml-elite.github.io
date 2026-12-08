@@ -257,6 +257,46 @@
     var sh = el("div"); sh.id = "rms-sheet"; document.body.appendChild(sh);
   }
 
+
+  /* ---------- list cache (instant paint) ---------- */
+  function rmsSkel() {
+    var h = "";
+    for (var i = 0; i < 3; i++) {
+      h += '<div class="rms-row rms-sk"><div class="n" style="flex:1">' +
+        '<div style="height:11px;width:' + (58 + i * 13) + '%;border-radius:6px;background:rgba(255,255,255,.10);margin-bottom:8px"></div>' +
+        '<div style="height:9px;width:38%;border-radius:6px;background:rgba(255,255,255,.06)"></div></div>' +
+        '<span class="k" style="width:46px;height:14px;border-radius:6px;background:rgba(255,255,255,.08);display:inline-block"></span></div>';
+    }
+    return h;
+  }
+  function rmsCacheGet() {
+    try {
+      var j = JSON.parse(localStorage.getItem("eg_rms_ls") || "null");
+      if (j && j.rooms && j.rooms.length && Date.now() - (j.t || 0) < 864e5) return j;
+    } catch (e) {}
+    return null;
+  }
+  function rmsCacheSave(list) {
+    try { localStorage.setItem("eg_rms_ls", JSON.stringify({ t: Date.now(), rooms: list })); } catch (e) {}
+  }
+  function rmsRow(r) {
+    var n2 = (r.c != null ? r.c : (r.cnt || 0)), hs = r.h || r.host || "";
+    var st = n2 > 0 ? "نشط دلوقتي" : "محدش جوه دلوقتي";
+    return '<div class="rms-row" data-code="' + esc(r.code) + '"><div class="n">' + esc(r.n || "روم") +
+      '<div class="c">' + n2 + " / " + (r.cap || CAP_DEFAULT) + " · " + esc(hs) + " · " + st + "</div></div>" +
+      '<span class="k">' + esc(r.code) + "</span></div>";
+  }
+  function rmsBind(b) {
+    Array.prototype.forEach.call(b.querySelectorAll("[data-code]"), function (n) {
+      n.onclick = function () { joinByCode(n.getAttribute("data-code")); };
+    });
+  }
+  function rmsCacheDraw() {
+    var b = $("rms-rooms"); if (!b || b.__live) return;
+    var c = rmsCacheGet(); if (!c) return;
+    b.innerHTML = c.rooms.map(rmsRow).join("");
+    rmsBind(b);
+  }
   /* ---------- rooms list ---------- */
   function showList() {
     mount();
@@ -266,12 +306,13 @@
       '<div class="rms-hd"><div class="t"><h3>غرف المذاكرة</h3><p>صوت · سبورة · ملفات — من غير تحميل</p></div>' +
       '<button class="rms-x" id="rms-close">' + ic("close", 18) + "</button></div>" +
       '<div class="rms-code"><input id="rms-code" placeholder="كود الروم أو اللينك" inputmode="text"><button class="rms-pri" id="rms-go">دخول</button></div>' +
-      '<div class="rms-list" id="rms-rooms"><div class="rms-empty">بنجيب الرومات…</div></div>' +
+      '<div class="rms-list" id="rms-rooms">' + rmsSkel() + '</div>' +
       '<div class="rms-cta"><button class="rms-pri" id="rms-new">' + ic("plus", 16) + " افتح روم جديد</button></div>";
     $("rms-close").onclick = closeAll;
     $("rms-go").onclick = function () { joinByCode($("rms-code").value); };
     $("rms-code").onkeydown = function (e) { if (e.key === "Enter") joinByCode($("rms-code").value); };
     $("rms-new").onclick = newRoomSheet;
+    rmsCacheDraw();
     $("rms-root").classList.add("on");
     document.body.classList.add("rms-open");
     K.open = true; pushH();
@@ -296,26 +337,19 @@
     if (!who()) { box.innerHTML = '<div class="rms-empty">سجّل دخول الأول عشان تدخل الرومات</div>'; return; }
     api({ room: "list", tk: token() }).then(function (j) {
       var b = $("rms-rooms"); if (!b) return;
-      if (!j || !j.ok) { if (b.__h) return; b.__h = "err"; b.innerHTML = '<div class="rms-empty">مش قادر أجيب الرومات دلوقتي — جرّب تاني</div>'; return; }
+      if (!j || !j.ok) { if (b.__h) return; b.__h = "err"; if (!rmsCacheGet()) b.innerHTML = '<div class="rms-empty">مش قادر أجيب الرومات دلوقتي — جرّب تاني</div>'; return; }
       K.rooms = j.rooms || [];
       try { window.__rmN = (j.n != null ? j.n : K.rooms.length); } catch (e) {}
       var html;
       if (!K.rooms.length) html = '<div class="rms-empty">مفيش رومات مفتوحة دلوقتي — افتح واحد وابعت اللينك لصحابك</div>';
       else {
         K.rooms.forEach(function (r) { if (r && r.code) seenAdd(r.code); });
-        html = K.rooms.map(function (r) {
-          var n2 = (r.c != null ? r.c : (r.cnt || 0)), hs = r.h || r.host || "";
-          var st = n2 > 0 ? "نشط دلوقتي" : "محدش جوه دلوقتي";
-          return '<div class="rms-row" data-code="' + esc(r.code) + '"><div class="n">' + esc(r.n || "روم") +
-            '<div class="c">' + n2 + " / " + (r.cap || CAP_DEFAULT) + " · " + esc(hs) + " · " + st + "</div></div>" +
-            '<span class="k">' + esc(r.code) + "</span></div>";
-        }).join("");
+        html = K.rooms.map(rmsRow).join("");
+        rmsCacheSave(K.rooms);
       }
       if (b.__h === html) return;
-      b.__h = html; b.innerHTML = html;
-      Array.prototype.forEach.call(b.querySelectorAll("[data-code]"), function (n) {
-        n.onclick = function () { joinByCode(n.getAttribute("data-code")); };
-      });
+      b.__h = html; b.__live = 1; b.innerHTML = html;
+      rmsBind(b);
     });
   }
   function newRoomSheet() {
