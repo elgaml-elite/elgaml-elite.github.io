@@ -82,10 +82,10 @@
     ".rms-cta{margin:14px 16px 0;display:flex;gap:9px}",
     ".rms-cta button{flex:1}",
     /* room */
-    ".rms-rh{display:flex;align-items:center;gap:10px;padding:0 16px 8px}",
-    ".rms-rh .t{flex:1;min-width:0;text-align:center}",
-    ".rms-rh h4{font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-    ".rms-rh p{font-size:10.5px;color:#8d98a6;margin-top:2px}",
+    ".rms-rh{display:flex;align-items:center;gap:10px;row-gap:6px;flex-wrap:wrap;padding:0 16px 8px}",
+    ".rms-rh .t{flex:1 1 100%;order:-1;min-width:0;text-align:center}",
+    ".rms-rh h4{font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}",
+    ".rms-rh p{font-size:10.5px;color:#8d98a6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}",
     ".rms-host{font-size:8.5px;font-weight:800;letter-spacing:1px;color:#04220f;background:linear-gradient(180deg,#5ee89a,#22c55e);padding:2px 6px;border-radius:6px;margin-inline-start:6px;vertical-align:middle}",
     ".rms-timer{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#9aa6b4;background:rgba(255,255,255,.06);padding:5px 9px;border-radius:9px}",
     ".rms-timer i{width:6px;height:6px;border-radius:50%;background:#22c55e;display:block}",
@@ -1528,7 +1528,7 @@
     if (REC.on) { e.innerHTML = '<i></i><span>🔴 إنت بتسجل — ' + recFmt((now - REC.t0) / 1000) + (REC.size ? ' · ' + recSize(REC.size) : '') + (REC.noAud ? ' · ⚠ من غير صوت' : '') + '</span><button type="button" id="rms-recstop">إيقاف</button>'; e.style.display = "flex"; var sp = $("rms-recstop"); if (sp) sp.onclick = recStop; }
     else if (names.length) { e.innerHTML = '<i></i><span>🔴 ' + names.map(esc).join(" و ") + (names.length > 1 ? " بيسجلوا" : " بيسجل") + " الروم</span>"; e.style.display = "flex"; }
     else if (REC.rcShow && REC.rc) { e.innerHTML = '<span>في تسجيل لسه محفوظ على الجهاز من قبل كده</span><button type="button" id="rms-rcsv">💾 حفظ</button><button type="button" id="rms-rcdl">🗑 مسح</button>'; e.style.display = "flex"; var s1 = $("rms-rcsv"), s2 = $("rms-rcdl"); if (s1) s1.onclick = recRcSave; if (s2) s2.onclick = recRcDel; }
-    else if (REC.url) { e.innerHTML = '<span>التسجيل جاهز</span><button type="button" id="rms-recsv">💾 حفظ التسجيل</button>'; e.style.display = "flex"; var sv = $("rms-recsv"); if (sv) sv.onclick = function () { recSave(); }; }
+    else if (REC.url && REC.code === (K.code || "")) { e.innerHTML = '<span>التسجيل جاهز</span><button type="button" id="rms-recsv">💾 حفظ التسجيل</button>'; e.style.display = "flex"; var sv = $("rms-recsv"); if (sv) sv.onclick = function () { recSave(); }; }
     else e.style.display = "none";
   }
   function recNote(p) {
@@ -1690,7 +1690,7 @@
       all.forEach(function (o) { if (!o.b || !o.b.size) return; var k = String(o.n); if (seen[k]) return; seen[k] = 1; parts.push(o.b); });
       REC.chunks = [];
       if (!parts.length) { toast(REC.err ? ("التسجيل طلع فاضي — " + REC.err) : "التسجيل طلع فاضي", true); recPaint(); return; }
-      REC.nm = recName(t, mt); REC.url = URL.createObjectURL(new Blob(parts, { type: mt })); REC.sid = (REC.dbEver && REC.db) ? s : 0; REC.size2 = parts.reduce(function (a, b) { return a + (b.size || 0); }, 0);
+      REC.nm = recName(t, mt); REC.url = URL.createObjectURL(new Blob(parts, { type: mt })); REC.code = K.code || ""; REC.sid = (REC.dbEver && REC.db) ? s : 0; REC.size2 = parts.reduce(function (a, b) { return a + (b.size || 0); }, 0);
       if (REC.dbEver && REC.db) rput("m", { s: s, t: t, mt: mt, done: 1 }).catch(function () {});
       toast("التسجيل جاهز — " + parts.length + " جزء" + (recSize(REC.size2) ? " · " + recSize(REC.size2) : ""));
       recPaint();
@@ -1704,7 +1704,7 @@
       rget(m.s).then(function (bl) { if (!bl.length) { rdel(m.s); return; } if (REC.on) return; REC.rc = m; REC.rcShow = 1; recPaint(); });
     }); } catch (e) {}
   }
-  function recRcSave() { var m = REC.rc; if (!m) return; rget(m.s).then(function (bl) { if (!bl.length) return; REC.nm = recName(m.t, m.mt); REC.url = URL.createObjectURL(new Blob(bl.map(function (o) { return o.b; }), { type: m.mt })); REC.rcShow = 0; recSave(); rdel(m.s); REC.rc = null; recPaint(); }); }
+  function recRcSave() { var m = REC.rc; if (!m) return; rget(m.s).then(function (bl) { if (!bl.length) return; REC.nm = recName(m.t, m.mt); REC.url = URL.createObjectURL(new Blob(bl.map(function (o) { return o.b; }), { type: m.mt })); REC.code = K.code || ""; REC.rcShow = 0; recSave(); rdel(m.s); REC.rc = null; recPaint(); }); }
   function recRcDel() { var m = REC.rc; if (!m) return; REC.rcShow = 0; REC.rc = null; rdel(m.s).then(function () { recPaint(); }); }
   function recSave() { try { if (!REC.url) return; var a = document.createElement("a"); a.href = REC.url; a.download = REC.nm || "room.webm"; a.style.display = "none"; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500); } catch (e) {} }
   function recToggle() { if (REC.on) recStop(); else { REC.stops = 0; recStart(); } }
