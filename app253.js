@@ -161,7 +161,7 @@ function penB64(b64){var bin=atob(b64),n=bin.length,u=new Uint8Array(n);for(var 
 window.__plib=penLoadLib;window.__pbytes=penBytes;function penSizeP(id){var vv=String((PEN.ver&&PEN.ver[id])||""),p=vv.split(":"),n=p.length>1?(Number(p[p.length-1])||0):0;if(n>0)return Promise.resolve({ok:1,size:n});return fetch(API+"?pr="+encodeURIComponent(id)+"&from=0&to=1&d="+did()).then(function(x){return x.json()})}
 function penSbUrl(id,fresh){PEN.sbP=PEN.sbP||{};if(!fresh&&PEN.sbP[id])return PEN.sbP[id];var _p=new Promise(function(res){
   var key="sbu:"+id;
-  function go(){if(window.__sbmBusy){setTimeout(go,300);return}fetch(API+"?sb="+encodeURIComponent(id)+"&d="+did()).then(function(x){return x.json()}).then(function(sb){
+  function go(){fetch(API+"?sb="+encodeURIComponent(id)+"&d="+did()).then(function(x){return x.json()}).then(function(sb){
     if(!sb||!sb.ok||!sb.u){res({ok:0,err:(sb&&sb.err)||"miss"});return}
     penPut("meta",{id:key,u:sb.u,exp:Date.now()+10800000,size:Number(sb.size)||0});
     res({ok:1,u:sb.u,size:Number(sb.size)||0});
