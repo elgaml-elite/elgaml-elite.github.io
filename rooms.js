@@ -1605,7 +1605,7 @@
     if (REC.on) { e.innerHTML = '<i></i><span>🔴 إنت بتسجل — ' + recFmt((now - REC.t0) / 1000) + (REC.size ? ' · ' + recSize(REC.size) : '') + (REC.noAud ? ' · ⚠ من غير صوت' : '') + '</span><button type="button" id="rms-recstop">إيقاف</button>'; e.style.display = "flex"; var sp = $("rms-recstop"); if (sp) sp.onclick = recStop; }
     else if (names.length) { e.innerHTML = '<i></i><span>🔴 ' + names.map(esc).join(" و ") + (names.length > 1 ? " بيسجلوا" : " بيسجل") + " الروم</span>"; e.style.display = "flex"; }
     else if (REC.rcShow && REC.rc) { e.innerHTML = '<span>في تسجيل لسه محفوظ على الجهاز من قبل كده</span><button type="button" id="rms-rcsv">💾 حفظ</button><button type="button" id="rms-rcdl">🗑 مسح</button>'; e.style.display = "flex"; var s1 = $("rms-rcsv"), s2 = $("rms-rcdl"); if (s1) s1.onclick = recRcSave; if (s2) s2.onclick = recRcDel; }
-    else if (REC.url && REC.code === (K.code || "")) { e.innerHTML = '<span>التسجيل جاهز</span><button type="button" id="rms-recsv">💾 حفظ التسجيل</button>'; e.style.display = "flex"; var sv = $("rms-recsv"); if (sv) sv.onclick = function () { recSave(); }; }
+    else if (REC.url && REC.code === (K.code || "")) { e.innerHTML = '<span>التسجيل جاهز</span><button type="button" id="rms-recsv">💾 حفظ التسجيل</button>'; e.style.display = "flex"; var sv = $("rms-recsv"); if (sv) sv.onclick = function () { recSave(); };var sd=document.createElement("button");sd.type="button";sd.id="rms-recdel";sd.textContent="🗑 مسح التسجيل";sd.style.background="rgba(255,255,255,.18)";sd.style.color="#fff";sd.onclick=recDiscard;e.appendChild(sd); }
     else e.style.display = "none";
   }
   function recNote(p) {
@@ -1783,6 +1783,17 @@
   }
   function recRcSave() { var m = REC.rc; if (!m) return; rget(m.s).then(function (bl) { if (!bl.length) return; REC.nm = recName(m.t, m.mt); REC.url = URL.createObjectURL(new Blob(bl.map(function (o) { return o.b; }), { type: m.mt })); REC.code = K.code || ""; REC.rcShow = 0; recSave(); rdel(m.s); REC.rc = null; recPaint(); }); }
   function recRcDel() { var m = REC.rc; if (!m) return; REC.rcShow = 0; REC.rc = null; rdel(m.s).then(function () { recPaint(); }); }
+  function recDiscard() {
+    if (!confirm("تمسح التسجيل ده؟ مش هينفع ترجعه")) return;
+    var ss = REC.sid || 0;
+    try { if (REC.url) URL.revokeObjectURL(REC.url); } catch (e) {}
+    REC.url = ""; REC.nm = ""; REC.size = 0; REC.size2 = 0; REC.chunks = []; REC.code = ""; REC.sid = 0;
+    try { if (REC.cv && REC.cv.parentNode) REC.cv.parentNode.removeChild(REC.cv); } catch (e) {}
+    REC.cv = null;
+    if (ss) { try { rdel(ss).catch(function () {}); } catch (e) {} }
+    toast("تم مسح التسجيل");
+    recPaint();
+  }
   function recSave() { try { if (!REC.url) return; var a = document.createElement("a"); a.href = REC.url; a.download = REC.nm || "room.webm"; a.style.display = "none"; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500); } catch (e) {} }
   function recToggle() { if (REC.on) recStop(); else { REC.stops = 0; recStart(); } }
   function recInit() {
