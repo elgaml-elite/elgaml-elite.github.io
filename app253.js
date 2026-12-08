@@ -785,3 +785,53 @@ try{if(sessionStorage.getItem("eg_adm_try")==="1"){setTimeout(function(){try{if(
 }
 if(document.readyState!=="loading"){fx()}else{document.addEventListener("DOMContentLoaded",fx)}
 var tk=setInterval(fx,600);setTimeout(function(){clearInterval(tk)},15000)})();
+
+/*RDX: reader history (back closes the file) + resume after refresh*/
+;(function(){
+var RS="eg_rsum";
+function mov(){return document.getElementById("mov")}
+var _pl=window.penLast;
+if(typeof _pl==="function"){
+  window.penLast=function(id,page,pen){
+    var r=_pl.apply(this,arguments);
+    try{
+      var o=JSON.parse(sessionStorage.getItem(RS)||"null")||{};
+      if(!o||!o.id||o.id!==id){o={id:id,tt:(window.PEN&&PEN.tt)||"",k:(window.PEN&&PEN.k)||"",page:0}}
+      if(page>0)o.page=page;
+      o.ts=Date.now();
+      sessionStorage.setItem(RS,JSON.stringify(o));
+    }catch(e){}
+    return r;
+  };
+}
+var pushed=false;
+function pushH(){if(pushed)return;try{history.pushState({egmov:1},"",location.href);pushed=true}catch(e){}}
+function dropH(){if(!pushed)return;pushed=false;try{history.back()}catch(e){}}
+try{new MutationObserver(function(){if(mov())pushH()}).observe(document.body,{childList:true})}catch(e){}
+window.addEventListener("popstate",function(){
+  var d=mov();
+  if(d){pushed=false;var b=d.querySelector("[data-mx]");if(b){try{b.click()}catch(e){}}else if(d.parentNode){d.parentNode.removeChild(d)}}
+});
+document.addEventListener("click",function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  if(t.closest("[data-mx]")||t.id==="mov"){
+    try{sessionStorage.removeItem(RS)}catch(x){}
+    setTimeout(function(){if(!mov())dropH()},40);
+  }
+},true);
+try{
+  var r0=JSON.parse(sessionStorage.getItem(RS)||"null");
+  if(r0&&r0.id&&(Date.now()-(r0.ts||0)<43200000)){
+    var tries=0;
+    var iv=setInterval(function(){
+      tries++;
+      if(tries>60){clearInterval(iv);return}
+      if(mov()){clearInterval(iv);return}
+      if(typeof window.mdOpen==="function"){
+        clearInterval(iv);
+        try{window.mdOpen("https://drive.google.com/file/d/"+r0.id+"/view",r0.tt||"",r0.k||"lec")}catch(e){}
+      }
+    },500);
+  }
+}catch(e){}
+})();
