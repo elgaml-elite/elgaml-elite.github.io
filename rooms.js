@@ -413,7 +413,7 @@
     mount();
     K.code = code; seenAdd(code); K.name = name; K.host = !!host; K.key = key || ""; K.cap = cap || CAP_DEFAULT;
     V.init = false; G = null; PAN = null; ptrs = {}; K.live = {}; K.strokes = []; K.chat = []; K.presence = []; K.rt = {}; K.rtT = {}; K.stDone = false; K.joinedAt = Date.now(); var iv0=$("rms-imgview"); if(iv0) iv0.classList.remove("on"); K.img = null; K.imgTry = 1; K.imgFid = null; K.pdf = null; K.pdfP = K.pdfP || null; var pv0=$("rms-pdfview"); if(pv0) pv0.classList.remove("on");
-    K.tool = "pen"; K.color = INK[0]; K.size = 4; K.drawing = false; K.cur = null; K.mode = "board"; K.fmarks = {};
+    K.tool = "pen"; K.color = INK[0]; K.size = 4; K.drawing = false; K.cur = null; K.mode = "board"; K.fmarks = {}; try { K.follow = localStorage.getItem("eg_rms_follow") !== "0" ? 1 : 0; } catch (e) { K.follow = 1; } K.lastVw = null;
     var app = $("rms-app");
     app.innerHTML =
       '<div class="rms-rh"><button class="rms-x" id="rms-back">' + ic("leave", 16) + "</button>" +
@@ -421,6 +421,7 @@
       '<button class="rms-x" id="rms-imgbtn" title="ابعت صورة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg></button>' +
       '<button class="rms-x" id="rms-pdfbtn" title="ملف PDF"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg></button>' +
       '<button class="rms-x rms-ho" id="rms-platbtn" title="افتح ملف من المنصة"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H9l1.6 2H18.5A1.5 1.5 0 0 1 20 7.5v10A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z"/></svg></button>' +
+      '<button class="rms-x" id="rms-follow" title="متابعة عرض صاحب الروم">👁</button>' +
       '<button class="rms-x rms-micbtn" id="rms-mic" title="المايك">' + ic("mic", 17) + "</button>" +
       '<button class="rms-x rms-ho" id="rms-muteall" title="كتم الكل">' + ic("micoff", 17) + "</button>" +
       '<button class="rms-x rms-ho" id="rms-ptoggle" title="لوحة التحكم"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
@@ -739,7 +740,13 @@
     var r = cv.getBoundingClientRect(); if (!r.width) return;
     var z = Math.max(0.05, Math.min(6, +p.z || 1));
     V.z = z; V.x = r.width / 2 - (+p.cx || 0) * z; V.y = r.height / 2 - (+p.cy || 0) * z;
-    if (p.m && p.m !== mode()) { K.mode = p.m; paintMode(); }
+    if (p.m && p.m !== mode()) {
+      if (p.m === "file") { if (K.pdf && K.pdf.pages) { pdfShow(true); fileFit(); } else { pdfFollow(); } }
+      else { pdfShow(false); }
+      paintMode();
+    } else if (p.m === "file" && mode() === "file" && !(K.pdf && K.pdf.pages) && !K.__pdfTry) {
+      K.__pdfTry = 1; setTimeout(function () { K.__pdfTry = 0; }, 4000); pdfFollow();
+    }
     redraw();
   }
   function zoomAt(cx, cy, nz) {
@@ -1015,7 +1022,7 @@
     if (!K.code || !token()) return;
     api({ room: "pdf", tk: token(), c: K.code, op: "g" }).then(function (j) {
       if (!j || !j.ok || !j.pd || !j.pd.u) { pdfPick(); return; }
-      pdfShow(true); pdfLoad(j.pd.u, j.pd.n, j.pd.pg);
+      pdfShow(true); pdfLoad(j.pd.u, j.pd.n, j.pd.pg); vwTell(true);
     });
   }
   function pdfJoin() {
@@ -1023,6 +1030,13 @@
     api({ room: "pdf", tk: token(), c: K.code, op: "g" }).then(function (j) {
       if (!j || !j.ok || !j.pd || !j.pd.u) return;
       if (K.pdf && (K.pdf.url === "local" || K.pdf.key === pdfKey(j.pd.u))) return;
+      pdfShow(true); pdfLoad(j.pd.u, j.pd.n, j.pd.pg);
+    });
+  }
+  function pdfFollow() {
+    if (!K.code || !token()) return;
+    api({ room: "pdf", tk: token(), c: K.code, op: "g" }).then(function (j) {
+      if (!j || !j.ok || !j.pd || !j.pd.u) { if (mode() === "file") pdfShow(false); return; }
       pdfShow(true); pdfLoad(j.pd.u, j.pd.n, j.pd.pg);
     });
   }
@@ -1141,12 +1155,13 @@
       ch.on("broadcast", { event: "img" }, function (m) { if (!m || !m.payload) return; if (m.payload.r) { K.img = null; loadImg(); return; } if (m.payload.u) showImg(m.payload.u, m.payload.n || ""); else hideImg(false); });
       ch.on("broadcast", { event: "pd" }, function (m) {
         if (!m || !m.payload) return;
+        if (!K.host && !K.follow) return;
         if (m.payload.cl) { pdfShow(false); return; }
         if (m.payload.up) { if (!(K.pdf && K.pdf.url === "local")) pdfOpenRoom(); return; }
         var P = pdfState();
         if (m.payload.pg) { P.pg = m.payload.pg; pdfRender(); var fcr = $("rms-filecv"); if (fcr && P.doc && P.pw) { var d2 = window.devicePixelRatio || 1, ch2 = fcr.height / d2; V.y = ch2 / 2 - (pdfTop(P.pg) + (P.ph || 842) / 2) * V.z; clampPan(); drawFile(); } }
       });
-      ch.on("broadcast", { event: "vw" }, function (m) { if (K.host) return; vwApply(m && m.payload); });
+      ch.on("broadcast", { event: "vw" }, function (m) { if (K.host) return; var p9 = m && m.payload; if (!p9) return; K.lastVw = p9; if (!K.follow) return; vwApply(p9); });
       ch.on("broadcast", { event: "chat" }, function (m) { if (m && m.payload && !K.chat.some(function (c) { return c.ts === m.payload.ts && c.uid === m.payload.uid; })) { K.chat.push(m.payload); renderChat(); } });
       mkBind(ch); recBind(ch);
       ch.on("broadcast", { event: "seg" }, function (m) {
@@ -1832,6 +1847,12 @@
     }
     if(!$("rms-pdffile")){ var pf=document.createElement("input"); pf.type="file"; pf.id="rms-pdffile"; pf.accept="application/pdf"; pf.style.display="none"; pf.onchange=onPdfPick; $("rms-root").appendChild(pf); }
     var pb=$("rms-pdfbtn"); if(pb) pb.onclick=pdfOpenRoom;
+    var fb=$("rms-follow");
+    if(fb){ if(K.host){ fb.style.display="none"; } else {
+      var paintF=function(){ fb.classList.toggle("off", !K.follow); fb.title = K.follow ? "بتتابع عرض صاحب الروم — دوس توقف المتابعة" : "المتابعة مقفولة — دوس تتابع عرض صاحب الروم"; fb.style.opacity = K.follow ? "1" : ".45"; };
+      paintF();
+      fb.onclick=function(){ K.follow = K.follow ? 0 : 1; try { localStorage.setItem("eg_rms_follow", K.follow ? "1" : "0"); } catch (e) {} paintF(); toast(K.follow ? "بتتابع عرض صاحب الروم" : "وقفت المتابعة — التنقل بيدك"); if (K.follow && K.lastVw) vwApply(K.lastVw); };
+    } }
     var plb=$("rms-platbtn"); if(plb) plb.onclick=platPick;
     var px=$("rms-pdfx"); if(px) px.onclick=function(){ pdfShow(false); if (K.ch && K.host) K.ch.send({ type: "broadcast", event: "pd", payload: { cl: 1 } }); };
     var md=$("rms-mode");
