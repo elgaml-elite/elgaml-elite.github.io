@@ -2088,12 +2088,16 @@
     var m = location.search.match(/[?&]room=([a-z0-9]{4,10})/i);
     if (!m) return false;
     var k = (location.search.match(/[?&]k=([A-Za-z0-9]{8,64})/) || [])[1] || "";
-    var tries9 = 0, code9 = m[1].toLowerCase();
-    var iv8 = setInterval(function () {
-      tries9++;
-      if (who()) { clearInterval(iv8); join(code9, k); return; }
-      if (tries9 > 60) { clearInterval(iv8); }
+    var code9 = m[1].toLowerCase(), n = 0, warned = 0;
+    K.pend = code9;
+    if (window.__rmsPendIv) { try { clearInterval(window.__rmsPendIv); } catch (e) {} }
+    var iv = setInterval(function () {
+      n++;
+      if (K.open && K.code === code9) { clearInterval(iv); K.pend = ""; return; }
+      if (who()) { clearInterval(iv); K.pend = ""; join(code9, k); return; }
+      if (!warned && n >= 3) { warned = 1; try { toast("سجّل دخولك وهنفتحلك الروم على طول"); } catch (e) {} }
     }, 1000);
+    window.__rmsPendIv = iv;
     return true;
   }
 
