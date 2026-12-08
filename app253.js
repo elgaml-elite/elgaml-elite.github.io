@@ -235,7 +235,7 @@ function penSbFetch(id,pr,fresh){return penSbUrl(id,fresh).then(function(sb){
   return penParts(sb.u,tot,pr).then(function(ab){return ab},function(){return Promise.reject({stale:sb.c?1:0})});
 })}
 function penKillDoc(){try{if(PEN.doc&&PEN.doc.destroy){PEN.doc.destroy().catch(function(){})}}catch(e){}PEN.doc=null;try{if(PEN.rgT&&PEN.rgT.abort)PEN.rgT.abort()}catch(e){}PEN.rgT=null}function penDoc(id){penKillDoc();PEN.sbSeen={};return penSbUrl(id).then(function(sb){
-  if(!sb||!sb.ok||!sb.u||!sb.size||Number(sb.size)>1572864)return Promise.reject(0);
+  if(!sb||!sb.ok||!sb.u||!sb.size||Number(sb.size)>1572864||Number(sb.size)<=1048576)return Promise.reject(0);
   var T=new window.pdfjsLib.PDFDataRangeTransport(sb.size,null,false,null),ctl=[];PEN.rgT=T;
   T.requestDataRange=function(b,e){
     var cc=new AbortController();ctl.push(cc);var tr=0;
