@@ -835,7 +835,7 @@
     K.drawing = false;
     flushSeg(true);
     var s = K.cur; K.cur = null;
-    if (!s.points.length) return;
+    if (!s.points || s.points.length < 2) return;
     var lay = layerTag();
     if (String(lay).indexOf("f:") === 0) {
       var P9 = pdfState(), pg9 = parseInt(String(lay).slice(2), 10) || 1;
@@ -1112,7 +1112,7 @@
     f.click();
   }
   function saveSrv(s){ if(!K.code||!token()) return; obPush({ room: "mk", k: K.key || "", f: K.code, p: 1, op: "a", s: serS(s) }, "srv" + s.id); }
-  function loadSrv(){ if(!K.code||!token()) return; api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "g" }).then(function (j) { if (!j || !j.ok || !j.s || !j.s.length) return; var have = {}; K.strokes.forEach(function (s) { have[s.id] = 1; }); j.s.forEach(function (o) { if (have[o.id]) return; K.strokes.push(desS(o)); }); boardWrite(); redraw(); }); }
+  function loadSrv(){ if(!K.code||!token()) return; api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "g" }).then(function (j) { if (!j || !j.ok || !j.s || !j.s.length) return; var have = {}; K.strokes.forEach(function (s) { have[s.id] = 1; }); j.s.forEach(function (o) { if (have[o.id]) return; if (!o.p || o.p.length < 2) return; K.strokes.push(desS(o)); }); boardWrite(); redraw(); }); }
   function loadStrokes() {
     if (!K.code) return;
     try {
@@ -1579,7 +1579,7 @@
     MK.cur = null; delete MK.live[s.id];
     var o = { id: s.id, c: s.c, w: s.w, t: "p", p: s.p };
     mkList(s.k).push(o); MK.mine.push({ id: s.id, k: s.k, kk: s.kk });
-    if (K.code && token()) api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: s.kk.f, p: s.kk.p, op: "a", s: o });
+    if (s.p.length > 1 && K.code && token()) api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: s.kk.f, p: s.kk.p, op: "a", s: o });
     if (K.ch) K.ch.send({ type: "broadcast", event: "mstroke", payload: { k: s.k, s: o } });
     mkDrawAll();
   }
