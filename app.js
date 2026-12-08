@@ -191,10 +191,32 @@ function penStream(u,tot,pr){return fetch(u).then(function(res){
   })}
   return step();
 })}
+function penParts(u,size,pr){
+  var N=size>4e6?8:(size>1.5e6?5:1);
+  if(N<2)return fetch(u).then(function(r){if(!r.ok)return Promise.reject({net:1});return r.arrayBuffer().then(function(ab){pr(ab.byteLength,size||ab.byteLength);return ab})});
+  var CH=Math.ceil(size/N),got=0;
+  function part(a,b){
+    return fetch(u,{headers:{Range:"bytes="+a+"-"+b}}).then(function(r){
+      if(r.status!==206)return Promise.reject({net:1});
+      return r.arrayBuffer().then(function(ab){
+        if(ab.byteLength!==(b-a+1))return Promise.reject({net:1});
+        got=got+ab.byteLength;pr(got,size);return ab;
+      });
+    });
+  }
+  var ps=[];
+  for(var i=0;i<N;i++){var a=i*CH,b=Math.min(size-1,a+CH-1);ps.push(part(a,b))}
+  return Promise.all(ps).then(function(parts){
+    var out=new Uint8Array(size),o=0;
+    for(var k=0;k<parts.length;k++){out.set(new Uint8Array(parts[k]),o);o=o+parts[k].byteLength}
+    if(o!==size)return Promise.reject({net:1});
+    return out.buffer;
+  });
+}
 function penSbFetch(id,pr,fresh){return penSbUrl(id,fresh).then(function(sb){
   if(!sb||!sb.ok||!sb.u)return Promise.reject({hard:1});
   var tot=Number(sb.size)||0;pr(0,tot);
-  return penStream(sb.u,tot,pr).then(function(ab){pr(ab.byteLength,tot||ab.byteLength);return ab},function(){return Promise.reject({stale:sb.c?1:0})});
+  return penParts(sb.u,tot,pr).then(function(ab){return ab},function(){return Promise.reject({stale:sb.c?1:0})});
 })}
 function penBytes(id,cb,er){
   var vv=(PEN.ver&&PEN.ver[id])||"";
