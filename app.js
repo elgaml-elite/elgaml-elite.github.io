@@ -218,7 +218,7 @@ function penSbFetch(id,pr,fresh){return penSbUrl(id,fresh).then(function(sb){
   var tot=Number(sb.size)||0;pr(0,tot);
   return penParts(sb.u,tot,pr).then(function(ab){return ab},function(){return Promise.reject({stale:sb.c?1:0})});
 })}
-function penDoc(id){return penSbUrl(id).then(function(sb){
+function penDoc(id){if(!window.__RNG)return Promise.reject(0);return penSbUrl(id).then(function(sb){
   if(!sb||!sb.ok||!sb.u||!sb.size)return Promise.reject(0);
   var T=new window.pdfjsLib.PDFDataRangeTransport(sb.size,null,false,null),ctl=[];
   T.requestDataRange=function(b,e){
