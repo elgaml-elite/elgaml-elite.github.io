@@ -159,18 +159,36 @@ function penCss(){if(document.getElementById("pnst"))return;var s=document.creat
 function penLoadLib(cb,er){if(window.pdfjsLib){cb();return}var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=function(){try{window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"}catch(e){}cb()};s.onerror=function(){er()};document.head.appendChild(s)}
 function penB64(b64){var bin=atob(b64),n=bin.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=bin.charCodeAt(i);return u}
 window.__plib=penLoadLib;window.__pbytes=penBytes;function penSizeP(id){var vv=String((PEN.ver&&PEN.ver[id])||""),p=vv.split(":"),n=p.length>1?(Number(p[p.length-1])||0):0;if(n>0)return Promise.resolve({ok:1,size:n});return fetch(API+"?pr="+encodeURIComponent(id)+"&from=0&to=1&d="+did()).then(function(x){return x.json()})}
+function penSbUrl(id,fresh){return new Promise(function(res){
+  var key="sbu:"+id;
+  function go(){fetch(API+"?sb="+encodeURIComponent(id)+"&d="+did()).then(function(x){return x.json()}).then(function(sb){
+    if(!sb||!sb.ok||!sb.u){res({ok:0,err:(sb&&sb.err)||"miss"});return}
+    penPut("meta",{id:key,u:sb.u,exp:Date.now()+10800000,size:Number(sb.size)||0});
+    res({ok:1,u:sb.u,size:Number(sb.size)||0});
+  }).catch(function(){res({ok:0,err:"net"})})}
+  if(fresh){go();return}
+  penGet("meta",key,function(m){
+    if(m&&m.u&&Number(m.exp||0)>Date.now()){res({ok:1,u:m.u,size:Number(m.size)||0,c:1});return}
+    go();
+  });
+})}
+function penSbDrop(id){try{penTx("meta","readwrite",function(tx){tx.objectStore("meta").delete("sbu:"+id)})}catch(e){}}
+function penSbFetch(id,pr,fresh){return penSbUrl(id,fresh).then(function(sb){
+  if(!sb||!sb.ok||!sb.u)return Promise.reject({hard:1});
+  var tot=Number(sb.size)||0;pr(0,tot);
+  return fetch(sb.u).then(function(res){if(!res.ok)return Promise.reject({stale:sb.c?1:0});return res.arrayBuffer()},function(){return Promise.reject({stale:sb.c?1:0})}).then(function(ab){pr(ab.byteLength,tot||ab.byteLength);return ab});
+})}
 function penBytes(id,cb,er){
   var vv=(PEN.ver&&PEN.ver[id])||"";
   penGet("pdf",id,function(r){
     if(r&&r.buf&&(!vv||String(r.v||"")===vv)){cb(r.buf);return}
     var pr=PEN.prog||function(){};
-    fetch(API+"?sb="+encodeURIComponent(id)+"&d="+did()).then(function(x){return x.json()}).then(function(sb){
-      if(!sb||!sb.ok||!sb.u)throw 0;
-      var tot=Number(sb.size)||0;pr(0,tot);
-      return fetch(sb.u).then(function(res){return res.arrayBuffer().then(function(ab){pr(ab.byteLength,tot||ab.byteLength);return ab})}).then(function(buf){
+    penSbFetch(id,pr).catch(function(e){
+      if(e&&e.stale){penSbDrop(id);return penSbFetch(id,pr,1)}
+      return Promise.reject(e);
+    }).then(function(buf){
         penTx("pdf","readwrite",function(tx){var os=tx.objectStore("pdf");var q=os.getAll();q.onsuccess=function(){var arr=q.result||[];arr.sort(function(x,y){return y.ts-x.ts});arr.slice(8).forEach(function(o){os.delete(o.id)});os.put({id:id,buf:buf,ts:Date.now(),v:vv})}});
         cb(buf);
-      });
     }).catch(function(){
     penSizeP(id).then(function(j){
       if(!j||!j.ok)throw new Error((j&&j.err)||"net");
