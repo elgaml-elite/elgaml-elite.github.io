@@ -223,7 +223,7 @@ function penDoc(id){if(!window.__RNG)return Promise.reject(0);return penSbUrl(id
   var T=new window.pdfjsLib.PDFDataRangeTransport(sb.size,null,false,null),ctl=[];
   T.requestDataRange=function(b,e){
     var cc=new AbortController();ctl.push(cc);
-    fetch(sb.u,{headers:{Range:"bytes="+b+"-"+e},signal:cc.signal}).then(function(r){
+    fetch(sb.u,{headers:{Range:"bytes="+b+"-"+(e-1)},signal:cc.signal}).then(function(r){
       if(r.status!==206&&r.status!==200)throw 0;
       return r.arrayBuffer();
     }).then(function(ab){PEN.rg={b:((PEN.rg&&PEN.rg.b)||0)+ab.byteLength,r:((PEN.rg&&PEN.rg.r)||0)+1};T.onDataRange(b,new Uint8Array(ab))}).catch(function(){});
