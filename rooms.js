@@ -1102,9 +1102,9 @@
   }
   function renderPresence() {
     var box = $("rms-cavs"); if (!box) return;
-    var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn }];
+    var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn, ms: micState() }];
     box.innerHTML = list.slice(0, 12).map(function (p) {
-      return '<div class="rms-av' + (p.mic === false ? " mute" : "") + '" title="' + esc(p.name || "") + '">' + avImg(p.av, p.name) + "</div>";
+      return '<div class="rms-av' + (micMs(p) === 2 ? "" : " mute") + '" title="' + esc(p.name || "") + '">' + avImg(p.av, p.name) + "</div>";
     }).join("") + '<span class="rms-cnt">' + list.length + " في الروم</span>";
   }
 
@@ -1178,7 +1178,7 @@
         Object.keys(st).forEach(function (k) {
           (st[k] || []).forEach(function (p) {
             var id = p.uid || k;
-            seen[id] = { id: id, name: p.name || "", av: p.av || 0, mic: p.mic !== false, host: !!p.host, v: p.v || "", ct: p.ct || "?", rx: p.rx || "none" };
+            seen[id] = { id: id, name: p.name || "", av: p.av || 0, mic: p.mic !== false, ms: (p.ms != null ? Number(p.ms) : (p.mic === false ? 1 : 2)), host: !!p.host, v: p.v || "", ct: p.ct || "?", rx: p.rx || "none" };
           });
         });
         K.presence = Object.keys(seen).map(function (k2) { return seen[k2]; });
@@ -1195,15 +1195,15 @@
     }).catch(function () { return null; });
   }
   function track() {
-    if (K.ch && K.ch.track) K.ch.track({ uid: K.uid, name: K.me, av: K.av, mic: K.micOn, host: K.host, v: VER, at: Date.now(), ct: connType(), rx: K.rx || "none" });
+    if (K.ch && K.ch.track) K.ch.track({ uid: K.uid, name: K.me, av: K.av, mic: micState() === 2, ms: micState(), host: K.host, v: VER, at: Date.now(), ct: connType(), rx: K.rx || "none" });
   }
 
   /* ---------- voice ---------- */
   function startVoice() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { K.micOn = false; K.stDone = true; paintMic(); return; }
     K.streamP = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 48000, channelCount: 1, googEchoCancellation: true, googAutoGainControl: true, googNoiseSuppression: true, googDucking: false, googHighpassFilter: true }, video: false })
-      .then(function (st) { K.stream = st; K.stDone = true; K.micOn = !MUA || K.host; if (!K.micOn) st.getAudioTracks().forEach(function (t) { t.enabled = false; }); paintMic(); track(); syncPeers(); return st; })
-      .catch(function (err) { K.stream = null; K.stDone = true; K.micOn = false; paintMic();
+      .then(function (st) { K.stream = st; K.micAvail = true; K.stDone = true; K.micOn = !MUA || K.host; if (!K.micOn) st.getAudioTracks().forEach(function (t) { t.enabled = false; }); paintMic(); track(); syncPeers(); return st; })
+      .catch(function (err) { K.stream = null; K.micAvail = false; K.stDone = true; K.micOn = false; paintMic(); track();
         var nm = String((err && (err.name || err.code)) || "");
         var msg = /NotAllowed|Permission|Security/i.test(nm)
           ? "المتصفح رافض المايك — دوس على أيقونة القفل جنب عنوان الموقع ← المايك ← سماح، وبعدها اضغط زرار المايك تاني"
@@ -1242,7 +1242,7 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast("المتصفح ده مش بيدعم المايك", true); paintMic(); return; }
     toast("بفتح المايك…", false);
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
-      K.stream = st; K.stDone = true; K.micOn = true; paintMic(); track(); syncPeers();
+      K.stream = st; K.micAvail = true; K.stDone = true; K.micOn = true; paintMic(); track(); syncPeers();
     }).catch(function (err) {
       K.micOn = false; paintMic();
       var nm = String((err && (err.name || err.code)) || "");
@@ -1870,7 +1870,7 @@
     else openSheet('<h5>لينك الروم</h5><input id="rms-lnk" value="' + esc(u) + '" readonly>');
   }
   function dgCt(v) { return v === "wifi" ? "واي فاي" : v === "cell" ? "داتا" : "غير معروف"; }
-  function dgRx(v) { return v === "ok" ? "صوتك واصل" : v === "no" ? "مش واصل" : "مفيش صوت شغال"; }
+  function dgRx(v) { return v === "ok" ? "صوتك واصل" : v === "no" ? "مش واصل" : v === "none" ? "صوتك مقفول" : "—"; } function micMs(p) { if (!p) return 1; if (p.ms != null) return Number(p.ms); return p.mic === false ? 1 : 2; } function micLbl(p) { var m = micMs(p); return m === 0 ? "مايك مش متاح" : m === 1 ? "مايك مقفول" : "المايك مفتوح"; } function micState() { if (K.micAvail === false) return 0; if (!K.micOn) return 1; var live = false; try { (K.stream && K.stream.getAudioTracks ? K.stream.getAudioTracks() : []).forEach(function (t) { if (t.enabled && t.readyState === "live") live = true; }); } catch (e2) {} return live ? 2 : 1; }
   function hostUid() { var h = ""; (K.presence || []).forEach(function (x) { if (x.host) h = x.id; }); return h; }
   function connType() {
     try {
@@ -1931,7 +1931,7 @@
     var hint = K.host ? '<div style="font-size:11px;color:#eef3f9;margin:-4px 0 10px">تحت كل طالب: نوع نتّه · البنج · هل صوتك واصل له</div>' : "";
     openSheet(hint + "<h5>الأعضاء (" + list.length + ")</h5>" + list.map(function (p) {
       return '<div class="pr"><div class="rms-av' + (p.mic === false ? " mute" : "") + '">' + avImg(p.av, p.name) + "</div><div style='flex:1;color:#fff'>" + esc(p.name || "طالب") +
-        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (K.host && p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10.5px;color:#eef3f9;margin-top:1px">…</div>' : "") + '</div><div style="font-size:11px;color:#eef3f9">' + (p.mic === false ? "مايك مقفول" : "المايك مفتوح") + "</div></div>";
+        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (K.host && p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10.5px;color:#eef3f9;margin-top:1px">…</div>' : "") + '</div><div style="font-size:11px;color:#eef3f9">' + micLbl(p) + "</div></div>";
     }).join(""));
     if (K.host) dgPoll();
   }
