@@ -104,6 +104,10 @@
     ".rms-mode{position:absolute;top:8px;left:8px;z-index:6;display:flex;gap:4px;background:rgba(15,18,24,.82);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:3px}",
     ".rms-mode button{border:0;background:transparent;color:#cfd9e4;font:700 11px/1 inherit;padding:6px 10px;border-radius:8px;cursor:pointer}",
     ".rms-mode button.on{background:#e2b53b;color:#151515}",
+    ".rms-fprog{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:7;background:rgba(10,13,18,.62);color:#eef3f9;font:700 13px/1.9 inherit;text-align:center;padding:18px}",
+    ".rms-fprog.on{display:flex}",
+    ".rms-fpb{width:min(72%,260px);height:8px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;margin:9px auto 0}",
+    ".rms-fpb i{display:block;height:100%;width:0;background:#e2b53b;transition:width .25s}",
     ".rms-fnav{position:absolute;bottom:10px;left:10px;display:none;align-items:center;gap:6px;z-index:5;background:rgba(15,18,24,.84);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:4px 6px}",
     ".rms-fnav.on{display:flex}#rms-pprev,#rms-pnext{min-width:34px;font-size:19px;font-weight:900}",
     ".rms-fnav button{min-width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#eef3f9;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0}",
@@ -424,7 +428,7 @@
       "<p>روم صوتي · " + (cap || CAP_DEFAULT) + " حد أقصى<span class=\"rms-me\" id=\"rms-me\"></span></p></div>" +
       '<div class="rms-timer"><i></i><span id="rms-clock">00:00</span></div></div>' +
       '<div class="rms-cavs" id="rms-cavs"></div>' +
-      '<div class="rms-stage"><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div></div>' +
+      '<div class="rms-stage"><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-fprog" id="rms-fprog"></div><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div></div>' +
       '<button type="button" class="rms-chtog" id="rms-chtog" aria-label="الشات">💬 <i>▾</i></button><div class="rms-msgs" id="rms-msgs"></div>' +
       '<div class="rms-chatbar"><input id="rms-msg" placeholder="اكتب رسالة…" maxlength="2000"><span id="rms-mcnt" style="font-size:9px;color:#8d98a6;min-width:22px;text-align:center">0</span><button id="rms-send" type="button" aria-label="إرسال" title="إرسال">' + ic("send", 17) + "</button></div>" +
       '<div class="rms-strip" id="rms-strip"></div>' +
@@ -936,28 +940,45 @@
       });
     }).catch(function (err) { try { toast("مشكلة في عرض الصفحة: " + ((err && err.message) || err), true); } catch (e) {} });
   }
+  function pdfKey(u) { return String(u || "").split("?")[0].split("#")[0]; }
+  function fProg(on, txt, pct) {
+    var el = $("rms-fprog"); if (!el) return;
+    if (!on) { el.classList.remove("on"); el.innerHTML = ""; return; }
+    el.classList.add("on");
+    el.innerHTML = "<div>" + esc(txt || "") + (pct == null ? "" : '<div class="rms-fpb"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>') + "</div>";
+  }
   function pdfLoad(url, name, pg) {
-    var P = pdfState();
-    if (P.url === url && P.doc) { P.pg = Math.max(1, Math.min(P.pages || 1, pg || P.pg)); pdfRender(); return; }
-    toast("بجهز الملف… (أول مرة بس، بعد كده أسرع)");
-    var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-    var tm = setTimeout(function () { try { if (ctl) ctl.abort(); } catch (e) {} toast("الملف بطّأ في التحميل — جرّب تاني", true); }, 25000);
-    fetch(url, ctl ? { signal: ctl.signal } : undefined)
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
-      .then(function (buf) { return pdfLib().then(function (m) { return m.getDocument({ data: new Uint8Array(buf), disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF }).promise; }); })
-      .then(function (doc) {
-        clearTimeout(tm);
-        P.doc = doc; P.pages = doc.numPages; P.url = url; P.n = name || P.n;
+    var P = pdfState(), key = pdfKey(url);
+    if (P.doc && P.key === key) { P.pg = Math.max(1, Math.min(P.pages || 1, pg || P.pg)); pdfRender(); if (mode() === "file") drawFile(); return; }
+    if (P.pend && P.pendKey === key) { if (pg) P.pendPg = pg; return; }
+    P.pend = 1; P.pendKey = key; P.pendPg = pg || 1;
+    var t0 = Date.now(), last = 0;
+    fProg(true, "بجهز الملف…", 0);
+    var stall = setInterval(function () {
+      if (!P.pend) { clearInterval(stall); return; }
+      if (Date.now() - last > 12000) fProg(true, "التحميل بطيء… لسه بنحاول (" + Math.round((Date.now() - t0) / 1000) + " ث)", null);
+    }, 4000);
+    var done = function () { P.pend = 0; P.pendKey = ""; clearInterval(stall); fProg(false); };
+    var fail = function (msg) { done(); toast(msg, true); };
+    pdfLib().then(function (m) {
+      var task = m.getDocument({ url: url, rangeChunkSize: 262144, disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF });
+      task.onProgress = function (p) {
+        last = Date.now();
+        if (p && p.total) fProg(true, "بيحمّل الملف… " + (p.loaded / 1048576).toFixed(1) + " من " + (p.total / 1048576).toFixed(1) + " ميجا", Math.round(p.loaded * 100 / p.total));
+        else fProg(true, "بيحمّل الملف… " + Math.round((Date.now() - t0) / 1000) + " ث", null);
+      };
+      return task.promise.then(function (doc) {
+        P.doc = doc; P.pages = doc.numPages; P.url = url; P.key = key; P.n = name || P.n;
         P.cvs = {}; P.pw = 0; P.ph = 0;
-        P.pg = Math.max(1, Math.min(doc.numPages, pg || 1));
-        pdfNat(doc); pdfRender(); if (mode() === "file") drawFile();
-      })
-      .catch(function (e) { clearTimeout(tm); toast("مش قادر أفتح الملف: " + String((e && e.message) || e).slice(0, 60), true); });
+        P.pg = Math.max(1, Math.min(doc.numPages, P.pendPg || 1));
+        done(); pdfNat(doc); pdfRender(); if (mode() === "file") drawFile();
+      });
+    }).catch(function (e) { fail("مش قادر أفتح الملف: " + String((e && e.message) || e).slice(0, 60)); });
   }
   function pdfLocal(buf, name) {
     var P = pdfState();
     pdfLib().then(function (m) { return m.getDocument({ data: new Uint8Array(buf), disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF }).promise; }).then(function (doc) {
-      P.doc = doc; P.pages = doc.numPages; P.url = "local"; P.n = name; P.pg = 1; P.cvs = {}; P.pw = 0; P.ph = 0; pdfNat(doc); pdfRender(); if (mode() === "file") drawFile();
+      P.doc = doc; P.pages = doc.numPages; P.url = "local"; P.key = "local"; P.n = name; P.pg = 1; P.cvs = {}; P.pw = 0; P.ph = 0; pdfNat(doc); pdfRender(); if (mode() === "file") drawFile();
     }).catch(function () { toast("مش قادر أفتح الملف", true); });
   }
   function pdfGo(pg) {
@@ -985,7 +1006,7 @@
     if (!K.code || !token()) return;
     api({ room: "pdf", tk: token(), c: K.code, op: "g" }).then(function (j) {
       if (!j || !j.ok || !j.pd || !j.pd.u) return;
-      if (K.pdf && (K.pdf.url === "local" || K.pdf.url === j.pd.u)) return;
+      if (K.pdf && (K.pdf.url === "local" || K.pdf.key === pdfKey(j.pd.u))) return;
       pdfShow(true); pdfLoad(j.pd.u, j.pd.n, j.pd.pg);
     });
   }
