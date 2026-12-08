@@ -229,7 +229,7 @@ function penDoc(id){PEN.sbSeen={};return penSbUrl(id).then(function(sb){
     }).then(function(ab){PEN.sbSeen=PEN.sbSeen||{};var add=PEN.sbSeen[b]?0:ab.byteLength;PEN.sbSeen[b]=1;PEN.rg={b:Math.min(((PEN.rg&&PEN.rg.b)||0)+add,sb.size),r:((PEN.rg&&PEN.rg.r)||0)+1};if(PEN.prog)PEN.prog(PEN.rg.b,sb.size);T.onDataRange(b,new Uint8Array(ab))}).catch(function(){});
   };
   T.abort=function(){ctl.forEach(function(cc){try{cc.abort()}catch(e){}})};
-  return window.pdfjsLib.getDocument({range:T,rangeChunkSize:524288,disableAutoFetch:true,standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"}).promise;
+  return window.pdfjsLib.getDocument({range:T,rangeChunkSize:65536,disableAutoFetch:true,standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"}).promise;
 })}
 window.__penDoc=penDoc;
 function penBytes(id,cb,er){
