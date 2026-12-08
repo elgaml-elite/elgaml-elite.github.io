@@ -164,6 +164,14 @@ function penBytes(id,cb,er){
   penGet("pdf",id,function(r){
     if(r&&r.buf&&(!vv||String(r.v||"")===vv)){cb(r.buf);return}
     var pr=PEN.prog||function(){};
+    fetch(API+"?sb="+encodeURIComponent(id)+"&d="+did()).then(function(x){return x.json()}).then(function(sb){
+      if(!sb||!sb.ok||!sb.u)throw 0;
+      var tot=Number(sb.size)||0;pr(0,tot);
+      return fetch(sb.u).then(function(res){return res.arrayBuffer().then(function(ab){pr(ab.byteLength,tot||ab.byteLength);return ab})}).then(function(buf){
+        penTx("pdf","readwrite",function(tx){var os=tx.objectStore("pdf");var q=os.getAll();q.onsuccess=function(){var arr=q.result||[];arr.sort(function(x,y){return y.ts-x.ts});arr.slice(8).forEach(function(o){os.delete(o.id)});os.put({id:id,buf:buf,ts:Date.now(),v:vv})}});
+        cb(buf);
+      });
+    }).catch(function(){
     penSizeP(id).then(function(j){
       if(!j||!j.ok)throw new Error((j&&j.err)||"net");
       var size=j.size,CH=3145728,out=new Uint8Array(size),got=0,next=0,total=Math.ceil(size/CH);
@@ -181,6 +189,7 @@ function penBytes(id,cb,er){
         cb(out.buffer);
       });
     }).catch(function(){if(r&&r.buf){cb(r.buf);return}er("net")});
+    });
   });
 }
 function penOpen(d,id,tt,vm){penCss();var _ib=document.querySelector(".eginst");if(_ib)_ib.remove();var bd=d.querySelector(".mbd");if(!bd||bd.getAttribute("data-pn"))return;var keep=bd.innerHTML;bd.setAttribute("data-pn","1");bd.style.position="relative";bd.innerHTML='<div class="pnl" id="pnl">'+(vm?"\u0628\u064a\u0641\u062a\u062d \u0627\u0644\u0645\u0644\u0641...":"\u0628\u064a\u062c\u0647\u0651\u0632 \u0627\u0644\u0645\u0644\u0641 \u0644\u0644\u0642\u0644\u0645...")+'</div>';var tm0=Date.now(),tmi=setInterval(function(){var e=document.getElementById("pnl");if(!e){clearInterval(tmi);return}if(PEN.lastProg&&Date.now()-PEN.lastProg<3000)return;e.innerHTML="\u0628\u064a\u062d\u0645\u0651\u0644 \u0627\u0644\u0645\u0644\u0641... "+Math.round((Date.now()-tm0)/1000)+" \u062b<br><small>\u0623\u0648\u0644 \u0645\u0631\u0629 \u0628\u0633\u060c \u0628\u0639\u062f \u0643\u062f\u0647 \u0628\u064a\u0641\u062a\u062d \u0641\u0648\u0631\u0627\u064b</small>"},1000);var tw=setTimeout(function(){var e=document.getElementById("pnl");if(!e)return;if(PEN.lastProg&&Date.now()-PEN.lastProg<12000)return;clearInterval(tmi);e.innerHTML='<div style="text-align:center;padding:14px 10px;line-height:2.1">الملف كبير وبياخد وقت. استنى شوية، أو افتحه في درايف من الزرار اللي تحت.<br><button type="button" class="btn" id="pnlretry">جرّب تاني</button> <button type="button" class="btn" id="pnlopen">افتحه في درايف</button></div>';var ob=document.getElementById("pnlopen");if(ob)ob.onclick=function(){clearTimeout(tw);back("")};var rb=document.getElementById("pnlretry");if(rb)rb.onclick=function(){rb.disabled=true;rb.textContent="بيحاول...";try{penTx("pdf","readwrite",function(tx){tx.objectStore("pdf").delete(id)})}catch(e){}bd.removeAttribute("data-pn");bd.innerHTML=keep;penOpen(d,id,tt,vm)}},25000);PEN.prog=function(g,t){PEN.lastProg=Date.now();var e=document.getElementById("pnl");if(!e)return;var pc=t?Math.round(g*100/t):0;var lab=t?((g/1048576).toFixed(1)+" \u0645\u0646 "+(t/1048576).toFixed(1)+" \u0645\u064a\u062c\u0627 \u00b7 "+pc+"%"):"\u0628\u0646\u062d\u0645\u0651\u0644 \u0627\u0644\u0645\u0644\u0641\u2026";e.innerHTML='<div style="text-align:center;padding:8px"><div>'+lab+'</div><div style="width:210px;height:8px;border-radius:99px;background:rgba(255,255,255,.25);margin:10px auto 0;overflow:hidden"><i style="display:block;height:100%;width:'+(pc||12)+'%;background:#e2b53b;transition:width .2s"></i></div></div>'};var S0={id:id,tool:"hand",col:"#d23b3b",hl:"#ffd83a",z:1,pages:{},undo:[],vm:vm?1:0};PEN.cur=S0;
