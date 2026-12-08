@@ -39,7 +39,7 @@ if(liq){h+='<div class="swg">'+Object.keys(GC).map(function(n){var v=GC[n];retur
 else{var K=lux?LUXC:ACC;h+='<div class="sw">'+Object.keys(K).map(function(n){var col=lux?K[n][1]:K[n],on=lux?S.lx===n:S.ac===n;return '<button type="button" data-'+(lux?"lx":"ac")+'="'+n+'" class="'+(on?"on":"")+'" style="--sc:'+col+';background:'+col+'" aria-label="'+n+'" title="'+n+'"></button>'}).join("")+'</div>'}
 return h+'<h2 class="h2c">خيارات</h2><div class="optw">'+pushBlock()+'</div>'}
 function setp(){return head()+acSettings()+swhV()+foot()}
-var ADMIN=false,AT="",ADMH="b2fdd4fc12438e792208e69307e931ab83f1a8886c59e7a01fc1ad4b94c26df4";window.ADMIN=false;
+var ADMIN=false,AT="",ADMH="918df77173de043ea77b1bd76650d7cffbebec8efa878ca1f9a088a7d0249bd9";window.ADMIN=false;
 function boot(cb){var m=location.search.match(/[?&]admin=([^&]+)/);try{if(m&&m[1]==="off"){localStorage.removeItem("eg_admin");localStorage.removeItem("eg_at");try{sessionStorage.removeItem("eg_adm_s")}catch(e){}history.replaceState(null,"",location.pathname+location.hash)}}catch(e){}
 if(m&&m[1]!=="off"){try{var _q=location.search.replace(/([?&])admin=[^&]*/,"").replace(/^&/,"?");
 history.replaceState(null,"",location.pathname+_q+location.hash);
