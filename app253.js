@@ -771,3 +771,17 @@ if(ios&&!standalone())setTimeout(function(){show("ios")},4000);
 ;window.EGAV=108;
 
 ;(function(){function updChk(){try{if(/admin/.test(location.hostname))return;var x=new XMLHttpRequest();x.open("GET","index.html?u="+Date.now(),true);x.onload=function(){try{var m=/app\.js\?v=(\d+)/.exec(x.responseText);if(!m)return;var nv=+m[1];if(!(nv>187))return;var g=0;try{g=+sessionStorage.getItem("eg_uv")||0}catch(e){}if(g===nv)return;if(document.body&&document.body.classList.contains("rms-open"))return;try{sessionStorage.setItem("eg_uv",String(nv))}catch(e){}location.reload();}catch(e){}};x.send();}catch(e){}}setInterval(updChk,45000);})();
+
+/*ADMFIX: admin key dialog above the app overlay (only when #admKeyOv exists)*/
+;(function(){function fx(){var o=document.getElementById("admKeyOv"),f=document.getElementById("admKeyF"),i=document.getElementById("admKeyIn");
+if(!o||!f||o.__fx)return;o.__fx=1;
+try{var st=document.createElement("style");st.id="admKeyFx";st.textContent="#admKeyOv{z-index:2147483005!important}#admKeyOv.on{display:flex!important}";document.head.appendChild(st)}catch(e){}
+var er=document.createElement("div");er.id="admKeyErrFx";er.hidden=true;er.style.cssText="color:#ff9b9b;font-size:12px;margin-top:8px;line-height:1.5";
+var r=f.querySelector(".r");if(r&&r.parentNode){r.parentNode.insertBefore(er,r)}else{f.appendChild(er)}
+function show(m){if(m){er.textContent=m;er.hidden=false}else{er.hidden=true}}
+f.addEventListener("submit",function(){show("");try{sessionStorage.setItem("eg_adm_try","1")}catch(e){}},true);
+o.addEventListener("click",function(e){if(e.target===o){o.classList.remove("on")}});
+try{if(sessionStorage.getItem("eg_adm_try")==="1"){setTimeout(function(){try{if(window.ADMIN===true){sessionStorage.removeItem("eg_adm_try");return}var v=sessionStorage.getItem("eg_adm_s")||"";if(v&&i){i.value=v}o.classList.add("on");show("المفتاح مش مظبوط. راجع المفتاح وجرّب تاني.")}catch(e){}},1600)}}catch(e){}
+}
+if(document.readyState!=="loading"){fx()}else{document.addEventListener("DOMContentLoaded",fx)}
+var tk=setInterval(fx,600);setTimeout(function(){clearInterval(tk)},15000)})();
