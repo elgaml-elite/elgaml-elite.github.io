@@ -218,6 +218,20 @@ function penSbFetch(id,pr,fresh){return penSbUrl(id,fresh).then(function(sb){
   var tot=Number(sb.size)||0;pr(0,tot);
   return penParts(sb.u,tot,pr).then(function(ab){return ab},function(){return Promise.reject({stale:sb.c?1:0})});
 })}
+function penDoc(id){return penSbUrl(id).then(function(sb){
+  if(!sb||!sb.ok||!sb.u||!sb.size)return Promise.reject(0);
+  var T=new window.pdfjsLib.PDFDataRangeTransport(sb.size,null,false,null),ctl=[];
+  T.requestDataRange=function(b,e){
+    var cc=new AbortController();ctl.push(cc);
+    fetch(sb.u,{headers:{Range:"bytes="+b+"-"+e},signal:cc.signal}).then(function(r){
+      if(r.status!==206&&r.status!==200)throw 0;
+      return r.arrayBuffer();
+    }).then(function(ab){PEN.rg={b:((PEN.rg&&PEN.rg.b)||0)+ab.byteLength,r:((PEN.rg&&PEN.rg.r)||0)+1};T.onDataRange(b,new Uint8Array(ab))}).catch(function(){});
+  };
+  T.abort=function(){ctl.forEach(function(cc){try{cc.abort()}catch(e){}})};
+  return window.pdfjsLib.getDocument({range:T,rangeChunkSize:65536,disableAutoFetch:true,standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"}).promise;
+})}
+window.__penDoc=penDoc;
 function penBytes(id,cb,er){
   var vv=(PEN.ver&&PEN.ver[id])||"";
   penGet("pdf",id,function(r){
@@ -254,7 +268,7 @@ function penOpen(d,id,tt,vm){penCss();window.__penT={t0:performance.now(),fp:0};
 function back(msg){clearTimeout(tw);bd.removeAttribute("data-pn");bd.innerHTML=keep;var fr=bd.querySelector(".mfr"),ld=bd.querySelector(".mld");if(fr&&ld)fr.addEventListener("load",function(){ld.style.display="none"});PEN.cur=null;var b=d.querySelector("[data-pen]");if(b)b.style.display="";if(msg)toastIn(bd,msg)}
 function toastIn(p,t){var m=document.createElement("div");m.className="pnm";m.textContent=t;p.appendChild(m);setTimeout(function(){if(m.parentNode)m.parentNode.removeChild(m)},3200)}
 var pb=d.querySelector("[data-pen]");if(pb&&!vm)pb.style.display="none";
-penLoadLib(function(){penBytes(id,function(buf){window.pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"}).promise.then(function(pdf){if(PEN.cur!==S0)return;clearTimeout(tw);penMeta(id);penRun(d,bd,pdf,S0,back)},function(){back("\u0627\u0644\u0645\u0644\u0641 \u0645\u0634 PDF \u0623\u0648 \u0645\u0634 \u0628\u064a\u0641\u062a\u062d\u060c \u0641\u062a\u062d\u062a\u0647 \u0639\u0627\u062f\u064a")})},function(e){back(e==="big"?"\u0627\u0644\u0645\u0644\u0641 \u0643\u0628\u064a\u0631 \u0644\u0644\u0642\u0644\u0645\u060c \u0641\u062a\u062d\u062a\u0647 \u0639\u0627\u062f\u064a":e==="notpdf"?"\u0627\u0644\u0642\u0644\u0645 \u0644\u0645\u0644\u0641\u0627\u062a PDF \u0628\u0633":"\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062c\u0647\u0651\u0632 \u0627\u0644\u0642\u0644\u0645 \u062f\u0644\u0648\u0642\u062a\u064a\u060c \u0641\u062a\u062d\u062a\u0647 \u0639\u0627\u062f\u064a")})},function(){back("\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062c\u0647\u0651\u0632 \u0627\u0644\u0642\u0644\u0645 \u062f\u0644\u0648\u0642\u062a\u064a\u060c \u0641\u062a\u062d\u062a\u0647 \u0639\u0627\u062f\u064a")})}
+penLoadLib(function(){penDoc(id).then(function(pdf){if(PEN.cur!==S0)return;clearTimeout(tw);penMeta(id);penRun(d,bd,pdf,S0,back)},function(){penBytes(id,function(buf){window.pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"}).promise.then(function(pdf){if(PEN.cur!==S0)return;clearTimeout(tw);penMeta(id);penRun(d,bd,pdf,S0,back)},function(){back("\u0627\u0644\u0645\u0644\u0641 \u0645\u0634 PDF \u0623\u0648 \u0645\u0634 \u0628\u064a\u0641\u062a\u062d\u060c \u0641\u062a\u062d\u062a\u0647 \u0639\u0627\u062f\u064a")})},function(e){back(e==="big"?"\u0627\u0644\u0645\u0644\u0641 \u0643\u0628\u064a\u0631 \u0644\u0644\u0642\u0644\u0645\u060c \u0641\u062a\u062d\u062a\u0647 \u0639\u0627\u062f\u064a":e==="notpdf"?"\u0627\u0644\u0642\u0644\u0645 \u0644\u0645\u0644\u0641\u0627\u062a PDF \u0628\u0633":"\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062c\u0647\u0651\u0632 \u0627\u0644\u0642\u0644\u0645 \u062f\u0644\u0648\u0642\u062a\u064a\u060c \u0641\u062a\u062d\u062a\u0647 \u0639\u0627\u062f\u064a")})})},function(){back("\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062c\u0647\u0651\u0632 \u0627\u0644\u0642\u0644\u0645 \u062f\u0644\u0648\u0642\u062a\u064a\u060c \u0641\u062a\u062d\u062a\u0647 \u0639\u0627\u062f\u064a")})}
 function penMeta(id){penGet("meta",id,function(m){if(!m)penPut("meta",{id:id,src:(PEN.live&&PEN.live[id])?"l":"x",miss:0})})}
 function penRun(d,bd,pdf,S0,back){var wrap=document.createElement("div");wrap.className="pnw";bd.innerHTML="";bd.appendChild(wrap);var N=pdf.numPages,W0=function(){return Math.max(240,wrap.clientWidth-8)};
 var tb=document.createElement("div");tb.className="pntb";var cols=["#d23b3b","#1f9d55","#2a63c9","#ffd83a","#1a1a1a"],COLN=["أحمر","أخضر","أزرق","أصفر","أسود"];
