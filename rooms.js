@@ -413,7 +413,7 @@
     mount();
     K.code = code; seenAdd(code); K.name = name; K.host = !!host; K.key = key || ""; K.cap = cap || CAP_DEFAULT;
     V.init = false; G = null; PAN = null; ptrs = {}; K.live = {}; K.strokes = []; K.chat = []; K.presence = []; K.rt = {}; K.rtT = {}; K.stDone = false; K.joinedAt = Date.now(); var iv0=$("rms-imgview"); if(iv0) iv0.classList.remove("on"); K.img = null; K.imgTry = 1; K.imgFid = null; K.pdf = null; K.pdfP = K.pdfP || null; var pv0=$("rms-pdfview"); if(pv0) pv0.classList.remove("on");
-    K.tool = "pen"; K.color = INK[0]; K.size = 4; K.drawing = false; K.cur = null; K.mode = "board"; K.fmarks = {}; try { K.follow = localStorage.getItem("eg_rms_follow") !== "0" ? 1 : 0; } catch (e) { K.follow = 1; } K.lastVw = null;
+    K.tool = "pen"; K.color = INK[0]; K.size = 4; K.drawing = false; K.cur = null; K.mode = "board"; K.fmarks = {}; try { K.follow = localStorage.getItem("eg_rms_follow") !== "0" ? 1 : 0; } catch (e) { K.follow = 1; } K.lastVw = null; K.rtry = 0; K.rtryT = 0; K.connUp = true;
     var app = $("rms-app");
     app.innerHTML =
       '<div class="rms-rh"><button class="rms-x" id="rms-back">' + ic("leave", 16) + "</button>" +
@@ -1147,6 +1147,65 @@
     }).catch(function () { return null; });
     return K.sbp;
   }
+  function connChip(on) {
+    var el = $("rms-conn");
+    if (!on) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
+    if (el) return;
+    el = document.createElement("div");
+    el.id = "rms-conn";
+    el.textContent = "\u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0627\u062a\u0642\u0637\u0639 \u2014 \u0628\u062c\u062f\u062f\u2026";
+    el.style.cssText = "position:absolute;top:52px;left:50%;transform:translateX(-50%);z-index:40;background:rgba(20,22,28,.92);color:#f3d98b;border:1px solid rgba(243,217,139,.35);border-radius:99px;padding:6px 14px;font-size:12px;pointer-events:none";
+    var host = $("rms-app") || document.body;
+    host.appendChild(el);
+  }
+  function chDown() {
+    if (!K.open || !K.code) return;
+    K.connUp = false;
+    connChip(true);
+    if (K.rtryT) return;
+    var n = K.rtry || 0;
+    var wait = Math.min(15000, 1000 * Math.pow(2, n));
+    K.rtry = n + 1;
+    K.rtryT = setTimeout(function () {
+      K.rtryT = 0;
+      if (!K.open) return;
+      try { if (K.ch && K.sb) K.sb.removeChannel(K.ch); } catch (e) {}
+      K.ch = null;
+      joinChannel().then(function () {
+        if (!K.ch && K.open) { K.rtryT = 0; chDown(); }
+      }).catch(function () { K.rtryT = 0; chDown(); });
+    }, wait);
+  }
+  function stateSync() {
+    if (!K.code || !token()) return;
+    try { loadStrokes(); } catch (e) {}
+    try { loadImg(); } catch (e) {}
+    api({ room: "pdf", tk: token(), c: K.code, op: "g" }).then(function (j) {
+      if (!j || !j.ok || !j.pd || !j.pd.u) return;
+      var u = j.pd.u, pg = Math.max(1, Number(j.pd.pg) || 1);
+      if (!K.pdf || K.pdf.key !== pdfKey(u)) { pdfShow(true); pdfLoad(u, j.pd.n, pg); return; }
+      var P = pdfState();
+      if (P && P.pg !== pg) { P.pg = pg; try { pdfRender(); } catch (e) {} }
+      if (mode() !== "file") pdfShow(true);
+    }).catch(function () {});
+  }
+  function chUp() {
+    var was = K.connUp === false;
+    K.connUp = true;
+    K.rtry = 0;
+    if (K.rtryT) { clearTimeout(K.rtryT); K.rtryT = 0; }
+    connChip(false);
+    track(); setTimeout(track, 1200); setTimeout(track, 4000);
+    if (!K.ptrack) K.ptrack = setInterval(function () { track(); }, 20000);
+    if (!K.rxIv) K.rxIv = setInterval(rxSample, 2000);
+    rxSample();
+    if (was) {
+      toast("\u0631\u062c\u0639 \u0627\u0644\u0627\u062a\u0635\u0627\u0644");
+      try { stateSync(); } catch (e) {}
+      if (K.host) { try { vwTell(true); } catch (e) {} }
+      else if (K.lastVw) { try { vwApply(K.lastVw); } catch (e) {} }
+    }
+  }
   function joinChannel() {
     return sbLoad().then(function (sb) {
       if (!sb || !K.code) return;
@@ -1221,7 +1280,8 @@
         if (K.host) vwTell(true);
       });
       return ch.subscribe(function (status) {
-        if (status === "SUBSCRIBED") { track(); setTimeout(track, 1200); setTimeout(track, 4000); if (!K.ptrack) K.ptrack = setInterval(function () { track(); }, 20000); if (!K.rxIv) K.rxIv = setInterval(rxSample, 2000); rxSample(); }
+        if (status === "SUBSCRIBED") { chUp(); }
+        else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") { chDown(); }
       });
     }).catch(function () { return null; });
   }
