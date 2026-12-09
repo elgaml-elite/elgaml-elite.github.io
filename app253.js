@@ -296,7 +296,7 @@ function paint(P){var c=P.dc,w=c.width,x=c.getContext("2d");x.clearRect(0,0,w,c.
 function draw(x,s,w){var p=s.p;if(!p.length)return;x.save();x.lineCap="round";x.lineJoin="round";x.strokeStyle=s.c;x.globalAlpha=s.t==="h"?.38:1;x.lineWidth=Math.max(1,s.w*w);x.beginPath();x.moveTo(p[0][0]*w,p[0][1]*w);if(p.length===1)x.lineTo(p[0][0]*w+.01,p[0][1]*w);for(var i=1;i<p.length-1;i++){var mx=(p[i][0]+p[i+1][0])/2*w,my=(p[i][1]+p[i+1][1])/2*w;x.quadraticCurveTo(p[i][0]*w,p[i][1]*w,mx,my)}if(p.length>1)x.lineTo(p[p.length-1][0]*w,p[p.length-1][1]*w);x.stroke();x.restore()}
 function save(P){penPut("st",{k:S0.id+":"+P.n,id:S0.id,page:P.n,strokes:P.strokes});ptoast("\u2713 \u0645\u0644\u0627\u062d\u0638\u0627\u062a\u0643 \u0627\u062a\u062d\u0641\u0638\u062a \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643 \u0648\u0645\u0634 \u0647\u062a\u062a\u0645\u0633\u062d")}
 function sizeAll(){var w=W0()*S0.z;pg.forEach(function(P){var h=w*P.r;P.el.style.width=w+"px";P.el.style.height=h+"px";if(P.rendered&&P.rw!==Math.round(w)){P.rendered=0}P.vis&&render(P)})}
-function render(P){if(P.rendered||P.busy)return;P.busy=1;pdf.getPage(P.n).then(function(page){var w=W0()*S0.z,v1=page.getViewport({scale:1}),sc=w/v1.width,dpr=Math.min(2,window.devicePixelRatio||1),v=page.getViewport({scale:sc*dpr});P.r=v1.height/v1.width;P.el.style.height=w*P.r+"px";P.rc.width=v.width;P.rc.height=v.height;P.dc.width=v.width;P.dc.height=v.height;page.render({canvasContext:P.rc.getContext("2d"),viewport:v}).promise.then(function(){if(window.__penT&&!window.__penT.fp)window.__penT.fp=Math.round(performance.now()-window.__penT.t0);P.rendered=1;P.rw=Math.round(w);P.busy=0;paint(P)},function(){P.busy=0})})}
+function render(P){if(P.rendered||P.busy)return;P.busy=1;pdf.getPage(P.n).then(function(page){var w=W0()*S0.z,v1=page.getViewport({scale:1}),sc=w/v1.width,dpr=Math.min(2,window.devicePixelRatio||1),v=page.getViewport({scale:sc*dpr});P.r=v1.height/v1.width;P.el.style.height=w*P.r+"px";P.rc.width=v.width;P.rc.height=v.height;P.dc.width=v.width;P.dc.height=v.height;page.render({canvasContext:P.rc.getContext("2d"),viewport:v}).promise.then(function(){if(window.__penT&&!window.__penT.fp)window.__penT.fp=Math.round(performance.now()-window.__penT.t0);P.rendered=1;P.rw=Math.round(w);P.busy=0;try{window.__pt(P.rc,S0.id)}catch(e){}paint(P)},function(){P.busy=0})})}
 function attach(P){var dc=P.dc,cur=null,pid=null;function pt(e){var r=dc.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.width*(r.width/r.height>0?1:1)]}
 function pt2(e){var r=dc.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.width]}
 dc.addEventListener("pointerdown",function(e){if(S0.tool==="hand"&&e.pointerType!=="pen")return;if(S0.tool==="hand"){return}e.preventDefault();pid=e.pointerId;try{dc.setPointerCapture(pid)}catch(z){}var p=pt2(e);if(S0.tool==="er"){cur={er:1,hit:[]};erase(P,p,cur)}else{var c=conf();cur={t:S0.tool==="hl"?"h":"p",c:S0.tool==="hl"?S0.hl:S0.col,w:c.w,p:[p]};P.strokes.push(cur)}paint(P)});
@@ -822,3 +822,26 @@ try{
   }
 }catch(e){}
 })();
+
+window.__pt=function(cv,id){
+  try{
+    if(!cv||!cv.width||!cv.height||!id)return;
+    var S=window.__ptS||(window.__ptS={}),st=S[id];
+    if(st===1){window.__ptFx(cv);return}
+    var ctx=cv.getContext("2d");
+    var w=cv.width,h=cv.height,pts=[[3,3],[w-4,3],[3,h-4],[w-4,h-4],[w>>1,4],[w>>1,h-5]],hit=0,tot=0;
+    for(var i=0;i<pts.length;i++){
+      try{var p=ctx.getImageData(pts[i][0],pts[i][1],1,1).data;tot++;if(p[0]>=200&&p[2]>p[1]+20)hit++}catch(e){}
+    }
+    if(!tot||hit<3)return;
+    S[id]=1;
+    window.__ptFx(cv);
+  }catch(e){}
+};
+window.__ptFx=function(cv){
+  try{
+    var ctx=cv.getContext("2d"),im=ctx.getImageData(0,0,cv.width,cv.height),d=im.data;
+    for(var j=0;j<d.length;j+=4){if(d[j]>=200&&d[j+2]>d[j+1]+20){d[j]=250;d[j+1]=242;d[j+2]=217}}
+    ctx.putImageData(im,0,0);
+  }catch(e){}
+};
