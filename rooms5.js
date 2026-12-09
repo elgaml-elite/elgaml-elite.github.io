@@ -4,8 +4,7 @@
    and the Supabase JS client loaded on demand for realtime.
    No code, ids or styles carried over from the previous rooms implementation. */
 (function () {
-  var AVX = false;
-  try { AVX = /[?&]av=1(&|$|#)/.test(location.search); } catch (e) {}
+  var AVX = true;
   var VER = (function () {
     try { var s = (document.currentScript && document.currentScript.src) || ""; var m = s.match(/rooms\.js\?v=(\d+)/); return m ? m[1] : "41"; } catch (e) { return "41"; }
   })();
