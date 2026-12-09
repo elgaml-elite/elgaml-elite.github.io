@@ -27,7 +27,7 @@
     rooms: [], chat: [], strokes: [], presence: [],
     tool: "pen", color: INK[0], size: 4,
     uid: "", me: "", av: 1,
-    ch: null, sb: null, sbp: null, stream: null, streamP: null, micOn: true,
+    ch: null, sb: null, sbp: null, stream: null, streamP: null, micOn: false,
     pcs: {}, ice: {}, imgTry: 1, imgFid: null, beat: 0, clock: 0, lst: 0, joinedAt: 0,
     drawing: false, cur: null, busy: false
   };
