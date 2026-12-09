@@ -1353,8 +1353,14 @@
         });
         K.presence = Object.keys(seen).map(function (k2) { return seen[k2]; });
         });
-        K.presence = uniqPresence(K.presence.slice(0));
+        var _now = Date.now();
+        K.seen = K.seen || {};
+        (K.presence || []).forEach(function (p) { if (p && p.id) K.seen[p.id] = { p: p, t: _now }; });
+        var _live = [];
+        Object.keys(K.seen).forEach(function (k9) { var s9 = K.seen[k9]; if (_now - s9.t < 8000) _live.push(s9.p); });
+        K.presence = uniqPresence(_live);
         renderPresence(); syncPeers(); peopleRefresh();
+        clearTimeout(K.presT); K.presT = setTimeout(function () { presencePrune(); }, 8600);
         if (K.host) vwTell(true);
       });
       return ch.subscribe(function (status) {
@@ -1467,8 +1473,10 @@
             if (!pc2) bad = true;
             else {
               var st2 = pc2.connectionState;
-              if (st2 === "failed" || st2 === "closed" || st2 === "disconnected") bad = true;
+              if (st2 === "failed" || st2 === "closed") bad = true;
+              else if (st2 === "disconnected") { if (!pc2.__discT) pc2.__discT = nowT; bad = (nowT - pc2.__discT) > 12000; }
               else if ((st2 === "new" || st2 === "connecting") && nowT - (pc2.__t0 || 0) > 15000) bad = true;
+              else if (st2 === "connected") pc2.__discT = 0;
             }
             if (!bad) return;
             var n2 = K.rt[p.id] || 0, gap2 = Math.min(4000 * Math.pow(2, n2), 60000);
@@ -1529,14 +1537,14 @@
       audAttach(remote, (e.streams && e.streams[0]) || (e.track ? new MediaStream([e.track]) : null));
     };
     pc.onconnectionstatechange = function () {
-      if (pc.connectionState === "connected") { K.rt = K.rt || {}; K.rtT = K.rtT || {}; K.rt[remote] = 0; K.rtT[remote] = 0; }
+      if (pc.connectionState === "connected") { pc.__discT = 0; K.rt = K.rt || {}; K.rtT = K.rtT || {}; K.rt[remote] = 0; K.rtT[remote] = 0; }
       if (pc.connectionState === "disconnected") {
         if (AVX) { try { pc.restartIce(); } catch (_) {} }
         clearTimeout(pc.__dgT);
         pc.__dgT = setTimeout(function () {
           if (K.pcs[remote] !== pc) return;
           if (pc.connectionState !== "disconnected" && pc.connectionState !== "failed") return;
-          if (AVX) { avDead(remote, pc); return; }
+          if (AVX) { if (!pc.__discT || Date.now() - pc.__discT > 12000) avDead(remote, pc); return; }
           try { pc.close(); } catch (_) {}
           delete K.pcs[remote];
           try { var a7 = $("rms-aud-" + remote); if (a7) a7.srcObject = null; } catch (_) {}
@@ -2251,10 +2259,11 @@
     var now = Date.now(), prev = K.audPrev[id];
     if (ab == null) { K.audPrev[id] = { b: null, t: now }; return (K.audOk[id] && now - K.audOk[id] < 4000) ? "صوته واصل" : "—"; }
     if (prev && prev.b != null && now - prev.t > 900) {
-      if (ab - prev.b > 0) K.audOk[id] = now;
+      var _dt = now - prev.t, _d = ab - prev.b;
+      if (_d > 0 && (_d * 1000 / _dt) >= 800) K.audOk[id] = now;
     }
     K.audPrev[id] = { b: ab, t: now };
-    if (K.audOk[id] && now - K.audOk[id] < 4000) return "صوته واصل";
+    if (K.audOk[id] && now - K.audOk[id] < 4500) return "صوته واصل";
     return prev ? "صوته واقف" : "—";
   }
   function srvPing() {
@@ -2271,7 +2280,9 @@
         (K.presence || []).forEach(function (x) { if (x.id === id) pr = x; });
         var ct = dgCt(pr && pr.ct), rx = dgRx(pr && pr.rx), mt = micTxt(pr);
         if (!pc) {
-          el.textContent = ct + " · " + (K.srvMs ? ("سيرفر " + K.srvMs + "ms") : "…") + " · " + heardTxt(id, null);
+          var tx2 = ct + " · " + (K.srvMs ? ("سيرفر " + K.srvMs + "ms") : "…") + " · " + heardTxt(id, null);
+          K.dgTxt = K.dgTxt || {}; K.dgTxt[id] = tx2;
+          el.textContent = tx2;
           if (!K.srvMsT || Date.now() - K.srvMsT > 4000) { K.srvMsT = Date.now(); srvPing().then(function (v) { if (v != null) K.srvMs = v; }); }
           return;
         }
@@ -2284,10 +2295,23 @@
             if (r.type === "inbound-rtp" && (r.kind === "audio" || r.mediaType === "audio")) ab = (ab || 0) + (r.bytesReceived || 0);
           });
           var ping = rtt == null ? "—" : Math.round(rtt * 1000) + "ms";
-          el.textContent = ct + " · " + ping + " · " + heardTxt(id, ab == null ? 0 : ab);
+          var tx = ct + " · " + ping + " · " + heardTxt(id, ab == null ? 0 : ab);
+          K.dgTxt = K.dgTxt || {}; K.dgTxt[id] = tx;
+          el.textContent = tx;
         }).catch(function () { el.textContent = ct + " · — · " + heardTxt(id, null); });
       });
     }, 2500);
+  }
+  function presencePrune() {
+    if (!K.seen) return;
+    var now = Date.now(), live = [];
+    Object.keys(K.seen).forEach(function (k) { var s = K.seen[k]; if (now - s.t < 8000) live.push(s.p); });
+    var nxt = uniqPresence(live);
+    var cur = (K.presence || []).map(function (p) { return p.id; }).sort().join("|");
+    var got = nxt.map(function (p) { return p.id; }).sort().join("|");
+    if (cur === got) return;
+    K.presence = nxt;
+    try { renderPresence(); syncPeers(); peopleRefresh(); } catch (e) {}
   }
   function peopleRefresh() {
     if (!K.host || !K.peopleOpen) return;
@@ -2301,7 +2325,7 @@
     var hint = K.host ? '<div style="font-size:11px;color:#eef3f9;margin:-4px 0 10px">' + (list.length > 1 ? "تحت كل طالب تاني: نوع نتّه · البنج · الصوت واصل" : "مفيش حد تاني في الروم لسه — البيانات دي بتظهر تحت اسم كل طالب تاني") + "</div>" : "";
     openSheet(hint + "<h5>الأعضاء (" + list.length + ")</h5>" + list.map(function (p) {
       return '<div class="pr"><div class="rms-av' + (micMs(p) === 2 ? "" : " mute") + '">' + avImg(p.av, p.name) + "</div><div style='flex:1;color:#fff'>" + esc(p.name || "طالب") +
-        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10.5px;color:#eef3f9;margin-top:1px">' + esc(dgCt(p.ct)) + " · … · —" + '</div>' : "") + '</div><div style="font-size:11px;color:#eef3f9">' + micLbl(p) + "</div></div>";
+        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10.5px;color:#eef3f9;margin-top:1px">' + esc((K.dgTxt && K.dgTxt[p.id]) || (dgCt(p.ct) + " · … · —")) + '</div>' : "") + '</div><div style="font-size:11px;color:#eef3f9">' + micLbl(p.id === K.uid ? { ms: micState() } : p) + "</div></div>";
     }).join(""));
     dgPoll();
   }
