@@ -827,7 +827,7 @@ window.__ptT={"1a1Ie_6YIHOBa3UjDAGlW8rA6Pqv0NU77":[250,242,217],"1z5RiaDuOejmNhs
 window.__pt=function(cv,id){
   try{
     if(!cv||!cv.width||!cv.height||!id)return;
-    var T=window.__ptT,ctx=cv.getContext("2d"),w=cv.width,h=cv.height,fill=T[id];
+    var T=window.__ptT,ctx=cv.getContext("2d"),w=cv.width,h=cv.height,fill=T[id];var _h={},_b=0,_d=null;for(var _k=0;_k<16;_k++){var _y=Math.min(h-1,Math.round((_k+0.5)*h/16)),_dd=ctx.getImageData(0,_y,w,1).data;for(var _x=0;_x<w;_x+=2){var _o=_x*4,_kk=_dd[_o]+","+_dd[_o+1]+","+_dd[_o+2];_h[_kk]=(_h[_kk]||0)+1}}for(var _q in _h){if(_h[_q]>_b){_b=_h[_q];_d=_q.split(",").map(Number)}}if(!_d||!(_d[0]>=200&&_d[2]>_d[1]+20))return;
     if(!fill){
       var R=12,pink=0,tot=0,hist={},best=-1,dom=null;
       for(var k=0;k<R;k++){
