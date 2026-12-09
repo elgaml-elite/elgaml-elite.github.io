@@ -1211,6 +1211,9 @@
   function renderPresence() {
     var box = $("rms-cavs"); if (!box) return;
     var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn, ms: micState() }];
+    var sig = list.length + "|" + list.slice(0, 12).map(function (p) { return (p.id || "") + ":" + micMs(p) + ":" + (p.av || 0) + ":" + (p.name || ""); }).join(",");
+    if (sig === K.presSig) return;
+    K.presSig = sig;
     box.innerHTML = list.slice(0, 12).map(function (p) {
       return '<div class="rms-av' + (micMs(p) === 2 ? "" : " mute") + '" title="' + esc(p.name || "") + '">' + avImg(p.av, p.name) + "</div>";
     }).join("") + '<span class="rms-cnt">' + list.length + " في الروم</span>";
@@ -1342,25 +1345,21 @@
       ch.on("broadcast", { event: "sig" }, function (m) { if (m && m.payload && (!m.payload.to || m.payload.to === K.uid)) onSignal(m.payload); });
       ch.on("presence", { event: "sync" }, function () {
         var st = ch.presenceState() || {};
-        K.presence = [];
-        Object.keys(st).forEach(function (k) {
-          var seen = {};
+        var seen = {};
         Object.keys(st).forEach(function (k) {
           (st[k] || []).forEach(function (p) {
             var id = p.uid || k;
             seen[id] = { id: id, name: p.name || "", av: p.av || 0, mic: p.mic !== false, ms: (p.ms != null ? Number(p.ms) : (p.mic === false ? 1 : 2)), host: !!p.host, v: p.v || "", ct: p.ct || "?", rx: p.rx || "none" };
           });
         });
-        K.presence = Object.keys(seen).map(function (k2) { return seen[k2]; });
-        });
-        var _now = Date.now();
-        K.seen = K.seen || {};
-        (K.presence || []).forEach(function (p) { if (p && p.id) K.seen[p.id] = { p: p, t: _now }; });
-        var _live = [];
-        Object.keys(K.seen).forEach(function (k9) { var s9 = K.seen[k9]; if (_now - s9.t < 8000) _live.push(s9.p); });
-        K.presence = uniqPresence(_live);
+        var _now = Date.now(), _ids = Object.keys(seen);
+        if (_ids.length) {
+          K.presence = _ids.map(function (k2) { return seen[k2]; });
+          K.presT = _now;
+        } else if (!(K.presence && K.presence.length && (_now - (K.presT || 0) < 6000))) {
+          K.presence = [];
+        }
         renderPresence(); syncPeers(); peopleRefresh();
-        clearTimeout(K.presT); K.presT = setTimeout(function () { presencePrune(); }, 8600);
         if (K.host) vwTell(true);
       });
       return ch.subscribe(function (status) {
@@ -2303,14 +2302,9 @@
     }, 2500);
   }
   function presencePrune() {
-    if (!K.seen) return;
-    var now = Date.now(), live = [];
-    Object.keys(K.seen).forEach(function (k) { var s = K.seen[k]; if (now - s.t < 8000) live.push(s.p); });
-    var nxt = uniqPresence(live);
-    var cur = (K.presence || []).map(function (p) { return p.id; }).sort().join("|");
-    var got = nxt.map(function (p) { return p.id; }).sort().join("|");
-    if (cur === got) return;
-    K.presence = nxt;
+    if (!K.presence || !K.presence.length) return;
+    if (Date.now() - (K.presT || 0) <= 6000) return;
+    K.presence = [];
     try { renderPresence(); syncPeers(); peopleRefresh(); } catch (e) {}
   }
   function peopleRefresh() {
