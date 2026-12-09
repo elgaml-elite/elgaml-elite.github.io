@@ -347,7 +347,7 @@
   }
   function rmsRow(r) {
     var n2 = (r.c != null ? r.c : (r.cnt || 0)), hs = r.h || r.host || "";
-    var st = n2 > 0 ? "نشط دلوقتي" : "مقفولة";
+    var st = n2 > 0 ? "نشط دلوقتي" : "محدش جوه — جرّب تدخل";
     return '<div class="rms-row' + (n2 > 0 ? "" : " rms-dead") + '" data-code="' + esc(r.code) + '"><div class="n">' + esc(r.n || "روم") +
       '<div class="c">' + n2 + " / " + (r.cap || CAP_DEFAULT) + " · " + esc(hs) + " · " + st + "</div></div>" +
       '<span class="k">' + esc(r.code) + "</span></div>";
