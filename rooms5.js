@@ -79,7 +79,7 @@
     ".rms-code input::placeholder{color:#78838f}",
     ".rms-pri{background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;border:0;border-radius:14px;padding:12px 18px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer}",
     ".rms-list{padding:0 16px;display:flex;flex-direction:column;gap:9px}",
-    ".rms-row{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);cursor:pointer}",
+    ".rms-dead{opacity:.55}.rms-row{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);cursor:pointer}",
     ".rms-row .n{flex:1;min-width:0;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
     ".rms-row .c{font-size:11px;color:#8d98a6}",
     ".rms-row .k{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:2px;color:#8fe6ff;background:rgba(143,230,255,.1);padding:3px 8px;border-radius:8px}",
@@ -321,17 +321,34 @@
   function rmsCacheGet() {
     try {
       var j = JSON.parse(localStorage.getItem("eg_rms_ls") || "null");
-      if (j && j.rooms && j.rooms.length && Date.now() - (j.t || 0) < 864e5) return j;
+      if (j && j.rooms && j.rooms.length && Date.now() - (j.t || 0) < 864e5) { var rr0 = j.rooms.filter(function (r) { return r && !rmsGoneHas(r.code); }); if (rr0.length) { j.rooms = rr0; return j; } }
     } catch (e) {}
     return null;
   }
   function rmsCacheSave(list) {
     try { localStorage.setItem("eg_rms_ls", JSON.stringify({ t: Date.now(), rooms: list })); } catch (e) {}
   }
+  function rmsGoneList() { try { return JSON.parse(localStorage.getItem("eg_rms_gone") || "[]") || []; } catch (e) { return []; } }
+  function rmsGoneHas(code) { return rmsGoneList().indexOf(code) >= 0; }
+  function rmsForget(code) {
+    if (!code) return;
+    try { var a = rmsGoneList(); if (a.indexOf(code) < 0) { a.push(code); localStorage.setItem("eg_rms_gone", JSON.stringify(a.slice(-80))); } } catch (e) {}
+    try {
+      var j = JSON.parse(localStorage.getItem("eg_rms_ls") || "null");
+      if (j && j.rooms) { j.rooms = j.rooms.filter(function (r) { return r && r.code !== code; }); localStorage.setItem("eg_rms_ls", JSON.stringify(j)); }
+    } catch (e) {}
+    if (K.rooms && K.rooms.length) K.rooms = K.rooms.filter(function (r) { return r && r.code !== code; });
+    var b = $("rms-rooms");
+    if (b) {
+      Array.prototype.forEach.call(b.querySelectorAll('[data-code="' + code + '"]'), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+      if (!b.querySelector("[data-code]")) b.innerHTML = '<div class="rms-empty">مفيش رومات مفتوحة دلوقتي — افتح واحد وابعت اللينك لصحابك</div>';
+      b.__live = 1;
+    }
+  }
   function rmsRow(r) {
     var n2 = (r.c != null ? r.c : (r.cnt || 0)), hs = r.h || r.host || "";
-    var st = n2 > 0 ? "نشط دلوقتي" : "محدش جوه دلوقتي";
-    return '<div class="rms-row" data-code="' + esc(r.code) + '"><div class="n">' + esc(r.n || "روم") +
+    var st = n2 > 0 ? "نشط دلوقتي" : "مقفولة";
+    return '<div class="rms-row' + (n2 > 0 ? "" : " rms-dead") + '" data-code="' + esc(r.code) + '"><div class="n">' + esc(r.n || "روم") +
       '<div class="c">' + n2 + " / " + (r.cap || CAP_DEFAULT) + " · " + esc(hs) + " · " + st + "</div></div>" +
       '<span class="k">' + esc(r.code) + "</span></div>";
   }
@@ -387,7 +404,7 @@
     api({ room: "list", tk: token() }).then(function (j) {
       var b = $("rms-rooms"); if (!b) return;
       if (!j || !j.ok) { if (b.__h) return; b.__h = "err"; if (!rmsCacheGet()) b.innerHTML = '<div class="rms-empty">مش قادر أجيب الرومات دلوقتي — جرّب تاني</div>'; return; }
-      K.rooms = j.rooms || [];
+      K.rooms = (j.rooms || []).filter(function (r) { return r && r.code && !rmsGoneHas(r.code); });
       try { window.__rmN = (j.n != null ? j.n : K.rooms.length); } catch (e) {}
       var html;
       if (!K.rooms.length) html = '<div class="rms-empty">مفيش رومات مفتوحة دلوقتي — افتح واحد وابعت اللينك لصحابك</div>';
@@ -441,7 +458,7 @@
     api({ room: "join", tk: token(), c: code, k: key || "" }).then(function (j) {
       if (!j || !j.ok) {
         if (j && j.error === "key") toast("الروم ده بالدعوة — اطلب لينك الدعوة", true);
-        else if (j && j.error === "gone") toast(seenHas(code) ? "الروم ده اتقفل" : "الكود مش صح — اتأكد من كود الروم", true);
+        else if (j && j.error === "gone") { rmsForget(code); toast(seenHas(code) ? "الروم ده اتقفل" : "الكود مش صح — اتأكد من كود الروم", true); }
         else if (j && j.error === "throttle") toast("جربت أكواد غلط كتير — استنى شوية وجرب تاني", true);
         else if (j && j.error === "full") toast("الروم مليان", true);
         else toast("مقدرتش أدخل الروم", true);
