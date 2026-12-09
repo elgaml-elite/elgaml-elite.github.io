@@ -2246,6 +2246,17 @@
       if (nx !== K.rx) { K.rx = nx; track(); }
     }).catch(function () {});
   }
+  function heardTxt(id, ab) {
+    K.audPrev = K.audPrev || {}; K.audOk = K.audOk || {};
+    var now = Date.now(), prev = K.audPrev[id];
+    if (ab == null) { K.audPrev[id] = { b: null, t: now }; return (K.audOk[id] && now - K.audOk[id] < 4000) ? "صوته واصل" : "—"; }
+    if (prev && prev.b != null && now - prev.t > 900) {
+      if (ab - prev.b > 0) K.audOk[id] = now;
+    }
+    K.audPrev[id] = { b: ab, t: now };
+    if (K.audOk[id] && now - K.audOk[id] < 4000) return "صوته واصل";
+    return prev ? "صوته واقف" : "—";
+  }
   function srvPing() {
     var t0 = Date.now();
     return api({ room: "count", tk: token() }).then(function (j) { return (j && j.ok) ? (Date.now() - t0) : null; }).catch(function () { return null; });
@@ -2260,20 +2271,21 @@
         (K.presence || []).forEach(function (x) { if (x.id === id) pr = x; });
         var ct = dgCt(pr && pr.ct), rx = dgRx(pr && pr.rx), mt = micTxt(pr);
         if (!pc) {
-          el.textContent = ct + " · " + (K.srvMs ? ("سيرفر " + K.srvMs + "ms") : "…") + " · " + rx;
+          el.textContent = ct + " · " + (K.srvMs ? ("سيرفر " + K.srvMs + "ms") : "…") + " · " + heardTxt(id, null);
           if (!K.srvMsT || Date.now() - K.srvMsT > 4000) { K.srvMsT = Date.now(); srvPing().then(function (v) { if (v != null) K.srvMs = v; }); }
           return;
         }
         pc.getStats().then(function (rep2) {
-          var rtt = null;
+          var rtt = null, ab = null;
           rep2.forEach(function (r) {
             if (r.type === "candidate-pair" && r.currentRoundTripTime != null && (r.selected || r.nominated || r.state === "succeeded")) {
               if (rtt === null || r.selected || r.nominated) rtt = r.currentRoundTripTime;
             }
+            if (r.type === "inbound-rtp" && (r.kind === "audio" || r.mediaType === "audio")) ab = (ab || 0) + (r.bytesReceived || 0);
           });
           var ping = rtt == null ? "—" : Math.round(rtt * 1000) + "ms";
-          el.textContent = ct + " · " + ping + " · " + rx;
-        }).catch(function () { el.textContent = ct + " · — · " + rx; });
+          el.textContent = ct + " · " + ping + " · " + heardTxt(id, ab);
+        }).catch(function () { el.textContent = ct + " · — · " + heardTxt(id, null); });
       });
     }, 2500);
   }
@@ -2286,10 +2298,10 @@
     if (!K.host) { try { closeSheet(); } catch (e) {} toast("قايمة الأعضاء لصاحب الروم بس", true); return; }
     K.peopleOpen = 1;
     var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn, ms: micState() }];
-    var hint = K.host ? '<div style="font-size:11px;color:#eef3f9;margin:-4px 0 10px">' + (list.length > 1 ? "تحت كل طالب تاني: نوع نتّه · البنج · هل بيسمع الصوت" : "مفيش حد تاني في الروم لسه — البيانات دي بتظهر تحت اسم كل طالب تاني") + "</div>" : "";
+    var hint = K.host ? '<div style="font-size:11px;color:#eef3f9;margin:-4px 0 10px">' + (list.length > 1 ? "تحت كل طالب تاني: نوع نتّه · البنج · الصوت واصل" : "مفيش حد تاني في الروم لسه — البيانات دي بتظهر تحت اسم كل طالب تاني") + "</div>" : "";
     openSheet(hint + "<h5>الأعضاء (" + list.length + ")</h5>" + list.map(function (p) {
       return '<div class="pr"><div class="rms-av' + (micMs(p) === 2 ? "" : " mute") + '">' + avImg(p.av, p.name) + "</div><div style='flex:1;color:#fff'>" + esc(p.name || "طالب") +
-        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10.5px;color:#eef3f9;margin-top:1px">' + esc(dgCt(p.ct)) + " · … · " + esc(dgRx(p.rx)) + '</div>' : "") + '</div><div style="font-size:11px;color:#eef3f9">' + micLbl(p) + "</div></div>";
+        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10.5px;color:#eef3f9;margin-top:1px">' + esc(dgCt(p.ct)) + " · … · —" + '</div>' : "") + '</div><div style="font-size:11px;color:#eef3f9">' + micLbl(p) + "</div></div>";
     }).join(""));
     dgPoll();
   }
