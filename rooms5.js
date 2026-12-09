@@ -13,7 +13,11 @@
   function iceLoad() {
     return api({ turn: "1" }).then(function (j) {
       if (j && j.iceServers && j.iceServers.length) { ICE = j.iceServers; }
-    }).catch(function () {});
+    }).catch(function () {}).then(function () {
+      if (!AVX) return;
+      K.iceReady = 1;
+      avRebuildAll();
+    });
   }
   if (window.ROOMS) return;
   var SB_URL = "https://otljbkumceaglyqnyxig.supabase.co";
@@ -496,7 +500,8 @@
     paintMic();
     startClock();
     canvasSetup();
-    K.pcs = {}; K.ice = {};
+    K.pcs = {}; K.ice = {}; K.iceReady = 0;
+    if (AVX) setTimeout(function () { if (!K.iceReady) { K.iceReady = 1; syncPeers(); } }, 4000);
     joinChannel().then(function () { return iceLoad(); }).then(function () { loadStrokes(); }).then(function () { void 0; loadImg(); pdfJoin(); });
     clearInterval(K.beat);
     K.beat = setInterval(beat, 15000);
@@ -1418,6 +1423,7 @@
         (K.presence || []).forEach(function (p) {
           if (!p || !p.id || p.id === K.uid) return;
           if (AVX) {
+            if (!K.iceReady) return;
             var pc2 = K.pcs[p.id], bad = false;
             if (!pc2) bad = true;
             else {
@@ -1455,6 +1461,7 @@
     }, 4000);
   }
   function syncPeers() {
+    if (AVX && !K.iceReady) return;
     K.presence.forEach(function (p) {
       if (!p || !p.id || p.id === K.uid || K.pcs[p.id] || !(K.uid < p.id)) return;
       if (!K.stDone && K.streamP) return;
