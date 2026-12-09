@@ -4,6 +4,8 @@
    and the Supabase JS client loaded on demand for realtime.
    No code, ids or styles carried over from the previous rooms implementation. */
 (function () {
+  var AVX = false;
+  try { AVX = /[?&]av=1(&|$|#)/.test(location.search); } catch (e) {}
   var VER = (function () {
     try { var s = (document.currentScript && document.currentScript.src) || ""; var m = s.match(/rooms\.js\?v=(\d+)/); return m ? m[1] : "41"; } catch (e) { return "41"; }
   })();
@@ -1377,6 +1379,7 @@
     toast("بفتح المايك…", false);
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
       K.stream = st; K.micAvail = true; K.stDone = true; K.micOn = true; paintMic(); track(); syncPeers();
+      if (AVX) avRebuildAll();
     }).catch(function (err) {
       K.micOn = false; K.micAvail = false; paintMic(); track();
       var nm = String((err && (err.name || err.code)) || "");
@@ -1413,7 +1416,23 @@
         K.rt = K.rt || {}; K.rtT = K.rtT || {};
         var nowT = Date.now();
         (K.presence || []).forEach(function (p) {
-          if (!p || !p.id || p.id === K.uid || K.pcs[p.id] || !(K.uid < p.id)) return;
+          if (!p || !p.id || p.id === K.uid) return;
+          if (AVX) {
+            var pc2 = K.pcs[p.id], bad = false;
+            if (!pc2) bad = true;
+            else {
+              var st2 = pc2.connectionState;
+              if (st2 === "failed" || st2 === "closed" || st2 === "disconnected") bad = true;
+              else if ((st2 === "new" || st2 === "connecting") && nowT - (pc2.__t0 || 0) > 15000) bad = true;
+            }
+            if (!bad) return;
+            var n2 = K.rt[p.id] || 0, gap2 = Math.min(4000 * Math.pow(2, n2), 60000);
+            if (K.rtT[p.id] && nowT - K.rtT[p.id] < gap2) return;
+            K.rtT[p.id] = nowT; K.rt[p.id] = n2 + 1;
+            avDead(p.id, pc2);
+            return;
+          }
+          if (K.pcs[p.id] || !(K.uid < p.id)) return;
           if (!K.stDone && K.streamP) return;
           var n = K.rt[p.id] || 0, gap = Math.min(4000 * Math.pow(2, n), 60000);
           if (!K.rtT[p.id] || nowT - K.rtT[p.id] >= gap) { K.rtT[p.id] = nowT; K.rt[p.id] = n + 1; peer(p.id, true); }
@@ -1428,6 +1447,11 @@
         var has = 0; try { has = a.srcObject && a.srcObject.getAudioTracks ? a.srcObject.getAudioTracks().length : 0; } catch (e) { has = 0; }
         if (!has && live) audAttach(p.id, new MediaStream([live]));
       });
+      if (AVX && !K.host) {
+        var hid4 = hostUid(), pc4 = hid4 ? K.pcs[hid4] : null;
+        var dead4 = !pc4 || pc4.connectionState === "failed" || pc4.connectionState === "closed" || pc4.connectionState === "disconnected";
+        avChip(dead4 ? "conn" : (K.rx === "no" ? "silent" : ""));
+      }
     }, 4000);
   }
   function syncPeers() {
@@ -1441,9 +1465,15 @@
     if (K.pcs[remote]) return K.pcs[remote];
     var pc = new RTCPeerConnection({ iceServers: ICE });
     K.pcs[remote] = pc;
-    if (K.stream) K.stream.getTracks().forEach(function (t) { pc.addTrack(t, K.stream); });
+    pc.__t0 = Date.now();
+    if (AVX) {
+      avTracks(pc);
+      if (!K.stream && initiator) { try { pc.addTransceiver("audio", { direction: "recvonly" }); } catch (_) {} }
+    }
+    else if (K.stream) K.stream.getTracks().forEach(function (t) { pc.addTrack(t, K.stream); });
     else if (initiator) { try { pc.addTransceiver("audio", { direction: "recvonly" }); } catch (_) {} }
     pc.onicecandidate = function (e) { if (e.candidate) sig(remote, "ice", { candidate: e.candidate }); };
+    if (AVX) pc.onicecandidateerror = function (e) { try { (window.__avErr = window.__avErr || []).push({ u: e.url || "", c: e.errorCode || 0, t: e.errorText || "" }); } catch (_) {} };
     pc.ontrack = function (e) {
       try { if (e.track) e.track.onunmute = function () { audAttach(remote, (e.streams && e.streams[0]) || new MediaStream([e.track])); }; } catch (_) {}
       try { if (e.track) e.track.onended = function () { var a9 = $("rms-aud-" + remote); if (a9) { try { a9.srcObject = null; } catch (_) {} } }; } catch (_) {}
@@ -1452,10 +1482,12 @@
     pc.onconnectionstatechange = function () {
       if (pc.connectionState === "connected") { K.rt = K.rt || {}; K.rtT = K.rtT || {}; K.rt[remote] = 0; K.rtT[remote] = 0; }
       if (pc.connectionState === "disconnected") {
+        if (AVX) { try { pc.restartIce(); } catch (_) {} }
         clearTimeout(pc.__dgT);
         pc.__dgT = setTimeout(function () {
           if (K.pcs[remote] !== pc) return;
           if (pc.connectionState !== "disconnected" && pc.connectionState !== "failed") return;
+          if (AVX) { avDead(remote, pc); return; }
           try { pc.close(); } catch (_) {}
           delete K.pcs[remote];
           try { var a7 = $("rms-aud-" + remote); if (a7) a7.srcObject = null; } catch (_) {}
@@ -1463,6 +1495,7 @@
       }
       if (pc.connectionState === "failed" || pc.connectionState === "closed") {
         clearTimeout(pc.__dgT);
+        if (AVX) { avDead(remote, pc); return; }
         try { pc.close(); } catch (_) {}
         delete K.pcs[remote];
         try { var a8 = $("rms-aud-" + remote); if (a8) a8.srcObject = null; } catch (_) {}
@@ -1474,6 +1507,91 @@
     }
     return pc;
   }
+  /* ---------- AV experiment (?av=1) ---------- */
+  function avTracks(pc) {
+    if (!pc || !K.stream || !K.stream.getAudioTracks) return;
+    var tr = K.stream.getAudioTracks();
+    if (!tr.length) return;
+    var have = {};
+    try { (pc.getSenders() || []).forEach(function (s) { if (s && s.track) have[s.track.id] = 1; }); } catch (_) {}
+    tr.forEach(function (t) {
+      if (have[t.id]) return;
+      var put = false;
+      try {
+        (pc.getTransceivers() || []).forEach(function (x) {
+          if (put || !x || !x.receiver || !x.receiver.track || x.receiver.track.kind !== "audio") return;
+          if (x.sender && x.sender.track) return;
+          try { x.direction = "sendrecv"; x.sender.replaceTrack(t); put = true; } catch (_) {}
+        });
+      } catch (_) {}
+      if (!put) { try { pc.addTrack(t, K.stream); } catch (_) {} }
+    });
+  }
+  function avKill(remote) {
+    var pc = K.pcs[remote];
+    if (pc) { try { pc.__closing = 1; pc.close(); } catch (_) {} }
+    delete K.pcs[remote];
+    try { var a = $("rms-aud-" + remote); if (a) a.srcObject = null; } catch (_) {}
+  }
+  function avDead(remote, pc) {
+    if (pc && K.pcs[remote] !== pc) return;
+    if (pc && pc.__closing) return;
+    avKill(remote);
+    if (K.uid < remote) { setTimeout(function () { if (AVX && K.open && !K.pcs[remote]) { try { peer(remote, true); } catch (_) {} } }, 400); }
+    else { try { sig(remote, "rb", {}); } catch (_) {} }
+  }
+  function avRebuildAll() {
+    Object.keys(K.pcs || {}).forEach(function (id) { try { sig(id, "rb", {}); } catch (_) {} });
+    Object.keys(K.pcs || {}).forEach(function (id) { avKill(id); });
+    setTimeout(function () {
+      if (!AVX || !K.open) return;
+      (K.presence || []).forEach(function (p) {
+        if (!p || !p.id || p.id === K.uid || K.pcs[p.id]) return;
+        if (K.uid < p.id) { try { peer(p.id, true); } catch (_) {} }
+      });
+    }, 900);
+  }
+  function avChip(kind) {
+    var el = $("rms-avw");
+    if (!kind) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "rms-avw";
+      el.style.cssText = "position:absolute;top:88px;left:50%;transform:translateX(-50%);z-index:41;background:rgba(20,22,28,.92);color:#f3d98b;border:1px solid rgba(243,217,139,.35);border-radius:99px;padding:6px 14px;font-size:12px;pointer-events:none";
+      ($("rms-app") || document.body).appendChild(el);
+    }
+    var tx = kind === "conn" ? "\u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0627\u0644\u0635\u0648\u062a \u0627\u062a\u0642\u0637\u0639 \u2014 \u0628\u062c\u062f\u062f\u2026" : "\u0627\u0644\u0635\u0648\u062a \u0645\u0634 \u0648\u0627\u0635\u0644 \u2014 \u062c\u0631\u0628 \u062a\u062d\u062f\u064a\u062b \u0627\u0644\u0635\u0641\u062d\u0629";
+    if (el.textContent !== tx) el.textContent = tx;
+  }
+  function avDiag() {
+    var out = { uid: K.uid, host: !!K.host, mic: !!K.micOn, stream: !!K.stream, pcs: [] };
+    Object.keys(K.pcs || {}).forEach(function (id) {
+      var pc = K.pcs[id], o = { id: id, cs: pc.connectionState, ice: pc.iceConnectionState, sig: pc.signalingState, senders: 0, receivers: 0 };
+      try { o.senders = (pc.getSenders() || []).filter(function (s) { return s.track; }).length; } catch (_) {}
+      try { o.receivers = (pc.getReceivers() || []).filter(function (r) { return r.track; }).length; } catch (_) {}
+      out.pcs.push(o);
+    });
+    return out;
+  }
+  function avDeep() {
+    var jobs = Object.keys(K.pcs || {}).map(function (id) {
+      var pc = K.pcs[id];
+      return pc.getStats().then(function (rep) {
+        var o = { id: id, cs: pc.connectionState, ice: pc.iceConnectionState, out: null, inb: null, pair: null };
+        var rows = []; rep.forEach(function (r) { rows.push(r); });
+        var cands = {};
+        rows.forEach(function (r) { if (r.type === "local-candidate" || r.type === "remote-candidate") cands[r.id] = { t: r.candidateType || "", p: r.protocol || "" }; });
+        rows.forEach(function (r) {
+          if (r.type === "outbound-rtp" && (r.kind === "audio" || r.mediaType === "audio")) o.out = { bytes: r.bytesSent, pkts: r.packetsSent };
+          if (r.type === "inbound-rtp" && (r.kind === "audio" || r.mediaType === "audio")) o.inb = { bytes: r.bytesReceived, pkts: r.packetsReceived, lvl: r.audioLevel, energy: r.totalAudioEnergy };
+          if (r.type === "candidate-pair" && (r.selected || r.nominated || r.state === "succeeded")) o.pair = { state: r.state, rtt: r.currentRoundTripTime, l: cands[r.localCandidateId] || null, r: cands[r.remoteCandidateId] || null };
+        });
+        return o;
+      }).catch(function () { return { id: id, err: 1 }; });
+    });
+    return Promise.all(jobs);
+  }
+  try { window.__avDiag = avDiag; window.__avDeep = avDeep; } catch (e) {}
   function sig(to, kind, extra) {
     if (!K.ch) return;
     var p = { to: to, from: K.uid, kind: kind };
@@ -1487,6 +1605,12 @@
   }
   function onSignal(p) {
     var from = p.from, pc = K.pcs[from];
+    if (p.kind === "rb") {
+      if (!AVX) return;
+      avKill(from);
+      if (K.uid < from) setTimeout(function () { if (AVX && K.open && !K.pcs[from]) { try { peer(from, true); } catch (_) {} } }, 500);
+      return;
+    }
     if (p.kind === "offer") {
       streamReady().then(function () {
         var q = K.pcs[from];
