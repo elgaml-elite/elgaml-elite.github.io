@@ -2284,7 +2284,7 @@
             if (r.type === "inbound-rtp" && (r.kind === "audio" || r.mediaType === "audio")) ab = (ab || 0) + (r.bytesReceived || 0);
           });
           var ping = rtt == null ? "—" : Math.round(rtt * 1000) + "ms";
-          el.textContent = ct + " · " + ping + " · " + heardTxt(id, ab);
+          el.textContent = ct + " · " + ping + " · " + heardTxt(id, ab == null ? 0 : ab);
         }).catch(function () { el.textContent = ct + " · — · " + heardTxt(id, null); });
       });
     }, 2500);
