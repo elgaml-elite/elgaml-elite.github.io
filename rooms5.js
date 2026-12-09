@@ -259,7 +259,7 @@
     K.uid = acct;
     K.me = (window.AX && window.AX.nm) || "طالب";
     K.av = (window.AX && window.AX.av) || 1;
-    try { var _meEl = document.getElementById("rms-me"); if (_meEl) { _meEl.textContent = K.me && K.me !== "طالب" ? " · إنت: " + K.me : ""; _meEl.onclick = function () { try { if (confirm("تسجيل الخروج من الحساب ده على الجهاز؟")) { localStorage.removeItem("eg_tk"); localStorage.removeItem("eg_an"); localStorage.removeItem("eg_av"); location.reload(); } } catch (e) {} }; } } catch (e) {}
+    try { var _meEl = document.getElementById("rms-me"); if (_meEl) { _meEl.textContent = K.me && K.me !== "طالب" ? " · إنت: " + K.me : ""; _meEl.onclick = function () { askOk("تسجيل الخروج من الحساب ده على الجهاز؟", function () { localStorage.removeItem("eg_tk"); localStorage.removeItem("eg_an"); localStorage.removeItem("eg_av"); location.reload(); }); }; } } catch (e) {}
     try { if (tk && window.API && !window.__rmsMeChk) { window.__rmsMeChk = 1; fetch(window.API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acct: "me", tk: tk }) }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok && j.name && j.name !== K.me) { K.me = j.name; K.av = j.avatar || K.av; try { if (window.AX) { window.AX.nm = j.name; window.AX.av = K.av; } } catch (e) {} try { localStorage.setItem("eg_an", j.name); localStorage.setItem("eg_av", String(K.av)); } catch (e) {} try { var _e2 = document.getElementById("rms-me"); if (_e2) _e2.textContent = " · إنت: " + j.name; } catch (e) {} try { renderChat(); } catch (e) {} } }).catch(function () {}); } } catch (e) {}
     return !!tk;
   }
@@ -282,6 +282,20 @@
     t.className = "on" + (bad ? " bad" : "");
     clearTimeout(t._t);
     t._t = setTimeout(function () { t.className = ""; }, 2800);
+  }
+  function askOk(msg, fn) {
+    var old = $("rms-ask"); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var w = el("div"); w.id = "rms-ask";
+    w.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:300;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 12px;background:rgba(10,12,18,.97);border-top:1px solid rgba(255,255,255,.16);color:#fff;font:700 13px/1.45 inherit;text-align:center";
+    w.innerHTML = '<span style="flex:1 1 160px;min-width:140px">' + esc(msg) + "</span>" +
+      '<button type="button" id="rms-ask-ok" style="background:#d64040;color:#fff;border:0;border-radius:10px;padding:9px 16px;font:700 13px inherit;cursor:pointer">متأكد</button>' +
+      '<button type="button" id="rms-ask-no" style="background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:9px 16px;font:700 13px inherit;cursor:pointer">إلغاء</button>';
+    document.body.appendChild(w);
+    var close = function () { try { if (w.parentNode) w.parentNode.removeChild(w); } catch (e) {} };
+    var okB = $("rms-ask-ok"), noB = $("rms-ask-no");
+    if (okB) okB.onclick = function () { close(); try { fn(); } catch (e) {} };
+    if (noB) noB.onclick = close;
+    clearTimeout(askOk._t); askOk._t = setTimeout(close, 12000);
   }
   function openSheet(html) {
     var s = $("rms-sheet"), sc = $("rms-scrim");
@@ -536,9 +550,8 @@
         var live = {};
         j.mem.forEach(function (m) { if (!m || !m.k) return; var old = null; (K.presence || []).forEach(function (p) { if (p && p.id === m.k) old = p; }); live[m.k] = { id: m.k, name: m.n || "طالب", av: m.a || 0, host: !!m.h, mic: old ? old.mic !== false : true, ms: (old && old.ms != null) ? old.ms : (old && old.mic === false ? 1 : 2), v: old ? old.v : "", ct: old ? old.ct : "?", rx: old ? old.rx : "none" }; });
         
-        K.srv = live;
-        K.presence = uniqPresence(Object.keys(live).map(function (k4) { return live[k4]; }));
-        renderPresence();
+        K.srv = live; K.srvT = Date.now();
+        if (!K.presence || !K.presence.length) { K.presence = uniqPresence(Object.keys(live).map(function (k4) { return live[k4]; })); renderPresence(); }
       }
       (j.msgs || []).forEach(function (m) {
         var t = m.t || "";
@@ -1339,9 +1352,7 @@
         });
         K.presence = Object.keys(seen).map(function (k2) { return seen[k2]; });
         });
-        var allp = K.presence.slice(0);
-        if (K.srv) { var have = {}; allp.forEach(function (p) { have[p.id] = 1; }); Object.keys(K.srv).forEach(function (k5) { if (!have[k5]) allp.push(K.srv[k5]); }); }
-        K.presence = uniqPresence(allp);
+        K.presence = uniqPresence(K.presence.slice(0));
         renderPresence(); syncPeers();
         if (K.host) vwTell(true);
       });
@@ -1884,7 +1895,26 @@
     if (REC.on) { e.innerHTML = '<i></i><span>🔴 إنت بتسجل — ' + recFmt((now - REC.t0) / 1000) + (REC.size ? ' · ' + recSize(REC.size) : '') + (REC.noAud ? ' · ⚠ من غير صوت' : '') + '</span><button type="button" id="rms-recstop">إيقاف</button>'; e.style.display = "flex"; var sp = $("rms-recstop"); if (sp) sp.onclick = recStop; }
     else if (names.length) { e.innerHTML = '<i></i><span>🔴 ' + names.map(esc).join(" و ") + (names.length > 1 ? " بيسجلوا" : " بيسجل") + " الروم</span>"; e.style.display = "flex"; }
     else if (REC.rcShow && REC.rc) { e.innerHTML = '<span>في تسجيل لسه محفوظ على الجهاز من قبل كده</span><button type="button" id="rms-rcsv">💾 حفظ</button><button type="button" id="rms-rcdl">🗑 مسح</button>'; e.style.display = "flex"; var s1 = $("rms-rcsv"), s2 = $("rms-rcdl"); if (s1) s1.onclick = recRcSave; if (s2) s2.onclick = recRcDel; }
-    else if (REC.url && REC.code === (K.code || "")) { e.innerHTML = '<span>التسجيل جاهز</span><button type="button" id="rms-recsv">💾 حفظ التسجيل</button>'; e.style.display = "flex"; var sv = $("rms-recsv"); if (sv) sv.onclick = function () { recSave(); };var sd=document.createElement("button");sd.type="button";sd.id="rms-recdel";sd.textContent="🗑 مسح التسجيل";sd.style.background="rgba(255,255,255,.18)";sd.style.color="#fff";sd.onclick=recDiscard;e.appendChild(sd); }
+    else if (REC.url && REC.code === (K.code || "")) {
+      var armed = !!(REC.armDel && Date.now() - REC.armDel < 6000);
+      e.innerHTML = '<span>التسجيل جاهز</span><button type="button" id="rms-recsv">💾 حفظ التسجيل</button>';
+      e.style.display = "flex";
+      var sv = $("rms-recsv"); if (sv) sv.onclick = function () { recSave(); };
+      var sd = document.createElement("button");
+      sd.type = "button"; sd.id = "rms-recdel"; sd.className = "rms-recdel";
+      sd.textContent = armed ? "متأكد؟ دوس تاني" : "🗑 مسح التسجيل";
+      sd.style.background = armed ? "rgba(214,64,64,.92)" : "rgba(255,255,255,.18)";
+      sd.style.color = "#fff";
+      sd.onclick = function () {
+        if (REC.armDel && Date.now() - REC.armDel < 6000) { recDiscard(); return; }
+        REC.armDel = Date.now();
+        toast("دوس تاني عشان تمسح التسجيل");
+        recPaint();
+        clearTimeout(REC.armT);
+        REC.armT = setTimeout(function () { REC.armDel = 0; try { recPaint(); } catch (e) {} }, 6000);
+      };
+      e.appendChild(sd);
+    }
     else e.style.display = "none";
   }
   function recNote(p) {
@@ -2063,8 +2093,8 @@
   function recRcSave() { var m = REC.rc; if (!m) return; rget(m.s).then(function (bl) { if (!bl.length) return; REC.nm = recName(m.t, m.mt); REC.url = URL.createObjectURL(new Blob(bl.map(function (o) { return o.b; }), { type: m.mt })); REC.code = K.code || ""; REC.rcShow = 0; recSave(); rdel(m.s); REC.rc = null; recPaint(); }); }
   function recRcDel() { var m = REC.rc; if (!m) return; REC.rcShow = 0; REC.rc = null; rdel(m.s).then(function () { recPaint(); }); }
   function recDiscard() {
-    if (!confirm("تمسح التسجيل ده؟ مش هينفع ترجعه")) return;
     var ss = REC.sid || 0;
+    REC.armDel = 0; clearTimeout(REC.armT);
     try { if (REC.url) URL.revokeObjectURL(REC.url); } catch (e) {}
     REC.url = ""; REC.nm = ""; REC.size = 0; REC.size2 = 0; REC.chunks = []; REC.code = ""; REC.sid = 0;
     try { if (REC.cv && REC.cv.parentNode) REC.cv.parentNode.removeChild(REC.cv); } catch (e) {}
@@ -2142,14 +2172,15 @@
     var endB = $("rms-end");
     if (endB) endB.onclick = function () {
       if (!K.host) return;
-      if (!confirm("تقفل الروم لكل اللي فيه؟ مش هيقدروا يدخلوا تاني.")) return;
-      var cd = K.code;
-      endB.disabled = true;
-      api({ room: "close", tk: token(), c: cd }).then(function (j) {
-        var okc = !!(j && j.ok);
-        toast(okc ? "الروم اتقفل" : "مقدرتش أقفل الروم — جرّب تاني", !okc);
-        endB.disabled = false;
-        if (okc) { closeAll(); showList(); }
+      askOk("تقفل الروم لكل اللي فيه؟ مش هيقدروا يدخلوا تاني.", function () {
+        var cd = K.code;
+        endB.disabled = true;
+        api({ room: "close", tk: token(), c: cd }).then(function (j) {
+          var okc = !!(j && j.ok);
+          toast(okc ? "الروم اتقفل" : "مقدرتش أقفل الروم — جرّب تاني", !okc);
+          endB.disabled = false;
+          if (okc) { closeAll(); showList(); }
+        });
       });
     };
     $("rms-send").onclick = sendChat;
@@ -2182,7 +2213,7 @@
     else openSheet('<h5>لينك الروم</h5><input id="rms-lnk" value="' + esc(u) + '" readonly>');
   }
   function dgCt(v) { return v === "wifi" ? "واي فاي" : v === "cell" ? "داتا" : "غير معروف"; }
-  function dgRx(v) { return v === "ok" ? "صوتك واصل" : v === "no" ? "مش واصل" : v === "none" ? "صوتك مقفول" : "—"; } function micMs(p) { if (!p) return 1; if (p.ms != null) return Number(p.ms); return p.mic === false ? 1 : 2; } function micLbl(p) { var m = micMs(p); return m === 0 ? "مايك مش متاح" : m === 1 ? "مايك مقفول" : "المايك مفتوح"; } function micState() { if (K.micAvail === false) return 0; if (!K.micOn) return 1; var live = false; try { (K.stream && K.stream.getAudioTracks ? K.stream.getAudioTracks() : []).forEach(function (t) { if (t.enabled && t.readyState === "live") live = true; }); } catch (e2) {} return live ? 2 : 1; }
+  function dgRx(v) { return v === "ok" ? "بيسمع" : v === "no" ? "مش سامع" : "—"; } function micTxt(p) { var m = micMs(p); return m === 0 ? "مايك مش متاح" : m === 1 ? "مايك مقفول" : "مايك مفتوح"; } function micMs(p) { if (!p) return 1; if (p.ms != null) return Number(p.ms); return p.mic === false ? 1 : 2; } function micLbl(p) { var m = micMs(p); return m === 0 ? "مايك مش متاح" : m === 1 ? "مايك مقفول" : "المايك مفتوح"; } function micState() { if (K.micAvail === false) return 0; if (!K.micOn) return 1; var live = false; try { (K.stream && K.stream.getAudioTracks ? K.stream.getAudioTracks() : []).forEach(function (t) { if (t.enabled && t.readyState === "live") live = true; }); } catch (e2) {} return live ? 2 : 1; }
   function hostUid() { var h = ""; (K.presence || []).forEach(function (x) { if (x.host) h = x.id; }); return h; }
   function connType() {
     try {
@@ -2214,16 +2245,24 @@
       if (nx !== K.rx) { K.rx = nx; track(); }
     }).catch(function () {});
   }
+  function srvPing() {
+    var t0 = Date.now();
+    return api({ room: "count", tk: token() }).then(function (j) { return (j && j.ok) ? (Date.now() - t0) : null; }).catch(function () { return null; });
+  }
   function dgPoll() {
     if (K.dgIv) return;
     K.dgIv = setInterval(function () {
       var rows = document.querySelectorAll("[data-dg]");
-      if (!rows.length || !K.host) { clearInterval(K.dgIv); K.dgIv = null; return; }
+      if (!rows.length) { clearInterval(K.dgIv); K.dgIv = null; return; }
       Array.prototype.slice.call(rows, 0, 40).forEach(function (el) {
         var id = el.getAttribute("data-dg"), pc = K.pcs[id], pr = null;
         (K.presence || []).forEach(function (x) { if (x.id === id) pr = x; });
-        var ct = dgCt(pr && pr.ct), rx = dgRx(pr && pr.rx);
-        if (!pc) { el.textContent = ct + " · — · " + rx; return; }
+        var ct = dgCt(pr && pr.ct), rx = dgRx(pr && pr.rx), mt = micTxt(pr);
+        if (!pc) {
+          el.textContent = ct + " · " + (K.srvMs ? ("سيرفر " + K.srvMs + "ms") : "…") + " · " + mt + " · " + rx;
+          if (!K.srvMsT || Date.now() - K.srvMsT > 4000) { K.srvMsT = Date.now(); srvPing().then(function (v) { if (v != null) K.srvMs = v; }); }
+          return;
+        }
         pc.getStats().then(function (rep2) {
           var rtt = null;
           rep2.forEach(function (r) {
@@ -2232,8 +2271,8 @@
             }
           });
           var ping = rtt == null ? "—" : Math.round(rtt * 1000) + "ms";
-          el.textContent = ct + " · " + ping + " · " + rx;
-        }).catch(function () { el.textContent = ct + " · — · " + rx; });
+          el.textContent = ct + " · " + ping + " · " + mt + " · " + rx;
+        }).catch(function () { el.textContent = ct + " · — · " + mt + " · " + rx; });
       });
     }, 2500);
   }
@@ -2243,9 +2282,9 @@
     var hint = K.host ? '<div style="font-size:11px;color:#eef3f9;margin:-4px 0 10px">' + (list.length > 1 ? "تحت كل طالب تاني: نوع نتّه · البنج · هل صوتك واصل له" : "مفيش حد تاني في الروم لسه — البيانات دي بتظهر تحت اسم كل طالب تاني") + "</div>" : "";
     openSheet(hint + "<h5>الأعضاء (" + list.length + ")</h5>" + list.map(function (p) {
       return '<div class="pr"><div class="rms-av' + (micMs(p) === 2 ? "" : " mute") + '">' + avImg(p.av, p.name) + "</div><div style='flex:1;color:#fff'>" + esc(p.name || "طالب") +
-        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (K.host && p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10.5px;color:#eef3f9;margin-top:1px">…</div>' : "") + '</div><div style="font-size:11px;color:#eef3f9">' + micLbl(p) + "</div></div>";
+        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10.5px;color:#eef3f9;margin-top:1px">' + esc(dgCt(p.ct)) + " · … · " + esc(micTxt(p)) + " · " + esc(dgRx(p.rx)) + '</div>' : '<div style="font-size:10.5px;color:#eef3f9;margin-top:1px">' + esc(micTxt(p)) + " · إنت</div>") + '</div><div style="font-size:11px;color:#eef3f9">' + micLbl(p) + "</div></div>";
     }).join(""));
-    if (K.host) dgPoll();
+    dgPoll();
   }
 
   /* ---------- platform file picker ---------- */
