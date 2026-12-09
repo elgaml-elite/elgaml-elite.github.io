@@ -823,25 +823,27 @@ try{
 }catch(e){}
 })();
 
+window.__ptT={"1a1Ie_6YIHOBa3UjDAGlW8rA6Pqv0NU77":[250,242,217],"1z5RiaDuOejmNhs6C6F782d2zrhgO4vKd":[251,246,232],"17Ae4K53eeuyrH5wUjhmown5hmN_yGSMl":[255,253,245]};
 window.__pt=function(cv,id){
   try{
     if(!cv||!cv.width||!cv.height||!id)return;
-    var S=window.__ptS||(window.__ptS={}),st=S[id];
-    if(st===1){window.__ptFx(cv);return}
-    var ctx=cv.getContext("2d");
-    var w=cv.width,h=cv.height,pts=[[3,3],[w-4,3],[3,h-4],[w-4,h-4],[w>>1,4],[w>>1,h-5]],hit=0,tot=0;
-    for(var i=0;i<pts.length;i++){
-      try{var p=ctx.getImageData(pts[i][0],pts[i][1],1,1).data;tot++;if(p[0]>=200&&p[2]>p[1]+20)hit++}catch(e){}
+    var T=window.__ptT,ctx=cv.getContext("2d"),w=cv.width,h=cv.height,fill=T[id];
+    if(!fill){
+      var R=12,pink=0,tot=0,hist={},best=-1,dom=null;
+      for(var k=0;k<R;k++){
+        var y=Math.min(h-1,Math.round((k+0.5)*h/R)),d=ctx.getImageData(0,y,w,1).data;
+        for(var x=0;x<w;x++){var o=x*4,r=d[o],g=d[o+1],b=d[o+2];tot++;
+          if(r>=200&&b>g+20)pink++;
+          else{var kk=r+","+g+","+b;hist[kk]=(hist[kk]||0)+1}}
+      }
+      if(!tot||pink/tot<0.03)return;
+      if(pink/tot>0.65)fill=[250,242,217];
+      else{for(var q in hist){if(hist[q]>best){best=hist[q];dom=q.split(",").map(Number)}}
+        fill=(dom&&dom[0]>=190&&dom[1]>=190&&dom[2]>=190)?dom:[250,242,217]}
     }
-    if(!tot||hit<3)return;
-    S[id]=1;
-    window.__ptFx(cv);
+    var im=ctx.getImageData(0,0,w,h),a=im.data,n=0;
+    for(var j=0;j<a.length;j+=4){if(a[j]>=200&&a[j+2]>a[j+1]+20){a[j]=fill[0];a[j+1]=fill[1];a[j+2]=fill[2];n++}}
+    if(n)ctx.putImageData(im,0,0);
   }catch(e){}
 };
-window.__ptFx=function(cv){
-  try{
-    var ctx=cv.getContext("2d"),im=ctx.getImageData(0,0,cv.width,cv.height),d=im.data;
-    for(var j=0;j<d.length;j+=4){if(d[j]>=200&&d[j+2]>d[j+1]+20){d[j]=250;d[j+1]=242;d[j+2]=217}}
-    ctx.putImageData(im,0,0);
-  }catch(e){}
-};
+try{var _s=document.createElement("style");_s.id="rdftjs";_s.textContent=".mov .mbd[data-pn]+.mft{display:flex!important}";document.head.appendChild(_s)}catch(e){}
