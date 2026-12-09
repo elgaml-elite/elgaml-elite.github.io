@@ -2316,16 +2316,32 @@
   function peopleRefresh() {
     if (!K.host || !K.peopleOpen) return;
     if (K.peopleT) return;
-    K.peopleT = setTimeout(function () { K.peopleT = 0; if (K.host && K.peopleOpen) { try { peopleSheet(); } catch (e) {} } }, 500);
+    K.peopleT = setTimeout(function () {
+      K.peopleT = 0;
+      if (!K.host || !K.peopleOpen) return;
+      var ids = (K.presence || []).map(function (p) { return p && p.id ? p.id : ""; }).join("|");
+      if (ids === K.peopleSig) { peopleMicUpdate(); return; }
+      K.peopleSig = ids;
+      try { peopleSheet(); } catch (e) {}
+    }, 500);
+  }
+  function peopleMicUpdate() {
+    Array.prototype.forEach.call(document.querySelectorAll("#rms-sheet [data-mic]"), function (n) {
+      var id = n.getAttribute("data-mic"), pr = null;
+      (K.presence || []).forEach(function (x) { if (x && x.id === id) pr = x; });
+      if (!pr) return;
+      var tx = micLbl(id === K.uid ? { ms: micState() } : pr);
+      if (n.textContent !== tx) n.textContent = tx;
+    });
   }
   function peopleSheet() {
     if (!K.host) { try { closeSheet(); } catch (e) {} toast("قايمة الأعضاء لصاحب الروم بس", true); return; }
-    K.peopleOpen = 1;
+    K.peopleOpen = 1; K.peopleSig = (K.presence || []).map(function (p) { return p && p.id ? p.id : ""; }).join("|");
     var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn, ms: micState() }];
     var hint = K.host ? '<div style="font-size:11px;color:#eef3f9;margin:-4px 0 10px">' + (list.length > 1 ? "تحت كل طالب تاني: نوع نتّه · البنج · الصوت واصل" : "مفيش حد تاني في الروم لسه — البيانات دي بتظهر تحت اسم كل طالب تاني") + "</div>" : "";
     openSheet(hint + "<h5>الأعضاء (" + list.length + ")</h5>" + list.map(function (p) {
       return '<div class="pr"><div class="rms-av' + (micMs(p) === 2 ? "" : " mute") + '">' + avImg(p.av, p.name) + "</div><div style='flex:1;color:#fff'>" + esc(p.name || "طالب") +
-        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10.5px;color:#eef3f9;margin-top:1px">' + esc((K.dgTxt && K.dgTxt[p.id]) || (dgCt(p.ct) + " · … · —")) + '</div>' : "") + '</div><div style="font-size:11px;color:#eef3f9">' + micLbl(p.id === K.uid ? { ms: micState() } : p) + "</div></div>";
+        (p.host ? ' <span class="rms-host">HOST</span>' : "") + (p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10.5px;color:#eef3f9;margin-top:1px">' + esc((K.dgTxt && K.dgTxt[p.id]) || (dgCt(p.ct) + " · … · —")) + '</div>' : "") + '</div><div style="font-size:11px;color:#eef3f9" data-mic="' + esc(p.id || "") + '">' + micLbl(p.id === K.uid ? { ms: micState() } : p) + "</div></div>";
     }).join(""));
     dgPoll();
   }
