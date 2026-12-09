@@ -1018,6 +1018,19 @@
     else { K.mode = "file"; if (K.pdf && K.pdf.doc) fileFit(); }
     paintMode(); drawFile();
   }
+  function pdfClose(bc) {
+    var P = K.pdf;
+    try { if (P && P.doc && P.doc.destroy) P.doc.destroy(); } catch (e) {}
+    K.pdf = null; K.fmarks = {}; K.cur = null; K.drawing = false; K.mode = "board";
+    fProg(false);
+    var pp = $("rms-ppg"); if (pp) pp.textContent = "";
+    var nv = $("rms-fnav"); if (nv) nv.classList.remove("on");
+    paintMode(); drawFile(); redraw();
+    if (!bc || !K.host) { if (bc === "g") toast("المضيف قفل الملف"); return; }
+    if (K.code && token()) api({ room: "pdf", tk: token(), c: K.code, op: "c" });
+    if (K.ch) { try { K.ch.send({ type: "broadcast", event: "pd", payload: { cl: 1, hard: 1 } }); } catch (e) {} }
+    toast("الملف اتقفل — تقدر تفتح غيره");
+  }
   function pdfLabel() {
     var P = pdfState(), t = $("rms-pdfpg"), nm = $("rms-pdfname"), pp = $("rms-ppg");
     var lab = P.pages ? (P.pg + " \u0645\u0646 " + P.pages) : "";
@@ -1070,7 +1083,7 @@
         else fProg(true, "بيحمّل الملف… " + Math.round((Date.now() - t0) / 1000) + " ث", null);
       };
       return task.promise.then(function (doc) {
-        P.doc = doc; P.pages = doc.numPages; P.url = url; P.key = key; P.n = name || P.n;
+        P.doc = doc; P.pages = doc.numPages; P.url = url; P.key = key; P.n = name || P.n; K.fmarks = {};
         P.cvs = {}; P.pw = 0; P.ph = 0;
         P.pg = Math.max(1, Math.min(doc.numPages, P.pendPg || 1));
         pdfNat(doc); pdfRender(); if (mode() === "file") drawFile();(function(){var t1=Date.now();var t2=setInterval(function(){if(!P.pend){clearInterval(t2);return;}fProg(true,"بجهز أول صفحة… "+Math.round((Date.now()-t1)/1000)+" ث",null);},700);var g=setInterval(function(){if(P.oc||Date.now()-t1>30000){clearInterval(g);clearInterval(t2);done();}},200);})();
@@ -1080,7 +1093,7 @@
   function pdfLocal(buf, name) {
     var P = pdfState();
     pdfLib().then(function (m) { return m.getDocument({ data: new Uint8Array(buf), disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF }).promise; }).then(function (doc) {
-      P.doc = doc; P.pages = doc.numPages; P.url = "local"; P.key = "local"; P.n = name; P.pg = 1; P.cvs = {}; P.pw = 0; P.ph = 0; pdfNat(doc); pdfRender(); if (mode() === "file") drawFile();
+      P.doc = doc; P.pages = doc.numPages; P.url = "local"; P.key = "local"; P.n = name; P.pg = 1; P.cvs = {}; P.pw = 0; P.ph = 0; K.fmarks = {}; pdfNat(doc); pdfRender(); if (mode() === "file") drawFile();
     }).catch(function () { toast("مش قادر أفتح الملف", true); });
   }
   function pdfGo(pg) {
@@ -1299,7 +1312,7 @@
       ch.on("broadcast", { event: "pd" }, function (m) {
         if (!m || !m.payload) return;
         if (!K.host && !K.follow) return;
-        if (m.payload.cl) { pdfShow(false); return; }
+        if (m.payload.cl) { pdfClose(m.payload.hard ? "g" : false); return; }
         if (m.payload.up) { if (!(K.pdf && K.pdf.url === "local")) pdfOpenRoom(); return; }
         var P = pdfState();
         if (m.payload.pg) { P.pg = m.payload.pg; pdfRender(); var fcr = $("rms-filecv"); if (fcr && P.doc && P.pw) { var d2 = window.devicePixelRatio || 1, ch2 = fcr.height / d2; V.y = ch2 / 2 - (pdfTop(P.pg) + (P.ph || 842) / 2) * V.z; clampPan(); drawFile(); } }
@@ -2157,7 +2170,7 @@
       fb.onclick=function(){ K.follow = K.follow ? 0 : 1; try { localStorage.setItem("eg_rms_follow", K.follow ? "1" : "0"); } catch (e) {} paintF(); toast(K.follow ? "بتتابع عرض صاحب الروم" : "وقفت المتابعة — التنقل بيدك"); if (K.follow && K.lastVw) vwApply(K.lastVw); };
     } }
     var plb=$("rms-platbtn"); if(plb) plb.onclick=platPick;
-    var px=$("rms-pdfx"); if(px) px.onclick=function(){ pdfShow(false); if (K.ch && K.host) K.ch.send({ type: "broadcast", event: "pd", payload: { cl: 1 } }); };
+    var px=$("rms-pdfx"); if(px) px.onclick=function(){ pdfClose(K.host ? true : false); };
     var md=$("rms-mode");
     if(md) Array.prototype.forEach.call(md.querySelectorAll("[data-mode]"), function(b){
       b.onclick=function(){ var m9=b.getAttribute("data-mode");
@@ -2169,7 +2182,7 @@
     if(ppv) ppv.onclick=function(){ pdfGo(pdfState().pg - 1); };
     if(pnx) pnx.onclick=function(){ pdfGo(pdfState().pg + 1); };
     if(!window.__rmsKeyNav){ window.__rmsKeyNav=1; document.addEventListener("keydown", function(e){ try { if (mode() !== "file" || !K.pdf || !K.pdf.pages) return; var tg=e.target; if (tg && /INPUT|TEXTAREA|SELECT/.test(tg.tagName)) return; if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); pdfGo(pdfState().pg - 1); } else if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); pdfGo(pdfState().pg + 1); } } catch (x) {} }); }
-    if(pcl) pcl.onclick=function(){ pdfShow(false); if (K.ch && K.host) K.ch.send({ type: "broadcast", event: "pd", payload: { cl: 1 } }); };
+    if(pcl) pcl.onclick=function(){ pdfClose(true); };
     var pu=$("rms-pdfup"); if(pu) pu.onclick=pdfPick;
     var ppr=$("rms-pdfprev"); if(ppr) ppr.onclick=function(){ pdfGo(pdfState().pg-1); };
     var pnx=$("rms-pdfnext"); if(pnx) pnx.onclick=function(){ pdfGo(pdfState().pg+1); };
