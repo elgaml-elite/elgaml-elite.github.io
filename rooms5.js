@@ -635,7 +635,7 @@
   function line(c, s) {
     c.lineCap = "round"; c.lineJoin = "round";
     c.strokeStyle = s.tool === "eraser" ? (String(s.layer || "").indexOf("f:") === 0 ? "rgba(140,140,140,.35)" : "#ffffff") : s.color;
-    c.lineWidth = Math.max(0.5, s.ww || 1);
+        var hi = s.tool === "high"; var lw = Math.max(0.5, s.ww || 1); if (hi) { var hx = String(s.color || "#111827").replace("#", ""); if (hx.length === 3) hx = hx[0] + hx[0] + hx[1] + hx[1] + hx[2] + hx[2]; c.strokeStyle = "rgba(" + (parseInt(hx.slice(0, 2), 16) || 0) + "," + (parseInt(hx.slice(2, 4), 16) || 0) + "," + (parseInt(hx.slice(4, 6), 16) || 0) + ",.3)"; } c.lineWidth = hi ? Math.max(6, lw * 3.5) : lw;
     var p = s.points || [];
     if (p.length === 1) {
       c.beginPath(); c.arc(p[0][0], p[0][1], c.lineWidth / 2, 0, Math.PI * 2);
