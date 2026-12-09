@@ -303,6 +303,7 @@
     s.innerHTML = html; s.classList.add("on"); sc.classList.add("on");
   }
   function closeSheet() {
+    K.peopleOpen = 0;
     var s = $("rms-sheet"), sc = $("rms-scrim");
     if (s) { s.classList.remove("on"); s.innerHTML = ""; }
     if (sc) sc.classList.remove("on");
@@ -1353,7 +1354,7 @@
         K.presence = Object.keys(seen).map(function (k2) { return seen[k2]; });
         });
         K.presence = uniqPresence(K.presence.slice(0));
-        renderPresence(); syncPeers();
+        renderPresence(); syncPeers(); peopleRefresh();
         if (K.host) vwTell(true);
       });
       return ch.subscribe(function (status) {
@@ -2276,8 +2277,14 @@
       });
     }, 2500);
   }
+  function peopleRefresh() {
+    if (!K.host || !K.peopleOpen) return;
+    if (K.peopleT) return;
+    K.peopleT = setTimeout(function () { K.peopleT = 0; if (K.host && K.peopleOpen) { try { peopleSheet(); } catch (e) {} } }, 500);
+  }
   function peopleSheet() {
     if (!K.host) { try { closeSheet(); } catch (e) {} toast("قايمة الأعضاء لصاحب الروم بس", true); return; }
+    K.peopleOpen = 1;
     var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn, ms: micState() }];
     var hint = K.host ? '<div style="font-size:11px;color:#eef3f9;margin:-4px 0 10px">' + (list.length > 1 ? "تحت كل طالب تاني: نوع نتّه · البنج · هل بيسمع الصوت" : "مفيش حد تاني في الروم لسه — البيانات دي بتظهر تحت اسم كل طالب تاني") + "</div>" : "";
     openSheet(hint + "<h5>الأعضاء (" + list.length + ")</h5>" + list.map(function (p) {
