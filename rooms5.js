@@ -495,7 +495,7 @@
     startClock();
     canvasSetup();
     K.pcs = {}; K.ice = {};
-    joinChannel().then(function () { return iceLoad(); }).then(function () { loadStrokes(); }).then(function () { startVoice(); loadImg(); pdfJoin(); });
+    joinChannel().then(function () { return iceLoad(); }).then(function () { loadStrokes(); }).then(function () { void 0; loadImg(); pdfJoin(); });
     clearInterval(K.beat);
     K.beat = setInterval(beat, 15000);
     beat();
@@ -1132,7 +1132,7 @@
     for (var k = K.strokes.length - 1; k >= 0; k--) { if (K.strokes[k].mine) { i = k; break; } }
     if (i < 0 && K.strokes.length) i = K.strokes.length - 1;
     if (i < 0) return;
-    var s = K.strokes.splice(i, 1)[0];
+    var s = K.strokes.splice(i, 1)[0]; if (K.code && token()) api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "d", ids: [s.id] });
     redraw();
     boardWrite();
     if (K.ch) K.ch.send({ type: "broadcast", event: "undo", payload: { id: s.id } });
