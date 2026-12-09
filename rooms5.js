@@ -1398,7 +1398,18 @@
     if (!a) { a = document.createElement("audio"); a.id = "rms-aud-" + remote; a.autoplay = true; a.setAttribute("playsinline", ""); a.playsInline = true; a.muted = false; a.volume = 1; a.style.display = "none"; document.body.appendChild(a); }
     return a;
   }
-  function audPlay(a) { if (!a) return; try { var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  function audPlay(a) { if (!a) return; try { var p = a.play(); if (p && p.catch) p.catch(function (e) { if (AVX) { try { (window.__avErr = window.__avErr || []).push({ play: String((e && e.name) || e) }); } catch (_) {} avPlayBtn(true); } }); } catch (e) {} }
+  function avPlayBtn(show) {
+    var b = $("rms-playbtn");
+    if (!show) { if (b && b.parentNode) b.parentNode.removeChild(b); return; }
+    if (b) return;
+    b = document.createElement("button");
+    b.id = "rms-playbtn";
+    b.textContent = "\u062f\u0648\u0633 \u0644\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0635\u0648\u062a";
+    b.style.cssText = "position:absolute;top:88px;left:50%;transform:translateX(-50%);z-index:42;background:#f3d98b;color:#14161c;border:0;border-radius:99px;padding:8px 16px;font-size:13px;font-weight:700";
+    b.onclick = function () { audResumeAll(); setTimeout(function () { var any = false; (K.presence || []).forEach(function (p) { var a = p && $("rms-aud-" + p.id); if (a && a.srcObject && a.paused) any = true; }); avPlayBtn(any); }, 700); };
+    ($("rms-app") || document.body).appendChild(b);
+  }
   function audAttach(remote, st) {
     if (!remote || !st) return;
     var a = audEl(remote);
@@ -1457,6 +1468,9 @@
         var hid4 = hostUid(), pc4 = hid4 ? K.pcs[hid4] : null;
         var dead4 = !pc4 || pc4.connectionState === "failed" || pc4.connectionState === "closed" || pc4.connectionState === "disconnected";
         avChip(dead4 ? "conn" : (K.rx === "no" ? "silent" : ""));
+        var paused4 = false;
+        (K.presence || []).forEach(function (p5) { var a5 = p5 && $("rms-aud-" + p5.id); if (a5 && a5.srcObject && a5.paused) paused4 = true; });
+        avPlayBtn(paused4);
       }
     }, 4000);
   }
