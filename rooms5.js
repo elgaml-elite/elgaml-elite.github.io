@@ -1110,7 +1110,7 @@
     el.innerHTML = "<div>" + esc(txt || "") + ((pct == null) ? '<div class="rms-fpb ind"><i></i></div>' : '<div class="rms-fpb"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>') + "</div>";
   }
   function pdfLoad(url, name, pg) {
-    var P = pdfState(), key = (P.did ? ("did:" + P.did) : pdfKey(url));
+    var P = pdfState(), key = (P.did ? ("did:" + P.did) : pdfKey(url)), idk = key;
     if (P.doc && P.key === key) { P.g = (P.g || 0) + 1; P.pg = Math.max(1, Math.min(P.pages || 1, pg || P.pg)); pdfRender(); if (mode() === "file") drawFile(); return; }
     if (P.pend && P.pendKey === key) { if (pg) P.pendPg = pg; return; }
     P.g = (P.g || 0) + 1; P.oc = 0; P.pend = 1; P.pendKey = key; P.pendPg = pg || 1;
@@ -1123,11 +1123,13 @@
     var done = function () { P.pend = 0; P.pendKey = ""; clearInterval(stall); fProg(false); };
     var fail = function (msg) { done(); toast(msg, true); };
     pdfLib().then(function (m) {
-      return pcGet(key).then(function (rec) {
+      return egIdent(url, name, key).then(function (idk2) {
+      idk = idk2;
+      return pcGet(idk).then(function (rec) {
         if (rec && rec.b && rec.b.byteLength > 1000) {
           fProg(true, "بفتح الملف من الكاش…", 100);
           var o = { disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF, data: new Uint8Array(rec.b) };
-          return m.getDocument(o).promise.then(function (doc) { doc.__egCached = 1; return doc; }).catch(function () { pcDel(key); return null; });
+          return m.getDocument(o).promise.then(function (doc) { doc.__egCached = 1; return doc; }).catch(function () { pcDel(idk); return null; });
         }
         return null;
       }).then(function (doc) {
@@ -1147,9 +1149,19 @@
         P.doc = doc; P.pages = doc.numPages; P.url = url; P.key = key; P.n = name || P.n; K.fmarks = {};
         P.cvs = {}; P.pw = 0; P.ph = 0;
         P.pg = Math.max(1, Math.min(doc.numPages, P.pendPg || 1));
-        pdfNat(doc); pdfRender(); if (mode() === "file") drawFile(); if (!doc.__egCached && url && url !== "local") pcFill(key, url);(function(){var t1=Date.now();var t2=setInterval(function(){if(!P.pend){clearInterval(t2);return;}fProg(true,"بجهز أول صفحة… "+Math.round((Date.now()-t1)/1000)+" ث",null);},700);var g=setInterval(function(){if(P.oc||Date.now()-t1>30000){clearInterval(g);clearInterval(t2);done();}},200);})();
+        pdfNat(doc); pdfRender(); if (mode() === "file") drawFile(); if (!doc.__egCached && url && url !== "local") { pcFill(idk, url); if (idk !== key) pcFill(key, url); }(function(){var t1=Date.now();var t2=setInterval(function(){if(!P.pend){clearInterval(t2);return;}fProg(true,"بجهز أول صفحة… "+Math.round((Date.now()-t1)/1000)+" ث",null);},700);var g=setInterval(function(){if(P.oc||Date.now()-t1>30000){clearInterval(g);clearInterval(t2);done();}},200);})();
+      });
       });
     }).catch(function (e) { fail("مش قادر أفتح الملف: " + String((e && e.message) || e).slice(0, 300)); });
+  }
+  function egIdent(url, name, fallback) {
+    try {
+      return fetch(url, { method: "HEAD" }).then(function (r) {
+        var n = parseInt(r.headers.get("content-length") || "0", 10);
+        if (n > 1000 && name) return "n:" + String(name).slice(0, 60) + ":" + n;
+        return fallback;
+      }).catch(function () { return fallback; });
+    } catch (e) { return Promise.resolve(fallback); }
   }
   function egRange(m, url, prog) {
     if (!m || !m.PDFDataRangeTransport) return Promise.resolve(null);
