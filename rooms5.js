@@ -1084,7 +1084,7 @@
         if (!P.pend) { try { fProg(false); } catch (e) {} }
         pdfLabel(); drawFile();
       });
-    }).catch(function (err) { try { toast("مشكلة في عرض الصفحة: " + ((err && err.message) || err), true); } catch (e) {} });
+    }).catch(function (err) { var m = String((err && err.message) || err); if (K.pdf !== P || /cancel|destroy/i.test(m)) { try { fProg(false); } catch (e) {} return; } try { toast("مشكلة في عرض الصفحة: " + m, true); } catch (e) {} });
   }
   function pdfKey(u) { return String(u || "").split("?")[0].split("#")[0]; }
   var PDFDB = null;
@@ -1162,7 +1162,7 @@
         P.pg = Math.max(1, Math.min(doc.numPages, P.pendPg || 1));
         pdfNat(doc); pdfRender(); if (mode() === "file") drawFile(); if (!doc.__egCached && url && url !== "local") { var _dk = (P.did ? ("did:" + P.did) : ""); pcFill(idk, url, _dk); if (idk !== key) pcFill(key, url, _dk); }(function(){var t1=Date.now();var t2=setInterval(function(){if(!P.pend){clearInterval(t2);return;}fProg(true,"بجهز أول صفحة… "+Math.round((Date.now()-t1)/1000)+" ث",null);},700);var g=setInterval(function(){if(P.oc||Date.now()-t1>30000){clearInterval(g);clearInterval(t2);done();}},200);})();
       });
-    }).catch(function (e) { fail("مش قادر أفتح الملف: " + String((e && e.message) || e).slice(0, 300)); });
+    }).catch(function (e) { if (K.pdf !== P) { try { fProg(false); } catch (_) {} return; } fail("مش قادر أفتح الملف: " + String((e && e.message) || e).slice(0, 300)); });
   }
   function egIdent(url, name, fallback) {
     try {
