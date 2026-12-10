@@ -1052,7 +1052,7 @@
     try { if (P && P.doc && P.doc.destroy) P.doc.destroy(); } catch (e) {}
     K.pdf = null; K.fmarks = {}; K.cur = null; K.drawing = false; K.mode = "board";
     fProg(false);
-    var pp = $("rms-ppg"); if (pp) pp.textContent = "";
+    var pp = $("rms-ppg"); if (pp) pp.textContent = ""; var nmc = $("rms-pdfname"); if (nmc) nmc.textContent = "";
     var nv = $("rms-fnav"); if (nv) nv.classList.remove("on");
     paintMode(); drawFile(); redraw();
     if (!bc || !K.host) { if (bc === "g") toast("المضيف قفل الملف"); return; }
@@ -2256,7 +2256,7 @@
     var md=$("rms-mode");
     if(md) Array.prototype.forEach.call(md.querySelectorAll("[data-mode]"), function(b){
       b.onclick=function(){ var m9=b.getAttribute("data-mode");
-        if(m9==="file" && !(K.pdf && K.pdf.pages)){ K.mode="file"; paintMode(); drawFile(); pdfOpenRoom(); return; }
+        if(m9==="file" && !(K.pdf && K.pdf.pages)){ if(K.host){ platPick(); return; } K.mode="file"; paintMode(); drawFile(); pdfOpenRoom(); return; }
         K.mode=m9; if (m9 === "file") fileFit(); paintMode(); redraw(); vwTell(true);
       };
     });
