@@ -706,7 +706,7 @@ function acF(id,lab,type,extra,hint){return '<div class="acf"><label>'+lab+'</la
 var AC_PIN='maxlength="6" inputmode="numeric" style="direction:ltr;text-align:left;letter-spacing:6px"';
 var AC_NM='style="direction:ltr;text-align:left" inputmode="latin"';
 var AC_ERR={taken:"الاسم ده متسجل قبل كده — لو ده انت سجّل دخول",name:"اكتب الاسم كلمتين بالإنجليزي (مثلاً Ahmed Samy)",pin:"كلمة السر لازم ٦ أرقام",avatar:"اختار صورة",busy:"السيرفر مشغول، جرّب كمان لحظة",net:"مفيش اتصال بالسيرفر، جرّب تاني",big:"بيانات كبيرة",locked:"اتقفل الدخول مؤقتًا بسبب محاولات غلط كتير — جرّب بعد ١٥ دقيقة",noacct:"مفيش حساب بالاسم ده",blocked:"الحساب ده محظور — كلّم الإدارة",devblocked:"الجهاز ده محظور — كلّم الإدارة",dev:"حصلت مشكلة، جرّب تاني"};
-function acE(j){if(j&&j.err==="pin"&&typeof j.left==="number")var _lf=j.left;return (typeof _lf==="number"&&_lf>0?"كلمة السر غلط — فاضل "+(_lf===1?"محاولة واحدة":_lf===2?"محاولتين":_lf+" محاولات")+" قبل القفل المؤقت":"كلمة السر غلط — جرّب تاني، وبعد كام محاولة غلط هيتقفل الدخول مؤقتًا");return AC_ERR[j&&j.err]||AC_ERR.net}
+function acE(j){var _e=(j&&j.err)||"",_lf=(_e==="pin"&&j&&typeof j.left==="number")?j.left:-1;if(_e==="pin"||_e==="wrong"||_e==="bad"||_e==="pass")return (_lf>0?"كلمة السر غلط — فاضل "+(_lf===1?"محاولة واحدة":_lf===2?"محاولتين":_lf+" محاولات")+" قبل القفل المؤقت":"كلمة السر غلط — جرّب تاني، وبعد كام محاولة غلط هيتقفل الدخول مؤقتًا");return AC_ERR[_e]||AC_ERR.net}
 function acSetErr(m){var e=document.getElementById("acerr");if(e)e.textContent=m||""}
 function acLogoCss(){var l=document.querySelector(".lgo");var bg=l?getComputedStyle(l).backgroundImage:"none";return bg&&bg!=="none"?bg:"url("+LG9+")"}
 function acGate(){var down=AX.down;
