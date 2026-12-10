@@ -1105,7 +1105,7 @@
         PC_INF[url] = 1;
         var rel = function () { try { delete PC_INF[url]; } catch (e) {} };
         (dk ? pcGet(dk) : Promise.resolve(null)).then(function (r0) {
-          if (r0 && r0.b && r0.b.byteLength > 1000) { rel(); return; }
+          if (r0 && r0.b && r0.b.byteLength > 1000 && (Date.now() - (r0.t || 0)) < 21600000) { rel(); return; }
           return fetch(url).then(function (r) { if (!r.ok) return null; var len = +(r.headers.get("content-length") || 0); if (len > PDF_CACHE_SOFT) { try { if (r.body && r.body.cancel) r.body.cancel(); } catch (e) {} return null; } return r.arrayBuffer(); }).then(function (b) { if (!b || b.byteLength < 1000 || b.byteLength > PDF_CACHE_MAX) return; return pcPut(key, b).then(function (ok) { if (ok) pcPrune(key); }); }).then(rel, rel);
         }).catch(rel);
       }, 9000);
@@ -2472,7 +2472,7 @@
     if (P0.doc && P0.did && P0.did === id) { toast("الملف ده مفتوح للروم بالفعل"); return; }
     var tClick = Date.now(), warnT = 0, warned = 0, pend = 1;
     pdfState().act = tClick;
-    pcGet("did:" + id).then(function (r0) { if (r0 && r0.b && r0.b.byteLength > 1000) { var P1 = pdfState(); if (P1.doc && P1.did === id) return; P1.did = id; pdfShow(true); pdfLoad("cache:" + id, nm, 1); } }).catch(function () {});
+    pcGet("did:" + id).then(function (r0) { if (r0 && r0.b && r0.b.byteLength > 1000 && (Date.now() - (r0.t || 0)) < 21600000) { var P1 = pdfState(); if (P1.doc && P1.did === id) return; P1.did = id; pdfShow(true); pdfLoad("cache:" + id, nm, 1); } }).catch(function () {});
     var armWarn = function () { warnT = setTimeout(function () { if (warned) return; var Pw = pdfState(), now = Date.now(), act = Pw.act || tClick; if (!pend && now - tClick > 45000 && now - act > 20000) { warned = 1; toast("الملف لسه بيجهز — استنى شوية", true); return; } if (now - tClick < 175000) armWarn(); }, 8000); };
     armWarn();
     toast("بجيب الملف…");
