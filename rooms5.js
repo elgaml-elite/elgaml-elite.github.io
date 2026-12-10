@@ -1092,14 +1092,14 @@
   function pcKeys() { return pdb().then(function (d) { return new Promise(function (ok) { try { var rq = d.transaction("f", "readonly").objectStore("f").getAll(); rq.onsuccess = function () { ok((rq.result || []).map(function (r) { return { k: r.k, t: r.t || 0, n: (r.b && r.b.byteLength) || 0 }; })); }; rq.onerror = function () { ok([]); }; } catch (e) { ok([]); } }); }).catch(function () { return []; }); }
   function pcDel(k) { return pdb().then(function (d) { return new Promise(function (ok) { try { var t = d.transaction("f", "readwrite"); t.objectStore("f").delete(k); t.oncomplete = t.onerror = t.onabort = function () { ok(true); }; } catch (e) { ok(false); } }); }).catch(function () { return false; }); }
   function pcPrune(keepKey) { pcKeys().then(function (rows) { rows.sort(function (a, b) { return (b.t || 0) - (a.t || 0); }); var tot = 0, drop = []; rows.forEach(function (r) { if (r.k === keepKey) return; tot += r.n; }); var i = 0; for (; i < rows.length; i++) { if (rows[i].k === keepKey) continue; if (tot <= 125829120 && i < 4) continue; tot -= rows[i].n; drop.push(rows[i].k); } drop.forEach(function (k) { pcDel(k); }); }).catch(function () {}); }
-  var PDF_CACHE_MAX = 62914560;
+  var PDF_CACHE_MAX = 62914560, PDF_CACHE_SOFT = 12582912;
   function pcFill(key, url) {
     try {
       if (!window.indexedDB || !window.fetch) return;
       var cn = navigator.connection;
       if (cn && (cn.saveData || /2g/i.test(cn.effectiveType || ""))) return;
       setTimeout(function () {
-        fetch(url).then(function (r) { if (!r.ok) return null; var len = +(r.headers.get("content-length") || 0); if (len > PDF_CACHE_MAX) return null; return r.arrayBuffer(); }).then(function (b) { if (!b || b.byteLength < 1000 || b.byteLength > PDF_CACHE_MAX) return; return pcPut(key, b).then(function (ok) { if (ok) pcPrune(key); }); }).catch(function () {});
+        fetch(url).then(function (r) { if (!r.ok) return null; var len = +(r.headers.get("content-length") || 0); if (len > PDF_CACHE_SOFT) { try { if (r.body && r.body.cancel) r.body.cancel(); } catch (e) {} return null; } return r.arrayBuffer(); }).then(function (b) { if (!b || b.byteLength < 1000 || b.byteLength > PDF_CACHE_MAX) return; return pcPut(key, b).then(function (ok) { if (ok) pcPrune(key); }); }).catch(function () {});
       }, 9000);
     } catch (e) {}
   }
@@ -1144,7 +1144,7 @@
         task.onProgress = prog;
         return task.promise;
       };
-      return Promise.race([egRange(m, url, prog), new Promise(function (res) { setTimeout(function () { res(null); }, 15000); })]).then(function (doc) { return doc || fullLoad(); });
+      return fullLoad();
       }).then(function (doc) {
         P.doc = doc; P.pages = doc.numPages; P.url = url; P.key = key; P.n = name || P.n; K.fmarks = {};
         P.cvs = {}; P.pw = 0; P.ph = 0;
@@ -1162,25 +1162,6 @@
         return fallback;
       }).catch(function () { return fallback; });
     } catch (e) { return Promise.resolve(fallback); }
-  }
-  function egRange(m, url, prog) {
-    if (!m || !m.PDFDataRangeTransport) return Promise.resolve(null);
-    return fetch(url, { method: "HEAD" }).then(function (r) {
-      var n = parseInt(r.headers.get("content-length") || "0", 10);
-      if (!(n > 1000)) return null;
-      return fetch(url, { headers: { Range: "bytes=0-65535" } }).then(function (r2) { return r2.arrayBuffer(); }).then(function (first) {
-        var got = first.byteLength;
-        var tr = new m.PDFDataRangeTransport(n, new Uint8Array(first));
-        tr.requestDataRange = function (begin, end) {
-          fetch(url, { headers: { Range: "bytes=" + begin + "-" + (end - 1) } }).then(function (r3) { return r3.arrayBuffer(); }).then(function (b) {
-            got += b.byteLength;
-            try { prog({ loaded: got, total: n }); } catch (e) {}
-            try { tr.onDataRange(begin, new Uint8Array(b)); } catch (e) {}
-          }).catch(function () { try { tr.onDataRange(begin, new Uint8Array(0)); } catch (e) {} });
-        };
-        return m.getDocument({ range: tr, disableStream: true, disableAutoFetch: false, disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF }).promise;
-      });
-    }).catch(function () { return null; });
   }
   function pdfLocal(buf, name) {
     var P = pdfState();
