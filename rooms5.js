@@ -1138,7 +1138,7 @@
         if (rec && rec.b && rec.b.byteLength > 1000) {
           fProg(true, "بفتح الملف من الكاش…", 100);
           var o = { disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF, data: new Uint8Array(rec.b) };
-          return m.getDocument(o).promise.then(function (doc) { doc.__egCached = 1; return doc; }).catch(function () { pcDel(idk); return null; });
+          return m.getDocument(o).promise.then(function (doc) { doc.__egCached = 1; try { var _dk2 = (P.did ? ("did:" + P.did) : ""); if (_dk2 && idk !== _dk2) pcPut(_dk2, rec.b); } catch (e) {} return doc; }).catch(function () { pcDel(idk); return null; });
         }
         return null;
       }).then(function (doc) {
