@@ -540,15 +540,41 @@
     joinChannel().then(function () { return iceLoad(); }).then(function () { loadStrokes(); }).then(function () { void 0; loadImg(); pdfJoin(); });
     clearInterval(K.beat);
     K.beat = setInterval(beat, 15000);
+    beatWorker();
     beat();
     renderPresence();
     renderChat();
+  }
+  var REJ = { n: 0, t: 0 };
+  function rejoinQuiet() {
+    if (!K.code || !token()) return;
+    if (REJ.n >= 3) { toast("الروم اتقفل", true); closeAll(); return; }
+    if (Date.now() - REJ.t < 8000) return;
+    REJ.t = Date.now(); REJ.n++;
+    var c9 = K.code;
+    api({ room: "join", tk: token(), c: c9, k: "" }).then(function (j) {
+      if (j && j.ok) { if (j.host) { K.host = true; applyRole(); } beat(); return; }
+      toast("الروم اتقفل", true); closeAll();
+    }).catch(function () {});
+  }
+  document.addEventListener("visibilitychange", function () { try { if (!document.hidden && K.open && K.code) beat(); } catch (e) {} });
+  window.addEventListener("online", function () { try { if (K.open && K.code) beat(); } catch (e) {} });
+  window.addEventListener("focus", function () { try { if (K.open && K.code) beat(); } catch (e) {} });
+  function beatWorker() {
+    try {
+      if (K.wk) return;
+      var wc = "setInterval(function(){postMessage(1)},15000)";
+      var wu = URL.createObjectURL(new Blob([wc], { type: "text/javascript" }));
+      K.wk = new Worker(wu);
+      K.wk.onmessage = function () { try { if (K.open && K.code) beat(); } catch (e) {} };
+    } catch (e) {}
   }
   function beat() {
     if (!K.code) return;
     api({ room: "beat", tk: token(), c: K.code, since: 0 }).then(function (j) {
       if (!j) return;
-      if (!j.ok) { if (j.error === "gone") { toast("الروم اتقفل", true); closeAll(); } return; }
+      if (!j.ok) { if (j.error === "gone") { rejoinQuiet(); } return; }
+      REJ.n = 0;
       if (j.host) { K.host = true; applyRole(); }
       if (!K.host) { MUA = !!(j.mu && j.mu.all); if (MUA && K.micOn) { K.micOn = false; if (K.stream) K.stream.getAudioTracks().forEach(function (t) { t.enabled = false; }); paintMic(); track(); } } else { HM = !!(j.mu && j.mu.all); }
       if (j.mem && j.mem.length) {
@@ -1084,7 +1110,7 @@
     el.innerHTML = "<div>" + esc(txt || "") + ((pct == null) ? '<div class="rms-fpb ind"><i></i></div>' : '<div class="rms-fpb"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>') + "</div>";
   }
   function pdfLoad(url, name, pg) {
-    var P = pdfState(), key = pdfKey(url);
+    var P = pdfState(), key = (P.did ? ("did:" + P.did) : pdfKey(url));
     if (P.doc && P.key === key) { P.g = (P.g || 0) + 1; P.pg = Math.max(1, Math.min(P.pages || 1, pg || P.pg)); pdfRender(); if (mode() === "file") drawFile(); return; }
     if (P.pend && P.pendKey === key) { if (pg) P.pendPg = pg; return; }
     P.g = (P.g || 0) + 1; P.oc = 0; P.pend = 1; P.pendKey = key; P.pendPg = pg || 1;
@@ -1106,13 +1132,17 @@
         return null;
       }).then(function (doc) {
         if (doc) return doc;
-      var task = m.getDocument({ url: url, rangeChunkSize: 262144, disableAutoFetch: true, disableStream: false, disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF });
-      task.onProgress = function (p) {
+      var prog = function (p) {
         last = Date.now(); P.act = last;
         if (p && p.total) fProg(true, "بيحمّل الملف… " + (p.loaded / 1048576).toFixed(1) + " من " + (p.total / 1048576).toFixed(1) + " ميجا", Math.round(p.loaded * 100 / p.total));
         else fProg(true, "بيحمّل الملف… " + Math.round((Date.now() - t0) / 1000) + " ث", null);
       };
-      return task.promise;
+      var fullLoad = function () {
+        var task = m.getDocument({ url: url, rangeChunkSize: 262144, disableAutoFetch: false, disableStream: false, disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF });
+        task.onProgress = prog;
+        return task.promise;
+      };
+      return Promise.race([egRange(m, url, prog), new Promise(function (res) { setTimeout(function () { res(null); }, 15000); })]).then(function (doc) { return doc || fullLoad(); });
       }).then(function (doc) {
         P.doc = doc; P.pages = doc.numPages; P.url = url; P.key = key; P.n = name || P.n; K.fmarks = {};
         P.cvs = {}; P.pw = 0; P.ph = 0;
@@ -1120,6 +1150,25 @@
         pdfNat(doc); pdfRender(); if (mode() === "file") drawFile(); if (!doc.__egCached && url && url !== "local") pcFill(key, url);(function(){var t1=Date.now();var t2=setInterval(function(){if(!P.pend){clearInterval(t2);return;}fProg(true,"بجهز أول صفحة… "+Math.round((Date.now()-t1)/1000)+" ث",null);},700);var g=setInterval(function(){if(P.oc||Date.now()-t1>30000){clearInterval(g);clearInterval(t2);done();}},200);})();
       });
     }).catch(function (e) { fail("مش قادر أفتح الملف: " + String((e && e.message) || e).slice(0, 300)); });
+  }
+  function egRange(m, url, prog) {
+    if (!m || !m.PDFDataRangeTransport) return Promise.resolve(null);
+    return fetch(url, { method: "HEAD" }).then(function (r) {
+      var n = parseInt(r.headers.get("content-length") || "0", 10);
+      if (!(n > 1000)) return null;
+      return fetch(url, { headers: { Range: "bytes=0-65535" } }).then(function (r2) { return r2.arrayBuffer(); }).then(function (first) {
+        var got = first.byteLength;
+        var tr = new m.PDFDataRangeTransport(n, new Uint8Array(first));
+        tr.requestDataRange = function (begin, end) {
+          fetch(url, { headers: { Range: "bytes=" + begin + "-" + (end - 1) } }).then(function (r3) { return r3.arrayBuffer(); }).then(function (b) {
+            got += b.byteLength;
+            try { prog({ loaded: got, total: n }); } catch (e) {}
+            try { tr.onDataRange(begin, new Uint8Array(b)); } catch (e) {}
+          }).catch(function () { try { tr.onDataRange(begin, new Uint8Array(0)); } catch (e) {} });
+        };
+        return m.getDocument({ range: tr, disableStream: true, disableAutoFetch: false, disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF }).promise;
+      });
+    }).catch(function () { return null; });
   }
   function pdfLocal(buf, name) {
     var P = pdfState();
@@ -2512,6 +2561,7 @@
     Object.keys(K.pcs).forEach(function (k) { try { K.pcs[k].close(); } catch (_) {} delete K.pcs[k]; });
     if (K.stream) { try { K.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {} K.stream = null; }
     clearInterval(K.beat); clearInterval(K.clock); clearInterval(K.lst); K.lst = 0;
+    try { if (K.wk) { K.wk.terminate(); K.wk = null; } } catch (e) {}
     K.code = null; K.chat = []; K.strokes = []; K.presence = []; K.drawing = false; K.cur = null;
     closeSheet();
     K.open = false;
