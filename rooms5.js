@@ -985,10 +985,10 @@
     });
   }
   function waitOpen(cb) {
-    var n = 0, iv = setInterval(function () {
+    var n = 0, g0 = (pdfState().g || 0), iv = setInterval(function () {
       n++;
       var P = pdfState();
-      if (P.doc && P.pages > 0 && P.oc) { clearInterval(iv); cb(true); return; }
+      if ((P.g || 0) > g0 && P.doc && P.pages > 0 && P.oc) { clearInterval(iv); cb(true); return; }
       if (n > 120) { clearInterval(iv); cb(false); }
     }, 500);
   }
@@ -1064,9 +1064,9 @@
   }
   function pdfLoad(url, name, pg) {
     var P = pdfState(), key = pdfKey(url);
-    if (P.doc && P.key === key) { P.pg = Math.max(1, Math.min(P.pages || 1, pg || P.pg)); pdfRender(); if (mode() === "file") drawFile(); return; }
+    if (P.doc && P.key === key) { P.g = (P.g || 0) + 1; P.pg = Math.max(1, Math.min(P.pages || 1, pg || P.pg)); pdfRender(); if (mode() === "file") drawFile(); return; }
     if (P.pend && P.pendKey === key) { if (pg) P.pendPg = pg; return; }
-    P.pend = 1; P.pendKey = key; P.pendPg = pg || 1;
+    P.g = (P.g || 0) + 1; P.oc = 0; P.pend = 1; P.pendKey = key; P.pendPg = pg || 1;
     var t0 = Date.now(), last = 0;
     fProg(true, "بجهز الملف…", 0);
     var stall = setInterval(function () {
