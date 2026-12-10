@@ -867,7 +867,7 @@
     if (!cv) return;
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-    var nowP = Date.now(); Object.keys(ptrs).forEach(function (k) { if (!ptrs[k] || nowP - (ptrs[k].t || 0) > 5000) delete ptrs[k]; });
+    var nowP = Date.now(); Object.keys(ptrs).forEach(function (k) { if (+k === e.pointerId) return; if (e.isPrimary || !ptrs[k] || nowP - (ptrs[k].t || 0) > 5000) delete ptrs[k]; });
     ptrs[e.pointerId] = { x: e.clientX, y: e.clientY, t: nowP };
     if (Object.keys(ptrs).length >= 2) {
       if (K.cur) { var gid = K.cur.id; K.cur = null; K.drawing = false; if (K.ch) K.ch.send({ type: "broadcast", event: "undo", payload: { id: gid } }); }
