@@ -2388,13 +2388,14 @@
     if (!K.code || !token() || !id) return;
     var P0 = pdfState();
     if (P0.doc && P0.did && P0.did === id) { toast("الملف ده مفتوح للروم بالفعل"); return; }
-    var tClick = Date.now(), warnT = 0, warned = 0;
-    var armWarn = function () { warnT = setTimeout(function () { if (warned) return; var Pw = pdfState(), act = Pw.act || tClick, now = Date.now(); if (now - tClick > 45000 && now - act > 20000) { warned = 1; toast("الملف لسه بيجهز — استنى شوية", true); return; } if (now - tClick < 175000) armWarn(); }, 8000); };
+    var tClick = Date.now(), warnT = 0, warned = 0, pend = 1;
+    pdfState().act = tClick;
+    var armWarn = function () { warnT = setTimeout(function () { if (warned) return; var Pw = pdfState(), now = Date.now(), act = Pw.act || tClick; if (!pend && now - tClick > 45000 && now - act > 20000) { warned = 1; toast("الملف لسه بيجهز — استنى شوية", true); return; } if (now - tClick < 175000) armWarn(); }, 8000); };
     armWarn();
     toast("بجيب الملف…");
     api({ room: "pdf", tk: token(), c: K.code, op: "d", id: id, n: nm }).then(function (j) {
-      if (j && j.ok) { toast("بفتح الملف…"); pdfState().did = id; if (K.ch) K.ch.send({ type: "broadcast", event: "pd", payload: { up: 1 } }); pdfOpenRoom(); waitOpen(function (ok) { clearTimeout(warnT); if (ok) { toast("الملف اتفتح للروم"); } else if (!warned) { toast("الملف لسه بيجهز — استنى شوية", true); } else { toast("الملف لسه بيجهز — جرّب تفتحه تاني بعد شوية", true); } }, tClick); return; }
-      clearTimeout(warnT);
+      if (j && j.ok) { pend = 0; toast("بفتح الملف…"); pdfState().act = Date.now(); pdfState().did = id; if (K.ch) K.ch.send({ type: "broadcast", event: "pd", payload: { up: 1 } }); pdfOpenRoom(); waitOpen(function (ok) { clearTimeout(warnT); if (ok) { toast("الملف اتفتح للروم"); } else if (!warned) { toast("الملف لسه بيجهز — استنى شوية", true); } else { toast("الملف لسه بيجهز — جرّب تفتحه تاني بعد شوية", true); } }, tClick); return; }
+      clearTimeout(warnT); pend = 0;
       if (j && (j.error === "big" || j.error === "pdf")) { platShare(id, nm); toast(j.error === "big" ? "الملف كبير — بيتفتح بالعارض" : "الملف مش PDF — بيتفتح بالعارض", true); return; }
       toast("مش قادر أفتح الملف ده", true);
     });
