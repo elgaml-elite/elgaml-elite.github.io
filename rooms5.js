@@ -1106,7 +1106,7 @@
         var rel = function () { try { delete PC_INF[url]; } catch (e) {} };
         (dk ? pcGet(dk) : Promise.resolve(null)).then(function (r0) {
           if (r0 && r0.b && r0.b.byteLength > 1000 && (Date.now() - (r0.t || 0)) < 21600000) { rel(); return; }
-          return fetch(url).then(function (r) { if (!r.ok) return null; var len = +(r.headers.get("content-length") || 0); if (len > PDF_CACHE_SOFT) { try { if (r.body && r.body.cancel) r.body.cancel(); } catch (e) {} return null; } return r.arrayBuffer(); }).then(function (b) { if (!b || b.byteLength < 1000 || b.byteLength > PDF_CACHE_MAX) return; return pcPut(key, b).then(function (ok) { if (ok) pcPrune(key); }); }).then(rel, rel);
+          return fetch(url).then(function (r) { if (!r.ok) return null; var len = +(r.headers.get("content-length") || 0); if (len > PDF_CACHE_SOFT) { try { if (r.body && r.body.cancel) r.body.cancel(); } catch (e) {} return null; } return r.arrayBuffer(); }).then(function (b) { if (!b || b.byteLength < 1000 || b.byteLength > PDF_CACHE_MAX) return; return pcPut(key, b).then(function (ok) { if (ok) pcPrune(key); if (dk && dk !== key) return pcPut(dk, b); }); }).then(rel, rel);
         }).catch(rel);
       }, 9000);
     } catch (e) {}
