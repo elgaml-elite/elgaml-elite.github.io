@@ -2483,6 +2483,7 @@
       toast("مش قادر أفتح الملف ده", true);
     });
   }
+  function platVis(a) { return (a || []).filter(function (f) { return !(f && f.z && f.z > 52428800); }); }
   function platStep(sub) {
     var D = window.EG_DATA || [];
     var head = "<h5>افتح ملف من المنصة</h5>";
@@ -2498,13 +2499,13 @@
     }
     var types = [["lec", "محاضرات"], ["sum", "ملخصات"], ["book", "كتب"], ["vid", "فيديوهات"]];
     var rows2 = types.map(function (t) {
-      var arr = sub[t[0]] || [];
+      var arr = platVis(sub[t[0]]);
       return '<button class="plat-i" data-plat-t="' + t[0] + '"><b>' + t[1] + '</b><span style="font-size:10px;color:#8d98a6">' + arr.length + "</span></button>";
     }).join("");
     openSheet(head + '<div style="font-size:11px;color:#8d98a6;margin:-4px 0 8px">' + esc(sub.name) + '</div><div class="plat-l">' + rows2 + "</div>");
     Array.prototype.forEach.call(document.querySelectorAll("[data-plat-t]"), function (b) {
       b.onclick = function () {
-        var arr = sub[b.getAttribute("data-plat-t")] || [];
+        var arr = platVis(sub[b.getAttribute("data-plat-t")]);
         var rows3 = arr.map(function (f, i) {
           return '<button class="plat-i" data-plat-f="' + i + '"><b>' + esc(f.t || ("ملف " + (f.n || (i + 1)))) + "</b></button>";
         }).join("");
