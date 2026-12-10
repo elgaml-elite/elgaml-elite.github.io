@@ -989,7 +989,7 @@
       n++;
       var P = pdfState();
       if ((P.g || 0) > g0 && P.doc && P.pages > 0 && P.oc) { clearInterval(iv); cb(true); return; }
-      if (t0 ? (Date.now() - t0 > 60000) : n > 120) { clearInterval(iv); cb(false); }
+      if (t0 ? (Date.now() - t0 > 180000) : n > 360) { clearInterval(iv); cb(false); }
     }, 500);
   }
   function pdfState() { if (!K.pdf) K.pdf = { doc: null, pg: 1, pages: 0, n: "", url: "", scale: 1 }; return K.pdf; }
@@ -2392,7 +2392,7 @@
     warnT = setTimeout(function () { if (!warned) { warned = 1; toast("الملف لسه بيجهز — استنى شوية", true); } }, 60000);
     toast("بجيب الملف…");
     api({ room: "pdf", tk: token(), c: K.code, op: "d", id: id, n: nm }).then(function (j) {
-      if (j && j.ok) { toast("بفتح الملف…"); pdfState().did = id; if (K.ch) K.ch.send({ type: "broadcast", event: "pd", payload: { up: 1 } }); pdfOpenRoom(); waitOpen(function (ok) { clearTimeout(warnT); if (ok) { toast("الملف اتفتح للروم"); } else if (!warned) { toast("الملف لسه بيجهز — استنى شوية", true); } }, tClick); return; }
+      if (j && j.ok) { toast("بفتح الملف…"); pdfState().did = id; if (K.ch) K.ch.send({ type: "broadcast", event: "pd", payload: { up: 1 } }); pdfOpenRoom(); waitOpen(function (ok) { clearTimeout(warnT); if (ok) { toast("الملف اتفتح للروم"); } else if (!warned) { toast("الملف لسه بيجهز — استنى شوية", true); } else { toast("الملف لسه بيجهز — جرّب تفتحه تاني بعد شوية", true); } }, tClick); return; }
       clearTimeout(warnT);
       if (j && (j.error === "big" || j.error === "pdf")) { toast(j.error === "big" ? "الملف كبير — بيتفتح بالعارض" : "الملف مش PDF — بيتفتح بالعارض", true); platShare(id, nm); return; }
       toast("مش قادر أفتح الملف ده", true);
