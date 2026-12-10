@@ -78,6 +78,9 @@
     ".rms-code input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;color:#eef2f7;font-size:13px;font-family:inherit;outline:none}",
     ".rms-code input::placeholder{color:#78838f}",
     ".rms-pri{background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;border:0;border-radius:14px;padding:12px 18px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer}",
+    "#rms-back{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:79;display:none;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:rgba(16,17,22,.94);color:#eef2f7;border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.45);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}",
+    "#rms-back.on{display:inline-flex}",
+    "#rms-back i{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 4px rgba(61,220,132,.18);display:block}",
     ".rms-list{padding:0 16px;display:flex;flex-direction:column;gap:9px}",
     ".rms-dead{opacity:.55}.rms-row{display:flex;align-items:center;gap:11px;padding:12px 13px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);cursor:pointer}",
     ".rms-row .n{flex:1;min-width:0;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
@@ -2474,8 +2477,33 @@
   /* ---------- close ---------- */
   var HS = false;
   function pushH() { try { if (!HS) { history.pushState({ rms: 1 }, "", location.href); HS = true; } } catch (_) {} }
-  window.addEventListener("popstate", function () { if (HS) { HS = false; if (K.open) closeAll(true); } });
+  window.addEventListener("popstate", function () { if (K.open) { roomShow(); return; } if (HS) { HS = false; } });
+  function backBtn() {
+    var b = $("rms-back");
+    if (!b) {
+      b = document.createElement("button"); b.id = "rms-back"; b.type = "button";
+      b.innerHTML = "<i></i> ارجع للروم";
+      b.onclick = function () { roomShow(); };
+      document.body.appendChild(b);
+    }
+    return b;
+  }
+  function backShow(on) { try { backBtn().classList.toggle("on", !!on); } catch (e) {} }
+  function roomShow() {
+    if (!K.open) return;
+    var r = $("rms-root"); if (r) r.classList.add("on");
+    document.body.classList.add("rms-open");
+    backShow(false);
+  }
+  window.addEventListener("hashchange", function () {
+    try {
+      if (!K.open) return;
+      var r = $("rms-root");
+      if (r && r.classList.contains("on")) { r.classList.remove("on"); document.body.classList.remove("rms-open"); backShow(true); }
+    } catch (e) {}
+  });
   function closeAll(fromPop) {
+    backShow(false);
     try { if (REC.on) { REC.autosave = 1; recStop(); } } catch (_) {}
     if (HS && fromPop !== true) { HS = false; try { history.back(); } catch (_) {} }
     try { if (K.code) api({ room: "leave", tk: token(), c: K.code }); } catch (_) {}
