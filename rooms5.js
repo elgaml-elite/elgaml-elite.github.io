@@ -1080,6 +1080,7 @@
       var vp = page.getViewport({ scale: w / base.width });
       return page.render({ canvasContext: octx, canvas: oc, viewport: vp }).promise.then(function () {
         P.oc = oc; P.w = 1200; P.h = 1200 * h / w;
+        if (!P.pend) { try { fProg(false); } catch (e) {} }
         pdfLabel(); drawFile();
       });
     }).catch(function (err) { try { toast("مشكلة في عرض الصفحة: " + ((err && err.message) || err), true); } catch (e) {} });
@@ -1135,6 +1136,7 @@
       }).then(function (doc) {
         if (doc) return doc;
       var prog = function (p) {
+        if (!P.pend) return;
         last = Date.now(); P.act = last;
         if (p && p.total) fProg(true, "بيحمّل الملف… " + (p.loaded / 1048576).toFixed(1) + " من " + (p.total / 1048576).toFixed(1) + " ميجا", Math.round(p.loaded * 100 / p.total));
         else fProg(true, "بيحمّل الملف… " + Math.round((Date.now() - t0) / 1000) + " ث", null);
