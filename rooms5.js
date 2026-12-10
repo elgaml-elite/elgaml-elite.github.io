@@ -493,7 +493,7 @@
   function enterRoom(code, name, host, key, cap) {
     mount();
     K.code = code; seenAdd(code); K.name = name; K.host = !!host; K.key = key || ""; K.cap = cap || CAP_DEFAULT;
-    V.init = false; G = null; PAN = null; ptrs = {}; K.live = {}; K.strokes = []; K.chat = []; K.presence = []; K.rt = {}; K.rtT = {}; K.stDone = false; K.joinedAt = Date.now(); var iv0=$("rms-imgview"); if(iv0) iv0.classList.remove("on"); K.img = null; K.imgTry = 1; K.imgFid = null; K.pdf = null; K.pdfP = K.pdfP || null; var pv0=$("rms-pdfview"); if(pv0) pv0.classList.remove("on");
+    V.init = false; G = null; PAN = null; ptrs = {}; K.live = {}; K.strokes = []; K.chat = []; K.presence = []; K.rt = {}; K.mode = "board"; K.pdf = null; K.vb = null; K.rtT = {}; K.stDone = false; K.joinedAt = Date.now(); var iv0=$("rms-imgview"); if(iv0) iv0.classList.remove("on"); K.img = null; K.imgTry = 1; K.imgFid = null; K.pdf = null; K.pdfP = K.pdfP || null; var pv0=$("rms-pdfview"); if(pv0) pv0.classList.remove("on");
     K.tool = "pen"; K.color = INK[0]; K.size = 4; K.drawing = false; K.cur = null; K.mode = "board"; K.fmarks = {}; try { K.follow = localStorage.getItem("eg_rms_follow") !== "0" ? 1 : 0; } catch (e) { K.follow = 1; } K.lastVw = null; K.rtry = 0; K.rtryT = 0; K.connUp = true;
     var app = $("rms-app");
     app.innerHTML =
@@ -656,7 +656,7 @@
     cv.addEventListener("pointermove", move);
     cv.addEventListener("pointerup", up);
     cv.addEventListener("pointercancel", up);
-    cv.addEventListener("pointerleave", up);
+    cv.addEventListener("pointerleave", function (e) { if (K.drawing && K.cur && K.cur.points && K.cur.points.length >= 2) up(e); });
     redraw();
   }
   function fitZ() { var P = pdfState(), fc = $("rms-filecv"); if (!P.doc || !P.pw || !fc) return 1; var d = window.devicePixelRatio || 1, cw = fc.width / d, ch = fc.height / d; if (!(cw > 0 && ch > 0)) return 1; return Math.max(0.05, Math.min(cw / P.pw, ch / (P.ph || 842))); }
@@ -867,7 +867,8 @@
     if (!cv) return;
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var nowP = Date.now(); Object.keys(ptrs).forEach(function (k) { if (!ptrs[k] || nowP - (ptrs[k].t || 0) > 5000) delete ptrs[k]; });
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY, t: nowP };
     if (Object.keys(ptrs).length >= 2) {
       if (K.cur) { var gid = K.cur.id; K.cur = null; K.drawing = false; if (K.ch) K.ch.send({ type: "broadcast", event: "undo", payload: { id: gid } }); }
       var t2 = two(); G = { d: t2.d, x: t2.x, y: t2.y, z: V.z, vx: V.x, vy: V.y }; PAN = null; redraw(); return;
@@ -902,7 +903,7 @@
     K.drawing = false;
     flushSeg(true);
     var s = K.cur; K.cur = null;
-    if (!s.points || s.points.length < 2) return;
+    if (!s.points || !s.points.length) return;
     var lay = layerTag();
     if (String(lay).indexOf("f:") === 0) {
       var P9 = pdfState(), pg9 = parseInt(String(lay).slice(2), 10) || 1;
@@ -1024,7 +1025,7 @@
   function pdfState() { if (!K.pdf) K.pdf = { doc: null, pg: 1, pages: 0, n: "", url: "", scale: 1 }; return K.pdf; }
   function mode() { return K.mode === "file" ? "file" : "board"; }
   function filePg() { var P = pdfState(); return P.pg || 1; }
-  function layerTag() { return mode() === "file" ? ("f:" + filePg()) : "b"; }
+  function layerTag() { var P9 = K.pdf; return (mode() === "file" && P9 && P9.doc && P9.pages) ? ("f:" + filePg()) : "b"; }
   function storeFor(tag) {
     if (String(tag || "b").indexOf("f:") === 0) {
       var pg = parseInt(String(tag).slice(2), 10) || 1;
