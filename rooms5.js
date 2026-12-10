@@ -1044,13 +1044,13 @@
   function pdfShow(on) {
     var v = $("rms-pdfview"); if (v) v.classList.remove("on");
     if (!on) { if (K.pdf) K.pdf.oc = null; if (mode() === "file") { K.mode = "board"; } }
-    else { K.mode = "file"; if (K.pdf && K.pdf.doc) fileFit(); }
+    else { if (mode() !== "file") { K.vb = { z: V.z, x: V.x, y: V.y }; } K.mode = "file"; if (K.pdf && K.pdf.doc) fileFit(); }
     paintMode(); drawFile();
   }
   function pdfClose(bc) {
     var P = K.pdf;
     try { if (P && P.doc && P.doc.destroy) P.doc.destroy(); } catch (e) {}
-    K.pdf = null; K.fmarks = {}; K.cur = null; K.drawing = false; K.mode = "board";
+    K.pdf = null; K.fmarks = {}; K.cur = null; K.drawing = false; K.mode = "board"; if (K.vb) { V.z = K.vb.z; V.x = K.vb.x; V.y = K.vb.y; K.vb = null; } else { try { initView(); } catch (e) {} }
     fProg(false);
     var pp = $("rms-ppg"); if (pp) pp.textContent = ""; var nmc = $("rms-pdfname"); if (nmc) nmc.textContent = "";
     var nv = $("rms-fnav"); if (nv) nv.classList.remove("on");
@@ -1058,6 +1058,7 @@
     if (!bc || !K.host) { if (bc === "g") toast("المضيف قفل الملف"); return; }
     if (K.code && token()) api({ room: "pdf", tk: token(), c: K.code, op: "c" });
     if (K.ch) { try { K.ch.send({ type: "broadcast", event: "pd", payload: { cl: 1, hard: 1 } }); } catch (e) {} }
+    try { vwTell(true); } catch (e) {}
     toast("الملف اتقفل — تقدر تفتح غيره");
   }
   function pdfLabel() {
