@@ -1067,7 +1067,7 @@
     if (P.doc && P.key === key) { P.g = (P.g || 0) + 1; P.pg = Math.max(1, Math.min(P.pages || 1, pg || P.pg)); pdfRender(); if (mode() === "file") drawFile(); return; }
     if (P.pend && P.pendKey === key) { if (pg) P.pendPg = pg; return; }
     P.g = (P.g || 0) + 1; P.oc = 0; P.pend = 1; P.pendKey = key; P.pendPg = pg || 1;
-    var t0 = Date.now(), last = 0;
+    var t0 = Date.now(), last = 0; P.act = Date.now();
     fProg(true, "بجهز الملف…", 0);
     var stall = setInterval(function () {
       if (!P.pend) { clearInterval(stall); return; }
@@ -1078,7 +1078,7 @@
     pdfLib().then(function (m) {
       var task = m.getDocument({ url: url, rangeChunkSize: 1048576, disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF });
       task.onProgress = function (p) {
-        last = Date.now();
+        last = Date.now(); P.act = last;
         if (p && p.total) fProg(true, "بيحمّل الملف… " + (p.loaded / 1048576).toFixed(1) + " من " + (p.total / 1048576).toFixed(1) + " ميجا", Math.round(p.loaded * 100 / p.total));
         else fProg(true, "بيحمّل الملف… " + Math.round((Date.now() - t0) / 1000) + " ث", null);
       };
@@ -2389,12 +2389,13 @@
     var P0 = pdfState();
     if (P0.doc && P0.did && P0.did === id) { toast("الملف ده مفتوح للروم بالفعل"); return; }
     var tClick = Date.now(), warnT = 0, warned = 0;
-    warnT = setTimeout(function () { if (!warned) { warned = 1; toast("الملف لسه بيجهز — استنى شوية", true); } }, 60000);
+    var armWarn = function () { warnT = setTimeout(function () { if (warned) return; var Pw = pdfState(), act = Pw.act || tClick, now = Date.now(); if (now - tClick > 45000 && now - act > 20000) { warned = 1; toast("الملف لسه بيجهز — استنى شوية", true); return; } if (now - tClick < 175000) armWarn(); }, 8000); };
+    armWarn();
     toast("بجيب الملف…");
     api({ room: "pdf", tk: token(), c: K.code, op: "d", id: id, n: nm }).then(function (j) {
       if (j && j.ok) { toast("بفتح الملف…"); pdfState().did = id; if (K.ch) K.ch.send({ type: "broadcast", event: "pd", payload: { up: 1 } }); pdfOpenRoom(); waitOpen(function (ok) { clearTimeout(warnT); if (ok) { toast("الملف اتفتح للروم"); } else if (!warned) { toast("الملف لسه بيجهز — استنى شوية", true); } else { toast("الملف لسه بيجهز — جرّب تفتحه تاني بعد شوية", true); } }, tClick); return; }
       clearTimeout(warnT);
-      if (j && (j.error === "big" || j.error === "pdf")) { toast(j.error === "big" ? "الملف كبير — بيتفتح بالعارض" : "الملف مش PDF — بيتفتح بالعارض", true); platShare(id, nm); return; }
+      if (j && (j.error === "big" || j.error === "pdf")) { platShare(id, nm); toast(j.error === "big" ? "الملف كبير — بيتفتح بالعارض" : "الملف مش PDF — بيتفتح بالعارض", true); return; }
       toast("مش قادر أفتح الملف ده", true);
     });
   }
