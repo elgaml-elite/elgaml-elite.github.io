@@ -537,7 +537,7 @@
       "</div></div>";
     $("rms-root").classList.add("on");
     document.body.classList.add("rms-open");
-    K.open = true; pushH();
+    K.open = true; K.ent = Date.now(); pushH();
     applyRole();
     wire();
     audWatch();
@@ -1696,14 +1696,17 @@
           if (_gap > 25000 && (!HG || HGs)) hgShow(false);
           if (HG && !HGs && _gap > 45000 && (K.presence || []).length <= 1) {
             try { toast("الروم اتقفل — صاحب الروم خرج", true); } catch (e) {}
-            hgHide(); HGl = 0; HGlAt = 0; closeAll(true); showList(); return;
+            hgHide(); HGl = 0; HGlAt = 0; try { rmsForget(K.code); } catch (e) {} closeAll(true); showList(); return;
           }
         }
       }
       if (AVX && !K.host) {
         var hid4 = hostUid(), pc4 = hid4 ? K.pcs[hid4] : null;
         var dead4 = !pc4 || pc4.connectionState === "failed" || pc4.connectionState === "closed" || pc4.connectionState === "disconnected";
-        avChip(HG ? "" : (dead4 ? "conn" : (K.rx === "no" ? "silent" : "")));
+        var _nom4 = micState() === 0;
+        var _gr4 = !K.ent || (Date.now() - K.ent < 12000);
+        var _k4 = _nom4 ? (dead4 && !_gr4 ? "nom" : "") : (dead4 ? (_gr4 ? "" : "conn") : (K.rx === "no" ? "silent" : ""));
+        avChip(HG ? "" : _k4);
         var paused4 = false;
         (K.presence || []).forEach(function (p5) { var a5 = p5 && $("rms-aud-" + p5.id); if (a5 && a5.srcObject && a5.paused) paused4 = true; });
         avPlayBtn(paused4);
@@ -1817,7 +1820,7 @@
       el.style.cssText = "position:absolute;top:88px;left:50%;transform:translateX(-50%);z-index:41;background:rgba(20,22,28,.92);color:#f3d98b;border:1px solid rgba(243,217,139,.35);border-radius:99px;padding:6px 14px;font-size:12px;pointer-events:none";
       ($("rms-app") || document.body).appendChild(el);
     }
-    var tx = kind === "conn" ? "\u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0627\u0644\u0635\u0648\u062a \u0627\u062a\u0642\u0637\u0639 \u2014 \u0628\u062c\u062f\u062f\u2026" : "\u0627\u0644\u0635\u0648\u062a \u0645\u0634 \u0648\u0627\u0635\u0644 \u2014 \u062c\u0631\u0628 \u062a\u062d\u062f\u064a\u062b \u0627\u0644\u0635\u0641\u062d\u0629";
+    var tx = kind === "conn" ? "\u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0627\u0644\u0635\u0648\u062a \u0627\u062a\u0642\u0637\u0639 \u2014 \u0628\u062c\u062f\u062f\u2026" : (kind === "nom" ? "\u0645\u0646 \u063a\u064a\u0631 \u0635\u0648\u062a \u2014 \u0627\u0644\u0631\u0648\u0645 \u0634\u063a\u0627\u0644 \u0639\u0627\u062f\u064a" : "\u0627\u0644\u0635\u0648\u062a \u0645\u0634 \u0648\u0627\u0635\u0644 \u2014 \u062c\u0631\u0628 \u062a\u062d\u062f\u064a\u062b \u0627\u0644\u0635\u0641\u062d\u0629");
     if (el.textContent !== tx) el.textContent = tx;
   }
   function avDiag() {
@@ -2439,7 +2442,7 @@
         el.innerHTML = "<span></span><button type=\"button\" id=\"rms-hgback\">ارجع للقائمة</button>";
         ($("rms-app") || document.body).appendChild(el);
         var b9 = el.querySelector("#rms-hgback");
-        if (b9) b9.onclick = function () { try { closeAll(true); } catch (e) {} showList(); };
+        if (b9) b9.onclick = function () { try { rmsForget(K.code); } catch (e) {} try { closeAll(true); } catch (e) {} showList(); };
       } catch (e) { el = null; }
     }
     var sp = el && el.querySelector("span");
@@ -2696,7 +2699,7 @@
     try { if (K.wk) { K.wk.terminate(); K.wk = null; } } catch (e) {}
     K.code = null; K.chat = []; K.strokes = []; K.presence = []; K.drawing = false; K.cur = null;
     closeSheet();
-    K.open = false;
+    K.open = false; K.ent = 0;
     try { if (K.audIv) { clearInterval(K.audIv); K.audIv = null; } } catch (e) {}
     try { avChip(false); connChip(false); avPlayBtn(false); } catch (e) {}
     try { hgHide(); } catch (e) {} HGt = 0; HGl = 0; HGlAt = 0;
