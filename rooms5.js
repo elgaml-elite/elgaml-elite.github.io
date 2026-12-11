@@ -647,6 +647,8 @@
     fit();
     window.addEventListener("resize", fit);
     if (window.ResizeObserver && cv.parentNode) { new ResizeObserver(function () { fit(); }).observe(cv.parentNode); }
+    if (cv.__rmsBound) { redraw(); return; }
+    cv.__rmsBound = 1;
     cv.addEventListener("wheel", function (e) {
       e.preventDefault();
       if (e.ctrlKey || e.metaKey || (!e.deltaX && Math.abs(e.deltaY) >= 50)) { zoomAt(e.clientX, e.clientY, V.z * Math.exp(-e.deltaY * 0.01)); }
@@ -655,8 +657,8 @@
     cv.addEventListener("pointerdown", down);
     cv.addEventListener("pointermove", move);
     cv.addEventListener("pointerup", up);
-    cv.addEventListener("pointercancel", up);
-    cv.addEventListener("pointerleave", function (e) { if (K.drawing && K.cur && K.cur.points && K.cur.points.length >= 2) up(e); });
+    cv.addEventListener("pointercancel", function (e) { DBG.cancel++; dbgWhy("cancel"); up(e); });
+    cv.addEventListener("pointerleave", function (e) { DBG.leave++; if (K.drawing && K.cur && K.cur.points && K.cur.points.length >= 1) up(e); });
     redraw();
   }
   function fitZ() { var P = pdfState(), fc = $("rms-filecv"); if (!P.doc || !P.pw || !fc) return 1; var d = window.devicePixelRatio || 1, cw = fc.width / d, ch = fc.height / d; if (!(cw > 0 && ch > 0)) return 1; return Math.max(0.05, Math.min(cw / P.pw, ch / (P.ph || 842))); }
@@ -863,21 +865,39 @@
     V.z = Math.max(0.05, Math.min(6, nz)); V.x = px - dx * V.z; V.y = py - dy * V.z; clampView(); redraw(); vwTell();
   }
   function two() { var k = Object.keys(ptrs); if (k.length < 2) return null; var a = ptrs[k[0]], b = ptrs[k[1]]; return { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+  var DBG = { down: 0, move: 0, up: 0, cancel: 0, leave: 0, pinch: 0, commit: 0, drop: 0, why: [] };
+  function dbgWhy(w) { try { DBG.why.push(w + "@" + Date.now()); if (DBG.why.length > 30) DBG.why.shift(); } catch (e) {} }
+  function armWatch() {
+    try { if (K.wdT) clearTimeout(K.wdT); } catch (e) {}
+    var w = K.cur; if (!w) return;
+    K.wdT = setTimeout(function () { strokeIdle(w); }, 2600);
+  }
+  function strokeIdle(w) {
+    if (!K.drawing || K.cur !== w || !w.points || !w.points.length) return;
+    if (Date.now() - (w.tLast || 0) < 2400) { armWatch(); return; }
+    var last = w.points[w.points.length - 1];
+    K.cur = null; dbgWhy("watchdog"); try { commitStroke(w); } catch (eC) {}
+    if (K.drawing) { K.cur = { id: "W" + Date.now() + Math.random().toString(36).slice(2, 6), tool: w.tool, color: w.color, size: w.size, ww: w.ww, points: [last], mine: true, layer: w.layer, tLast: Date.now() }; K.sent = 0; K.segT = 0; }
+  }
   function down(e) {
     if (!cv) return;
+    DBG.down++;
+    var dup = !!ptrs[e.pointerId];
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    if (dup && K.drawing && K.cur) { dbgWhy("dupdown"); return; }
     var nowP = Date.now(); Object.keys(ptrs).forEach(function (k) { if (+k === e.pointerId) return; if (e.isPrimary || !ptrs[k] || nowP - (ptrs[k].t || 0) > 5000) delete ptrs[k]; });
     ptrs[e.pointerId] = { x: e.clientX, y: e.clientY, t: nowP };
     if (Object.keys(ptrs).length >= 2) {
-      if (K.cur) { var gid = K.cur.id; K.cur = null; K.drawing = false; try { if (K.ch) K.ch.send({ type: "broadcast", event: "undo", payload: { id: gid } }); } catch (e7) {} }
+      DBG.pinch++; dbgWhy("pinch");
+      if (K.cur) { var gs = K.cur; K.cur = null; K.drawing = false; try { commitStroke(gs); } catch (e7) {} }
       var t2 = two(); G = { d: t2.d, x: t2.x, y: t2.y, z: V.z, vx: V.x, vy: V.y }; PAN = null; redraw(); return;
     }
     if (K.cur && !K.drawing) { var orph = K.cur; K.cur = null; try { commitStroke(orph); } catch (e4) {} }
     if (!K.host) { PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; if (!K.guestNote) { K.guestNote = 1; toast("إنت في وضع المشاهدة — الرسم للمضيف بس"); } return; }
     if (K.tool === "hand" || e.button === 1) { PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; return; }
     K.drawing = true;
-    K.cur = { id: "W" + Date.now() + Math.random().toString(36).slice(2, 6), tool: K.tool, color: K.color, size: K.size, ww: Math.round((K.size / V.z) * 10) / 10, points: [pt(e)], mine: true, layer: layerTag() }; K.sent = 0; K.segT = 0; try { flushSeg(true); } catch (e5) {}
+    K.cur = { id: "W" + Date.now() + Math.random().toString(36).slice(2, 6), tool: K.tool, color: K.color, size: K.size, ww: Math.round((K.size / V.z) * 10) / 10, points: [pt(e)], mine: true, layer: layerTag() }; K.sent = 0; K.segT = 0; K.cur.tLast = Date.now(); try { flushSeg(true); } catch (e5) {} armWatch();
     redraw();
   }
   function move(e) {
@@ -891,13 +911,15 @@
     }
     if (PAN) { e.preventDefault(); V.x = PAN.vx + (e.clientX - PAN.x); V.y = PAN.vy + (e.clientY - PAN.y); clampView(); redraw(); vwTell(); return; }
     if (!K.drawing || !K.cur) return;
+    DBG.move++;
     e.preventDefault();
-    K.cur.points.push(pt(e));
+    K.cur.points.push(pt(e)); K.cur.tLast = Date.now(); armWatch();
     redraw();
     try { flushSeg(false); } catch (e6) {}
   }
   function commitStroke(s) {
-    if (!s || !s.points || !s.points.length) return;
+    if (!s || !s.points || !s.points.length) { DBG.drop++; dbgWhy("empty"); return; }
+    DBG.commit++;
     var lay = layerTag();
     if (String(lay).indexOf("f:") === 0) {
       var P9 = pdfState(), pg9 = parseInt(String(lay).slice(2), 10) || 1;
@@ -910,10 +932,11 @@
     try { if (K.ch) K.ch.send({ type: "broadcast", event: "stroke", payload: s }); } catch (e2) {}
   }
   function up(e) {
+    DBG.up++;
     delete ptrs[e.pointerId];
-    if (G) { if (Object.keys(ptrs).length < 2) G = null; return; }
-    if (PAN) { PAN = null; return; }
-    if (!K.drawing || !K.cur) return;
+    if (G) { if (Object.keys(ptrs).length < 2) G = null; if (K.drawing && K.cur) { K.drawing = false; var g2 = K.cur; K.cur = null; try { commitStroke(g2); } catch (e9) {} } return; }
+    if (PAN) { PAN = null; if (K.drawing && K.cur) { K.drawing = false; var p2 = K.cur; K.cur = null; try { commitStroke(p2); } catch (eA) {} } return; }
+    if (!K.drawing || !K.cur) { dbgWhy("up-no-cur"); return; }
     K.drawing = false;
     try { flushSeg(true); } catch (e1) {}
     var s = K.cur; K.cur = null;
@@ -2616,7 +2639,7 @@
   }
 
   window.__rmOpen = function () { if (!K.open) showList(); };
-  window.ROOMS = { open: showList, join: join, boot: boot, button: bootButton, state: K, close: function () { try { if (K.open) roomHide(); } catch (e) {} }, closeSheet: closeSheet };
+  window.ROOMS = { open: showList, join: join, boot: boot, button: bootButton, state: K, dbg: function () { return JSON.parse(JSON.stringify(DBG)); }, close: function () { try { if (K.open) roomHide(); } catch (e) {} }, closeSheet: closeSheet };
 
   if (!window.__RMS_BOOTED) {
     window.__RMS_BOOTED = 1;
