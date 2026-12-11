@@ -565,7 +565,7 @@
       if (j && j.ok) { REJ.n = 0; if (j.host) { K.host = true; applyRole(); } beat(); return; }
       if (j && j.error && j.error !== "gone") return;
       try { toast("الروم اتقفل", true); } catch (e) {}
-      closeAll(); showList();
+      closeAll(true); showList();
     }, function () { REJ.busy = 0; });
   }
   document.addEventListener("visibilitychange", function () { try { if (!document.hidden && K.open && K.code) beat(); } catch (e) {} });
@@ -1486,7 +1486,7 @@
         var pc = m && m.payload;
         if (pc && pc.c && pc.c !== K.code) return;
         try { toast("الروم اتقفل", true); } catch (e) {}
-        closeAll(); showList();
+        closeAll(true); showList();
       });
       ch.on("broadcast", { event: "muteall" }, function (m) {
         if (K.host) return;
