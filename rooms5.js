@@ -870,13 +870,14 @@
     var nowP = Date.now(); Object.keys(ptrs).forEach(function (k) { if (+k === e.pointerId) return; if (e.isPrimary || !ptrs[k] || nowP - (ptrs[k].t || 0) > 5000) delete ptrs[k]; });
     ptrs[e.pointerId] = { x: e.clientX, y: e.clientY, t: nowP };
     if (Object.keys(ptrs).length >= 2) {
-      if (K.cur) { var gid = K.cur.id; K.cur = null; K.drawing = false; if (K.ch) K.ch.send({ type: "broadcast", event: "undo", payload: { id: gid } }); }
+      if (K.cur) { var gid = K.cur.id; K.cur = null; K.drawing = false; try { if (K.ch) K.ch.send({ type: "broadcast", event: "undo", payload: { id: gid } }); } catch (e7) {} }
       var t2 = two(); G = { d: t2.d, x: t2.x, y: t2.y, z: V.z, vx: V.x, vy: V.y }; PAN = null; redraw(); return;
     }
+    if (K.cur && !K.drawing) { var orph = K.cur; K.cur = null; try { commitStroke(orph); } catch (e4) {} }
     if (!K.host) { PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; if (!K.guestNote) { K.guestNote = 1; toast("إنت في وضع المشاهدة — الرسم للمضيف بس"); } return; }
     if (K.tool === "hand" || e.button === 1) { PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; return; }
     K.drawing = true;
-    K.cur = { id: "W" + Date.now() + Math.random().toString(36).slice(2, 6), tool: K.tool, color: K.color, size: K.size, ww: Math.round((K.size / V.z) * 10) / 10, points: [pt(e)], mine: true, layer: layerTag() }; K.sent = 0; K.segT = 0; flushSeg(true);
+    K.cur = { id: "W" + Date.now() + Math.random().toString(36).slice(2, 6), tool: K.tool, color: K.color, size: K.size, ww: Math.round((K.size / V.z) * 10) / 10, points: [pt(e)], mine: true, layer: layerTag() }; K.sent = 0; K.segT = 0; try { flushSeg(true); } catch (e5) {}
     redraw();
   }
   function move(e) {
@@ -893,7 +894,20 @@
     e.preventDefault();
     K.cur.points.push(pt(e));
     redraw();
-    flushSeg(false);
+    try { flushSeg(false); } catch (e6) {}
+  }
+  function commitStroke(s) {
+    if (!s || !s.points || !s.points.length) return;
+    var lay = layerTag();
+    if (String(lay).indexOf("f:") === 0) {
+      var P9 = pdfState(), pg9 = parseInt(String(lay).slice(2), 10) || 1;
+      var ox = -(P9.pw || 595) / 2, oy = pdfTop(pg9);
+      s.points = s.points.map(function (q) { return [Math.round((q[0] - ox) * 10) / 10, Math.round((q[1] - oy) * 10) / 10]; });
+    }
+    try { storeFor(lay).push(s); } catch (e0) { K.strokes.push(s); }
+    redraw();
+    if ((s.layer || "b") === "b") save(s);
+    try { if (K.ch) K.ch.send({ type: "broadcast", event: "stroke", payload: s }); } catch (e2) {}
   }
   function up(e) {
     delete ptrs[e.pointerId];
@@ -901,19 +915,9 @@
     if (PAN) { PAN = null; return; }
     if (!K.drawing || !K.cur) return;
     K.drawing = false;
-    flushSeg(true);
+    try { flushSeg(true); } catch (e1) {}
     var s = K.cur; K.cur = null;
-    if (!s.points || !s.points.length) return;
-    var lay = layerTag();
-    if (String(lay).indexOf("f:") === 0) {
-      var P9 = pdfState(), pg9 = parseInt(String(lay).slice(2), 10) || 1;
-      var ox = -(P9.pw || 595) / 2, oy = pdfTop(pg9);
-      s.points = s.points.map(function (q) { return [Math.round((q[0] - ox) * 10) / 10, Math.round((q[1] - oy) * 10) / 10]; });
-    }
-    store().push(s);
-    redraw();
-    if ((s.layer || "b") === "b") save(s);
-    if (K.ch) K.ch.send({ type: "broadcast", event: "stroke", payload: s });
+    commitStroke(s);
   }
   function flushSeg(force) {
     if (!K.cur || !K.ch) return;
@@ -922,7 +926,7 @@
     var n = K.cur.points.length; if (n <= K.sent) return;
     K.segT = now;
     var from = Math.max(0, K.sent - 1);
-    K.ch.send({ type: "broadcast", event: "seg", payload: { id: K.cur.id, tool: K.cur.tool, color: K.cur.color, size: K.cur.size, ww: K.cur.ww, i: from, pts: K.cur.points.slice(from), layer: K.cur.layer || "b" } });
+    try { K.ch.send({ type: "broadcast", event: "seg", payload: { id: K.cur.id, tool: K.cur.tool, color: K.cur.color, size: K.cur.size, ww: K.cur.ww, i: from, pts: K.cur.points.slice(from), layer: K.cur.layer || "b" } }); } catch (e3) {}
     K.sent = n;
   }
   function boardKey() { return "rms_board_" + (K.code || ""); }
@@ -931,9 +935,7 @@
       localStorage.setItem(boardKey(), JSON.stringify(K.strokes.map(serS)));
     } catch (e) {}
   }
-  function save(s) { saveSrv(s);
-    boardWrite();
-  }
+  function save(s) { boardWrite(); try { saveSrv(s); } catch (e8) {} }
   function showImg(src, who, fid) {
     var box = $("rms-imgview"); if (!box || !src) return;
     var el = $("rms-imgel");
