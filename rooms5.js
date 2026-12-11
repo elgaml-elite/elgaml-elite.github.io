@@ -1383,34 +1383,47 @@
     return "t:" + String(m.name || "") + "|" + String(m.text || "").trim();
   }
   function chatSorted() {
-    var arr = K.chat.slice();
-    arr.sort(function (a, b) {
-      var ai = +(a.i || 0), bi = +(b.i || 0);
-      if (ai && bi) {
-        if (ai !== bi) return ai - bi;
-        return (+(a.q || 0)) - (+(b.q || 0));
+    var arr = K.chat.slice(), units = [], byG = {};
+    arr.forEach(function (m) {
+      var g = m.g;
+      if (g) {
+        if (!byG[g]) { byG[g] = { list: [], i: 0, ts: 0, sq: 0, name: String(m.name || "") }; units.push(byG[g]); }
+        byG[g].list.push(m);
+      } else {
+        units.push({ list: [m], i: +(m.i || 0), ts: +(m.ts || 0), sq: +(m.sq || 0), name: String(m.name || "") });
       }
-      if (ai && !bi) return -1;
-      if (!ai && bi) return 1;
-      if ((a.ts || 0) !== (b.ts || 0)) return (a.ts || 0) - (b.ts || 0);
-      return (+(a.sq || 0)) - (+(b.sq || 0));
+    });
+    units.forEach(function (u) {
+      u.list.sort(function (a, b) { return (+(a.q || 0)) - (+(b.q || 0)); });
+      var i0 = 0, t0 = 0, s0 = 0;
+      u.list.forEach(function (m) {
+        var i = +(m.i || 0), t = +(m.ts || 0), s = +(m.sq || 0);
+        if (i && (!i0 || i < i0)) i0 = i;
+        if (t && (!t0 || t < t0)) t0 = t;
+        if (s && (!s0 || s < s0)) s0 = s;
+      });
+      u.i = i0; u.ts = t0; u.sq = s0;
+    });
+    units.sort(function (a, b) {
+      if (a.i && b.i) { if (a.i !== b.i) return a.i - b.i; }
+      else if (a.i && !b.i) return -1;
+      else if (!a.i && b.i) return 1;
+      else if (a.ts !== b.ts) return a.ts - b.ts;
+      return a.sq - b.sq;
     });
     var slots = {};
-    arr.forEach(function (m, i) {
-      var n = String(m.name || "");
-      if (!slots[n]) slots[n] = [];
-      slots[n].push(i);
-    });
-    var out = arr.slice();
+    units.forEach(function (u, i) { if (!slots[u.name]) slots[u.name] = []; slots[u.name].push(i); });
+    var out = units.slice();
     Object.keys(slots).forEach(function (n) {
-      var idxs = slots[n], msgs = idxs.map(function (i) { return arr[i]; });
-      if (msgs.length < 2) return;
-      var ok = msgs.every(function (m) { return +(m.sq || 0) > 0; });
-      if (!ok) return;
-      var ordered = msgs.slice().sort(function (a, b) { return (+(a.sq || 0)) - (+(b.sq || 0)); });
+      var idxs = slots[n], us = idxs.map(function (i) { return units[i]; });
+      if (us.length < 2) return;
+      if (!us.every(function (u) { return u.sq > 0; })) return;
+      var ordered = us.slice().sort(function (a, b) { return a.sq - b.sq; });
       idxs.forEach(function (pos, k) { out[pos] = ordered[k]; });
     });
-    return out;
+    var res = [];
+    out.forEach(function (u) { u.list.forEach(function (m) { res.push(m); }); });
+    return res;
   }
   function sendChat() {
     var i = $("rms-msg"); if (!i) return;
