@@ -601,10 +601,8 @@
       }
       (j.msgs || []).forEach(function (m) {
         var pm = chatParse(m.t, m.n || "", m.ts || Date.now());
-        var seen = K.chat.some(function (x) {
-          return String(x.text || "").trim() === String(pm.text || "").trim() && String(x.name || "") === String(pm.name || "") &&
-            String(x.g || "") === String(pm.g || "") && (+(x.q || 0)) === (+(pm.q || 0));
-        });
+        var pk = chatKey(pm);
+        var seen = K.chat.some(function (x) { return chatKey(x) === pk; });
         if (!seen) K.chat.push(pm);
       });
       renderChat();
@@ -1369,6 +1367,11 @@
     if (m) { g = m[1]; q = +m[2]; tot = +m[3]; s = s.slice(m[0].length); }
     return { uid: "", name: name || "", text: s, ts: ts || Date.now(), g: g, q: q, n: tot };
   }
+  function chatKey(m) {
+    if (!m) return "";
+    if (m.g) return "g:" + m.g + ":" + (+(m.q || 1));
+    return "t:" + String(m.name || "") + "|" + String(m.text || "").trim();
+  }
   function chatSorted() {
     var g0 = {};
     K.chat.forEach(function (m) { var g = m.g; if (!g) return; if (g0[g] === undefined || m.ts < g0[g]) g0[g] = m.ts; });
@@ -1382,12 +1385,12 @@
   function sendChat() {
     var i = $("rms-msg"); if (!i) return;
     var t = (i.value || "").trim(); if (!t) return;
-    var parts = chatParts(t), ts0 = Date.now(), gid = parts.length > 1 ? chatGroup() : "";
+    var parts = chatParts(t), ts0 = Date.now(), gid = chatGroup();
     parts.forEach(function (p, ix) {
       var m = { uid: K.uid, name: K.me, av: K.av, text: p, ts: ts0 + ix, g: gid, q: ix + 1, n: parts.length };
       K.chat.push(m);
       if (K.ch) { try { K.ch.send({ type: "broadcast", event: "chat", payload: m }); } catch (e) {} }
-      api({ room: "ms", tk: token(), c: K.code, t: (gid ? "[[" + gid + ":" + (ix + 1) + "/" + parts.length + "]]" : "") + p, n: K.me });
+      api({ room: "ms", tk: token(), c: K.code, t: "[[" + gid + ":" + (ix + 1) + "/" + parts.length + "]]" + p, n: K.me });
     });
     renderChat(); i.value = "";
   }
@@ -1522,7 +1525,12 @@
         if (m.payload.pg) { P.pg = m.payload.pg; pdfRender(); var fcr = $("rms-filecv"); if (fcr && P.doc && P.pw) { var d2 = window.devicePixelRatio || 1, ch2 = fcr.height / d2; V.y = ch2 / 2 - (pdfTop(P.pg) + (P.ph || 842) / 2) * V.z; clampPan(); drawFile(); } }
       });
       ch.on("broadcast", { event: "vw" }, function (m) { if (K.host) return; var p9 = m && m.payload; if (!p9) return; K.lastVw = p9; if (!K.follow) return; vwApply(p9); });
-      ch.on("broadcast", { event: "chat" }, function (m) { if (m && m.payload && !K.chat.some(function (c) { return c.ts === m.payload.ts && c.uid === m.payload.uid; })) { K.chat.push(m.payload); renderChat(); } });
+      ch.on("broadcast", { event: "chat" }, function (m) {
+        if (!m || !m.payload) return;
+        var bp = m.payload, bk = chatKey(bp);
+        if (K.chat.some(function (c) { return chatKey(c) === bk; })) return;
+        K.chat.push(bp); renderChat();
+      });
       mkBind(ch); recBind(ch);
       ch.on("broadcast", { event: "seg" }, function (m) {
         var p = m && m.payload; if (!p || !p.id || !p.pts) return;
