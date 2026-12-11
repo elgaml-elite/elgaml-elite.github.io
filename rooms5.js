@@ -1383,7 +1383,8 @@
     return "t:" + String(m.name || "") + "|" + String(m.text || "").trim();
   }
   function chatSorted() {
-    return K.chat.slice().sort(function (a, b) {
+    var arr = K.chat.slice();
+    arr.sort(function (a, b) {
       var ai = +(a.i || 0), bi = +(b.i || 0);
       if (ai && bi) {
         if (ai !== bi) return ai - bi;
@@ -1394,6 +1395,22 @@
       if ((a.ts || 0) !== (b.ts || 0)) return (a.ts || 0) - (b.ts || 0);
       return (+(a.sq || 0)) - (+(b.sq || 0));
     });
+    var slots = {};
+    arr.forEach(function (m, i) {
+      var n = String(m.name || "");
+      if (!slots[n]) slots[n] = [];
+      slots[n].push(i);
+    });
+    var out = arr.slice();
+    Object.keys(slots).forEach(function (n) {
+      var idxs = slots[n], msgs = idxs.map(function (i) { return arr[i]; });
+      if (msgs.length < 2) return;
+      var ok = msgs.every(function (m) { return +(m.sq || 0) > 0; });
+      if (!ok) return;
+      var ordered = msgs.slice().sort(function (a, b) { return (+(a.sq || 0)) - (+(b.sq || 0)); });
+      idxs.forEach(function (pos, k) { out[pos] = ordered[k]; });
+    });
+    return out;
   }
   function sendChat() {
     var i = $("rms-msg"); if (!i) return;
