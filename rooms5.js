@@ -390,7 +390,7 @@
   function rmsCacheDraw() {
     var b = $("rms-rooms"); if (!b || b.__live) return;
     var c = rmsCacheGet(); if (!c) return;
-    b.innerHTML = c.rooms.map(rmsRow).join("");
+    b.innerHTML = c.rooms.filter(function (r) { return r && r.code && ((r.c != null ? r.c : (r.cnt || 0)) > 0); }).map(rmsRow).join("");
     rmsBind(b);
   }
   /* ---------- rooms list ---------- */
@@ -434,7 +434,7 @@
     api({ room: "list", tk: token() }).then(function (j) {
       var b = $("rms-rooms"); if (!b) return;
       if (!j || !j.ok) { if (b.__h) return; b.__h = "err"; if (!rmsCacheGet()) b.innerHTML = '<div class="rms-empty">مش قادر أجيب الرومات دلوقتي — جرّب تاني</div>'; return; }
-      K.rooms = (j.rooms || []).filter(function (r) { return r && r.code && !rmsGoneHas(r.code); });
+      K.rooms = (j.rooms || []).filter(function (r) { return r && r.code && !rmsGoneHas(r.code) && ((r.c != null ? r.c : (r.cnt || 0)) > 0); });
       try { window.__rmN = (j.n != null ? j.n : K.rooms.length); } catch (e) {}
       var html;
       if (!K.rooms.length) html = '<div class="rms-empty">مفيش رومات مفتوحة دلوقتي — افتح واحد وابعت اللينك لصحابك</div>';
@@ -1306,9 +1306,9 @@
   }
   function saveSrv(s){ if(!K.code||!token()) return; obPush({ room: "mk", k: K.key || "", f: K.code, p: 1, op: "a", s: serS(s) }, "srv" + s.id); }
   var BLD = { t: 0 };
-  function bldShow(){ var b = $("rms-bld"); if (!b) return; b.style.display = "flex"; clearTimeout(BLD.t); BLD.t = setTimeout(bldHide, 35000); }
+  function bldShow(){ var b = $("rms-bld"); if (!b) return; b.style.display = "flex"; clearTimeout(BLD.t); BLD.t = setTimeout(bldHide, 120000); }
   function bldHide(){ var b = $("rms-bld"); if (!b) return; clearTimeout(BLD.t); b.style.display = "none"; }
-  function loadSrv(){ if(!K.code||!token()){ bldHide(); return Promise.resolve(0); } return api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "g" }).then(function (j) { if (j && j.ok && j.s && j.s.length) { var have = {}; K.strokes.forEach(function (s) { have[s.id] = 1; }); j.s.forEach(function (o) { if (have[o.id]) return; if (!o.p || o.p.length < 2) return; K.strokes.push(desS(o)); }); boardWrite(); redraw(); } bldHide(); return 1; }, function () { bldHide(); return 0; }); }
+  function loadSrv(){ if(!K.code||!token()){ bldHide(); return Promise.resolve(0); } return api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "g" }).then(function (j) { if (j && j.ok && j.s && j.s.length) { var have = {}; K.strokes.forEach(function (s) { have[s.id] = 1; }); j.s.forEach(function (o) { if (have[o.id]) return; if (!o.p || o.p.length < 2) return; K.strokes.push(desS(o)); }); boardWrite(); redraw(); } if (K.host || (j && j.s && j.s.length)) bldHide(); return 1; }}, function () { if (K.host) bldHide(); return 0; }); }
   function loadStrokes(quiet) {
     if (!K.code) return;
     var had = false;
@@ -1421,6 +1421,7 @@
   }
   function stateSync() {
     if (!K.code || !token()) return;
+    try { if (!K.host && K.ch) K.ch.send({ type: "broadcast", event: "need", payload: { c: K.code } }); } catch (e) {}
     try { loadStrokes(1); } catch (e) {}
     try { loadImg(); } catch (e) {}
     api({ room: "pdf", tk: token(), c: K.code, op: "g" }).then(function (j) {
@@ -1492,6 +1493,12 @@
         try { toast("الروم اتقفل", true); } catch (e) {}
         closeAll(true); showList();
       });
+      ch.on("broadcast", { event: "need" }, function (m) {
+        if (!K.host || !K.code) return;
+        var pc4 = m && m.payload;
+        if (pc4 && pc4.c && pc4.c !== K.code) return;
+        try { (K.strokes || []).forEach(function (s9) { try { K.ch.send({ type: "broadcast", event: "stroke", payload: s9 }); } catch (e) {} }); } catch (e) {}
+      });
       ch.on("broadcast", { event: "hostleft" }, function (m) {
         if (K.host) return;
         var pc2 = m && m.payload;
@@ -1525,7 +1532,7 @@
         Object.keys(st).forEach(function (k) {
           (st[k] || []).forEach(function (p) {
             var id = p.uid || k;
-            seen[id] = { id: id, name: p.name || "", av: p.av || 0, mic: p.mic !== false, ms: (p.ms != null ? Number(p.ms) : (p.mic === false ? 1 : 2)), host: !!p.host, v: p.v || "", ct: p.ct || "?", rx: p.rx || "none" };
+            seen[id] = { id: id, name: p.name || "", av: p.av || 0, mic: p.mic !== false, ms: (p.ms != null ? Number(p.ms) : (p.mic === false ? 1 : 2)), host: !!p.host, v: p.v || "", ct: p.ct || "?", rx: p.rx || "none", at: p.at || 0 };
           });
         });
         var _now = Date.now(), _ids = Object.keys(seen);
@@ -1678,15 +1685,20 @@
         if (!has && live) audAttach(p.id, new MediaStream([live]));
       });
       if (!K.host && K.code) {
-        var _hu = hostUid();
-        if (!_hu) {
-          if (!HGt) HGt = Date.now();
-          else if (Date.now() - HGt > 5000 && (!HG || HGs)) hgShow(false);
-          if (HG && Date.now() - HGt > 30000 && (K.presence || []).length <= 1) {
+        var _hE = null;
+        (K.presence || []).forEach(function (x) { if (x && x.host) _hE = x; });
+        if (_hE) {
+          if (_hE.at !== HGlAt) { HGlAt = _hE.at; HGl = Date.now(); }
+          if (HG) hgHide();
+        } else {
+          if (!HGl) HGl = Date.now();
+          var _gap = Date.now() - HGl;
+          if (_gap > 25000 && (!HG || HGs)) hgShow(false);
+          if (HG && !HGs && _gap > 45000 && (K.presence || []).length <= 1) {
             try { toast("الروم اتقفل — صاحب الروم خرج", true); } catch (e) {}
-            hgHide(); HGt = 0; closeAll(true); showList(); return;
+            hgHide(); HGl = 0; HGlAt = 0; closeAll(true); showList(); return;
           }
-        } else { HGt = 0; if (HG) hgHide(); }
+        }
       }
       if (AVX && !K.host) {
         var hid4 = hostUid(), pc4 = hid4 ? K.pcs[hid4] : null;
@@ -2417,7 +2429,7 @@
   function dgHtml(q, mid, heard) { return '<b class="dgq ' + q.c + '">' + q.t + "</b> \u00b7 " + mid + " \u00b7 " + heard; }
   function dgRx(v) { return v === "ok" ? "بيسمع" : v === "no" ? "مش سامع" : "—"; } function micTxt(p) { var m = micMs(p); return m === 0 ? "مايك مش متاح" : m === 1 ? "مايك مقفول" : "مايك مفتوح"; } function micMs(p) { if (!p) return 1; if (p.ms != null) return Number(p.ms); return p.mic === false ? 1 : 2; } function micLbl(p) { var m = micMs(p); return m === 0 ? "مايك مش متاح" : m === 1 ? "مايك مقفول" : "المايك مفتوح"; } function micState() { if (K.micAvail === false) return 0; if (!K.micOn) return 1; var live = false; try { (K.stream && K.stream.getAudioTracks ? K.stream.getAudioTracks() : []).forEach(function (t) { if (t.enabled && t.readyState === "live") live = true; }); } catch (e2) {} return live ? 2 : 1; }
   function hostUid() { var h = ""; (K.presence || []).forEach(function (x) { if (x.host) h = x.id; }); return h; }
-  var HG = 0, HGs = 0, HGt = 0;
+  var HG = 0, HGs = 0, HGt = 0, HGl = 0, HGlAt = 0;
   function hgShow(soft) {
     var el = $("rms-hgone");
     if (!el) {
@@ -2687,7 +2699,7 @@
     K.open = false;
     try { if (K.audIv) { clearInterval(K.audIv); K.audIv = null; } } catch (e) {}
     try { avChip(false); connChip(false); avPlayBtn(false); } catch (e) {}
-    try { hgHide(); } catch (e) {} HGt = 0;
+    try { hgHide(); } catch (e) {} HGt = 0; HGl = 0; HGlAt = 0;
     var r = $("rms-root"); if (r) r.classList.remove("on");
     document.body.classList.remove("rms-open");
     var pv9 = $("rms-pdfview"); if (pv9) pv9.classList.remove("on");
