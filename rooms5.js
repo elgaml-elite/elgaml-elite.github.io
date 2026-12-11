@@ -1629,6 +1629,7 @@
     document.addEventListener("pointerdown", audResumeAll, true);
     K.audIv = setInterval(function () {
       if (!$("rms-app")) { clearInterval(K.audIv); K.audIv = null; return; }
+      if (!K.code) return;
       try {
         K.rt = K.rt || {}; K.rtT = K.rtT || {};
         var nowT = Date.now();
@@ -2644,7 +2645,8 @@
     K.code = null; K.chat = []; K.strokes = []; K.presence = []; K.drawing = false; K.cur = null;
     closeSheet();
     K.open = false;
-    try { avChip(false); connChip(false); } catch (e) {}
+    try { if (K.audIv) { clearInterval(K.audIv); K.audIv = null; } } catch (e) {}
+    try { avChip(false); connChip(false); avPlayBtn(false); } catch (e) {}
     var r = $("rms-root"); if (r) r.classList.remove("on");
     document.body.classList.remove("rms-open");
     var pv9 = $("rms-pdfview"); if (pv9) pv9.classList.remove("on");
