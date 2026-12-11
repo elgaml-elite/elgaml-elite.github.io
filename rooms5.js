@@ -601,7 +601,7 @@
       }
       (j.msgs || []).forEach(function (m) {
         var t = m.t || "";
-        var seen = K.chat.some(function (x) { return x.text === t && x.name === (m.n || ""); });
+        var seen = K.chat.some(function (x) { return String(x.text || "").trim() === String(t).trim() && x.name === (m.n || ""); });
         if (!seen) K.chat.push({ uid: "", name: m.n || "", text: t, ts: m.ts || Date.now() });
       });
       renderChat();
@@ -1348,13 +1348,28 @@
     box.__r = 1;
     box.scrollTop = atBot ? box.scrollHeight : st0;
   }
+  function chatParts(t) {
+    var LIM = 288, out = [], s = String(t);
+    while (s.length > LIM) {
+      var cut = s.lastIndexOf(" ", LIM);
+      if (cut < 120) cut = LIM;
+      out.push(s.slice(0, cut) + " \u2026");
+      s = s.slice(cut).replace(/^\s+/, "");
+    }
+    if (s) out.push(s);
+    return out;
+  }
   function sendChat() {
     var i = $("rms-msg"); if (!i) return;
     var t = (i.value || "").trim(); if (!t) return;
-    var m = { uid: K.uid, name: K.me, av: K.av, text: t, ts: Date.now() };
-    K.chat.push(m); renderChat(); i.value = "";
-    if (K.ch) K.ch.send({ type: "broadcast", event: "chat", payload: m });
-    api({ room: "ms", tk: token(), c: K.code, t: t, n: K.me });
+    var parts = chatParts(t), ts0 = Date.now();
+    parts.forEach(function (p, ix) {
+      var m = { uid: K.uid, name: K.me, av: K.av, text: p, ts: ts0 + ix };
+      K.chat.push(m);
+      if (K.ch) { try { K.ch.send({ type: "broadcast", event: "chat", payload: m }); } catch (e) {} }
+      api({ room: "ms", tk: token(), c: K.code, t: p, n: K.me });
+    });
+    renderChat(); i.value = "";
   }
 
   /* ---------- presence ---------- */
