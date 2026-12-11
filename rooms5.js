@@ -1405,13 +1405,14 @@
     }).catch(function () { return null; });
     return K.sbp;
   }
-  function connChip(on) {
+  function connChip(on, msg) {
     var el = $("rms-conn");
     if (!on) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
-    if (el) return;
+    var _ct = msg || "\u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0627\u062a\u0642\u0637\u0639 \u2014 \u0628\u062c\u062f\u062f\u2026";
+    if (el) { if (el.textContent !== _ct) el.textContent = _ct; return; }
     el = document.createElement("div");
     el.id = "rms-conn";
-    el.textContent = "\u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0627\u062a\u0642\u0637\u0639 \u2014 \u0628\u062c\u062f\u062f\u2026";
+    el.textContent = _ct;
     el.style.cssText = "position:absolute;top:52px;left:50%;transform:translateX(-50%);z-index:40;background:rgba(20,22,28,.92);color:#f3d98b;border:1px solid rgba(243,217,139,.35);border-radius:99px;padding:6px 14px;font-size:12px;pointer-events:none";
     var host = $("rms-app") || document.body;
     host.appendChild(el);
@@ -1450,17 +1451,26 @@
     }).catch(function () {});
   }
   function chUp() {
-    var was = K.connUp === false;
+    var wasDrop = K.connUp === false;
+    var was = wasDrop || (K.chSilent || 0) > 0;
     K.connUp = true;
+    K.chSilent = 0;
     K.rtry = 0;
     if (K.rtryT) { clearTimeout(K.rtryT); K.rtryT = 0; }
     connChip(false);
     track(); setTimeout(track, 1200); setTimeout(track, 4000);
     if (!K.ptrack) K.ptrack = setInterval(function () { track(); }, 20000);
+    if (K.pfast) { clearInterval(K.pfast); K.pfast = null; }
+    var _pn = 0;
+    K.pfast = setInterval(function () {
+      if (!K.open || !K.ch) { clearInterval(K.pfast); K.pfast = null; return; }
+      _pn++; track();
+      if (_pn >= 6) { clearInterval(K.pfast); K.pfast = null; }
+    }, 10000);
     if (!K.rxIv) K.rxIv = setInterval(rxSample, 2000);
     rxSample();
     if (was) {
-      toast("\u0631\u062c\u0639 \u0627\u0644\u0627\u062a\u0635\u0627\u0644");
+      if (wasDrop) toast("\u0631\u062c\u0639 \u0627\u0644\u0627\u062a\u0635\u0627\u0644");
       try { obFlush(); } catch (e) {}
       try { stateSync(); } catch (e) {}
       if (K.host) { try { vwTell(true); } catch (e) {} }
@@ -1560,9 +1570,24 @@
         renderPresence(); syncPeers(); peopleRefresh();
         if (K.host) vwTell(true);
       });
+      var subbed = 0, armed = 0;
+      function clearArm() { if (armed) { clearTimeout(armed); armed = 0; } if (K.chSlow) { clearTimeout(K.chSlow); K.chSlow = 0; } }
+      armed = setTimeout(function () {
+        armed = 0;
+        if (subbed || K.ch !== ch || !K.open) return;
+        K.chSilent = (K.chSilent || 0) + 1;
+        try { if (K.sb && K.ch) K.sb.removeChannel(K.ch); } catch (e) {}
+        K.ch = null;
+        try { joinChannel(); } catch (e) {}
+      }, 6000);
+      K.chSlow = setTimeout(function () {
+        K.chSlow = 0;
+        if (subbed || K.ch !== ch || !K.open) return;
+        connChip(true, "\u0628\u062d\u0627\u0648\u0644 \u0623\u062a\u0635\u0644 \u0628\u0627\u0644\u0631\u0648\u0645\u2026");
+      }, 10000);
       return ch.subscribe(function (status) {
-        if (status === "SUBSCRIBED") { chUp(); }
-        else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") { chDown(); }
+        if (status === "SUBSCRIBED") { subbed = 1; clearArm(); connChip(false); chUp(); }
+        else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") { clearArm(); chDown(); }
       });
     }).catch(function () { return null; });
   }
@@ -2711,6 +2736,8 @@
     Object.keys(K.pcs).forEach(function (k) { try { K.pcs[k].close(); } catch (_) {} delete K.pcs[k]; });
     if (K.stream) { try { K.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {} K.stream = null; }
     clearInterval(K.beat); clearInterval(K.clock); clearInterval(K.lst); K.lst = 0;
+    try { if (K.pfast) { clearInterval(K.pfast); K.pfast = null; } } catch (_) {}
+    try { if (K.chSlow) { clearTimeout(K.chSlow); K.chSlow = 0; } } catch (_) {}
     try { if (K.wk) { K.wk.terminate(); K.wk = null; } } catch (e) {}
     K.code = null; K.chat = []; K.strokes = []; K.presence = []; K.drawing = false; K.cur = null;
     closeSheet();
