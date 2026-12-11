@@ -880,13 +880,13 @@
   function strokeIdle(w) {
     if (!K.drawing || K.cur !== w || !w.points || !w.points.length) return;
     if (Date.now() - (w.tLast || 0) < 2400) { armWatch(); return; }
-    var last = w.points[w.points.length - 1];
     K.cur = null; dbgWhy("watchdog"); try { commitStroke(w); } catch (eC) {}
-    if (K.drawing) { K.cur = { id: "W" + Date.now() + Math.random().toString(36).slice(2, 6), tool: w.tool, color: w.color, size: w.size, ww: w.ww, points: [last], mine: true, layer: w.layer, tLast: Date.now() }; K.sent = 0; K.segT = 0; }
+    if (K.drawing) K.cont = w;
   }
   function down(e) {
     if (!cv) return;
     DBG.down++;
+    K.cont = null;
     var dup = !!ptrs[e.pointerId];
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
@@ -915,6 +915,7 @@
       V.z = nz; V.x = (t3.x - r.left) - gx * nz; V.y = (t3.y - r.top) - gy * nz; clampView(); redraw(); vwTell(); return;
     }
     if (PAN) { e.preventDefault(); V.x = PAN.vx + (e.clientX - PAN.x); V.y = PAN.vy + (e.clientY - PAN.y); clampView(); redraw(); vwTell(); return; }
+    if (K.drawing && !K.cur && K.cont) { var w0 = K.cont; K.cont = null; var l0 = w0.points && w0.points.length ? w0.points[w0.points.length - 1] : null; if (l0) { K.cur = { id: "W" + Date.now() + Math.random().toString(36).slice(2, 6), tool: w0.tool, color: w0.color, size: w0.size, ww: w0.ww, points: [l0], mine: true, layer: w0.layer, tLast: Date.now() }; K.sent = 0; K.segT = 0; } }
     if (!K.drawing || !K.cur) return;
     DBG.move++;
     e.preventDefault();
@@ -938,6 +939,7 @@
   }
   function up(e) {
     DBG.up++;
+    K.cont = null;
     delete ptrs[e.pointerId];
     if (G) { if (Object.keys(ptrs).length < 2) G = null; if (K.drawing && K.cur) { K.drawing = false; var g2 = K.cur; K.cur = null; try { commitStroke(g2); } catch (e9) {} } return; }
     if (PAN) { PAN = null; if (K.drawing && K.cur) { K.drawing = false; var p2 = K.cur; K.cur = null; try { commitStroke(p2); } catch (eA) {} } return; }
