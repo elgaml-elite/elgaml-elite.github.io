@@ -584,6 +584,7 @@
     if (!K.code) return;
     api({ room: "beat", tk: token(), c: K.code, since: 0 }).then(function (j) {
       if (!j) return;
+      if (!K.code) return;
       if (!j.ok) { if (j.error === "gone") { rejoinQuiet(); } return; }
       REJ.n = 0;
       if (j.host) { K.host = true; applyRole(); }
@@ -2643,6 +2644,7 @@
     K.code = null; K.chat = []; K.strokes = []; K.presence = []; K.drawing = false; K.cur = null;
     closeSheet();
     K.open = false;
+    try { avChip(false); connChip(false); } catch (e) {}
     var r = $("rms-root"); if (r) r.classList.remove("on");
     document.body.classList.remove("rms-open");
     var pv9 = $("rms-pdfview"); if (pv9) pv9.classList.remove("on");
