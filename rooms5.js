@@ -109,6 +109,11 @@
     ".rms-stage{padding:0 16px 8px}",
     ".rms-board{position:relative;width:100%;height:min(46vh,320px);border-radius:22px;background:#fff;border:1px solid rgba(0,0,0,.12);overflow:hidden;box-shadow:0 18px 40px -24px rgba(0,0,0,.9)}",
     ".rms-board canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}",
+    ".rms-bld{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;align-items:center;gap:8px;background:rgba(15,18,24,.88);color:#eef3f9;font:700 12px/1.4 inherit;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 26px -14px #000;white-space:nowrap}",
+    ".rms-bld i{display:block;width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#e2b53b;animation:rmsSpin .7s linear infinite}",
+    "@keyframes rmsSpin{to{transform:rotate(360deg)}}",
+    ".rms-vnote{display:none;position:absolute;top:8px;right:8px;z-index:8;pointer-events:none;background:rgba(226,181,59,.94);color:#1a1204;font:800 11px/1 inherit;padding:7px 10px;border-radius:9px;box-shadow:0 6px 16px -8px #000}",
+    ".rms-guest .rms-vnote{display:block}",
     "#rms-filecv{pointer-events:none}",
     ".rms-mode{position:absolute;top:8px;left:8px;z-index:6;display:flex;gap:4px;background:rgba(15,18,24,.82);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:3px}",
     "#rms-mode{position:static;top:auto;left:auto;z-index:1;width:max-content;margin:0 auto 6px 0;align-self:flex-start}",
@@ -512,7 +517,7 @@
       "<p>روم صوتي · " + (cap || CAP_DEFAULT) + " حد أقصى<span class=\"rms-me\" id=\"rms-me\"></span></p></div>" +
       '<div class="rms-timer"><i></i><span id="rms-clock">00:00</span></div></div>' +
       '<div class="rms-cavs" id="rms-cavs"></div>' +
-      '<div class="rms-stage"><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-fprog" id="rms-fprog"></div></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div>' +
+      '<div class="rms-stage"><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-fprog" id="rms-fprog"></div><div class="rms-bld" id="rms-bld"><i></i><span>بيتحمّل السبورة…</span></div><div class="rms-vnote">وضع المشاهدة — الرسم للمضيف</div></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div>' +
       '<button type="button" class="rms-chtog" id="rms-chtog" aria-label="الشات">💬 <i>▾</i></button><div class="rms-msgs" id="rms-msgs"></div>' +
       '<div class="rms-chatbar"><input id="rms-msg" placeholder="اكتب رسالة…" maxlength="2000"><span id="rms-mcnt" style="font-size:9px;color:#8d98a6;min-width:22px;text-align:center">0</span><button id="rms-send" type="button" aria-label="إرسال" title="إرسال">' + ic("send", 17) + "</button></div>" +
       '<div class="rms-strip" id="rms-strip"></div>' +
@@ -607,6 +612,18 @@
   /* ---------- strip ---------- */
   function drawStrip() {
     var s = $("rms-strip"); if (!s) return;
+    if (!K.host) {
+      K.tool = "hand";
+      s.innerHTML = '<button data-tool="hand" class="on" title="تحريك"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>' +
+        '<button id="rms-zin" title="تكبير">+</button><button id="rms-zout" title="تصغير">−</button><button id="rms-zfit" title="رجوع للمنتصف">◎</button>';
+      var gzi = $("rms-zin"), gzo = $("rms-zout"), gzf = $("rms-zfit");
+      var gcen = function () { var r = cv.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+      if (gzi) gzi.onclick = function () { var c = gcen(); zoomAt(c[0], c[1], V.z * 1.3); };
+      if (gzo) gzo.onclick = function () { var c = gcen(); zoomAt(c[0], c[1], V.z / 1.3); };
+      if (gzf) gzf.onclick = function () { initView(); redraw(); vwTell(true); };
+      return;
+    }
+
     var html = '<button data-tool="pen" class="' + (K.tool === "pen" ? "on" : "") + '">' + ic("pen", 16) + "</button>" +
       '<button data-tool="high" class="' + (K.tool === "high" ? "on" : "") + '">' + ic("board", 16) + "</button>" +
       '<button data-tool="eraser" class="' + (K.tool === "eraser" ? "on" : "") + '">' + ic("eraser", 16) + "</button>" +
@@ -1279,20 +1296,26 @@
     f.click();
   }
   function saveSrv(s){ if(!K.code||!token()) return; obPush({ room: "mk", k: K.key || "", f: K.code, p: 1, op: "a", s: serS(s) }, "srv" + s.id); }
-  function loadSrv(){ if(!K.code||!token()) return; api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "g" }).then(function (j) { if (!j || !j.ok || !j.s || !j.s.length) return; var have = {}; K.strokes.forEach(function (s) { have[s.id] = 1; }); j.s.forEach(function (o) { if (have[o.id]) return; if (!o.p || o.p.length < 2) return; K.strokes.push(desS(o)); }); boardWrite(); redraw(); }); }
-  function loadStrokes() {
+    var BLD = { t: 0 };
+  function bldShow(){ var b = $("rms-bld"); if (!b) return; b.style.display = "flex"; clearTimeout(BLD.t); BLD.t = setTimeout(bldHide, 15000); }
+  function bldHide(){ var b = $("rms-bld"); if (!b) return; clearTimeout(BLD.t); b.style.display = "none"; }
+  function loadSrv(){ if(!K.code||!token()){ bldHide(); return Promise.resolve(0); } return api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "g" }).then(function (j) { if (j && j.ok && j.s && j.s.length) { var have = {}; K.strokes.forEach(function (s) { have[s.id] = 1; }); j.s.forEach(function (o) { if (have[o.id]) return; if (!o.p || o.p.length < 2) return; K.strokes.push(desS(o)); }); boardWrite(); redraw(); } bldHide(); return 1; }, function () { bldHide(); return 0; }); }
+  function loadStrokes(quiet) {
     if (!K.code) return;
+    var had = false;
     try {
-      loadSrv();
       var raw = localStorage.getItem(boardKey());
       if (raw) {
         var arr = JSON.parse(raw);
         if (arr && arr.length) {
           K.strokes = arr.map(desS);
           redraw();
+          had = true;
         }
       }
     } catch (e) {}
+    if (!had && !quiet) bldShow();
+    try { loadSrv(); } catch (e) { bldHide(); }
   }
   function undo() {
     var i = -1;
@@ -1389,7 +1412,7 @@
   }
   function stateSync() {
     if (!K.code || !token()) return;
-    try { loadStrokes(); } catch (e) {}
+    try { loadStrokes(1); } catch (e) {}
     try { loadImg(); } catch (e) {}
     api({ room: "pdf", tk: token(), c: K.code, op: "g" }).then(function (j) {
       if (!j || !j.ok || !j.pd || !j.pd.u) return;
@@ -1451,7 +1474,8 @@
         var st9 = storeFor(m.payload.layer);
         if (!st9.some(function (s) { return s.id === m.payload.id; })) st9.push(conv(m.payload));
         redraw();
-      });
+              bldHide();
+});
       ch.on("broadcast", { event: "muteall" }, function (m) {
         if (K.host) return;
         if (m && m.payload && m.payload.on === 0) { MUA = false; toast("المضيف فتح المايكات"); return; }
@@ -1524,6 +1548,7 @@
     r.classList.toggle("rms-ishost", !!K.host);
     r.classList.toggle("rms-guest", !K.host);
     if (!K.host) { r.classList.remove("rms-nopanel"); if (K.tool !== "hand") K.tool = "hand"; }
+    try { drawStrip(); } catch (e) {}
   }
   function paintMic() {
     var b = $("rms-mic"); if (!b) return;
