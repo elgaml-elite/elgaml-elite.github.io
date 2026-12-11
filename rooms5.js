@@ -600,11 +600,14 @@
         if (!K.presence || !K.presence.length) { K.presence = uniqPresence(Object.keys(live).map(function (k4) { return live[k4]; })); renderPresence(); }
       }
       (j.msgs || []).forEach(function (m) {
-        var pm = chatParse(m.t, m.n || "", m.ts || Date.now());
+        var pm = chatParse(m.t, m.n || "", m.ts || Date.now(), m.i);
         var pk = chatKey(pm);
-        var seen = K.chat.some(function (x) { return chatKey(x) === pk; });
-        if (!seen) K.chat.push(pm);
+        var hit = null;
+        K.chat.some(function (x) { if (chatKey(x) === pk) { hit = x; return true; } return false; });
+        if (hit) { hit.i = pm.i; if (pm.ts) hit.ts = pm.ts; }
+        else K.chat.push(pm);
       });
+      K.chat = chatSorted();
       renderChat();
     });
   }
@@ -1362,10 +1365,10 @@
     return out;
   }
   function chatGroup() { return Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 6); }
-  function chatParse(raw, name, ts) {
+  function chatParse(raw, name, ts, idx) {
     var s = String(raw || ""), g = "", q = 0, tot = 0, sq = 0, m = s.match(CGM);
     if (m) { g = m[1]; q = +m[2]; tot = +m[3]; sq = +(m[4] || 0); s = s.slice(m[0].length); }
-    return { uid: "", name: name || "", text: s, ts: ts || Date.now(), g: g, q: q, n: tot, sq: sq };
+    return { uid: "", name: name || "", text: s, ts: ts || Date.now(), g: g, q: q, n: tot, sq: sq, i: +(idx || 0) };
   }
   function chatSq() {
     var v = 0;
@@ -1380,22 +1383,16 @@
     return "t:" + String(m.name || "") + "|" + String(m.text || "").trim();
   }
   function chatSorted() {
-    var g0 = {}, gq = {};
-    K.chat.forEach(function (m) {
-      var g = m.g; if (!g) return;
-      if (g0[g] === undefined || m.ts < g0[g]) g0[g] = m.ts;
-      var q0 = +(m.sq || 0);
-      if (gq[g] === undefined || (q0 && q0 < gq[g])) gq[g] = q0;
-    });
     return K.chat.slice().sort(function (a, b) {
-      var ab = Math.floor((a.g ? g0[a.g] : a.ts) / 1000), bb = Math.floor((b.g ? g0[b.g] : b.ts) / 1000);
-      if (ab !== bb) return ab - bb;
-      var an = String(a.name || ""), bn = String(b.name || "");
-      if (an !== bn) return an < bn ? -1 : 1;
-      var aq = a.g ? (gq[a.g] || 0) : +(a.sq || 0), bq = b.g ? (gq[b.g] || 0) : +(b.sq || 0);
-      if (aq !== bq) return aq - bq;
-      if (a.g && a.g === b.g) return (+(a.q || 0)) - (+(b.q || 0));
-      return (a.ts || 0) - (b.ts || 0);
+      var ai = +(a.i || 0), bi = +(b.i || 0);
+      if (ai && bi) {
+        if (ai !== bi) return ai - bi;
+        return (+(a.q || 0)) - (+(b.q || 0));
+      }
+      if (ai && !bi) return -1;
+      if (!ai && bi) return 1;
+      if ((a.ts || 0) !== (b.ts || 0)) return (a.ts || 0) - (b.ts || 0);
+      return (+(a.sq || 0)) - (+(b.sq || 0));
     });
   }
   function sendChat() {
