@@ -539,6 +539,7 @@
     audWatch();
     paintMode();
     drawStrip();
+    try { if (!localStorage.getItem(boardKey())) bldShow(); } catch (e) {}
     paintMic();
     startClock();
     canvasSetup();
