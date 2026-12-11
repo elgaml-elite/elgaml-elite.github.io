@@ -953,6 +953,7 @@
     try { storeFor(lay).push(s); } catch (e0) { K.strokes.push(s); }
     redraw();
     if ((s.layer || "b") === "b") save(s);
+    bldHide();
     try { if (K.ch) K.ch.send({ type: "broadcast", event: "stroke", payload: s }); } catch (e2) {}
   }
   function up(e) {
