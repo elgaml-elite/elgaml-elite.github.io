@@ -1349,9 +1349,9 @@
     box.__r = 1;
     box.scrollTop = atBot ? box.scrollHeight : st0;
   }
-  var CGM = /^\[\[([a-z0-9]{4,14}):(\d+)\/(\d+)\]\]/i;
+  var CGM = /^\[\[([a-z0-9]{4,14}):(\d+)\/(\d+)(?::(\d+))?\]\]/i;
   function chatParts(t) {
-    var LIM = 280, out = [], s = String(t);
+    var LIM = 270, out = [], s = String(t);
     while (s.length > LIM) {
       var cut = s.lastIndexOf(" ", LIM);
       if (cut < 120) cut = LIM;
@@ -1363,9 +1363,16 @@
   }
   function chatGroup() { return Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 6); }
   function chatParse(raw, name, ts) {
-    var s = String(raw || ""), g = "", q = 0, tot = 0, m = s.match(CGM);
-    if (m) { g = m[1]; q = +m[2]; tot = +m[3]; s = s.slice(m[0].length); }
-    return { uid: "", name: name || "", text: s, ts: ts || Date.now(), g: g, q: q, n: tot };
+    var s = String(raw || ""), g = "", q = 0, tot = 0, sq = 0, m = s.match(CGM);
+    if (m) { g = m[1]; q = +m[2]; tot = +m[3]; sq = +(m[4] || 0); s = s.slice(m[0].length); }
+    return { uid: "", name: name || "", text: s, ts: ts || Date.now(), g: g, q: q, n: tot, sq: sq };
+  }
+  function chatSq() {
+    var v = 0;
+    try { v = +(localStorage.getItem("eg_csq") || 0) || 0; } catch (e) {}
+    v = v + 1;
+    try { localStorage.setItem("eg_csq", String(v)); } catch (e) {}
+    return v;
   }
   function chatKey(m) {
     if (!m) return "";
@@ -1373,11 +1380,20 @@
     return "t:" + String(m.name || "") + "|" + String(m.text || "").trim();
   }
   function chatSorted() {
-    var g0 = {};
-    K.chat.forEach(function (m) { var g = m.g; if (!g) return; if (g0[g] === undefined || m.ts < g0[g]) g0[g] = m.ts; });
+    var g0 = {}, gq = {};
+    K.chat.forEach(function (m) {
+      var g = m.g; if (!g) return;
+      if (g0[g] === undefined || m.ts < g0[g]) g0[g] = m.ts;
+      var q0 = +(m.sq || 0);
+      if (gq[g] === undefined || (q0 && q0 < gq[g])) gq[g] = q0;
+    });
     return K.chat.slice().sort(function (a, b) {
-      var ka = a.g ? g0[a.g] : a.ts, kb = b.g ? g0[b.g] : b.ts;
-      if (ka !== kb) return ka - kb;
+      var ab = Math.floor((a.g ? g0[a.g] : a.ts) / 1000), bb = Math.floor((b.g ? g0[b.g] : b.ts) / 1000);
+      if (ab !== bb) return ab - bb;
+      var an = String(a.name || ""), bn = String(b.name || "");
+      if (an !== bn) return an < bn ? -1 : 1;
+      var aq = a.g ? (gq[a.g] || 0) : +(a.sq || 0), bq = b.g ? (gq[b.g] || 0) : +(b.sq || 0);
+      if (aq !== bq) return aq - bq;
       if (a.g && a.g === b.g) return (+(a.q || 0)) - (+(b.q || 0));
       return (a.ts || 0) - (b.ts || 0);
     });
@@ -1385,12 +1401,12 @@
   function sendChat() {
     var i = $("rms-msg"); if (!i) return;
     var t = (i.value || "").trim(); if (!t) return;
-    var parts = chatParts(t), ts0 = Date.now(), gid = chatGroup();
+    var parts = chatParts(t), ts0 = Date.now(), gid = chatGroup(), sq0 = chatSq();
     parts.forEach(function (p, ix) {
-      var m = { uid: K.uid, name: K.me, av: K.av, text: p, ts: ts0 + ix, g: gid, q: ix + 1, n: parts.length };
+      var m = { uid: K.uid, name: K.me, av: K.av, text: p, ts: ts0 + ix, g: gid, q: ix + 1, n: parts.length, sq: sq0 + ix };
       K.chat.push(m);
       if (K.ch) { try { K.ch.send({ type: "broadcast", event: "chat", payload: m }); } catch (e) {} }
-      api({ room: "ms", tk: token(), c: K.code, t: "[[" + gid + ":" + (ix + 1) + "/" + parts.length + "]]" + p, n: K.me });
+      api({ room: "ms", tk: token(), c: K.code, t: "[[" + gid + ":" + (ix + 1) + "/" + parts.length + ":" + (sq0 + ix) + "]]" + p, n: K.me });
     });
     renderChat(); i.value = "";
   }
