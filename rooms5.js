@@ -557,14 +557,16 @@
   var REJ = { n: 0, t: 0 };
   function rejoinQuiet() {
     if (!K.code || !token()) return;
-    if (REJ.n >= 3) { toast("الروم اتقفل", true); closeAll(); return; }
-    if (Date.now() - REJ.t < 8000) return;
-    REJ.t = Date.now(); REJ.n++;
+    if (REJ.busy) return;
+    REJ.busy = 1;
     var c9 = K.code;
     api({ room: "join", tk: token(), c: c9, k: "" }).then(function (j) {
-      if (j && j.ok) { if (j.host) { K.host = true; applyRole(); } beat(); return; }
-      toast("الروم اتقفل", true); closeAll();
-    }).catch(function () {});
+      REJ.busy = 0;
+      if (j && j.ok) { REJ.n = 0; if (j.host) { K.host = true; applyRole(); } beat(); return; }
+      if (j && j.error && j.error !== "gone") return;
+      try { toast("الروم اتقفل", true); } catch (e) {}
+      closeAll(); showList();
+    }, function () { REJ.busy = 0; });
   }
   document.addEventListener("visibilitychange", function () { try { if (!document.hidden && K.open && K.code) beat(); } catch (e) {} });
   window.addEventListener("online", function () { try { if (K.open && K.code) beat(); } catch (e) {} });
@@ -1479,6 +1481,13 @@
         redraw();
         bldHide();
       });
+      ch.on("broadcast", { event: "closed" }, function (m) {
+        if (K.host) return;
+        var pc = m && m.payload;
+        if (pc && pc.c && pc.c !== K.code) return;
+        try { toast("الروم اتقفل", true); } catch (e) {}
+        closeAll(); showList();
+      });
       ch.on("broadcast", { event: "muteall" }, function (m) {
         if (K.host) return;
         if (m && m.payload && m.payload.on === 0) { MUA = false; toast("المضيف فتح المايكات"); return; }
@@ -2345,7 +2354,10 @@
           var okc = !!(j && j.ok);
           toast(okc ? "الروم اتقفل" : "مقدرتش أقفل الروم — جرّب تاني", !okc);
           endB.disabled = false;
-          if (okc) { closeAll(); showList(); }
+          if (okc) {
+            try { if (K.ch) K.ch.send({ type: "broadcast", event: "closed", payload: { c: cd } }); } catch (e) {}
+            setTimeout(function () { closeAll(); showList(); }, 250);
+          }
         });
       });
     };
