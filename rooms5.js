@@ -1479,7 +1479,17 @@
   }
   function joinChannel() {
     return sbLoad().then(function (sb) {
-      if (!sb || !K.code) return;
+      if (!sb) {
+        if (!K.open || !K.code) return;
+        K.sbp = null;
+        connChip(true, "\u0628\u062d\u0627\u0648\u0644 \u0623\u062a\u0635\u0644 \u0628\u0627\u0644\u0631\u0648\u0645\u2026");
+        if (!K.sbT) K.sbT = setTimeout(function () {
+          K.sbT = 0;
+          if (K.open && K.code && !K.ch) { try { joinChannel(); } catch (e) {} }
+        }, 4000);
+        return;
+      }
+      if (!K.code) return;
       var ch = sb.channel("room:" + K.code, { config: { presence: { key: K.uid || "anon" }, broadcast: { self: false } } });
       K.ch = ch;
       ch.on("broadcast", { event: "img" }, function (m) { if (!m || !m.payload) return; if (m.payload.r) { K.img = null; loadImg(); return; } if (m.payload.u) showImg(m.payload.u, m.payload.n || ""); else hideImg(false); });
@@ -2738,6 +2748,7 @@
     clearInterval(K.beat); clearInterval(K.clock); clearInterval(K.lst); K.lst = 0;
     try { if (K.pfast) { clearInterval(K.pfast); K.pfast = null; } } catch (_) {}
     try { if (K.chSlow) { clearTimeout(K.chSlow); K.chSlow = 0; } } catch (_) {}
+    try { if (K.sbT) { clearTimeout(K.sbT); K.sbT = 0; } } catch (_) {}
     try { if (K.wk) { K.wk.terminate(); K.wk = null; } } catch (e) {}
     K.code = null; K.chat = []; K.strokes = []; K.presence = []; K.drawing = false; K.cur = null;
     closeSheet();
