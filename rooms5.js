@@ -114,6 +114,7 @@
     "@keyframes rmsSpin{to{transform:rotate(360deg)}}",
     ".rms-vnote{display:none;position:absolute;top:8px;right:8px;z-index:8;pointer-events:none;background:rgba(226,181,59,.94);color:#1a1204;font:800 11px/1 inherit;padding:7px 10px;border-radius:9px;box-shadow:0 6px 16px -8px #000}",
     ".rms-guest .rms-vnote{display:block}",
+    ".rms-mode,#rms-mode,.rms-vnote,.rms-strip,.rms-fnav,#rms-fnav{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}",
     "#rms-filecv{pointer-events:none}",
     ".rms-mode{position:absolute;top:8px;left:8px;z-index:6;display:flex;gap:4px;background:rgba(15,18,24,.82);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:3px}",
     "#rms-mode{position:static;top:auto;left:auto;z-index:1;width:max-content;margin:0 auto 6px 0;align-self:flex-start}",
