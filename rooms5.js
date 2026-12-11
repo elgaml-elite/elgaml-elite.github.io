@@ -1305,10 +1305,10 @@
     f.click();
   }
   function saveSrv(s){ if(!K.code||!token()) return; obPush({ room: "mk", k: K.key || "", f: K.code, p: 1, op: "a", s: serS(s) }, "srv" + s.id); }
-  var BLD = { t: 0 };
-  function bldShow(){ var b = $("rms-bld"); if (!b) return; b.style.display = "flex"; clearTimeout(BLD.t); BLD.t = setTimeout(bldHide, 120000); }
-  function bldHide(){ var b = $("rms-bld"); if (!b) return; clearTimeout(BLD.t); b.style.display = "none"; }
-  function loadSrv(){ if(!K.code||!token()){ bldHide(); return Promise.resolve(0); } return api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "g" }).then(function (j) { if (j && j.ok && j.s && j.s.length) { var have = {}; K.strokes.forEach(function (s) { have[s.id] = 1; }); j.s.forEach(function (o) { if (have[o.id]) return; if (!o.p || o.p.length < 2) return; K.strokes.push(desS(o)); }); boardWrite(); redraw(); } if (K.host || (j && j.s && j.s.length)) bldHide(); return 1; }, function () { if (K.host) bldHide(); return 0; }); }
+  var BLD = { t: 0, g: 0 };
+  function bldShow(){ var b = $("rms-bld"); if (!b) return; b.style.display = "flex"; clearTimeout(BLD.t); BLD.t = setTimeout(bldHide, 120000); clearTimeout(BLD.g); BLD.g = setTimeout(bldHide, 8000); }
+  function bldHide(){ var b = $("rms-bld"); if (!b) return; clearTimeout(BLD.t); clearTimeout(BLD.g); b.style.display = "none"; }
+  function loadSrv(){ if(!K.code||!token()){ bldHide(); return Promise.resolve(0); } return api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "g" }).then(function (j) { if (j && j.ok && j.s && j.s.length) { var have = {}; K.strokes.forEach(function (s) { have[s.id] = 1; }); j.s.forEach(function (o) { if (have[o.id]) return; if (!o.p || o.p.length < 2) return; K.strokes.push(desS(o)); }); boardWrite(); redraw(); } if (j && j.ok) bldHide(); return 1; }, function () { bldHide(); return 0; }); }
   function loadStrokes(quiet) {
     if (!K.code) return;
     var had = false;
