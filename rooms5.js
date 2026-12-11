@@ -1492,6 +1492,12 @@
         try { toast("الروم اتقفل", true); } catch (e) {}
         closeAll(true); showList();
       });
+      ch.on("broadcast", { event: "hostleft" }, function (m) {
+        if (K.host) return;
+        var pc2 = m && m.payload;
+        if (pc2 && pc2.c && pc2.c !== K.code) return;
+        try { hgShow(true); } catch (e) {}
+      });
       ch.on("broadcast", { event: "muteall" }, function (m) {
         if (K.host) return;
         if (m && m.payload && m.payload.on === 0) { MUA = false; toast("المضيف فتح المايكات"); return; }
@@ -1675,7 +1681,7 @@
         var _hu = hostUid();
         if (!_hu) {
           if (!HGt) HGt = Date.now();
-          else if (!HG && Date.now() - HGt > 5000) hgShow();
+          else if (Date.now() - HGt > 5000 && (!HG || HGs)) hgShow(false);
           if (HG && Date.now() - HGt > 30000 && (K.presence || []).length <= 1) {
             try { toast("الروم اتقفل — صاحب الروم خرج", true); } catch (e) {}
             hgHide(); HGt = 0; closeAll(true); showList(); return;
@@ -2411,21 +2417,26 @@
   function dgHtml(q, mid, heard) { return '<b class="dgq ' + q.c + '">' + q.t + "</b> \u00b7 " + mid + " \u00b7 " + heard; }
   function dgRx(v) { return v === "ok" ? "بيسمع" : v === "no" ? "مش سامع" : "—"; } function micTxt(p) { var m = micMs(p); return m === 0 ? "مايك مش متاح" : m === 1 ? "مايك مقفول" : "مايك مفتوح"; } function micMs(p) { if (!p) return 1; if (p.ms != null) return Number(p.ms); return p.mic === false ? 1 : 2; } function micLbl(p) { var m = micMs(p); return m === 0 ? "مايك مش متاح" : m === 1 ? "مايك مقفول" : "المايك مفتوح"; } function micState() { if (K.micAvail === false) return 0; if (!K.micOn) return 1; var live = false; try { (K.stream && K.stream.getAudioTracks ? K.stream.getAudioTracks() : []).forEach(function (t) { if (t.enabled && t.readyState === "live") live = true; }); } catch (e2) {} return live ? 2 : 1; }
   function hostUid() { var h = ""; (K.presence || []).forEach(function (x) { if (x.host) h = x.id; }); return h; }
-  var HG = 0, HGt = 0;
-  function hgShow() {
-    if (HG) return; HG = 1;
-    try { avChip(false); } catch (e) {}
-    try {
-      var el = document.createElement("div");
-      el.id = "rms-hgone";
-      el.innerHTML = "<span>صاحب الروم خرج — مفيش حد بيدير السبورة</span><button type=\"button\" id=\"rms-hgback\">ارجع للقائمة</button>";
-      ($("rms-app") || document.body).appendChild(el);
-      var b9 = el.querySelector("#rms-hgback");
-      if (b9) b9.onclick = function () { try { closeAll(true); } catch (e) {} showList(); };
-    } catch (e) {}
-    try { toast("صاحب الروم خرج", true); } catch (e) {}
+  var HG = 0, HGs = 0, HGt = 0;
+  function hgShow(soft) {
+    var el = $("rms-hgone");
+    if (!el) {
+      try {
+        el = document.createElement("div");
+        el.id = "rms-hgone";
+        el.innerHTML = "<span></span><button type=\"button\" id=\"rms-hgback\">ارجع للقائمة</button>";
+        ($("rms-app") || document.body).appendChild(el);
+        var b9 = el.querySelector("#rms-hgback");
+        if (b9) b9.onclick = function () { try { closeAll(true); } catch (e) {} showList(); };
+      } catch (e) { el = null; }
+    }
+    var sp = el && el.querySelector("span");
+    var msg = soft ? "صاحب الروم خرج — بنستنى رجوعه…" : "صاحب الروم خرج — مفيش حد بيدير السبورة";
+    if (sp && sp.textContent !== msg) sp.textContent = msg;
+    HGs = soft ? 1 : 0;
+    if (!HG) { HG = 1; try { avChip(false); } catch (e) {} try { toast("صاحب الروم خرج", true); } catch (e) {} }
   }
-  function hgHide() { HG = 0; var el = $("rms-hgone"); if (el && el.parentNode) el.parentNode.removeChild(el); }
+  function hgHide() { HG = 0; HGs = 0; var el = $("rms-hgone"); if (el && el.parentNode) el.parentNode.removeChild(el); }
   function connType() {
     try {
       var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
@@ -2720,6 +2731,9 @@
   }
 
   window.__rmOpen = function () { if (!K.open) showList(); };
+  window.addEventListener("pagehide", function () {
+    try { if (K.host && K.code && K.ch) K.ch.send({ type: "broadcast", event: "hostleft", payload: { c: K.code } }); } catch (e) {}
+  });
   window.ROOMS = { open: showList, join: join, boot: boot, button: bootButton, state: K, dbg: function () { return JSON.parse(JSON.stringify(DBG)); }, close: function () { try { if (K.open) roomHide(); } catch (e) {} }, closeSheet: closeSheet };
 
   if (!window.__RMS_BOOTED) {
