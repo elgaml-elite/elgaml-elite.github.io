@@ -111,6 +111,7 @@
     ".rms-board canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}",
     "#rms-filecv{pointer-events:none}",
     ".rms-mode{position:absolute;top:8px;left:8px;z-index:6;display:flex;gap:4px;background:rgba(15,18,24,.82);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:3px}",
+    "#rms-mode{position:static;top:auto;left:auto;z-index:1;width:max-content;margin:0 auto 6px 0;align-self:flex-start}",
     ".rms-mode button{border:0;background:transparent;color:#cfd9e4;font:700 11px/1 inherit;padding:6px 10px;border-radius:8px;cursor:pointer}",
     ".rms-mode button.on{background:#e2b53b;color:#151515}",
     ".rms-fprog{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:7;background:rgba(10,13,18,.62);color:#eef3f9;font:700 13px/1.9 inherit;text-align:center;padding:18px}",
@@ -121,6 +122,7 @@
     ".rms-fnav.on{display:flex}#rms-pprev,#rms-pnext{min-width:34px;font-size:19px;font-weight:900}",
     ".rms-fnav button{min-width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#eef3f9;font-size:15px;font-weight:800;line-height:1;cursor:pointer;padding:0}",
     ".rms-fnav span{font-size:11px;font-weight:700;color:#dbe6f2;font-variant-numeric:tabular-nums}",
+    "#rms-fnav{position:static;bottom:auto;left:auto;width:max-content;margin:6px auto 0 0;align-self:flex-start}",
     ".rms-tag{position:absolute;top:10px;left:10px;font-size:10px;font-weight:700;color:#334155;background:rgba(0,0,0,.06);border:1px solid rgba(0,0,0,.1);padding:4px 9px;border-radius:8px}",
     ".rms-msgs{display:flex;flex-direction:column;gap:2px;max-height:150px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:0 16px 6px;justify-content:flex-start}",
     ".rms-bub{display:block;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);border-inline-start:3px solid rgba(143,230,255,.55);border-radius:16px;padding:8px 11px;font-size:12px;color:#e6edf5;max-width:84%;line-height:1.4;margin:0 0 6px auto;word-break:break-word}",
@@ -166,7 +168,7 @@
     "#rms-root.on{display:flex!important;flex-direction:column}",
     "#rms-app{width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 6px)!important;overflow:hidden}",
     "#rms-rh,#rms-cavs,.rms-msgs,.rms-strip,.rms-sheet{flex:0 0 auto}",
-    ".rms-stage{flex:1 1 auto!important;min-height:0;display:flex;padding:0 12px 6px}",
+    ".rms-stage{flex:1 1 auto!important;min-height:0;display:flex;flex-direction:column;padding:0 12px 6px}",
     ".rms-board{flex:1 1 auto!important;height:auto!important;min-height:150px;width:100%}",
     ".rms-msgs{flex:0 0 auto!important;height:clamp(96px,15.5vh,150px)!important;max-height:none!important;min-height:0!important;margin:0 12px;padding:6px 4px 4px;border-top:1px solid rgba(255,255,255,.08);border-radius:14px 14px 0 0}",
     "#rms-toast{top:calc(env(safe-area-inset-top,0px) + 104px)!important;bottom:auto!important;padding:7px 12px;border-radius:10px;font-size:11.5px;transform:translate(-50%,-8px)!important}",
@@ -510,7 +512,7 @@
       "<p>روم صوتي · " + (cap || CAP_DEFAULT) + " حد أقصى<span class=\"rms-me\" id=\"rms-me\"></span></p></div>" +
       '<div class="rms-timer"><i></i><span id="rms-clock">00:00</span></div></div>' +
       '<div class="rms-cavs" id="rms-cavs"></div>' +
-      '<div class="rms-stage"><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-fprog" id="rms-fprog"></div><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div></div>' +
+      '<div class="rms-stage"><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-fprog" id="rms-fprog"></div></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div>' +
       '<button type="button" class="rms-chtog" id="rms-chtog" aria-label="الشات">💬 <i>▾</i></button><div class="rms-msgs" id="rms-msgs"></div>' +
       '<div class="rms-chatbar"><input id="rms-msg" placeholder="اكتب رسالة…" maxlength="2000"><span id="rms-mcnt" style="font-size:9px;color:#8d98a6;min-width:22px;text-align:center">0</span><button id="rms-send" type="button" aria-label="إرسال" title="إرسال">' + ic("send", 17) + "</button></div>" +
       '<div class="rms-strip" id="rms-strip"></div>' +
