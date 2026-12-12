@@ -1358,7 +1358,11 @@
     if (!K.strokes || !K.strokes.length) { toast("السبورة فاضية"); return; }
     var ids = K.strokes.map(function (x) { return x.id; });
     K.strokes = [];
-    if (K.code && token()) api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "d", ids: ids });
+    try { obSave(obLoad().filter(function (x) { return !(x.k && String(x.k).indexOf("srv") === 0); })); } catch (e) {}
+    if (K.code && token()) {
+      api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "d", ids: ids });
+      setTimeout(function () { if (K.code && token()) obPush({ room: "mk", k: K.key || "", f: K.code, p: 1, op: "d", ids: ids }, "clr"); }, 2500);
+    }
     redraw();
     boardWrite();
     if (K.ch) K.ch.send({ type: "broadcast", event: "undo", payload: { all: 1 } });
@@ -1837,13 +1841,14 @@
         var _srvH = 0;
         try { var _sv = K.srv || {}; for (var _sk in _sv) { if (_sv[_sk] && _sv[_sk].host) { _srvH = 1; break; } } } catch (e) {}
         if (_hE || _srvH) {
-          if (_hE && _hE.at !== HGlAt) { HGlAt = _hE.at; HGl = Date.now(); }
-          if (_srvH && !_hE) HGl = Date.now();
+          HGl = Date.now();
+          if (_hE && _hE.at !== HGlAt) HGlAt = _hE.at;
           if (HG) hgHide();
         } else {
           if (!HGl) HGl = Date.now();
           var _gap = Date.now() - HGl;
-          if (_gap > 25000 && (!HG || HGs)) hgShow(false);
+          if (_gap > 25000 && (!HG || HGs)) hgShow(true);
+          if (HG && HGs && _gap > 40000) { hgShow(false); try { toast("صاحب الروم خرج", true); } catch (e) {} }
           if (HG && !HGs && _gap > 45000 && (K.presence || []).length <= 1) {
             try { toast("الروم اتقفل — صاحب الروم خرج", true); } catch (e) {}
             hgHide(); HGl = 0; HGlAt = 0; try { rmsForget(K.code); } catch (e) {} closeAll(true); showList(); return;
@@ -2599,7 +2604,7 @@
     var msg = soft ? "صاحب الروم خرج — بنستنى رجوعه…" : "صاحب الروم خرج — مفيش حد بيدير السبورة";
     if (sp && sp.textContent !== msg) sp.textContent = msg;
     HGs = soft ? 1 : 0;
-    if (!HG) { HG = 1; try { avChip(false); } catch (e) {} try { toast("صاحب الروم خرج", true); } catch (e) {} }
+    if (!HG) { HG = 1; try { avChip(false); } catch (e) {} }
   }
   function hgHide() { HG = 0; HGs = 0; var el = $("rms-hgone"); if (el && el.parentNode) el.parentNode.removeChild(el); }
   function connType() {
