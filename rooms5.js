@@ -598,6 +598,7 @@
         
         K.srv = live; K.srvT = Date.now();
         if (!K.presence || !K.presence.length) { K.presence = uniqPresence(Object.keys(live).map(function (k4) { return live[k4]; })); renderPresence(); }
+        else if (K.uid && live[K.uid] && !(K.presence || []).some(function (p) { return p && p.id === K.uid; })) { K.presence = uniqPresence((K.presence || []).concat([live[K.uid]])); renderPresence(); }
       }
       (j.msgs || []).forEach(function (m) {
         var pm = chatParse(m.t, m.n || "", m.ts || Date.now(), m.i);
@@ -1544,6 +1545,7 @@
     if (!K.rxIv) K.rxIv = setInterval(rxSample, 2000);
     rxSample();
     if (was) {
+      try { beat(); } catch (e) {}
       if (wasDrop) toast("\u0631\u062c\u0639 \u0627\u0644\u0627\u062a\u0635\u0627\u0644");
       try { obFlush(); } catch (e) {}
       try { stateSync(); } catch (e) {}
