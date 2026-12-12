@@ -509,7 +509,7 @@ h+=its.length?its.map(function(it,ii){return qzItemHtml(f.id,it,ii)}).join(""):'
 if(ADMIN)h+=qzAdmForms(f);
 return h+foot()}
 document.addEventListener("submit",function(ev){var f=ev.target;if(!f||!f.id)return;
-if(["fqf","fqa","fqm","fqr"].indexOf(f.id)<0)return;
+if(["fqf","fqa","fqm","fqr"].indexOf(f.id)<0)return;ev.preventDefault();
 var fd=new FormData(f),b=f.querySelector("button[type=submit]"),mm=f.querySelector(".mm"),D=qzClone(),fid=f.getAttribute("data-fid");
 function bad(m){if(mm){mm.textContent=m;mm.style.color="#ff6b6b"}}
 function save(){if(b)b.disabled=true;qzSaveD(D,function(ok){if(!ok){if(b)b.disabled=false;bad("ماتحفظش، جرّب تاني")}})}
