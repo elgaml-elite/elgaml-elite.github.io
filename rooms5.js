@@ -1020,11 +1020,15 @@
     if (bc && K.ch) K.ch.send({ type: "broadcast", event: "img", payload: { u: "" } });
     if (bc && K.code && token()) api({ room: "img", tk: token(), c: K.code, op: "c" }).then(function () {});
   }
-  function loadImg() {
+  function loadImg(n) {
     if (!K.code || !token()) return;
+    n = n || 0;
     api({ room: "img", tk: token(), c: K.code, k: K.key || "", op: "g" }).then(function (j) {
       var o = (j && (j.im || j.v)) || null;
-      if (j && j.ok && o && o.u && !K.img) showImg(o.u, o.n || "", o.fid || null);
+      if (j && j.ok && o && o.u && !K.img) { showImg(o.u, o.n || "", o.fid || null); return; }
+      if (j && j.ok && !o && n < 2) {
+        setTimeout(function () { if (K.open && K.code && !K.img) loadImg(n + 1); }, n ? 2500 : 1500);
+      }
     });
   }
   function saveImg(data, who) {
@@ -1493,7 +1497,7 @@
     connChip(true);
     if (K.rtryT) return;
     var n = K.rtry || 0;
-    var wait = Math.min(15000, 1000 * Math.pow(2, n));
+    var wait = Math.min(3000, 1000 * Math.pow(2, n));
     K.rtry = n + 1;
     K.rtryT = setTimeout(function () {
       K.rtryT = 0;
@@ -1812,8 +1816,11 @@
       if (!K.host && K.code) {
         var _hE = null;
         (K.presence || []).forEach(function (x) { if (x && x.host) _hE = x; });
-        if (_hE) {
-          if (_hE.at !== HGlAt) { HGlAt = _hE.at; HGl = Date.now(); }
+        var _srvH = 0;
+        try { var _sv = K.srv || {}; for (var _sk in _sv) { if (_sv[_sk] && _sv[_sk].host) { _srvH = 1; break; } } } catch (e) {}
+        if (_hE || _srvH) {
+          if (_hE && _hE.at !== HGlAt) { HGlAt = _hE.at; HGl = Date.now(); }
+          if (_srvH && !_hE) HGl = Date.now();
           if (HG) hgHide();
         } else {
           if (!HGl) HGl = Date.now();
