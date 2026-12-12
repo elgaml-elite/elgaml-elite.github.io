@@ -473,13 +473,14 @@
     };
   }
   function joinByCode(raw) {
-    var s = String(raw || "").trim();
-    var m = s.match(/[?&]room=([a-z0-9]{4,10})/i);
+    var s = String(raw || "").replace(/[\u0660-\u0669]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 1632); }).trim();
+    var m = s.match(/[?&#]room=([A-Za-z0-9_-]{4,20})/) || s.match(/\/rooms?\/([A-Za-z0-9_-]{4,20})/) || s.match(/room[\s:=]+([A-Za-z0-9_-]{4,20})/i);
     var code = (m ? m[1] : s).replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 10);
     if (code.length < 4) { toast("الكود مش صحيح", true); return; }
     var k = "";
-    var mk = s.match(/[?&]k=([A-Za-z0-9]{8,64})/);
+    var mk = s.match(/[?&#]k=([A-Za-z0-9]{8,64})/);
     if (mk) k = mk[1];
+    K.fromLink = m ? 1 : 0;
     join(code, k);
   }
   function join(code, key) {
@@ -488,7 +489,7 @@
     api({ room: "join", tk: token(), c: code, k: key || "" }).then(function (j) {
       if (!j || !j.ok) {
         if (j && j.error === "key") toast("الروم ده بالدعوة — اطلب لينك الدعوة", true);
-        else if (j && j.error === "gone") { rmsForget(code); toast(seenHas(code) ? "الروم ده اتقفل" : "الكود مش صح — اتأكد من كود الروم", true); }
+        else if (j && j.error === "gone") { rmsForget(code); toast(seenHas(code) || K.fromLink ? "الروم ده اتقفل — اطلب لينك جديد" : "الكود مش صح — اتأكد من كود الروم", true); }
         else if (j && j.error === "throttle") toast("جربت أكواد غلط كتير — استنى شوية وجرب تاني", true);
         else if (j && j.error === "full") toast("الروم مليان", true);
         else toast("مقدرتش أدخل الروم", true);
