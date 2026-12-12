@@ -998,6 +998,8 @@
   function save(s) { boardWrite(); try { saveSrv(s); } catch (e8) {} }
   function showImg(src, who, fid) {
     var box = $("rms-imgview"); if (!box || !src) return;
+    if (!K.host && K.imgHide && (K.imgHide === src || (fid && K.imgHide === fid))) return;
+    K.imgHide = null;
     var el = $("rms-imgel");
     if (el) {
       el.onerror = function () {
@@ -1011,8 +1013,10 @@
   }
   function hideImg(bc) {
     var box = $("rms-imgview"); if (box) box.classList.remove("on");
+    var was = K.img, wasF = K.imgFid;
     K.img = null;
     K.imgFid = null;
+    if (bc && !K.host) { if (was || wasF) K.imgHide = wasF || was; return; }
     if (bc && K.ch) K.ch.send({ type: "broadcast", event: "img", payload: { u: "" } });
     if (bc && K.code && token()) api({ room: "img", tk: token(), c: K.code, op: "c" }).then(function () {});
   }
@@ -1028,7 +1032,7 @@
     var b64 = String(data).split(",")[1] || "";
     if (b64.length < 100) { K.imgTry = 0; return; }
     api({ room: "img", tk: token(), c: K.code, op: "a", d: b64, n: who || K.me }).then(function (j) {
-      if (j && j.ok) { K.imgFid = j.p || null; try { if (K.ch) K.ch.send({ type: "broadcast", event: "img", payload: { r: 1, n: who || K.me } }); } catch (e) {} return; }
+      if (j && j.ok) { K.imgHide = null; K.imgFid = j.p || null; try { if (K.ch) K.ch.send({ type: "broadcast", event: "img", payload: { r: 1, n: who || K.me } }); } catch (e) {} return; }
       if (j && j.error === "big") { toast("الصورة كبيرة — جرّب صورة أصغر", true); return; }
       if (j) K.imgTry = 0;
     }).catch(function () { K.imgTry = 0; });
@@ -1558,7 +1562,7 @@
       if (!K.code) return;
       var ch = sb.channel("room:" + K.code, { config: { presence: { key: K.uid || "anon" }, broadcast: { self: false } } });
       K.ch = ch;
-      ch.on("broadcast", { event: "img" }, function (m) { if (!m || !m.payload) return; if (m.payload.r) { K.img = null; loadImg(); return; } if (m.payload.u) showImg(m.payload.u, m.payload.n || ""); else hideImg(false); });
+      ch.on("broadcast", { event: "img" }, function (m) { if (!m || !m.payload) return; if (m.payload.r) { K.img = null; K.imgHide = null; loadImg(); return; } if (m.payload.u) showImg(m.payload.u, m.payload.n || ""); else hideImg(false); });
       ch.on("broadcast", { event: "pd" }, function (m) {
         if (!m || !m.payload) return;
         if (!K.host && !K.follow) return;
@@ -2499,7 +2503,7 @@
     var pnx=$("rms-pdfnext"); if(pnx) pnx.onclick=function(){ pdfGo(pdfState().pg+1); };
     var pzi=$("rms-pdfzi"); if(pzi) pzi.onclick=function(){ var P=pdfState(); P.scale=Math.min(3,(P.scale||1)*1.25); pdfRender(); };
     var pzo=$("rms-pdfzo"); if(pzo) pzo.onclick=function(){ var P=pdfState(); P.scale=Math.max(.25,(P.scale||1)/1.25); pdfRender(); };
-    var ix=$("rms-imgx"); if(ix) ix.onclick=function(){ hideImg(true); };
+    var ix=$("rms-imgx"); if(ix) ix.onclick=function(){ hideImg(K.host?true:false); };
     mkInit(); recInit();
     $("rms-back").onclick = closeAll;
     var endB = $("rms-end");
