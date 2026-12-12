@@ -652,6 +652,7 @@
       html += '<button data-size="' + z + '" class="' + (K.size === z ? "on" : "") + '" style="font-size:' + Math.min(30, 8 + z * 2) + 'px">•</button>';
     });
     html += '<span class="div"></span><button id="rms-undo" aria-label="تراجع" title="تراجع">' + ic("undo", 15) + "</button>";
+    html += '<button id="rms-clearall" type="button" aria-label="مسح الكل" title="مسح الكل" style="font-size:11px;font-weight:800;color:#ff8a8a">مسح الكل</button>';
     html += '<button id="rms-pdfbtn" type="button" aria-label="إرسال ملف PDF" title="إرسال ملف PDF" style="font-size:11px;font-weight:800">PDF</button>';
     s.innerHTML = html;
     var zi = $("rms-zin"), zo = $("rms-zout"), zf = $("rms-zfit"), pb = $("rms-pdfbtn");
@@ -670,6 +671,7 @@
       b.onclick = function () { K.size = parseInt(b.getAttribute("data-size"), 10) || 4; drawStrip(); };
     });
     $("rms-undo").onclick = undo;
+    var _ca = $("rms-clearall"); if (_ca) _ca.onclick = clearBoard;
   }
 
   /* ---------- canvas ---------- */
@@ -1351,6 +1353,18 @@
     if (K.ch) K.ch.send({ type: "broadcast", event: "undo", payload: { id: s.id } });
   }
 
+  function clearBoard() {
+    if (!K.host) return;
+    if (!K.strokes || !K.strokes.length) { toast("السبورة فاضية"); return; }
+    var ids = K.strokes.map(function (x) { return x.id; });
+    K.strokes = [];
+    if (K.code && token()) api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "d", ids: ids });
+    redraw();
+    boardWrite();
+    if (K.ch) K.ch.send({ type: "broadcast", event: "undo", payload: { all: 1 } });
+    toast("السبورة اتمسحت");
+  }
+
   /* ---------- chat ---------- */
   function renderChat() {
     var box = $("rms-msgs"); if (!box) return;
@@ -1637,7 +1651,8 @@
       });
       ch.on("broadcast", { event: "undo" }, function (m) {
         if (!m || !m.payload) return;
-        K.strokes = K.strokes.filter(function (s) { return s.id !== m.payload.id; });
+        if (m.payload.all) { K.strokes = []; }
+        else { K.strokes = K.strokes.filter(function (s) { return s.id !== m.payload.id; }); }
         if (K.fmarks) Object.keys(K.fmarks).forEach(function (k) { K.fmarks[k] = (K.fmarks[k] || []).filter(function (s) { return s.id !== m.payload.id; }); });
         if (K.live) delete K.live[m.payload.id];
         redraw();
