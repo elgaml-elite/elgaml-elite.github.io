@@ -480,15 +480,19 @@ document.addEventListener("click",function(ev){var t=ev.target;if(!t||!t.closest
 function qzOptRow(n,v,ch){return '<div class="qor" style="display:flex;gap:8px;align-items:center"><input type="radio" name="a" value="'+n+'"'+(ch?" checked":"")+' style="width:auto" aria-label="الإجابة الصح"><input name="o'+n+'" value="'+esc(v||"")+'" placeholder="الاختيار '+(n+1)+'" maxlength="70" style="flex:1"></div>'}
 
 /* ===== QZ folders: فولدرات أسئلة داخل قسم اختبارات ===== */
-function qzD(){var c=CF().qz;if(!c||typeof c!=="object")c={};if(!Array.isArray(c.f))c.f=[];return c}
+var QZF={idx:null,body:{},load:0,bl:{},last:""};
+function qzFoldLoad(cb){fetch(API+"?xq=1&v="+Date.now()).then(function(r){return r.json()}).then(function(j){var rows=(j&&j.rows)||[],out=[];rows.forEach(function(r){var sv=String(r.s||"");if(sv.charAt(0)!=="F")return;out.push({id:String(r.id),n:String(r.h||""),c:parseInt(sv.slice(1),10)||0})});out.sort(function(a,b){return a.n<b.n?-1:1});QZF.idx=out;QZF.err=0;if(cb)cb(1)}).catch(function(){QZF.last="net";QZF.err=1;QZF.idx=QZF.idx||[];if(cb)cb(0)})}
+function qzFoldBody(id,cb){fetch(API+"?xqb="+encodeURIComponent(id)+"&v="+Date.now()).then(function(r){return r.json()}).then(function(j){var it=[];try{it=JSON.parse(String((j&&j.q)||"[]"))}catch(e){it=[]}if(!Array.isArray(it))it=[];QZF.body[id]=it;if(cb)cb(1)}).catch(function(){if(cb)cb(0)})}
+function qzD(){var f=(QZF.idx||[]).map(function(x){return {id:x.id,n:x.n,it:QZF.body[x.id]||[]}});return {f:f}}
 function qzClone(){return JSON.parse(JSON.stringify(qzD()))}
-function qzSaveD(o,cb){saveSec("qz",o,function(ok){if(cb)cb(ok);qzQRedraw()})}
+function qzSaveD(o,cb){var want={};(o.f||[]).forEach(function(x){want[x.id]=x});var jobs=[];(o.f||[]).forEach(function(x){var old=(QZF.idx||[]).filter(function(y){return y.id===x.id})[0];var js=JSON.stringify(x.it||[]);if(!old){jobs.push({id:x.id,n:x.n,it:js})}else if(old.n!==x.n||(QZF.body[x.id]&&JSON.stringify(QZF.body[x.id])!==js)){jobs.push({id:x.id,n:x.n,it:js})}});(QZF.idx||[]).forEach(function(y){if(!want[y.id])jobs.push({id:y.id,del:1})});if(!jobs.length){if(cb)cb(1);return}var i=0,ok=1;QZF.last="";(function nx(){if(i>=jobs.length){qzFoldLoad(function(){if(cb)cb(ok);if(ok)qzQRedraw()});return}var j=jobs[i++];if(j.del){xqNet({t:AT,xq:"del",id:j.id},function(r){if(!(r&&r.ok)){ok=0;QZF.last=String((r&&r.error)||"خطأ")}nx()});return}var it=[];try{it=JSON.parse(j.it)}catch(e){it=[]}var pay=JSON.stringify(it);if(pay.length>19000){ok=0;QZF.last="الفولدر كبر أوي ("+pay.length+")";nx();return}xqNet({t:AT,xq:"save",id:j.id,s:"F"+it.length,h:String(j.n||"").slice(0,120),q:pay,a:"."},function(r){if(r&&r.ok){QZF.body[j.id]=it;var ix=(QZF.idx||[]).filter(function(y){return y.id===j.id})[0];if(ix){ix.n=j.n;ix.c=it.length}else{QZF.idx=QZF.idx||[];QZF.idx.push({id:j.id,n:j.n,c:it.length})}}else{ok=0;QZF.last=String((r&&r.error)||"خطأ")}nx()});})()}
 function qzQRedraw(){if(!/^#\/quiz/.test(location.hash||""))return;var y=window.scrollY;view();window.scrollTo(0,y)}
 function qzNid(p){return (p||"f")+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
-function qzFolder(id){var F=qzD().f||[];for(var i=0;i<F.length;i++){if(F[i].id===id)return F[i]}return null}
+document.addEventListener("click",function(ev){var t=ev.target;if(!t||!t.closest)return;var b=t.closest("[data-qzfoldretry]");if(!b)return;var id=b.getAttribute("data-qzfoldretry");QZF.err=0;if(id){QZF.berr=QZF.berr||{};QZF.berr[id]=0;delete QZF.bl[id]}else{QZF.idx=null;QZF.load=0}qzQRedraw()},false);
+function qzFolder(id){var F=QZF.idx||[];for(var i=0;i<F.length;i++){if(F[i].id===id)return {id:F[i].id,n:F[i].n,c:F[i].c,it:QZF.body[id]||[]}}return null}
 function qzAstate(){S.fa=S.fa||{};return S.fa}
 function qzIcoSvg(){return svg("doc").replace("<svg","<svg width=26 height=26 fill=none stroke=currentColor stroke-width=1.8")}
-function qzFcard(f){var n=(f.it||[]).length;return '<a class="card kc" href="#/quiz/f/'+esc(f.id)+'"><div class="ico">'+qzIcoSvg()+'</div><div class="nm">'+esc(f.n)+'</div><div class="kn">'+(n?arPl(n,"سؤال","سؤالين","أسئلة"):"فاضي")+'</div></a>'}
+function qzFcard(f){var n=f.c!=null?f.c:(f.it||[]).length;return '<a class="card kc" href="#/quiz/f/'+esc(f.id)+'"><div class="ico">'+qzIcoSvg()+'</div><div class="nm">'+esc(f.n)+'</div><div class="kn">'+(n?arPl(n,"سؤال","سؤالين","أسئلة"):"فاضي")+'</div></a>'}
 function qzItemHtml(fid,it,ii){var ik=fid+":"+(it.iid||ii),st=qzAstate()[ik];var h='<div class="qc add"><div class="qt">'+(ii+1)+". "+esc(it.q||"")+'</div>';
 if(it.t==="e"){h+='<button class="btn" type="button" data-fshow="'+esc(ik)+'" style="width:100%;margin-top:6px">اعرض الإجابة النموذجية</button><div class="qexp qa" hidden><b>الإجابة النموذجية:</b><br>'+esc(it.a||"").replace(/\n/g,"<br>")+'</div>';}
 else{var o=it.o||[];h+='<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'+o.map(function(t,i){var bg='rgba(255,255,255,.18)',bd='rgba(255,255,255,.5)',fg='inherit',ex='';if(st!=null){if(i===it.c){bg='linear-gradient(180deg,#2bd48c,#13945f)';bd='#b9ffe0';fg='#fff'}else if(i===st){bg='linear-gradient(180deg,#e2505e,#b3222f)';bd='#ffb3ba';fg='#fff'}else{ex='opacity:.55'}}return '<button type="button" data-fa="'+esc(ik)+'|'+i+'"'+(st!=null?' disabled':'')+' style="display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:12px 14px;border-radius:18px;border:1px solid '+bd+';background:'+bg+';color:'+fg+';font:inherit;font-weight:700;cursor:pointer;'+ex+'"><b style="opacity:.85">'+("أبجده"[i]||"")+'.</b><span>'+esc(t)+'</span></button>'}).join("")+'</div>';if(st!=null&&it.e)h+='<div class="qexp"><b>التعليل:</b> '+esc(it.e)+'</div>';}
@@ -501,8 +505,11 @@ for(i=0;i<4;i++)h+='<div style="display:flex;gap:8px;align-items:center"><input 
 h+='<input name="e" placeholder="التعليل (اختياري)" maxlength="200"><button class="btn" type="submit">حفظ السؤال</button><div class="mm sb"></div></form>';
 h+='<h2 class="xqsec">الفولدر</h2><form class="add" id="fqr" data-fid="'+esc(f.id)+'"><input name="n" value="'+esc(f.n)+'" maxlength="60" required><button class="btn" type="submit">تغيير الاسم</button><button class="btn" type="button" data-fdel="'+esc(f.id)+'" style="background:#ff6b6b;color:#fff;box-shadow:none">حذف الفولدر</button><div class="mm sb"></div></form>';
 return h}
-function qzFolderPage(id){var f=qzFolder(id),h=head();
+function qzFolderPage(id){var h=head();
+if(QZF.idx===null){if(!QZF.load){QZF.load=1;qzFoldLoad(function(){QZF.load=0;qzQRedraw()})}return h+'<div class="sb" style="text-align:center;padding:20px">بيحمّل...</div>'+foot()}
+var f=qzFolder(id);
 if(!f)return h+'<div class="empty">الفولدر مش موجود.<br><a class="btn" href="#/quiz" style="display:inline-block;margin-top:10px">كل الاختبارات</a></div>'+foot();
+if(!QZF.body[id]){QZF.berr=QZF.berr||{};if(QZF.berr[id])return h+'<a class="sb" href="#/quiz" style="display:inline-block;margin:6px 0">→ كل الاختبارات</a><h2 class="h2c">'+esc(f.n)+'</h2><div class="empty">مش قادر أحمّل أسئلة الفولدر.<br><button type="button" class="btn" data-qzfoldretry="'+esc(id)+'" style="margin-top:10px">جرّب تاني</button></div>'+foot();if(!QZF.bl[id]){QZF.bl[id]=1;qzFoldBody(id,function(ok){QZF.bl[id]=0;if(!ok)QZF.berr[id]=1;qzQRedraw()})}return h+'<a class="sb" href="#/quiz" style="display:inline-block;margin:6px 0">→ كل الاختبارات</a><h2 class="h2c">'+esc(f.n)+'</h2><div class="sb" style="text-align:center;padding:20px">بيحمّل الأسئلة...</div>'+foot()}
 h+='<a class="sb" href="#/quiz" style="display:inline-block;margin:6px 0">→ كل الاختبارات</a><h2 class="h2c">'+esc(f.n)+'</h2>';
 var its=f.it||[];
 h+=its.length?its.map(function(it,ii){return qzItemHtml(f.id,it,ii)}).join(""):'<div class="empty">'+(ADMIN?"الفولدر فاضي. ضيف أول سؤال تحت.":"لسه مفيش أسئلة هنا.")+'</div>';
@@ -512,7 +519,7 @@ document.addEventListener("submit",function(ev){var f=ev.target;if(!f||!f.id)ret
 if(["fqf","fqa","fqm","fqr"].indexOf(f.id)<0)return;ev.preventDefault();
 var fd=new FormData(f),b=f.querySelector("button[type=submit]"),mm=f.querySelector(".mm"),D=qzClone(),fid=f.getAttribute("data-fid");
 function bad(m){if(mm){mm.textContent=m;mm.style.color="#ff6b6b"}}
-function save(){if(b)b.disabled=true;qzSaveD(D,function(ok){if(!ok){if(b)b.disabled=false;bad("ماتحفظش، جرّب تاني")}})}
+function save(){if(b)b.disabled=true;qzSaveD(D,function(ok){if(!ok){if(b)b.disabled=false;bad("ماتحفظش — "+(QZF.last==="bad"?"السيرفر رفض الطلب":(QZF.last==="net"||QZF.last==="الشبكة"?"مفيش اتصال":(QZF.last||"خطأ من السيرفر"))))}})}
 if(f.id==="fqf"){var n=String(fd.get("n")||"").trim();if(!n)return bad("اكتب اسم الفولدر");D.f.push({id:qzNid(),n:n,it:[]});return save()}
 var F=null;D.f.forEach(function(x){if(x.id===fid)F=x});if(!F)return bad("الفولدر مش موجود");
 if(f.id==="fqr"){var n2=String(fd.get("n")||"").trim();if(!n2)return bad("اكتب الاسم");F.n=n2;return save()}
@@ -529,14 +536,14 @@ if(sh){var card=sh.closest(".qc"),ex=card?card.querySelector(".qexp"):null;if(ex
 var fa=t.closest("[data-fa]");
 if(fa){var p=fa.getAttribute("data-fa").split("|");qzAstate()[p[0]]=+p[1];persist();qzQRedraw();return}
 var dl=t.closest("[data-fdel]");
-if(dl){if(!confirm("تحذف الفولدر بكل أسئلته؟"))return;var D=qzClone();D.f=D.f.filter(function(x){return x.id!==dl.getAttribute("data-fdel")});qzSaveD(D,function(ok){if(!ok)alert("ماتحذفش");else{location.hash="#/quiz"}});return}
+if(dl){if(!confirm("تحذف الفولدر بكل أسئلته؟"))return;var D=qzClone();D.f=D.f.filter(function(x){return x.id!==dl.getAttribute("data-fdel")});qzSaveD(D,function(ok){if(!ok)alert("ماتحذفش — "+(QZF.last==="bad"?"السيرفر رفض الطلب":(QZF.last||"خطأ من السيرفر")));else{location.hash="#/quiz"}});return}
 var di=t.closest("[data-fdi]");
-if(di){if(!confirm("تحذف السؤال؟"))return;var p2=di.getAttribute("data-fdi").split("|"),fid=p2[0],ii=+p2[1],D2=qzClone();D2.f.forEach(function(x){if(x.id===fid)x.it=(x.it||[]).filter(function(_,j){return j!==ii})});qzSaveD(D2,function(ok){if(!ok)alert("ماتحذفش")});return}
+if(di){if(!confirm("تحذف السؤال؟"))return;var p2=di.getAttribute("data-fdi").split("|"),fid=p2[0],ii=+p2[1],D2=qzClone();D2.f.forEach(function(x){if(x.id===fid)x.it=(x.it||[]).filter(function(_,j){return j!==ii})});qzSaveD(D2,function(ok){if(!ok)alert("ماتحذفش — "+(QZF.last==="bad"?"السيرفر رفض الطلب":(QZF.last||"خطأ من السيرفر")))});return}
 },false);
 
 function quizPage(id){var h=head();
-if(!id){var qz=window.EG_QUIZ||[];var FD=qzD().f||[];if(FD.length)h+='<h2 class="h2c">فولدرات الأسئلة</h2><div class="grid">'+FD.map(qzFcard).join("")+'</div>';
-if(!qz.length&&!FD.length)h+='<div class="empty">'+(ADMIN?"لسه مفيش اختبارات. اكتب اسم اختبار جديد تحت.":"لسه مفيش اختبارات.")+'</div>';
+if(!id){var qz=window.EG_QUIZ||[];if(QZF.idx===null&&!QZF.load){QZF.load=1;qzFoldLoad(function(){QZF.load=0;qzQRedraw()})}var FD=QZF.idx||[];if(QZF.err)h+='<div class="sb" style="text-align:center;padding:10px">مش قادر أحمّل الفولدرات — <button type="button" class="btn" data-qzfoldretry="">جرّب تاني</button></div>';else if(QZF.idx===null)h+='<div class="sb" style="text-align:center;padding:10px">بيحمّل الفولدرات...</div>';if(FD.length)h+='<h2 class="h2c">فولدرات الأسئلة</h2><div class="grid">'+FD.map(qzFcard).join("")+'</div>';
+if(!qz.length&&!FD.length&&QZF.idx!==null)h+='<div class="empty">'+(ADMIN?"لسه مفيش اختبارات. اكتب اسم اختبار جديد تحت.":"لسه مفيش اختبارات.")+'</div>';
 else{var _subs={};qz.forEach(function(z){if(z.s)_subs[z.s]=1});var _ks=Object.keys(_subs);
 if(_ks.length){var _ch=[["","الكل"]].concat(_ks.map(function(k){return [k,xqSubjName(k)]}));
 h+='<div class="qsubs" style="display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px">'+_ch.map(function(p){var on=(mem.qsub||"")===(p[0]||"");return '<button type="button" class="btn" data-qsub="'+esc(p[0])+'" style="white-space:nowrap;'+(on?'background:#e2b53b;color:#151515;font-weight:800':'')+'">'+esc(p[1])+'</button>'}).join("")+'</div>'}
