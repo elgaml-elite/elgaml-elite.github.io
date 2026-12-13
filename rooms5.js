@@ -297,8 +297,22 @@
     t.className = "on" + (bad ? " bad" : "");
     clearTimeout(t._t);
     t._t = setTimeout(function () { t.className = ""; }, 2800);
+  function toastAct(msg, label, fn) {
+    var t = $("rms-toast");
+    if (!t) { t = el("div"); t.id = "rms-toast"; document.body.appendChild(t); }
+    t.innerHTML = "";
+    var sp = el("span"); sp.textContent = msg; sp.style.cssText = "flex:1 1 auto;min-width:0";
+    var b = el("button"); b.type = "button"; b.textContent = label;
+    b.style.cssText = "flex:none;margin-inline-start:10px;border:0;border-radius:9px;padding:5px 10px;background:#f3d98b;color:#14161c;font:700 12px inherit";
+    b.onclick = function () { t.className = ""; if (fn) fn(); };
+    t.appendChild(sp); t.appendChild(b);
+    t.style.display = "flex"; t.style.alignItems = "center"; t.style.gap = "6px";
+    t.className = "on bad";
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.className = ""; }, 9000);
   }
-  function askOk(msg, fn) {
+  }
+  function askOk(msg, fn, no) {
     var old = $("rms-ask"); if (old && old.parentNode) old.parentNode.removeChild(old);
     var w = el("div"); w.id = "rms-ask";
     w.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:300;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 12px;background:rgba(10,12,18,.97);border-top:1px solid rgba(255,255,255,.16);color:#fff;font:700 13px/1.45 inherit;text-align:center";
@@ -309,8 +323,8 @@
     var close = function () { try { if (w.parentNode) w.parentNode.removeChild(w); } catch (e) {} };
     var okB = $("rms-ask-ok"), noB = $("rms-ask-no");
     if (okB) okB.onclick = function () { close(); try { fn(); } catch (e) {} };
-    if (noB) noB.onclick = close;
-    clearTimeout(askOk._t); askOk._t = setTimeout(close, 12000);
+    if (noB) noB.onclick = function () { close(); try { if (no) no(); } catch (e) {} };
+    clearTimeout(askOk._t); askOk._t = setTimeout(function () { close(); try { if (no) no(); } catch (e) {} }, 12000);
   }
   function openSheet(html) {
     var s = $("rms-sheet"), sc = $("rms-scrim");
@@ -1226,7 +1240,7 @@
         else fProg(true, "بيحمّل الملف… " + Math.round((Date.now() - t0) / 1000) + " ث", null);
       };
       var fullLoad = function () {
-        var task = m.getDocument({ url: url, rangeChunkSize: 262144, disableAutoFetch: false, disableStream: false, disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF });
+        var task = m.getDocument({ url: url, rangeChunkSize: 65536, disableAutoFetch: true, disableStream: true, disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF });
         task.onProgress = prog;
         return task.promise;
       };
@@ -1720,7 +1734,7 @@
             : /NotReadable|Track/i.test(nm)
               ? "المايك مشغول بتطبيق تاني — اقفله واضغط المايك تاني"
               : "مش قادر أوصل للمايك — اسمح للمتصفح بالمايك من أيقونة القفل جنب العنوان واضغط المايك تاني (تقدر تسمع بس)";
-        toast(msg, true); return null; });
+        toastAct(msg, "\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a", function () { startVoice(); }); return null; });
     setTimeout(function () { K.stDone = true; syncPeers(); }, 6000);
   }
   function applyRole() {
@@ -1750,15 +1764,30 @@
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast("المتصفح ده مش بيدعم المايك", true); paintMic(); return; }
     toast("بفتح المايك…", false);
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+    toast("\u0628\u0641\u062a\u062d \u0627\u0644\u0645\u0627\u064a\u0643\u2026", false);
+    var micDone = 0;
+    var micWatch = setTimeout(function () {
+      if (micDone) return;
+      micDone = 1;
+      K.micOn = false; K.micAvail = false; K.stDone = true; K.streamP = null; paintMic(); track();
+      toastAct("\u0627\u0644\u0645\u062a\u0635\u0641\u062d \u0645\u0633\u062a\u0646\u064a \u0625\u0630\u0646 \u0627\u0644\u0645\u0627\u064a\u0643 \u2014 \u0644\u0648 \u0645\u0641\u064a\u0634 \u0646\u0627\u0641\u0630\u0629 \u0638\u0627\u0647\u0631\u0629\u060c \u062f\u0648\u0633 \u0639\u0644\u0649 \u0623\u064a\u0642\u0648\u0646\u0629 \u0627\u0644\u0642\u0641\u0644 \u062c\u0646\u0628 \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0648\u0627\u0633\u0645\u062d \u0628\u0627\u0644\u0645\u0627\u064a\u0643", "\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a", function () { K.streamP = null; toggleMic(); });
+    }, 9000);
+    K.streamP = navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+      micDone = 1; clearTimeout(micWatch);
       K.stream = st; K.micAvail = true; K.stDone = true; K.micOn = true; paintMic(); track(); syncPeers();
       if (AVX) avRebuildAll();
     }).catch(function (err) {
-      K.micOn = false; K.micAvail = false; paintMic(); track();
+      micDone = 1; clearTimeout(micWatch);
+      K.stream = null; K.streamP = null; K.micOn = false; K.micAvail = false; K.stDone = true; paintMic(); track();
       var nm = String((err && (err.name || err.code)) || "");
-      toast(/NotAllowed|Permission|Security/i.test(nm)
-        ? "المتصفح رافض المايك — دوس على أيقونة القفل جنب عنوان الموقع ← المايك ← سماح، وبعدها اضغط المايك تاني"
-        : "مش قادر أشغّل المايك — اتأكد إن فيه مايك متاح ومش مستخدم في تطبيق تاني", true);
+      var msg = /NotAllowed|Permission|Security/i.test(nm)
+        ? "\u0627\u0644\u0645\u062a\u0635\u0641\u062d \u0631\u0627\u0641\u0636 \u0625\u0630\u0646 \u0627\u0644\u0645\u0627\u064a\u0643 \u2014 \u0627\u0641\u062a\u062d \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0645\u0648\u0642\u0639 (\u0623\u064a\u0642\u0648\u0646\u0629 \u0627\u0644\u0642\u0641\u0644 \u062c\u0646\u0628 \u0627\u0644\u0639\u0646\u0648\u0627\u0646) \u0648\u0627\u0633\u0645\u062d \u0628\u0627\u0644\u0645\u0627\u064a\u0643"
+        : /NotFound|Devices/i.test(nm)
+          ? "\u0645\u0641\u064a\u0634 \u0645\u0627\u064a\u0643 \u0645\u062a\u0627\u062d \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632 \u2014 \u0648\u0635\u0651\u0644 \u0645\u0627\u064a\u0643 \u0623\u0648 \u0633\u0645\u0627\u0639\u0629 \u0648\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a"
+          : /NotReadable|Track/i.test(nm)
+            ? "\u0627\u0644\u0645\u0627\u064a\u0643 \u0645\u0634\u063a\u0648\u0644 \u0628\u062a\u0637\u0628\u064a\u0642 \u062a\u0627\u0646\u064a \u2014 \u0627\u0642\u0641\u0644\u0647 \u0648\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a"
+            : "\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u0634\u063a\u0651\u0644 \u0627\u0644\u0645\u0627\u064a\u0643 \u2014 \u0627\u0633\u0645\u062d \u0644\u0644\u0645\u062a\u0635\u0641\u062d \u0628\u0627\u0644\u0645\u0627\u064a\u0643 \u0648\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a";
+      toastAct(msg, "\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a", function () { toggleMic(); });
     });
   }
   function audEl(remote) {
@@ -2536,23 +2565,41 @@
     var ix=$("rms-imgx"); if(ix) ix.onclick=function(){ hideImg(K.host?true:false); };
     mkInit(); recInit();
     $("rms-back").onclick = closeAll;
-    var endB = $("rms-end");
-    if (endB) endB.onclick = function () {
-      if (!K.host) return;
-      askOk("تقفل الروم لكل اللي فيه؟ مش هيقدروا يدخلوا تاني.", function () {
+        var endB = $("rms-end");
+    if (endB) {
+      var endBusy = 0;
+      var finishClose = function () {
+        endBusy = 0;
+        toast("\u0627\u0644\u0631\u0648\u0645 \u0627\u062a\u0642\u0641\u0644");
+        try { if (K.ch) K.ch.send({ type: "broadcast", event: "closed", payload: { c: K.code } }); } catch (e) {}
+        setTimeout(function () { closeAll(); showList(); }, 250);
+      };
+      var doClose = function (attempt) {
         var cd = K.code;
-        endB.disabled = true;
-        api({ room: "close", tk: token(), c: cd }).then(function (j) {
-          var okc = !!(j && j.ok);
-          toast(okc ? "الروم اتقفل" : "مقدرتش أقفل الروم — جرّب تاني", !okc);
-          endB.disabled = false;
-          if (okc) {
-            try { if (K.ch) K.ch.send({ type: "broadcast", event: "closed", payload: { c: cd } }); } catch (e) {}
-            setTimeout(function () { closeAll(); showList(); }, 250);
+        if (!cd) { endBusy = 0; endB.disabled = false; return; }
+        endBusy = 1; endB.disabled = true;
+        var retry = function () {
+          if (attempt >= 1) {
+            endBusy = 0; endB.disabled = false;
+            toastAct("\u0645\u0642\u062f\u0631\u062a\u0634 \u0623\u0642\u0641\u0644 \u0627\u0644\u0631\u0648\u0645 \u2014 \u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a", "\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a", function () { doClose(0); });
+            return;
           }
-        });
-      });
-    };
+          setTimeout(function () { doClose(attempt + 1); }, 1200);
+        };
+        api({ room: "close", tk: token(), c: cd }).then(function (j) {
+          if (!(j && j.ok)) { retry(); return; }
+          api({ room: "join", tk: token(), c: cd, k: "" }).then(function (v) {
+            if (v && v.ok) { retry(); return; }
+            finishClose();
+          }, function () { finishClose(); });
+        }, function () { retry(); });
+      };
+      endB.onclick = function () {
+        if (!K.host || endBusy) return;
+        endB.disabled = true;
+        askOk("\u062a\u0642\u0641\u0644 \u0627\u0644\u0631\u0648\u0645 \u0644\u0643\u0644 \u0627\u0644\u0644\u064a \u0641\u064a\u0647\u061f \u0645\u0634 \u0647\u064a\u0642\u062f\u0631\u0648\u0627 \u064a\u062f\u062e\u0644\u0648\u0627 \u062a\u0627\u0646\u064a.", function () { doClose(0); }, function () { endB.disabled = false; });
+      };
+    }
     $("rms-send").onclick = sendChat;
     $("rms-msg").onkeydown = function (e) { if (e.key === "Enter") sendChat(); };
     var mcEl = $("rms-msg"), mcN = $("rms-mcnt");
