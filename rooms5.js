@@ -297,6 +297,7 @@
     t.className = "on" + (bad ? " bad" : "");
     clearTimeout(t._t);
     t._t = setTimeout(function () { t.className = ""; }, 2800);
+  }
   function toastAct(msg, label, fn) {
     var t = $("rms-toast");
     if (!t) { t = el("div"); t.id = "rms-toast"; document.body.appendChild(t); }
@@ -310,7 +311,6 @@
     t.className = "on bad";
     clearTimeout(t._t);
     t._t = setTimeout(function () { t.className = ""; }, 9000);
-  }
   }
   function askOk(msg, fn, no) {
     var old = $("rms-ask"); if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -1763,7 +1763,6 @@
       paintMic(); track(); return;
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast("المتصفح ده مش بيدعم المايك", true); paintMic(); return; }
-    toast("بفتح المايك…", false);
     toast("\u0628\u0641\u062a\u062d \u0627\u0644\u0645\u0627\u064a\u0643\u2026", false);
     var micDone = 0;
     var micWatch = setTimeout(function () {
