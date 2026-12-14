@@ -2614,7 +2614,7 @@
     return er.slice(0, 90);
   }
 
-  function lecB64(b) {
+  function lecB64Main(b) {
     return new Promise(function (ok, no) {
       try {
         var fr = new FileReader();
@@ -2622,6 +2622,37 @@
         fr.onerror = function () { no(new Error("read")); };
         fr.readAsDataURL(b);
       } catch (e) { no(e); }
+    });
+  }
+
+  /* تحويل الجزء لـbase64 بره الـmain thread — عشان إنكودر الصوت مايتنافسش معاه */
+  function lecWk() {
+    if (LEC.wk !== undefined) return LEC.wk;
+    try {
+      var src = "onmessage=function(e){var d=e.data;try{var fr=new FileReaderSync();var u=fr.readAsDataURL(d.b);var i=u.indexOf(',');postMessage({id:d.id,s:u.slice(i+1)});}catch(x){postMessage({id:d.id,e:String(x)})}}";
+      LEC.wk = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+      LEC.wq = {};
+      LEC.wk.onmessage = function (ev) {
+        var m = ev.data || {}, f = LEC.wq[m.id];
+        if (!f) return;
+        delete LEC.wq[m.id];
+        if (m.e) f.no(new Error(m.e)); else f.ok(String(m.s || ""));
+      };
+      LEC.wk.onerror = function () { LEC.wk = null; };
+    } catch (e) { LEC.wk = null; }
+    return LEC.wk;
+  }
+
+  function lecB64(b) {
+    var w = lecWk();
+    if (!w) return lecB64Main(b);
+    return new Promise(function (ok, no) {
+      try {
+        LEC.wi = (LEC.wi || 0) + 1;
+        var id = LEC.wi;
+        LEC.wq[id] = { ok: ok, no: no };
+        w.postMessage({ id: id, b: b });
+      } catch (e) { delete LEC.wq[LEC.wi]; lecB64Main(b).then(ok, no); }
     });
   }
 
@@ -2745,9 +2776,9 @@
     if (!MR || !HTMLCanvasElement.prototype.captureStream) { lecFail("المتصفح ده مش بيدعم التسجيل — جرّب Chrome"); return; }
     lecAudio().then(function (track) {
       try {
-        var c = document.createElement("canvas"); c.width = 960; c.height = 540;
+        var c = document.createElement("canvas"); c.width = 1280; c.height = 720;
         LEC.cv = c; LEC.ctx = c.getContext("2d");
-        var vs = c.captureStream(10);
+        var vs = c.captureStream(12);
         var out = vs.getVideoTracks();
         LEC.noAud = track ? 0 : 1;
         /* الصوت بيدخل المسجّل على طول من غير Web Audio — نفس مسار مسجّل الرومات اللي صوته نضيف */
