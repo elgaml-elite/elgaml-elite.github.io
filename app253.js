@@ -75,7 +75,7 @@ window.EG_SHARED=(j.items||[]).map(function(x){return {id:x.id,k:x.k,s:x.s,t:x.t
 if(!S.seen2){S.seen=S.seen||{};live2.forEach(function(x){S.seen[x.fid]=1});S.seen2=1}
 window.EG_QUIZ=j.quiz||window.EG_QUIZ||[];window.EG_CFG=j.cfg||window.EG_CFG||{};applyCfg();persist()}
 function refresh(cb){fetch(API+"?v="+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.roots){try{localStorage.setItem("eg_live",JSON.stringify(j))}catch(e){}applyLive(j,false)}if(cb)cb(true)}).catch(function(){if(cb)cb(false)})}
-function api(q,cb){var u=API+"?t="+encodeURIComponent(AT);Object.keys(q).forEach(function(k){u+="&"+k+"="+encodeURIComponent(q[k])});fetch(u).then(function(r){return r.json()}).then(function(j){cb(j)}).catch(function(){cb({error:"net"})})}
+function api(q,cb){var b={g:1};for(var k in q){if(k!=="g")b[k]=String(q[k])}b.t=String(AT||"");var old=function(){var u=API+"?t="+encodeURIComponent(AT);Object.keys(q).forEach(function(kk){u+="&"+kk+"="+encodeURIComponent(q[kk])});fetch(u).then(function(r){return r.json()}).then(function(j){cb(j)}).catch(function(){cb({error:"net"})})};fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){cb(j)}).catch(old)}
 function mig(){if(!ADMIN||!S.mine.length)return;var m=S.mine[0];api({op:"add",k:m.k,s:m.s||"",n:m.t,u:m.u},function(j){if(j&&j.ok){S.mine.shift();persist();mig()}else if(j&&j.error==="bad"){S.mine.shift();persist();mig()}else{}})}
 function isNew(x){return x.live&&!(S.seen&&S.seen[x.fid])}
 function newItems(){var o=[];["lec","sum","book","vid"].forEach(function(k){allItems(k).forEach(function(i){if(isNew(i.x))o.push([i,k])})});return o}
