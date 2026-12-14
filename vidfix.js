@@ -229,6 +229,64 @@
     } catch (e) {}
   }, true);
 
+
+  /* pause / resume for the recorder */
+  var _MR = window.MediaRecorder, curMR = null, pbtn = null, ptimer = null;
+  function pLog(o) { try { o.t = Date.now(); localStorage.setItem('eg_rec_pause_last', JSON.stringify(o)); } catch (e) {} }
+  function hideBtn() { if (pbtn) { try { pbtn.remove(); } catch (e) {} pbtn = null; } }
+  function paintBtn() {
+    if (!curMR || !pbtn) return;
+    if (curMR.state === 'paused') {
+      pbtn.textContent = '\u25B6 \u0627\u0633\u062a\u0643\u0645\u0627\u0644';
+      pbtn.style.background = '#8a6d1f';
+      pbtn.style.borderColor = '#c9a227';
+    } else {
+      pbtn.textContent = '\u23F8 \u0625\u064a\u0642\u0627\u0641 \u0645\u0624\u0642\u062a';
+      pbtn.style.background = '#1d1d28';
+      pbtn.style.borderColor = '#3a3a55';
+    }
+  }
+  function showBtn() {
+    if (pbtn) return;
+    try {
+      pbtn = document.createElement('button');
+      pbtn.id = 'egRecPause';
+      pbtn.type = 'button';
+      pbtn.setAttribute('style', 'position:fixed;bottom:18px;left:14px;z-index:2147483000;background:#1d1d28;color:#fff;border:1px solid #3a3a55;border-radius:12px;padding:9px 14px;font:600 13px/1 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.4);direction:rtl');
+      pbtn.onclick = function (e) {
+        try {
+          e.preventDefault(); e.stopPropagation();
+          if (!curMR) return;
+          if (curMR.state === 'paused') { curMR.resume(); pLog({ a: 'resume' }); }
+          else if (curMR.state === 'recording') { curMR.pause(); pLog({ a: 'pause' }); }
+          setTimeout(paintBtn, 120);
+        } catch (x) {}
+      };
+      document.body.appendChild(pbtn);
+      paintBtn();
+    } catch (e) {}
+  }
+  function track(mr) {
+    try {
+      if (!mr || typeof mr.pause !== 'function' || typeof mr.resume !== 'function') return;
+      curMR = mr;
+      if (ptimer) clearInterval(ptimer);
+      ptimer = setInterval(function () {
+        try {
+          if (!curMR || curMR.state === 'inactive') { hideBtn(); clearInterval(ptimer); ptimer = null; return; }
+          showBtn(); paintBtn();
+        } catch (e) {}
+      }, 700);
+      showBtn();
+    } catch (e) {}
+  }
+  if (_MR && _MR.prototype) {
+    var MRW = function (st, op) { var mr = new _MR(st, op); try { track(mr); } catch (e) {} return mr; };
+    MRW.prototype = _MR.prototype;
+    try { if (_MR.isTypeSupported) MRW.isTypeSupported = function (t) { return _MR.isTypeSupported(t); }; } catch (e) {}
+    window.MediaRecorder = MRW;
+  }
+
   window.vidFixBlob = fixBlob;
   window.vidFixFragDurMs = function (buf) { try { return fragDurMs(u8(buf)); } catch (e) { return 0; } };
 })();
