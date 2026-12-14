@@ -1379,22 +1379,24 @@
     try { loadSrv(); } catch (e) { bldHide(); }
   }
   function undo() {
+    var st = store(), inFile = layerTag() !== "b";
     var i = -1;
-    for (var k = K.strokes.length - 1; k >= 0; k--) { if (K.strokes[k].mine) { i = k; break; } }
-    if (i < 0 && K.strokes.length) i = K.strokes.length - 1;
-    if (i < 0) return;
-    var s = K.strokes.splice(i, 1)[0]; if (K.code && token()) api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "d", ids: [s.id] });
+    for (var k = st.length - 1; k >= 0; k--) { if (st[k].mine) { i = k; break; } }
+    if (i < 0 && st.length) i = st.length - 1;
+    if (i < 0) { if (inFile) toast("مفيش رسم على الصفحة"); return; }
+    var s = st.splice(i, 1)[0]; if (K.code && token()) api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "d", ids: [s.id] });
     redraw();
-    boardWrite();
+    if (!inFile) boardWrite();
     if (K.ch) K.ch.send({ type: "broadcast", event: "undo", payload: { id: s.id } });
   }
 
   function clearBoard() {
     if (!K.host) return;
-    if (!K.strokes || !K.strokes.length) { toast("السبورة فاضية"); return; }
-    var ids = K.strokes.map(function (x) { return x.id; });
-    K.strokes = [];
-    try { obSave(obLoad().filter(function (x) { return !(x.k && String(x.k).indexOf("srv") === 0); })); } catch (e) {}
+    var st = store(), inFile = layerTag() !== "b";
+    if (!st || !st.length) { toast(inFile ? "مفيش رسم على الصفحة" : "السبورة فاضية"); return; }
+    var ids = st.map(function (x) { return x.id; });
+    if (inFile) { st.length = 0; } else { K.strokes = []; }
+    if (!inFile) try { obSave(obLoad().filter(function (x) { return !(x.k && String(x.k).indexOf("srv") === 0); })); } catch (e) {}
     if (K.code && token()) {
       api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "d", ids: ids });
       setTimeout(function () { if (K.code && token()) obPush({ room: "mk", k: K.key || "", f: K.code, p: 1, op: "d", ids: ids }, "clr"); }, 2500);
