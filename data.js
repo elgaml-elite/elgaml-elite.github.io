@@ -22,3 +22,40 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
     return p;
   };
 }catch(e){}})();
+
+/* الأدمن: لو اشتغل بكود قديم (fallback) نظهر تنبيه ونحدّث مرة واحدة */
+(function(){try{
+  if(!/admin/.test(location.hostname))return;
+  function banner(txt){
+    try{
+      if(document.getElementById('egAdmStale'))return;
+      var d=document.createElement('div'); d.id='egAdmStale';
+      d.setAttribute('style','position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483000;background:#4a1420;color:#fff;border:1px solid #8a2a44;border-radius:12px;padding:10px 12px;font:600 13px/1.5 system-ui,-apple-system,Tahoma,sans-serif;text-align:center;direction:rtl;box-shadow:0 8px 24px rgba(0,0,0,.4)');
+      d.textContent=txt;
+      document.body.appendChild(d);
+    }catch(e){}
+  }
+  function check(){
+    try{
+      var s=document.querySelector('script[src*="app253.js?v="]');
+      var m0=s?(s.src.match(/[?&]v=(\d+)/)||[]):null;
+      if(!m0)return;
+      var cur=m0[1];
+      fetch('https://elgaml-elite.github.io/index.html?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+        var m=/app253\.js\?v=(\d+)/.exec(t);
+        if(!m)return;
+        var latest=m[1];
+        if(latest===cur){ try{sessionStorage.removeItem('eg_adm_upd')}catch(e){} return; }
+        var tried=0; try{tried=sessionStorage.getItem('eg_adm_upd')?1:0}catch(e){}
+        if(!tried){
+          try{sessionStorage.setItem('eg_adm_upd','1')}catch(e){}
+          banner('النسخة ' + cur + ' قديمة — بيتم التحديث لـ' + latest + '…');
+          setTimeout(function(){ location.replace('/?u=' + latest + (location.hash||'')); }, 900);
+          return;
+        }
+        banner('شغّال بنسخة قديمة (' + cur + ') — آخر نسخة ' + latest + '. اعمل ريفريش.');
+      }).catch(function(){});
+    }catch(e){}
+  }
+  if(document.readyState==='complete') setTimeout(check,1500); else window.addEventListener('load',function(){ setTimeout(check,1500); });
+}catch(e){}})();
