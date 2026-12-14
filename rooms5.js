@@ -1028,7 +1028,15 @@
     K.imgHide = null;
     var el = $("rms-imgel");
     if (el) {
-      el.onerror = function () {
+      var cur = el.getAttribute("src") || "";
+      if (cur && cur !== src) {
+        var pre = new Image();
+        pre.onload = function () { if (el.getAttribute("src") !== src) el.src = src; };
+        pre.src = src;
+        var w0 = $("rms-imgwho"); if (w0) w0.textContent = who ? (who + " · صورة") : "صورة";
+        box.classList.add("on"); K.img = src; mkImgOpen();
+        return;
+      }      el.onerror = function () {
         if (fid && String(fid).indexOf("_") < 0 && String(el.src).indexOf("googleusercontent") < 0) el.src = "https://lh3.googleusercontent.com/d/" + fid + "=w1400";
         el.onerror = null;
       };
@@ -1609,7 +1617,7 @@
       if (!K.code) return;
       var ch = sb.channel("room:" + K.code, { config: { presence: { key: K.uid || "anon" }, broadcast: { self: false } } });
       K.ch = ch;
-      ch.on("broadcast", { event: "img" }, function (m) { if (!m || !m.payload) return; if (m.payload.r) { K.img = null; K.imgHide = null; loadImg(); return; } if (m.payload.u) showImg(m.payload.u, m.payload.n || ""); else hideImg(false); });
+      ch.on("broadcast", { event: "img" }, function (m) { if (!m || !m.payload) return; if (m.payload.r) { if (K.img) return; K.imgHide = null; loadImg(); return; } if (m.payload.u) showImg(m.payload.u, m.payload.n || ""); else hideImg(false); });
       ch.on("broadcast", { event: "pd" }, function (m) {
         if (!m || !m.payload) return;
         if (!K.host && !K.follow) return;
@@ -2755,7 +2763,7 @@
   }
   function peopleRefresh() {
     if (!K.host || !K.peopleOpen) return;
-    if (K.peopleT) return;
+    if (K.peopleT) { clearTimeout(K.peopleT); K.peopleT = 0; }
     K.peopleT = setTimeout(function () {
       K.peopleT = 0;
       if (!K.host || !K.peopleOpen) return;
@@ -2777,13 +2785,20 @@
   function peopleSheet() {
     if (!K.host) { try { closeSheet(); } catch (e) {} toast("قايمة الأعضاء لصاحب الروم بس", true); return; }
     K.peopleOpen = 1; K.peopleSig = (K.presence || []).map(function (p) { return p && p.id ? p.id : ""; }).join("|");
-    var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn, ms: micState() }];
+    var list = (K.presence || []).slice();
+    var selfIn = false;
+    for (var li = 0; li < list.length; li++) { if (list[li] && list[li].id === K.uid) { selfIn = true; break; } }
+    if (!selfIn) list.unshift({ id: K.uid, name: K.me, mic: K.micOn, ms: micState(), host: K.host ? 1 : 0, av: K.av });
     var hint = K.host ? '<div style="font-size:11px;color:#eef3f9;margin:-4px 0 10px">' + (list.length > 1 ? "تحت كل طالب تاني: جودة النت · البنج · الصوت واصل" : "مفيش حد تاني في الروم لسه — البيانات دي بتظهر تحت اسم كل طالب تاني") + "</div>" : "";
     openSheet(hint + "<h5>الأعضاء (" + list.length + ")</h5>" + list.map(function (p) {
-      return '<div class="pr"><div class="rms-av' + (micMs(p) === 2 ? "" : " mute") + '">' + avImg(p.av, p.name) + "</div><div style='flex:1;color:#fff'>" + esc(p.name || "طالب") +
+      try {
+        var row = '<div class="pr"><div class="rms-av' + (micMs(p) === 2 ? "" : " mute") + '">' + avImg(p.av, p.name) + "</div><div style='flex:1;color:#fff'>" + esc(p.name || "طالب") +
         (p.host ? ' <span class="rms-host">HOST</span>' : "") + (p.id && p.id !== K.uid ? '<div data-dg="' + esc(p.id) + '" style="font-size:10.5px;color:#eef3f9;margin-top:1px">' + ((K.dgTxt && K.dgTxt[p.id]) || '<b class="dgq u">—</b> · … · —') + '</div>' : "") + '</div><div style="font-size:11px;color:#eef3f9" data-mic="' + esc(p.id || "") + '">' + micLbl(p.id === K.uid ? { ms: micState() } : p) + "</div></div>";
-    }).join(""));
-    dgPoll();
+        return row;
+      } catch (e) {
+        return '<div class="pr"><div class="rms-av">' + esc((p && p.name) || "طالب") + '</div><div style="flex:1;color:#fff">' + esc((p && p.name) || "طالب") + '</div></div>';
+      }    }).join(""));
+    try { dgPoll(); } catch (e) {}
   }
 
   /* ---------- platform file picker ---------- */
