@@ -715,6 +715,8 @@
   function fileFit() {
     var P = pdfState(), fc = $("rms-filecv"); if (!P.doc || !P.pw || !fc) return;
     var d = window.devicePixelRatio || 1, cssW = fc.width / d, cssH = fc.height / d;
+    if (!(cssW > 20 && cssH > 20)) { P.needFit = 1; return; }
+    P.needFit = 0;
     V.z = fitZ();
     V.x = cssW / 2;
     var pg = Math.max(1, Math.min(P.pages || 1, P.pg || 1));
@@ -744,6 +746,7 @@
     var fc = $("rms-filecv");
     if (fc) { fc.width = cv.width; fc.height = cv.height; }
     if (!V.init && r.width > 10) initView();
+    if (r.width > 10 && K.pdf && K.pdf.needFit && mode() === "file") { try { fileFit(); } catch (e) {} }
     redraw();
   }
   function pt(e) {
