@@ -11,6 +11,14 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
         return Promise.resolve(new Response('{"ok":1,"online":0}',{status:200,headers:{"Content-Type":"application/json"}}));
       }
     }catch(e){}
-    return F.apply(this,arguments);
+    var p=F.apply(this,arguments);
+    try{
+      var u2=(typeof u==="string")?u:((u&&u.url)||"");
+      var isApi=/script\.google\.com\/macros\/s\//.test(u2);
+      if(isApi&&o&&o.method==="POST"){
+        return p.catch(function(){return new Promise(function(res,rej){setTimeout(function(){F.call(window,u,o).then(res,rej)},1500)})});
+      }
+    }catch(e){}
+    return p;
   };
 }catch(e){}})();
