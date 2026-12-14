@@ -468,9 +468,258 @@ return '<a class="card kc vc" href="'+esc(u)+'" target="_blank" rel="noopener" d
 (th?'<img src="'+esc(th)+'" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;opacity:.92" onerror="this.style.display=\'none\'">':'')+
 '<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)">'+svg("play").replace("<svg","<svg width=34 height=34 fill=none stroke=currentColor stroke-width=1.8")+'</span></div>'+
 '<div class="nm" style="padding:10px 12px 12px">'+esc(t)+'</div></a>'}
-function vHome(){var its=allItems("vid")||[];var h=head();
-if(!its.length){if(!window.__egLive&&(Date.now()-(window.__egT0||0))<15000)return h+'<div class="empty">بيتحمّل…</div>'+foot();return h+'<div class="empty">مفيش حاجة هنا لسه.</div>'+foot()}
-return h+'<div class="grid">'+its.map(vCard).join('')+'</div>'+foot()}
+  /* ================= المحاضرات المسجلة (قسم الشروحات) ================= */
+  var LECI = { items: null, err: "", loading: 0, tab: "rec", adm: null, admErr: "" };
+
+  function lecApi(body) {
+    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); }).catch(function () { return { error: "net" }; });
+  }
+
+  function lecTok() { try { return egTokGet() || ""; } catch (e) { return ""; } }
+
+  function lecWhen(d) {
+    var s = String(d || ""); if (!s) return "";
+    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return s;
+    var mo = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+    return Number(m[3]) + " " + (mo[Number(m[2]) - 1] || "") + " " + m[1];
+  }
+
+  function lecDur(s) {
+    s = Math.max(0, Math.floor(Number(s) || 0));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60, p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return (h ? h + ":" : "") + p(m) + ":" + p(r);
+  }
+
+  function lecLoad(cb) {
+    if (LECI.items && Date.now() - (LECI.t || 0) < 60000) { if (cb) cb(); return; }
+    if (LECI.loading) return;
+    LECI.loading = 1;
+    lecApi({ lecture: "list", tk: lecTok() }).then(function (j) {
+      LECI.loading = 0;
+      if (j && j.ok) { LECI.items = j.items || []; LECI.err = ""; LECI.t = Date.now(); }
+      else { LECI.items = LECI.items || []; LECI.err = (j && j.error) || "net"; }
+      if (cb) cb();
+      var box = document.getElementById("leclist");
+      if (box) box.innerHTML = lecListHtml();
+    });
+  }
+
+  function lecListHtml() {
+    if (!LECI.items && !LECI.err) return '<div class="empty">بيتحمّل…</div>';
+    if (LECI.err) return '<div class="empty">مش قادر أجيب المحاضرات دلوقتي — جرّب تحديث الصفحة</div>';
+    var a = LECI.items || [];
+    if (!a.length) return '<div class="empty">مفيش محاضرات مسجلة لسه.</div>';
+    return '<div class="leclist">' + a.map(function (o) {
+      var th = o.yt ? ('https://i.ytimg.com/vi/' + encodeURIComponent(o.yt) + '/mqdefault.jpg') : "";
+      return '<a class="row lecrow" href="#/lec/' + esc(o.id) + '">' +
+        '<span class="leth">' + (th ? '<img loading="lazy" alt="" src="' + th + '" onerror="this.remove()">' : '') + '<b>' + lecDur(o.dur) + '</b></span>' +
+        '<span class="lt"><b>' + esc(o.title || "محاضرة") + '</b><small>' + esc(o.subject || "") + (o.date ? ' · ' + lecWhen(o.date) : "") + '</small></span>' +
+        '<span class="lgo">‹</span></a>';
+    }).join("") + "</div>";
+  }
+
+  function vHome() {
+    var h = head();
+    var vids = allItems("vid") || [];
+    var tab = LECI.tab || "rec";
+    h += '<div class="lectabs"><button type="button" data-lt="rec" class="' + (tab === "rec" ? "on" : "") + '">المحاضرات المسجلة</button><button type="button" data-lt="vid" class="' + (tab === "vid" ? "on" : "") + '">فيديوهات</button></div>';
+    h += '<div id="lecwrap" style="display:' + (tab === "rec" ? "block" : "none") + '"><div id="leclist">' + lecListHtml() + '</div></div>';
+    h += '<div id="vidwrap" style="display:' + (tab === "vid" ? "block" : "none") + '">' +
+      (vids.length ? '<div class="grid">' + vids.map(vCard).join("") + '</div>'
+        : (!window.__egLive && (Date.now() - (window.__egT0 || 0)) < 15000 ? '<div class="empty">بيتحمّل…</div>' : '<div class="empty">مفيش حاجة هنا لسه.</div>')) + '</div>';
+    if (tab === "rec") lecLoad();
+    return h + foot();
+  }
+
+  /* ---------- المشغل ---------- */
+  var LPL = { p: null, id: "", iv: 0, dur: 0, rate: 1, ready: 0 };
+
+  function ytReady(cb) {
+    if (window.YT && window.YT.Player) { cb(); return; }
+    window.__ytq = window.__ytq || [];
+    window.__ytq.push(cb);
+    if (window.__ytload) return;
+    window.__ytload = 1;
+    window.onYouTubeIframeAPIReady = function () {
+      var q = window.__ytq || []; window.__ytq = [];
+      q.forEach(function (f) { try { f(); } catch (e) {} });
+    };
+    var s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(s);
+  }
+
+  function lecPTime() {
+    var p = LPL.p; if (!p || !p.getCurrentTime) return;
+    var t = 0, d = 0;
+    try { t = p.getCurrentTime() || 0; d = p.getDuration() || 0; } catch (e) {}
+    LPL.dur = d;
+    var bar = document.getElementById("lecbar");
+    if (bar && d) bar.style.width = Math.min(100, (t / d) * 100) + "%";
+    var tt = document.getElementById("lectime");
+    if (tt) tt.textContent = lecDur(t) + " / " + lecDur(d);
+  }
+
+  function lecPState(e) {
+    var b = document.getElementById("lecplay");
+    if (!b) return;
+    var playing = e && e.data === 1;
+    b.innerHTML = playing ? "⏸" : "▶";
+    if (LPL.iv) { clearInterval(LPL.iv); LPL.iv = 0; }
+    if (playing) LPL.iv = setInterval(lecPTime, 500);
+  }
+
+  function lecPage(id) {
+    var it = (LECI.items || []).filter(function (o) { return String(o.id) === String(id); })[0] || null;
+    var h = head() + '<a class="back kb" href="#/k/vid">← الشروحات</a>';
+    h += '<div class="card lecplay"><div class="lecvid"><div id="lecvid"></div></div>';
+    h += '<div class="lecctl"><button type="button" id="lecplay" aria-label="تشغيل">▶</button>' +
+      '<div class="lecseek" id="lecseek"><i id="lecbar"></i></div>' +
+      '<span id="lectime">0:00 / 0:00</span>' +
+      '<button type="button" id="lecfull" aria-label="ملء الشاشة">⛶</button></div>';
+    h += '<div class="lecrates"><button type="button" data-rate="1" class="on">1×</button><button type="button" data-rate="1.25">1.25×</button><button type="button" data-rate="1.5">1.5×</button><button type="button" data-rate="2">2×</button></div>';
+    h += '<div class="lecinfo"><h3>' + esc(it ? it.title : "محاضرة") + '</h3><div class="sb">' + esc(it ? it.subject || "" : "") + (it && it.date ? " · " + lecWhen(it.date) : "") + (it && it.dur ? " · " + lecDur(it.dur) : "") + '</div></div>';
+    h += '</div>' + foot();
+    setTimeout(function () {
+      if (!it) { var box = document.querySelector(".lecinfo h3"); if (box) box.textContent = "المحاضرة مش موجودة"; return; }
+      ytReady(function () {
+        LPL.p = new YT.Player("lecvid", {
+          videoId: it.yt,
+          playerVars: { controls: 0, modestbranding: 1, rel: 0, playsinline: 1, iv_load_policy: 3, fs: 0, disablekb: 1 },
+          events: {
+            onReady: function () { LPL.ready = 1; lecPTime(); },
+            onStateChange: lecPState
+          }
+        });
+      });
+      var pb = document.getElementById("lecplay");
+      if (pb) pb.onclick = function () {
+        var p = LPL.p; if (!p || !p.getPlayerState) return;
+        if (p.getPlayerState() === 1) p.pauseVideo(); else p.playVideo();
+      };
+      var sk = document.getElementById("lecseek");
+      if (sk) sk.onclick = function (ev) {
+        var p = LPL.p; if (!p || !LPL.dur) return;
+        var r = sk.getBoundingClientRect();
+        var x = (ev.clientX - r.left) / Math.max(1, r.width);
+        if (document.documentElement.dir === "rtl") x = 1 - x;
+        p.seekTo(Math.max(0, Math.min(LPL.dur - 1, x * LPL.dur)), true);
+        lecPTime();
+      };
+      var fu = document.getElementById("lecfull");
+      if (fu) fu.onclick = function () {
+        var w = document.querySelector(".lecplay");
+        try {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else if (w && w.requestFullscreen) w.requestFullscreen();
+          else if (w && w.webkitRequestFullscreen) w.webkitRequestFullscreen();
+        } catch (e) {}
+      };
+      var rts = document.querySelectorAll("[data-rate]");
+      for (var i = 0; i < rts.length; i++) {
+        rts[i].onclick = function () {
+          var r = Number(this.getAttribute("data-rate")) || 1;
+          try { if (LPL.p && LPL.p.setPlaybackRate) LPL.p.setPlaybackRate(r); } catch (e) {}
+          var all = document.querySelectorAll("[data-rate]");
+          for (var j = 0; j < all.length; j++) all[j].classList.remove("on");
+          this.classList.add("on");
+        };
+      }
+      if (it) lecLoad(function () {
+        var again = (LECI.items || []).filter(function (o) { return String(o.id) === String(id); })[0];
+        if (again) {
+          var t = document.querySelector(".lecinfo h3"); if (t) t.textContent = again.title || "محاضرة";
+        }
+      });
+    }, 60);
+    return h;
+  }
+
+  /* ---------- لوحة الأدمن ---------- */
+  function lecStChip(o) {
+    var s = String(o.status || "");
+    if (s === "saved") return '<span class="st ok">محفوظة</span>';
+    if (s === "uploading") return '<span class="st up">قيد الرفع</span>';
+    if (s === "failed") return '<span class="st fail">فشل الرفع</span>';
+    return '<span class="st rec">قيد التسجيل</span>';
+  }
+
+  function lecAdmHtml() {
+    if (!LECI.adm && !LECI.admErr) return '<div class="empty">بيتحمّل…</div>';
+    if (LECI.admErr) return '<div class="empty">مش قادر أجيب المحاضرات — ' + esc(LECI.admErr) + '</div>';
+    var a = LECI.adm || [];
+    if (!a.length) return '<div class="empty">مفيش محاضرات اتسجلت لسه.</div>';
+    return a.map(function (o) {
+      return '<div class="row arow" data-lec="' + esc(o.id) + '">' +
+        '<div class="atop"><div class="at"><b>' + esc(o.title || "محاضرة") + '</b><small>' + esc(o.subject || "") + (o.date ? " · " + lecWhen(o.date) : "") + (o.dur ? " · " + lecDur(o.dur) : "") + (o.size ? " · " + Math.round(o.size / 1048576 * 10) / 10 + " ميجا" : "") + (o.err ? " · " + esc(o.err) : "") + '</small></div>' + lecStChip(o) + '</div>' +
+        '<div class="aacts">' +
+        '<button type="button" data-ladm="edit">تعديل</button>' +
+        (o.status === "saved" ? '<button type="button" data-ladm="publish">' + (o.published ? "إخفاء عن الطلبة" : "نشر للطلبة") + '</button>' : '') +
+        (o.status === "saved" ? '<a class="abtn" href="#/lec/' + esc(o.id) + '">معاينة</a>' : '') +
+        '<button type="button" data-ladm="del" class="warn">حذف</button>' +
+        '</div></div>';
+    }).join("");
+  }
+
+  function lecAdmLoad() {
+    LECI.adm = null; LECI.admErr = "";
+    lecApi({ lecture: "adm", a: "list", t: AT }).then(function (j) {
+      if (j && j.ok) LECI.adm = j.items || []; else LECI.admErr = (j && j.error) || "net";
+      var box = document.getElementById("lecadm");
+      if (box) box.innerHTML = lecAdmHtml();
+    });
+  }
+
+  function lecAdminBlock() {
+    var h = '<h2>🎬 إدارة المحاضرات</h2><div class="sb">المحاضرات المسجلة من الرومات. الطالب مش بيشوف غير اللي حالتها «محفوظة» ومنشورة.</div>';
+    h += '<div id="lecadm" class="leclist">' + lecAdmHtml() + '</div>';
+    h += '<button class="btn" type="button" id="lecadmref" style="margin-top:10px">تحديث</button>';
+    setTimeout(function () {
+      lecAdmLoad();
+      var b = document.getElementById("lecadmref");
+      if (b) b.onclick = lecAdmLoad;
+      var box = document.getElementById("lecadm");
+      if (box && !box.__w) {
+        box.__w = 1;
+        box.addEventListener("click", function (ev) {
+          var btn = ev.target.closest ? ev.target.closest("[data-ladm]") : null;
+          if (!btn) return;
+          var row = btn.closest("[data-lec]"); if (!row) return;
+          var id = row.getAttribute("data-lec");
+          var op = btn.getAttribute("data-ladm");
+          var it = (LECI.adm || []).filter(function (o) { return String(o.id) === String(id); })[0] || {};
+          if (op === "publish") {
+            lecApi({ lecture: "adm", a: "publish", t: AT, id: id, on: it.published ? 0 : 1 }).then(function () { lecAdmLoad(); });
+          } else if (op === "del") {
+            confirm("تمسح المحاضرة دي نهائي؟ الفيديو هيتشال من يوتيوب كمان.") && lecApi({ lecture: "adm", a: "del", t: AT, id: id }).then(function () { lecAdmLoad(); });
+          } else if (op === "edit") {
+            var t = prompt("اسم المحاضرة", it.title || ""); if (t == null) return;
+            var s = prompt("المادة", it.subject || ""); if (s == null) return;
+            var d = prompt("التاريخ (YYYY-MM-DD)", it.date || ""); if (d == null) return;
+            lecApi({ lecture: "adm", a: "edit", t: AT, id: id, title: t, subject: s, date: d }).then(function () { lecAdmLoad(); });
+          }
+        });
+      }
+    }, 30);
+    return h;
+  }
+
+  /* تبديل تاب الشروحات */
+  document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest("[data-lt]") : null;
+    if (!b) return;
+    var t = b.getAttribute("data-lt");
+    LECI.tab = t;
+    var w1 = document.getElementById("lecwrap"), w2 = document.getElementById("vidwrap");
+    if (w1) w1.style.display = t === "rec" ? "block" : "none";
+    if (w2) w2.style.display = t === "vid" ? "block" : "none";
+    var all = document.querySelectorAll("[data-lt]");
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle("on", all[i].getAttribute("data-lt") === t);
+    if (t === "rec") lecLoad();
+  }, true);
+
+
 function kind(k){var _kn2=KINDS.filter(function(x){return x[0]===k})[0];if(!_kn2)return head()+'<div class="empty">القسم مش موجود</div>'+foot();var name=_kn2[1];var items=allItems(k);var h=head()+(k==="book"?'<a class="btn" href="#/syl" style="display:block;text-align:center;margin:0 0 12px">التقارير الأسبوعية</a>':'')+srcRows(k);
 if(!items.length){if(!window.__egLive&&(Date.now()-(window.__egT0||0))<15000)return h+'<div class="empty">بيتحمّل…</div>'+foot();return h+'<div class="empty">'+"مفيش حاجة هنا لسه."+(ADMIN?'<br><br><a class="btn" href="#/add" style="display:inline-block">+ إضافة لينك</a>':'')+'</div>'+foot()}
 var by={};items.forEach(function(i){var gk=i.s.grp||i.s.id||'x';(by[gk]=by[gk]||{s:i.s,l:[]}).l.push(i)});
@@ -650,7 +899,7 @@ document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.targe
 setInterval(annCheck,1500);
 function admin(){if(!ADMIN)return home();var c=CF(),ex=EX(),tx=c.texts||{},co=c.colors||{liq:[],glass:[],lux:[]};
 var h=head()+'<a class="back" href="#/">← الرئيسية</a><h1 style="font-size:24px">لوحة التحكم</h1><div class="sb">أي تعديل هنا بيظهر لكل الطلبة خلال لحظات.</div>';
-h+=pushBlock();h+=lkBlock();h+=annBlock();h+=tbBlock();h+=hidAdmin();h+=uiAdmin();h+=gpAdmin();
+h+=pushBlock();h+=lkBlock();h+=annBlock();h+=tbBlock();h+=hidAdmin();h+=uiAdmin();h+=gpAdmin();h+=lecAdminBlock();
 h+='<h2>موعد الامتحانات</h2><form class="add" data-sec="exam"><input type="date" name="d" value="'+esc(ex.d)+'" required>'+ri("l",tx.cs||"",DT.cs)+ri("x",c.exam&&c.exam.x||"","النص اللي بيظهر للتاريخ (اتركه فاضي ليتكتب تلقائي)")+'<button class="btn" type="submit">حفظ الموعد</button></form>';
 h+='<h2>الألوان</h2>'+thPal()+'<div class="sb">الألوان المضافة:</div><div class="list">'+["liq","glass","lux"].map(function(t){return (co[t]||[]).map(function(x){return '<div class="row"><span class="num" style="background:'+esc(x.c)+'!important;background-image:none!important"></span><span class="t">'+esc(x.n)+'<small>'+TN0(t)+'</small></span><button class="x" type="button" data-cdel="'+t+'|'+esc(x.n)+'" aria-label="حذف">×</button></div>'}).join("")}).join("")+'</div><form class="add" data-sec="colors"><select name="t"><option value="liq">'+TN0("liq")+'</option><option value="glass">'+TN0("glass")+'</option><option value="lux">'+TN0("lux")+'</option></select>'+ri("n","","اسم اللون",' required')+'<input type="color" name="c" value="#c99a2e" style="height:46px;padding:4px"><button class="btn" type="submit">إضافة اللون</button></form>';
 h+='<h2>إرسال إشعار للطلبة</h2><form class="add" id="pushf">'+ri("title","📢 إعداد الجمل","عنوان الإشعار")+ri("msg","","نص الإشعار",' required')+'<button class="btn" type="submit">إرسال الآن 🔔</button><div class="mm sb"></div></form><div class="sb">الإشعار بيوصل لكل طالب فعّل الإشعارات. وبيتبعت تلقائي كل ما تتحط ملفات جديدة في الدرايف.</div>';
@@ -714,7 +963,7 @@ if(t.hasAttribute("data-xqdel")){var did=t.getAttribute("data-xqdel");if(!confir
 if(t.hasAttribute("data-xqsave")){var f=t.closest("form"),q=f.q.value.trim(),an=f.a.value.trim(),m=f.querySelector(".mm");if(!q||!an){m.style.color="#ff6b6b";m.textContent="اكتب السؤال والإجابة الاتنين";return}var eid=f.getAttribute("data-id");t.disabled=true;m.style.color="";m.textContent="بيتحفظ...";xqNet({xq:"save",t:AT,id:eid,s:f.s.value,q:q,a:an,h:xqTitle(q)},function(j){t.disabled=false;if(j&&j.ok){mem.xqi=null;mem.xqedit=null;mem.xqerr=0;if(mem.xqb&&(j.id||eid))delete mem.xqb[j.id||eid];view()}else{m.style.color="#ff6b6b";m.textContent=(j&&j.err==="size"?"النص كبير جدًا":"ماتحفظش، جرّب تاني")}})}
 },false);
 function view(){var h=location.hash||"#/",m;if(window.__lh!==h){document.body.classList.remove("qsil");window.__lh=h}var cur=h;var out;if(/^#\/k\/rec(?:\/|$)/.test(h)){try{location.replace("#/")}catch(e){}h="#/";cur="#/"}if(/^#\/xq(?:\/|$)/.test(h)){try{location.replace("#/quiz")}catch(e){}h="#/quiz";cur="#/quiz"}
-if(m=h.match(/^#\/xq(?:\/(\w+))?$/))out=xqPage(m[1]),cur="#/";else if(m=h.match(/^#\/quiz\/f\/([\w-]+)$/))out=qzFolderPage(m[1]),cur="#/quiz";else if(m=h.match(/^#\/quiz(?:\/(\w+))?$/))out=quizPage(m[1]),cur="#/quiz";else if(m=h.match(/^#\/top\/(.+)/))out=topSub(decodeURIComponent(m[1])),cur="#/";else if(h==="#/top")out=topPage(),cur="#/";else if(h==="#/syl")out=sylPage(),cur="#/syl";else if(m=h.match(/^#\/s\/([^\/]+)(?:\/(lec|sum|book))?$/))out=subj(m[1],m[2]),cur="#/subj";else if(m=h.match(/^#\/k\/(lec|sum|vid|rec|book)\/(g|s)\/(.+)$/))out=kSub(m[1],m[2],decodeURIComponent(m[3])),cur="#/k/"+m[1];else if(m=h.match(/^#\/k\/(\w+)/))out=kKinds(m[1])?kHome(m[1]):kind(m[1]);else if(h==="#/subj")out=subjp(),cur="#/subj";else if(h==="#/links")out=linksp(),cur="#/links";else if(h==="#/set")out=setp(),cur="#/set";else if(h==="#/add")out=add(),cur="";else if(h==="#/admin")out=admin(),cur="";else out=home();
+if(m=h.match(/^#\/xq(?:\/(\w+))?$/))out=xqPage(m[1]),cur="#/";else if(m=h.match(/^#\/quiz\/f\/([\w-]+)$/))out=qzFolderPage(m[1]),cur="#/quiz";else if(m=h.match(/^#\/quiz(?:\/(\w+))?$/))out=quizPage(m[1]),cur="#/quiz";else if(m=h.match(/^#\/top\/(.+)/))out=topSub(decodeURIComponent(m[1])),cur="#/";else if(h==="#/top")out=topPage(),cur="#/";else if(h==="#/syl")out=sylPage(),cur="#/syl";else if(m=h.match(/^#\/s\/([^\/]+)(?:\/(lec|sum|book))?$/))out=subj(m[1],m[2]),cur="#/subj";else if(m=h.match(/^#\/k\/(lec|sum|vid|rec|book)\/(g|s)\/(.+)$/))out=kSub(m[1],m[2],decodeURIComponent(m[3])),cur="#/k/"+m[1];else if(m=h.match(/^#\/lec\/([\w-]+)$/))out=lecPage(m[1]),cur="#/k/vid";else if(m=h.match(/^#\/k\/(\w+)/))out=kKinds(m[1])?kHome(m[1]):kind(m[1]);else if(h==="#/subj")out=subjp(),cur="#/subj";else if(h==="#/links")out=linksp(),cur="#/links";else if(h==="#/set")out=setp(),cur="#/set";else if(h==="#/add")out=add(),cur="";else if(h==="#/admin")out=admin(),cur="";else out=home();
 root.setAttribute("data-th",S.th);root.classList.toggle("cork",S.th==="paper"&&S.pv==="cork");root.classList.toggle("chalk",S.th==="paper"&&S.pv==="chalk");root.classList.toggle("hv-cosmic",S.th==="holo"&&S.hv==="cosmic");root.classList.toggle("hv-sea",S.th==="holo"&&S.hv==="sea");var LV=LUXC[S.lx]||LUXC["ذهبي"];LUXV.forEach(function(v,i){root.style.setProperty(v,LV[i])});root.style.setProperty("--ac",S.th==="glass"?ACC[S.ac]:S.th==="lux"?LV[0]:S.th==="holo"?(S.hv==="cosmic"?"#7c5cff":S.hv==="sea"?"#2dd4bf":"#7a4aff"):"#c99a2e");
 var GV=GC[S.gc]||GC["أخضر"];root.style.setProperty("--g1",GV[0]);root.style.setProperty("--g2",GV[1]);root.style.setProperty("--g3",GV[2]);root.style.setProperty("--g4",GV[3]);root.style.setProperty("--g5",GV[4]);var _rs=document.documentElement.style;_rs.setProperty("--g1",GV[0]);_rs.setProperty("--g2",GV[1]);_rs.setProperty("--g3",GV[2]);_rs.setProperty("--g4",GV[3]);_rs.setProperty("--g5",GV[4]);_rs.setProperty("--dk",GV[5]);if(S.th==="liq"){root.style.setProperty("--ac",GV[3]);root.style.setProperty("--dk",GV[5])}root.classList.remove("mo");if((navigator.connection&&navigator.connection.saveData)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||(navigator.deviceMemory&&navigator.deviceMemory<=4))root.classList.add("nb");root.setAttribute('data-dir',mem.dir||'f');root.innerHTML='<div class="wrap">'+out+'</div>'+nav(cur);pillGo();stag();wirePanel();if(ADMIN&&(location.hash||"#/")==="#/")loadStats();
 var q=root.querySelector("#q");if(q){q.addEventListener("input",function(){mem.q=q.value;res()});res()}
