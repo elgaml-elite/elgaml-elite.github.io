@@ -589,7 +589,7 @@ function qzMsg(f,t,ok){var m=f.querySelector(".mm");if(m){m.textContent=t;m.styl
 var qzBusy=0;
 function qdec(k,id){try{var b=atob(k),key="EG"+id,u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i)^key.charCodeAt(i%key.length);return JSON.parse(new TextDecoder().decode(u))}catch(e){return null}}
 function qQ(id){var z=window.EG_QUIZ||[];for(var i=0;i<z.length;i++)for(var j=0;j<z[i].qs.length;j++)if(z[i].qs[j].id===id)return z[i].qs[j];return null}
-function qansP(qid,c){var y=qQ(qid),d=y&&y.k?qdec(y.k,qid):null;if(d)return Promise.resolve({ok:true,a:d.a,c:c,e:d.e||"",loc:1});return fetch(API+"?qa=1&qid="+encodeURIComponent(qid)+"&ans="+c+"&d="+did()).then(function(r){return r.json()})}
+function qansP(qid,c){return fetch(API+"?qa=1&qid="+encodeURIComponent(qid)+"&ans="+c+"&d="+did()).then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&typeof j.right!=="undefined"&&typeof j.a==="undefined"){j.a=(j.right?c:-1);j.c=c;}return j;});}
 function qpend(){try{return JSON.parse(localStorage.getItem("eg_qq")||"{}")}catch(e){return{}}}
 function qEnq(qid,c){var p=qpend();p[qid]=c;try{localStorage.setItem("eg_qq",JSON.stringify(p))}catch(e){}}
 var qpT=0,qpN=60,qpLast=0,qpFl=0,qpGap=20000,qpForce=0,qpRev=+(function(){try{return localStorage.getItem("eg_qrev")||0}catch(e){return 0}})();
