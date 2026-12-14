@@ -1273,7 +1273,7 @@
   function pdfLocal(buf, name) {
     var P = pdfState();
     pdfLib().then(function (m) { return m.getDocument({ data: new Uint8Array(buf), disableFontFace: true, useSystemFonts: false, standardFontDataUrl: PDF_SF }).promise; }).then(function (doc) {
-      P.doc = doc; P.pages = doc.numPages; P.url = "local"; P.key = "local"; P.n = name; P.pg = 1; P.cvs = {}; P.pw = 0; P.ph = 0; K.fmarks = {}; pdfNat(doc); pdfRender(); if (mode() === "file") drawFile();
+      P.doc = doc; P.pages = doc.numPages; P.url = "local"; P.key = "local"; P.did = null; P.n = name; P.pg = 1; P.cvs = {}; P.pw = 0; P.ph = 0; K.fmarks = {}; pdfNat(doc); pdfRender(); if (mode() === "file") drawFile();
     }).catch(function () { toast("مش قادر أفتح الملف", true); });
   }
   function pdfGo(pg) {
