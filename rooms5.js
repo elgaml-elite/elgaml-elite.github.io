@@ -2378,7 +2378,7 @@
   }
   function recSync() { return; /* v26: recording is the mic track only - no Web Audio mix, no remote audio, no echo of our own */ }
   var RDB = null;
-  function rdb() { return new Promise(function (ok, no) { if (RDB) return ok(RDB); try { var q = indexedDB.open("egrec", 1); q.onupgradeneeded = function () { var d = q.result; if (!d.objectStoreNames.contains("c")) d.createObjectStore("c", { keyPath: ["s", "n"] }); if (!d.objectStoreNames.contains("m")) d.createObjectStore("m", { keyPath: "s" }); }; q.onsuccess = function () { RDB = q.result; ok(RDB); }; q.onerror = function () { no(q.error); }; } catch (e) { no(e); } }); }
+  function rdb() { return new Promise(function (ok, no) { if (RDB) return ok(RDB); try { var q = indexedDB.open("egrec", 2); q.onupgradeneeded = function () { var d = q.result; if (!d.objectStoreNames.contains("c")) d.createObjectStore("c", { keyPath: ["s", "n"] }); if (!d.objectStoreNames.contains("m")) d.createObjectStore("m", { keyPath: "s" }); if (!d.objectStoreNames.contains("lc")) d.createObjectStore("lc", { keyPath: ["s", "n"] }); if (!d.objectStoreNames.contains("lm")) d.createObjectStore("lm", { keyPath: "s" }); }; q.onsuccess = function () { RDB = q.result; ok(RDB); }; q.onerror = function () { no(q.error); }; } catch (e) { no(e); } }); }
   function rput(store, val) { return rdb().then(function (d) { return new Promise(function (ok, no) { var t = d.transaction(store, "readwrite"); t.objectStore(store).put(val); t.oncomplete = function () { ok(); }; t.onerror = t.onabort = function () { no(t.error || new Error("idb")); }; }); }); }
   function rget(s) { return rdb().then(function (d) { return new Promise(function (ok, no) { var t = d.transaction("c", "readonly"), rq = t.objectStore("c").getAll(IDBKeyRange.bound([s, 0], [s, 1e12])); rq.onsuccess = function () { ok(rq.result.map(function (r) { return { n: r.n, b: r.b }; })); }; rq.onerror = function () { no(rq.error); }; }); }); }
   function rdel(s) { return rdb().then(function (d) { return new Promise(function (ok) { var t = d.transaction(["c", "m"], "readwrite"); t.objectStore("c").delete(IDBKeyRange.bound([s, 0], [s, 1e12])); t.objectStore("m").delete(s); t.oncomplete = function () { ok(); }; t.onerror = t.onabort = function () { ok(); }; }); }); }
@@ -2549,6 +2549,394 @@
       });
     }
     recPaint(); setTimeout(recRecover, 1500);
+    try { lecInit(); } catch (e) {}
+  }
+
+  /* ================= lecture recording — محاضرات الرومات =================
+     المضيف بيبدأ المحاضرة بزرار، والتسجيل بيمشي لوحده لحد إغلاق الروم.
+     الصوت: صوت المحاضر بس (مايكه لو هو على الجهاز ده، أو تراكه الجاي من الـ peer).
+     الصورة: السبورة + الملف + الصور زي ما الطلبة شايفينها.
+     الأجزاء بتتحفظ في IndexedDB وبتترفع على السيرفر وهي ماشية. */
+  var LEC = { on: 0, id: "", t0: 0, mr: null, cv: null, ctx: null, ac: null, dst: null, own: null, noAud: 0,
+    seq: 0, buf: [], bufN: 0, size: 0, sent: 0, upBusy: 0, q: [], err: "", stopping: 0, saved: 0, yt: "",
+    dur: 0, tries: 0, doneCb: null, live: 0, liveN: "", tick: null, finishing: 0, pend: 0, recover: 0, rid: "" };
+  var LCH = 2097152; /* 2MB — لازم تبقى من مضاعفات 256KB ليوتيوب */
+
+  function lecBarEl() {
+    var app = $("rms-app"); if (!app) return null;
+    var e = $("rms-lecbar");
+    if (!$("rms-leccss")) {
+      var st = document.createElement("style"); st.id = "rms-leccss";
+      st.textContent = "#rms-lecbar{flex:0 0 auto;display:none;align-items:center;justify-content:center;gap:8px;padding:7px 10px;margin:0 12px 6px;border-radius:12px;background:#0f766e;color:#fff;font-family:inherit;font-weight:700;font-size:13px;line-height:1.35;text-align:center;flex-wrap:wrap}#rms-lecbar i{width:9px;height:9px;border-radius:50%;background:#fff;animation:lcB 1s infinite}#rms-lecbar.rec{background:#b91c1c}#rms-lecbar.warn{background:#8a6410}#rms-lecbar.ok{background:#1f7a4d}#rms-lecbar button{border:0;border-radius:10px;background:#fff;color:#0f3d39;font-family:inherit;font-weight:700;font-size:12px;padding:7px 12px;cursor:pointer}@keyframes lcB{50%{opacity:.2}}#rms-lec{flex:none;width:38px;height:38px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);cursor:pointer;color:#fff}#rms-lec.on{background:#0f766e}@media (max-width:430px){#rms-lec{width:32px!important;height:32px!important}}";
+      document.head.appendChild(st);
+    }
+    if (!e) { e = document.createElement("div"); e.id = "rms-lecbar"; var rh = app.querySelector(".rms-rh"); if (rh && rh.nextSibling) app.insertBefore(e, rh.nextSibling); else app.appendChild(e); }
+    return e;
+  }
+
+  function lecPaint() {
+    var e = lecBarEl(); if (!e) return;
+    var b = $("rms-lec");
+    if (b) { b.classList.toggle("on", !!LEC.on); b.title = LEC.on ? "المحاضرة بتتسجل — دوس للإنهاء" : "بدء المحاضرة والتسجيل"; }
+    var html = "", cls = "";
+    if (LEC.on) {
+      cls = "rec";
+      html = '<i></i><span>🔴 المحاضرة بتتسجل — ' + recFmt((Date.now() - LEC.t0) / 1000) + (LEC.size ? " · " + recSize(LEC.size) : "") + (LEC.noAud ? " · ⚠ من غير صوت" : "") + (LEC.q.length ? " · فاضل " + LEC.q.length + " جزء" : "") + "</span>" + (K.host ? '<button type="button" id="rms-lecend">إنهاء وحفظ</button>' : "");
+    } else if (LEC.stopping && !LEC.saved) {
+      cls = "warn";
+      html = '<i></i><span>بوقف التسجيل وبجمّع الأجزاء…</span>';
+    } else if (LEC.pend || LEC.recover) {
+      cls = "warn";
+      html = '<span>' + (LEC.pend ? "الرفع لسه ماكملش — التسجيل محفوظ على الجهاز" : "فيه تسجيل محاضرة ماتحفظش على الجهاز ده") + "</span>" + (K.host ? '<button type="button" id="rms-lecretry">إعادة الرفع</button>' : "");
+    } else if (LEC.saved) {
+      cls = "ok";
+      html = '<span>✓ المحاضرة اتحفظت — هتلاقيها في «الشروحات»</span>';
+    } else if (LEC.live) {
+      cls = "rec";
+      html = '<i></i><span>🔴 المحاضرة بتتسجل' + (LEC.liveN ? " · " + esc(LEC.liveN) : "") + "</span>";
+    }
+    if (!html) { e.style.display = "none"; e.className = ""; return; }
+    e.className = cls; e.innerHTML = html; e.style.display = "flex";
+    var en = $("rms-lecend"); if (en) en.onclick = function () { lecStop(); };
+    var rt = $("rms-lecretry"); if (rt) rt.onclick = function () { lecResume(); };
+  }
+
+  function lecB64(b) {
+    return new Promise(function (ok, no) {
+      try {
+        var fr = new FileReader();
+        fr.onload = function () { var s = String(fr.result || ""), i = s.indexOf(","); ok(i < 0 ? "" : s.slice(i + 1)); };
+        fr.onerror = function () { no(new Error("read")); };
+        fr.readAsDataURL(b);
+      } catch (e) { no(e); }
+    });
+  }
+
+  function lecDel(seq) {
+    try {
+      rdb().then(function (d) {
+        var t = d.transaction("lc", "readwrite");
+        t.objectStore("lc").delete([LEC.id, seq]);
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function lecDraw() {
+    try {
+      var c = LEC.cv, x = LEC.ctx; if (!c || !x) return;
+      var W = c.width, H = c.height;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#0c2420"; x.fillRect(0, 0, W, H);
+      var iv = $("rms-imgview"), im = $("rms-imgel");
+      if (iv && iv.classList.contains("on") && im && im.naturalWidth) {
+        var vw = Math.max(1, window.innerWidth || W), vh = Math.max(1, window.innerHeight || H);
+        var sx = W / vw, sy = H / vh;
+        var stg = $("rms-imgstage") || im, sr = stg.getBoundingClientRect();
+        if (sr.width > 1 && sr.height > 1) {
+          x.save(); x.beginPath(); x.rect(0, 0, W, H); x.clip();
+          x.drawImage(im, sr.left * sx, sr.top * sy, sr.width * sx, sr.height * sy);
+          var mk = $("rms-imgmk"); if (mk && mk.width > 10) x.drawImage(mk, sr.left * sx, sr.top * sy, sr.width * sx, sr.height * sy);
+          x.restore();
+        }
+      } else {
+        var bd = $("rms-board"), fc = $("rms-filecv"), bc = $("rms-cv");
+        if (bd) {
+          var br = bd.getBoundingClientRect(), f = recFit(br.width, br.height, W, H);
+          x.save(); x.beginPath(); x.rect(f.x, f.y, f.w, f.h); x.clip();
+          x.fillStyle = "#fff"; x.fillRect(f.x, f.y, f.w, f.h);
+          if (fc && fc.width > 10) x.drawImage(fc, f.x, f.y, f.w, f.h);
+          if (bc && bc.width > 10) x.drawImage(bc, f.x, f.y, f.w, f.h);
+          x.restore();
+        }
+      }
+      /* الشات زي ما الطلبة شايفينه (آخر ٣ رسايل) */
+      try {
+        var ms = (K.chat || []).slice(-3), kk2 = Math.max(1, H / 540);
+        var fs = Math.max(11, Math.round(13 * kk2 + 4)), lh = fs + 8;
+        var y0 = H - 4 - ms.length * (lh + 3);
+        x.font = "600 " + fs + "px sans-serif"; x.textBaseline = "middle";
+        try { x.direction = "rtl"; } catch (e) {}
+        x.textAlign = "right";
+        ms.forEach(function (m, i) {
+          var tx = (m.name || "") + ": " + String(m.text || "").slice(0, 70);
+          var w = Math.min(W - 12, x.measureText(tx).width + 16), yy = y0 + i * (lh + 3);
+          x.fillStyle = "rgba(0,0,0,.62)"; x.fillRect(W - 6 - w, yy, w, lh);
+          x.fillStyle = "#fff"; x.fillText(tx, W - 6 - 8, yy + lh / 2);
+        });
+        x.textBaseline = "alphabetic"; try { x.direction = "ltr"; } catch (e) {}
+      } catch (e) {}
+    } catch (e) {}
+  }
+
+  /* صوت المحاضر: مايكه لو على الجهاز ده، أو تراكه الجاي من الـ peer */
+  function lecHostTrack() {
+    var host = hostUid() || "";
+    if (!host || host === K.uid) return { own: 1, track: null };
+    var a = $("rms-aud-" + host);
+    var st = a && a.srcObject;
+    try {
+      var t = st && st.getAudioTracks ? st.getAudioTracks()[0] : null;
+      if (t && t.readyState === "live") return { own: 0, track: t };
+    } catch (e) {}
+    return { own: 0, track: null };
+  }
+
+  function lecAudio() {
+    /* المضيف على الجهاز ده → مايكه. غير كده (أدمن بيسجل من جهاز تاني) → صوت المضيف من الـ peer بس،
+       وممنوع نسجل مايك أي حد تاني. */
+    if (K.host) {
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false, channelCount: 1, sampleRate: 48000 } })
+          .then(function (st) { LEC.own = st; return st.getAudioTracks()[0]; })
+          .catch(function () { var h0 = lecHostTrack(); return h0.track || null; });
+      }
+      return Promise.resolve(null);
+    }
+    var h = lecHostTrack();
+    return Promise.resolve(h.track || null);
+  }
+
+  function lecAdm() {
+    try { return (window.ADMIN && window.AT) ? String(window.AT) : ""; } catch (e) { return ""; }
+  }
+
+  function lecStart() {
+    if (!K.host && !lecAdm()) { toast("التسجيل للمضيف بس", true); return; }
+    if (LEC.on) return;
+    toast("بجهّز المحاضرة…");
+    var body = { lecture: "start", tk: token(), c: K.code };
+    var ak = lecAdm(); if (ak) body.at = ak;
+    api(body).then(function (j) {
+      if (!j || !j.ok) {
+        LEC.err = (j && (j.msg || j.error)) || "net";
+        toast(LEC.err === "nothost" ? "المحاضرة بتتسجل من جهاز المضيف بس" : "مقدرتش أبدأ المحاضرة — جرّب تاني", true);
+        lecPaint();
+        return;
+      }
+      LEC.id = j.id; LEC.t0 = Date.now(); LEC.seq = 0; LEC.buf = []; LEC.bufN = 0; LEC.size = 0; LEC.sent = 0;
+      LEC.q = []; LEC.err = ""; LEC.saved = 0; LEC.yt = ""; LEC.stopping = 0; LEC.tries = 0; LEC.finishing = 0; LEC.pend = 0; LEC.recover = 0;
+      lecRun();
+    });
+  }
+
+  function lecRun() {
+    var MR = window.MediaRecorder;
+    if (!MR || !HTMLCanvasElement.prototype.captureStream) { lecFail("المتصفح ده مش بيدعم التسجيل — جرّب Chrome"); return; }
+    lecAudio().then(function (track) {
+      try {
+        var c = document.createElement("canvas"); c.width = 1280; c.height = 720;
+        LEC.cv = c; LEC.ctx = c.getContext("2d");
+        var vs = c.captureStream(12);
+        var out = vs.getVideoTracks();
+        LEC.noAud = track ? 0 : 1;
+        if (track) {
+          try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            var ac = new AC(); var dst = ac.createMediaStreamDestination();
+            var src = ac.createMediaStreamSource(new MediaStream([track]));
+            src.connect(dst);
+            out = out.concat(dst.stream.getAudioTracks());
+            LEC.ac = ac; LEC.dst = dst;
+          } catch (e) { out = out.concat([track]); }
+        }
+        var built = recBuild(new MediaStream(out));
+        if (!built) { lecFail("التسجيل مش اشتغل على الجهاز ده"); return; }
+        var mr = built.mr; LEC.mr = mr; LEC.mt = built.mt;
+        mr.ondataavailable = function (e) { if (e.data && e.data.size) lecFeed(e.data); };
+        mr.onerror = function (ev) { var er = (ev && (ev.error || (ev.target && ev.target.error))) || {}; LEC.err = er.name || "err"; };
+        mr.onstop = function () { clearInterval(LEC.tick); LEC.tick = null; lecFlush(); };
+        mr.start(1000);
+        LEC.on = 1;
+        try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { LEC.wl = w; }).catch(function () {}); } catch (e) {}
+        LEC.tick = setInterval(function () { lecDraw(); lecPaint(); }, 120);
+        lecDraw(); recSend(1); lecPaint();
+        toast(LEC.noAud ? (K.host ? "المحاضرة بدأت — بس مفيش صوت! شغّل المايك" : "المحاضرة بدأت — مش لاقي صوت المحاضر، اتأكد إن مايكه شغال") : "المحاضرة بدأت والتسجيل شغال · استخدم سماعات", LEC.noAud ? true : false);
+      } catch (e) { lecFail("التسجيل مش اشتغل على الجهاز ده"); }
+    });
+  }
+
+  function lecFeed(b) {
+    LEC.buf.push(b); LEC.bufN += b.size; LEC.size += b.size;
+    while (LEC.bufN >= LCH) {
+      var all = new Blob(LEC.buf, { type: LEC.mt || "video/webm" });
+      var part = all.slice(0, LCH), rest = all.slice(LCH);
+      LEC.buf = rest.size ? [rest] : []; LEC.bufN = rest.size;
+      lecQueue(part, 0);
+    }
+  }
+
+  function lecQueue(b, final) {
+    var seq = LEC.seq++;
+    LEC.q.push({ seq: seq, b: b, final: final ? 1 : 0, tries: 0 });
+    try { rput("lc", { s: LEC.id, n: seq, b: b }).catch(function () {}); } catch (e) {}
+    lecPump();
+  }
+
+  function lecPump() {
+    if (!LEC.id) return;
+    if (LEC.upBusy || !LEC.q.length) { lecMaybeDone(); return; }
+    var it = LEC.q[0];
+    LEC.upBusy = 1;
+    lecB64(it.b).then(function (b64) {
+      var cb1 = { lecture: "chunk", tk: token(), id: LEC.id, seq: it.seq, b64: b64, final: it.final };
+      var ak1 = lecAdm(); if (ak1) cb1.at = ak1;
+      return api(cb1);
+    }).then(function (j) {
+      LEC.upBusy = 0;
+      if (j && j.ok) {
+        if (j.done && j.yt) LEC.yt = j.yt;
+        if (j.next) LEC.sent = j.next;
+        LEC.q.shift(); lecDel(it.seq);
+        LEC.err = ""; LEC.tries = 0; LEC.pend = 0;
+        lecPaint(); lecPump();
+      } else {
+        it.tries++;
+        LEC.err = (j && (j.msg || j.error)) || "net";
+        if (it.tries < 8) setTimeout(lecPump, Math.min(30000, 1000 * Math.pow(2, it.tries)));
+        else { LEC.pend = 1; lecPaint(); }
+      }
+    }).catch(function () {
+      LEC.upBusy = 0; it.tries++;
+      LEC.err = "net";
+      if (it.tries < 8) setTimeout(lecPump, Math.min(30000, 1000 * Math.pow(2, it.tries)));
+      else { LEC.pend = 1; lecPaint(); }
+    });
+  }
+
+  function lecStop(then) {
+    if (!LEC.on) { if (then) then(1); return; }
+    LEC.stopping = 1; LEC.doneCb = then || null;
+    recSend(0);
+    lecPaint();
+    try { if (LEC.mr && LEC.mr.state !== "inactive") LEC.mr.stop(); else lecFlush(); } catch (e) { lecFlush(); }
+    setTimeout(function () { if (LEC.on) lecFlush(); }, 3000);
+  }
+
+  function lecFlush() {
+    LEC.on = 0;
+    clearInterval(LEC.tick); LEC.tick = null;
+    try { if (LEC.wl) { LEC.wl.release(); LEC.wl = null; } } catch (e) {}
+    try { if (LEC.ac) LEC.ac.close(); } catch (e) {} LEC.ac = null;
+    try { if (LEC.own) LEC.own.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} LEC.own = null;
+    LEC.dur = Math.round((Date.now() - LEC.t0) / 1000);
+    if (LEC.bufN > 0) {
+      var b = new Blob(LEC.buf, { type: LEC.mt || "video/webm" });
+      LEC.buf = []; LEC.bufN = 0; lecQueue(b, 1);
+    } else if (LEC.q.length) { LEC.q[LEC.q.length - 1].final = 1; }
+    lecPaint(); lecPump(); lecMaybeDone();
+  }
+
+  function lecMaybeDone() {
+    if (!LEC.stopping || LEC.finishing || LEC.upBusy || LEC.q.length) return;
+    if (!LEC.seq) { lecFail("التسجيل مطلعش أي بيانات — مفيش محاضرة اتحفظت"); return; }
+    LEC.finishing = 1;
+    var fb = { lecture: "finish", tk: token(), id: LEC.id, dur: LEC.dur };
+    var ak2 = lecAdm(); if (ak2) fb.at = ak2;
+    api(fb).then(function (j) {
+      LEC.finishing = 0;
+      var cb = LEC.doneCb; LEC.doneCb = null;
+      if (j && j.ok && j.yt) {
+        LEC.saved = 1; LEC.yt = j.yt; LEC.pend = 0; LEC.stopping = 0;
+        toast("تم حفظ المحاضرة في «الشروحات» ✓");
+        lecPaint();
+        if (cb) cb(1);
+      } else {
+        LEC.pend = 1; LEC.err = (j && (j.msg || j.error)) || "net";
+        toast("التسجيل محفوظ على الجهاز بس الرفع ماكملش — من «إعادة الرفع» تكمّله", true);
+        lecPaint();
+        if (cb) cb(0);
+      }
+    }).catch(function () {
+      LEC.finishing = 0; LEC.pend = 1;
+      var cb2 = LEC.doneCb; LEC.doneCb = null;
+      lecPaint(); if (cb2) cb2(0);
+    });
+  }
+
+  function lecFail(msg) {
+    LEC.on = 0; LEC.stopping = 0;
+    clearInterval(LEC.tick); LEC.tick = null;
+    try { if (LEC.mr && LEC.mr.state !== "inactive") LEC.mr.stop(); } catch (e) {}
+    try { if (LEC.ac) LEC.ac.close(); } catch (e) {} LEC.ac = null;
+    try { if (LEC.own) LEC.own.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} LEC.own = null;
+    if (LEC.id) { var xb = { lecture: "fail", tk: token(), id: LEC.id, msg: msg || "" }; var ak3 = lecAdm(); if (ak3) xb.at = ak3; api(xb); }
+    LEC.err = msg || "";
+    var cb = LEC.doneCb; LEC.doneCb = null;
+    toast(msg || "التسجيل وقف", true);
+    lecPaint();
+    if (cb) cb(0);
+  }
+
+  /* استكمال رفع محاضرة موجودة على الجهاز */
+  function lecResume() {
+    var id = LEC.rid || LEC.id;
+    if (!id) { toast("مفيش تسجيل محفوظ على الجهاز", true); return; }
+    var sb = { lecture: "status", tk: token(), id: id };
+    var ak4 = lecAdm(); if (ak4) sb.at = ak4;
+    api(sb).then(function (j) {
+      if (!j || !j.ok) { toast("مش قادر أوصل للسيرفر — جرّب لما النت يرجع", true); return; }
+      var nseq = j.nseq || 0;
+      return rdb().then(function (d) {
+        return new Promise(function (ok) {
+          var rq = d.transaction("lc", "readonly").objectStore("lc").getAll();
+          rq.onsuccess = function () { ok((rq.result || []).filter(function (r) { return String(r.s) === String(id); })); };
+          rq.onerror = function () { ok([]); };
+        });
+      }).then(function (rows) {
+        rows.sort(function (a, b) { return (a.n || 0) - (b.n || 0); });
+        var todo = rows.filter(function (r) { return (r.n || 0) >= nseq; });
+        if (!todo.length) { toast("مفيش أجزاء جديدة تترفع", true); return; }
+        LEC.id = id; LEC.q = []; LEC.seq = nseq; LEC.recover = 0; LEC.pend = 0; LEC.stopping = 1; LEC.saved = 0;
+        todo.forEach(function (r, i) { LEC.q.push({ seq: r.n, b: r.b, final: (i === todo.length - 1) ? 1 : 0, tries: 0 }); LEC.seq = Math.max(LEC.seq, r.n + 1); });
+        lecPaint(); lecPump();
+        toast("بكمّل رفع المحاضرة…");
+      });
+    }).catch(function () { toast("مش قادر أوصل للسيرفر", true); });
+  }
+
+  function lecCheckLive() {
+    if (!K.code || !token()) return;
+    api({ lecture: "live", tk: token(), c: K.code }).then(function (j) {
+      if (!j || !j.ok) return;
+      LEC.live = j.on ? 1 : 0; LEC.liveN = j.host || "";
+      lecPaint();
+    }).catch(function () {});
+  }
+
+  function lecRecover() {
+    try {
+      rdb().then(function (d) {
+        var rq = d.transaction("lc", "readonly").objectStore("lc").getAll();
+        rq.onsuccess = function () {
+          var rows = rq.result || [];
+          if (!rows.length || LEC.on) return;
+          var ids = {};
+          rows.forEach(function (r) { if (r && r.s) ids[r.s] = 1; });
+          var keys = Object.keys(ids);
+          if (!keys.length) return;
+          LEC.rid = keys[keys.length - 1];
+          if (K.host) { LEC.recover = 1; lecPaint(); }
+        };
+        rq.onerror = function () {};
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function lecInit() {
+    lecBarEl();
+    var rh = document.querySelector("#rms-app .rms-rh");
+    if (rh && !$("rms-lec")) {
+      var b = document.createElement("button");
+      b.id = "rms-lec"; b.type = "button"; b.className = "rms-ho"; b.title = "بدء المحاضرة والتسجيل";
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0"/><path d="M12 17v4"/></svg>';
+      b.onclick = function () { if (LEC.on) lecStop(); else lecStart(); };
+      var rec0 = $("rms-rec");
+      if (rec0 && rec0.parentNode) rec0.parentNode.insertBefore(b, rec0); else if (rh.querySelector(".t")) rh.insertBefore(b, rh.querySelector(".t")); else rh.appendChild(b);
+      if (!K.host && lecAdm()) { b.classList.remove("rms-ho"); b.style.display = "flex"; }
+    }
+    lecPaint();
+    lecCheckLive();
+    try { clearInterval(LEC.liveT); LEC.liveT = setInterval(lecCheckLive, 60000); } catch (e) {}
+    setTimeout(lecRecover, 1800);
   }
 
   /* ---------- wiring ---------- */
@@ -2628,7 +3016,16 @@
       endB.onclick = function () {
         if (!K.host || endBusy) return;
         endB.disabled = true;
-        askOk("\u062a\u0642\u0641\u0644 \u0627\u0644\u0631\u0648\u0645 \u0644\u0643\u0644 \u0627\u0644\u0644\u064a \u0641\u064a\u0647\u061f \u0645\u0634 \u0647\u064a\u0642\u062f\u0631\u0648\u0627 \u064a\u062f\u062e\u0644\u0648\u0627 \u062a\u0627\u0646\u064a.", function () { doClose(0); }, function () { endB.disabled = false; });
+        var lcMsg = LEC.on ? "\u062a\u0642\u0641\u0644 \u0627\u0644\u0631\u0648\u0645\u061f \u0647\u0646\u0642\u0641\u0644 \u0627\u0644\u062a\u0633\u062c\u064a\u0644 \u0648\u0646\u0631\u0641\u0639 \u0627\u0644\u0645\u062d\u0627\u0636\u0631\u0629 \u0642\u0628\u0644 \u0645\u0627 \u064a\u062a\u0642\u0641\u0644 \u0627\u0644\u0631\u0648\u0645." : "\u062a\u0642\u0641\u0644 \u0627\u0644\u0631\u0648\u0645 \u0644\u0643\u0644 \u0627\u0644\u0644\u064a \u0641\u064a\u0647\u061f \u0645\u0641\u064a\u0634 \u0645\u062d\u0627\u0636\u0631\u0629 \u0628\u062a\u062a\u0633\u062c\u0644 \u062f\u0644\u0648\u0642\u062a\u064a \u2014 \u0645\u0634 \u0647\u064a\u062a\u062d\u0641\u0638 \u0623\u064a \u0641\u064a\u062f\u064a\u0648.";
+        askOk(lcMsg, function () {
+          if (LEC.on) {
+            toast("\u0628\u0646\u062d\u0641\u0638 \u0627\u0644\u0645\u062d\u0627\u0636\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u2026");
+            lecStop(function (ok) {
+              if (!ok) toast("\u0627\u0644\u062a\u0633\u062c\u064a\u0644 \u0645\u062d\u0641\u0648\u0638 \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643 \u0648\u0644\u0633\u0647 \u0645\u0627\u062a\u0631\u0641\u0639\u0634 \u2014 \u0627\u0631\u0641\u0639\u0647 \u0645\u0646 \u00ab\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0631\u0641\u0639\u00bb", true);
+              doClose(0);
+            });
+          } else doClose(0);
+        }, function () { endB.disabled = false; });
       };
     }
     $("rms-send").onclick = sendChat;
@@ -2936,6 +3333,8 @@
     Object.keys(K.pcs).forEach(function (k) { try { K.pcs[k].close(); } catch (_) {} delete K.pcs[k]; });
     if (K.stream) { try { K.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {} K.stream = null; }
     clearInterval(K.beat); clearInterval(K.clock); clearInterval(K.lst); K.lst = 0;
+    try { clearInterval(LEC.liveT); LEC.liveT = 0; } catch (e) {}
+    try { LEC.live = 0; LEC.liveN = ""; LEC.saved = 0; LEC.stopping = 0; } catch (e) {}
     try { if (K.pfast) { clearInterval(K.pfast); K.pfast = null; } } catch (_) {}
     try { if (K.chSlow) { clearTimeout(K.chSlow); K.chSlow = 0; } } catch (_) {}
     try { if (K.sbT) { clearTimeout(K.sbT); K.sbT = 0; } } catch (_) {}
