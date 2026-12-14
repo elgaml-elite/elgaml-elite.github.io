@@ -46,8 +46,10 @@ history.replaceState(null,"",location.pathname+_q+location.hash);
 }catch(e){}}
 var _ak=(m&&m[1]!=="off")?decodeURIComponent(m[1]):null;
 if(!_ak){try{_ak=sessionStorage.getItem("eg_adm_s")||null}catch(e){}}
-if(_ak&&window.crypto&&crypto.subtle){crypto.subtle.digest("SHA-256",new TextEncoder().encode(_ak)).then(function(b){var x=Array.from(new Uint8Array(b)).map(function(v){return("0"+v.toString(16)).slice(-2)}).join("");if(x===ADMH){ADMIN=true;window.ADMIN=true;AT=_ak}cb()},function(){cb()});return}
-try{localStorage.removeItem("eg_admin");localStorage.removeItem("eg_at")}catch(e){}cb()}
+var _at="";try{_at=sessionStorage.getItem("eg_adm_t")||""}catch(e){}
+if(_at){fetch(API+"?adm=check&at="+encodeURIComponent(_at)+"&_="+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){ADMIN=true;window.ADMIN=true;AT=_at;cb()}else admAuth(_ak,cb)}).catch(function(){admAuth(_ak,cb)});return}
+admAuth(_ak,cb)}
+function admAuth(_ak,cb){function loc(){if(_ak&&window.crypto&&crypto.subtle){crypto.subtle.digest("SHA-256",new TextEncoder().encode(_ak)).then(function(b){var x=Array.from(new Uint8Array(b)).map(function(v){return("0"+v.toString(16)).slice(-2)}).join("");if(x===ADMH){ADMIN=true;window.ADMIN=true;AT=_ak;try{sessionStorage.setItem("eg_adm_s",_ak)}catch(e){}}cb()},function(){cb()});return}try{localStorage.removeItem("eg_admin");localStorage.removeItem("eg_at")}catch(e){}cb()}if(!_ak){loc();return}fetch(API+"?adm=login&t="+encodeURIComponent(_ak)+"&_="+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.at){ADMIN=true;window.ADMIN=true;AT=j.at;try{if(_ak)sessionStorage.setItem("eg_adm_s",_ak)}catch(e){}cb();return}loc()}).catch(function(){loc()})}
 var API="https://script.google.com/macros/s/AKfycbyHsGL2hohSRjeYEIvfY7zqllfBMCNfmoNt1rM_yR-ZTk7VAm17GqaRNf3VxsSBQk_RbQ/exec";
 (function(){var wl=null,vid=null,want=0;
 function inRoom(){var o=document.getElementById("rmOv");return !!(o&&o.classList.contains("on"))}
@@ -946,7 +948,7 @@ var rs=root.querySelector("[data-reset]");if(rs)rs.addEventListener("click",func
 /* ===== XQ: essay questions (admin writes, students read) ===== */
 (function(){var s=document.createElement("style");s.textContent=".xqq,.xqa{white-space:pre-wrap;word-break:break-word}.xqa{line-height:2.05;font-size:16px;padding:14px 16px;margin-top:12px;animation:qin .5s cubic-bezier(.2,.9,.3,1.2) both}.xqrow{align-items:flex-start;flex-wrap:wrap;gap:8px}.xqt{flex:1 1 100%;line-height:1.7}.xqt small{display:block;opacity:.65;font-size:12px;margin-top:2px}.xqacts{display:flex;gap:8px;width:100%;flex:none}.xqb{border:0;border-radius:999px;padding:7px 16px;font-size:13px;cursor:pointer;color:#fff;background:#ff6b6b;box-shadow:0 4px 12px rgba(0,0,0,.18)}.xqb.ed{background:#5b7cff}.xq-ta{min-height:110px;resize:vertical;font:inherit;line-height:1.8}.xqcnt{font-size:12px;opacity:.6;text-align:left}.xqnav{display:flex;gap:10px;margin:14px 0}.xqnav a{flex:1;text-align:center}.xqsec{margin:18px 0 8px;font-size:17px}";document.head.appendChild(s)})();
 function xqNet(o,cb){var done=0,tm=setTimeout(function(){if(!done){done=1;cb({ok:0,err:"net"})}},30000);try{fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(j){if(done)return;done=1;clearTimeout(tm);cb(j||{ok:0,err:"net"})}).catch(function(){if(done)return;done=1;clearTimeout(tm);cb({ok:0,err:"net"})})}catch(e){if(!done){done=1;clearTimeout(tm);cb({ok:0,err:"net"})}}}
-function xqGet(q,cb){fetch(API+"?"+q+"&tk="+encodeURIComponent(token()||"")+"&v="+Date.now()).then(function(r){return r.json()}).then(function(j){cb(j)}).catch(function(){cb(null)})}
+function xqGet(q,cb){fetch(API+"?"+q+"&tk="+encodeURIComponent(token()||"")+(ADMIN&&AT?"&t="+encodeURIComponent(AT):"")+"&v="+Date.now()).then(function(r){return r.json()}).then(function(j){cb(j)}).catch(function(){cb(null)})}
 function xqIdx(cb){xqGet("xq=1",function(j){cb(j&&j.rows?j:null)})}
 function xqBody(id,cb){xqGet("xqb="+encodeURIComponent(id),function(j){cb(j&&j.q!=null?j:null)})}
 function xqTitle(q){var t=String(q||"").replace(/\s+/g," ").trim();return t.length>90?t.slice(0,90)+"…":t}
