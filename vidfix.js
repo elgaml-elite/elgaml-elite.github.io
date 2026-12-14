@@ -8,6 +8,9 @@
   'use strict';
   if (window.__vidFixOn) return;
   window.__vidFixOn = 1;
+  var VER = '2';
+  function log(o) { try { o.v = VER; o.t = Date.now(); localStorage.setItem('eg_vidfix_last', JSON.stringify(o)); } catch (e) {} }
+  try { localStorage.setItem('eg_vidfix_on', JSON.stringify({ v: VER, t: Date.now(), href: location.href })); } catch (e) {}
 
   function u8(b) { return new Uint8Array(b); }
   function r32(d, o) { return ((d[o] << 24) | (d[o + 1] << 16) | (d[o + 2] << 8) | d[o + 3]) >>> 0; }
@@ -144,6 +147,19 @@
     if (bar) { try { bar.remove(); } catch (e) {} bar = null; }
   }
 
+  function toastMsg(t) {
+    try {
+      var old = document.getElementById('egVidFixToast');
+      if (old) { try { old.remove(); } catch (e) {} }
+      var d = document.createElement('div');
+      d.id = 'egVidFixToast';
+      d.textContent = t;
+      d.setAttribute('style', 'position:fixed;z-index:2147483000;left:10px;right:10px;bottom:12px;background:#3a1020;color:#fff;border:1px solid #6a2a44;border-radius:14px;padding:10px 14px;font:14px/1.5 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center;direction:rtl');
+      document.body.appendChild(d);
+      setTimeout(function () { try { d.remove(); } catch (e) {} }, 9000);
+    } catch (e) {}
+  }
+
   function showBar(blob, name) {
     try {
       var old = document.getElementById('egVidFixBar');
@@ -153,7 +169,7 @@
       d.id = 'egVidFixBar';
       d.setAttribute('style', 'position:fixed;z-index:2147483000;left:10px;right:10px;bottom:12px;background:#101018;color:#fff;border:1px solid #3a3a55;border-radius:14px;padding:10px 12px;font:14px/1.5 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.45);display:flex;align-items:center;gap:10px;flex-wrap:wrap;direction:rtl');
       var txt = document.createElement('span');
-      txt.textContent = 'النسخة المصلّحة جاهزة — اضغط للحفظ';
+      txt.textContent = 'اتصلحت: ' + Math.round((window.__vfMs || 0) / 1000) + ' ثانية — اضغط للحفظ';
       txt.setAttribute('style', 'flex:1 1 auto');
       var a = document.createElement('a');
       a.href = u; a.download = name || 'room.mp4';
@@ -178,17 +194,26 @@
       if (!el || el === document || !el.getAttribute) return;
       var href = el.getAttribute('href') || '';
       var name = el.getAttribute('download') || '';
-      if (href.indexOf('blob:') !== 0) return;
-      if (name && !/\.mp4$/i.test(name)) return;
+      if (href.indexOf('blob:') !== 0) { log({ ok: 0, why: 'not-blob', href: href.slice(0, 40), name: name }); return; }
+      if (name && !/\.mp4$/i.test(name)) { log({ ok: 0, why: 'not-mp4', name: name }); return; }
       if (done[href]) { showBar(done[href].blob, done[href].name || name); return; }
       if (doing[href]) return;
       doing[href] = 1;
-      fetch(href).then(function (r) { return r.blob(); }).then(fixBlob).then(function (res) {
+      fetch(href).then(function (r) { return r.blob(); }).then(function (b) {
+        log({ ok: 0, why: 'try', size: b.size, type: b.type || '', name: name });
+        return fixBlob(b).then(function (res) { return { res: res, orig: b }; });
+      }).then(function (o) {
         doing[href] = 0;
-        if (!res || !res.blob) return;
-        done[href] = { blob: res.blob, name: name };
-        showBar(res.blob, name);
-      }).catch(function () { doing[href] = 0; });
+        if (!o || !o.res || !o.res.blob) {
+          log({ ok: 0, why: 'nofix', size: o && o.orig ? o.orig.size : 0, type: o && o.orig ? (o.orig.type || '') : '', name: name });
+          toastMsg('مش قادر أصلّح الملف');
+          return;
+        }
+        window.__vfMs = o.res.ms;
+        done[href] = { blob: o.res.blob, name: name };
+        log({ ok: 1, ms: o.res.ms, size: o.orig.size, out: o.res.blob.size, type: o.orig.type || '', name: name });
+        showBar(o.res.blob, name);
+      }).catch(function (e) { doing[href] = 0; log({ ok: 0, why: 'err', msg: String(e && e.message || e) }); toastMsg('مش قادر أصلّح الملف'); });
     } catch (e) {}
   }, true);
 
