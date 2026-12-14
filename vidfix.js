@@ -12,6 +12,32 @@
   function log(o) { try { o.v = VER; o.t = Date.now(); localStorage.setItem('eg_vidfix_last', JSON.stringify(o)); } catch (e) {} }
   try { localStorage.setItem('eg_vidfix_on', JSON.stringify({ v: VER, t: Date.now(), href: location.href })); } catch (e) {}
 
+  var blobs = {}, fixed = {}, clicked = {}, fixing = {};
+  var _cou = window.URL && window.URL.createObjectURL;
+  if (_cou) {
+    window.URL.createObjectURL = function (b) {
+      var u = _cou.apply(window.URL, arguments);
+      try {
+        if (b && /mp4/i.test(b.type || '') && b.size > 1024 && !fixing[u]) {
+          blobs[u] = b; fixing[u] = 1;
+          fixBlob(b).then(function (res) {
+            fixing[u] = 0;
+            if (!res || !res.blob) {
+              log({ ok: 0, why: 'nofix', size: b.size, type: b.type || '' });
+              if (clicked[u]) toastMsg('مش قادر أصلّح الملف');
+              return;
+            }
+            fixed[u] = _cou.call(window.URL, res.blob);
+            window.__vfMs = res.ms;
+            log({ ok: 1, ms: res.ms, size: b.size, out: res.blob.size, type: b.type || '', auto: clicked[u] ? 0 : 1 });
+            if (clicked[u]) showBar(res.blob, '');
+          }).catch(function (e) { fixing[u] = 0; log({ ok: 0, why: 'err', msg: String(e && e.message || e) }); });
+        }
+      } catch (e) {}
+      return u;
+    };
+  }
+
   function u8(b) { return new Uint8Array(b); }
   function r32(d, o) { return ((d[o] << 24) | (d[o + 1] << 16) | (d[o + 2] << 8) | d[o + 3]) >>> 0; }
   function type(d, o) { return String.fromCharCode(d[o + 4], d[o + 5], d[o + 6], d[o + 7]); }
@@ -186,34 +212,20 @@
     } catch (e) {}
   }
 
-  /* قراءة بس: مفيش preventDefault ولا stopPropagation في أي مكان */
+  /* swap href before the default download runs: no preventDefault, no stopPropagation */
   document.addEventListener('click', function (ev) {
     try {
       var el = ev.target;
       while (el && el !== document && !(el.tagName === 'A' && el.hasAttribute && el.hasAttribute('download'))) el = el.parentNode;
       if (!el || el === document || !el.getAttribute) return;
       var href = el.getAttribute('href') || '';
-      var name = el.getAttribute('download') || '';
-      if (href.indexOf('blob:') !== 0) { log({ ok: 0, why: 'not-blob', href: href.slice(0, 40), name: name }); return; }
-      if (name && !/\.mp4$/i.test(name)) { log({ ok: 0, why: 'not-mp4', name: name }); return; }
-      if (done[href]) { showBar(done[href].blob, done[href].name || name); return; }
-      if (doing[href]) return;
-      doing[href] = 1;
-      fetch(href).then(function (r) { return r.blob(); }).then(function (b) {
-        log({ ok: 0, why: 'try', size: b.size, type: b.type || '', name: name });
-        return fixBlob(b).then(function (res) { return { res: res, orig: b }; });
-      }).then(function (o) {
-        doing[href] = 0;
-        if (!o || !o.res || !o.res.blob) {
-          log({ ok: 0, why: 'nofix', size: o && o.orig ? o.orig.size : 0, type: o && o.orig ? (o.orig.type || '') : '', name: name });
-          toastMsg('مش قادر أصلّح الملف');
-          return;
-        }
-        window.__vfMs = o.res.ms;
-        done[href] = { blob: o.res.blob, name: name };
-        log({ ok: 1, ms: o.res.ms, size: o.orig.size, out: o.res.blob.size, type: o.orig.type || '', name: name });
-        showBar(o.res.blob, name);
-      }).catch(function (e) { doing[href] = 0; log({ ok: 0, why: 'err', msg: String(e && e.message || e) }); toastMsg('مش قادر أصلّح الملف'); });
+      if (href.indexOf('blob:') !== 0) return;
+      if (fixed[href]) {
+        el.setAttribute('href', fixed[href]);
+        log({ ok: 1, why: 'swapped', ms: window.__vfMs || 0 });
+        return;
+      }
+      if (fixing[href] || blobs[href]) { clicked[href] = 1; return; }
     } catch (e) {}
   }, true);
 
