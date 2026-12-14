@@ -257,8 +257,19 @@
         try {
           e.preventDefault(); e.stopPropagation();
           if (!curMR) return;
-          if (curMR.state === 'paused') { curMR.resume(); pLog({ a: 'resume' }); }
-          else if (curMR.state === 'recording') { curMR.pause(); pLog({ a: 'pause' }); }
+          var now = Date.now();
+          if (now - lastTap < 700) { plog('ignored-double-tap'); return; }
+          lastTap = now;
+          if (curMR.state === 'paused') {
+            userPaused = 0;
+            var r = curMR.__vfR || curMR.resume;
+            r.call(curMR);
+            plog('resume');
+          } else if (curMR.state === 'recording') {
+            userPaused = 1;
+            curMR.pause();
+            plog('pause');
+          }
           setTimeout(paintBtn, 120);
         } catch (x) {}
       };
@@ -266,10 +277,29 @@
       paintBtn();
     } catch (e) {}
   }
+  var userPaused = 0, lastTap = 0;
+  function plog(a) {
+    try {
+      var arr = JSON.parse(localStorage.getItem('eg_rec_pause_log') || '[]');
+      arr.push({ a: a, t: Date.now(), st: curMR ? curMR.state : '?' });
+      if (arr.length > 12) arr = arr.slice(-12);
+      localStorage.setItem('eg_rec_pause_log', JSON.stringify(arr));
+    } catch (e) {}
+  }
   function track(mr) {
     try {
       if (!mr || typeof mr.pause !== 'function' || typeof mr.resume !== 'function') return;
       curMR = mr;
+      userPaused = 0;
+      /* rooms5 فيها watchdog كل ثانية: لو mr.state === 'paused' بتنادي mr.resume() لوحدها.
+         بنمنع نداءاتها بس، وبنستخدم النسخة الأصلية لما المستخدم يدوس استكمال. */
+      try {
+        if (!mr.__vfR) {
+          var origR = mr.resume.bind(mr);
+          mr.__vfR = origR;
+          mr.resume = function () { if (userPaused) { plog('blocked-auto-resume'); return; } return origR(); };
+        }
+      } catch (e) {}
       if (ptimer) clearInterval(ptimer);
       ptimer = setInterval(function () {
         try {
