@@ -6,7 +6,7 @@
 (function () {
   var AVX = true;
   var VER = (function () {
-    try { var s = (document.currentScript && document.currentScript.src) || ""; var m = s.match(/rooms\.js\?v=(\d+)/); return m ? m[1] : "41"; } catch (e) { return "41"; }
+    try { var s = (document.currentScript && document.currentScript.src) || ""; var m = s.match(/rooms5?\.js\?v=(\d+)/); return m ? m[1] : "41"; } catch (e) { return "41"; }
   })();
   var ICE = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }, { urls: "stun:stun.cloudflare.com:3478" }];
   function iceLoad() {
@@ -2323,21 +2323,29 @@
     try {
       var c = REC.cv, x = REC.ctx; if (!c || !x) return; var W = c.width, H = c.height, kk = Math.max(.9, Math.min(1.5, W / 900));
       x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#0c2420"; x.fillRect(0, 0, W, H);
-      var pv = $("rms-pdfview"), iv = $("rms-imgview");
-      if (pv && pv.classList.contains("on") && $("rms-pdfcv") && $("rms-pdfcv").width > 10) {
-        var pc = $("rms-pdfcv"), f = recFit(pc.width, pc.height, W, H); x.drawImage(pc, f.x, f.y, f.w, f.h);
-        var pm = $("rms-pdfmk"); if (pm && pm.width > 10) x.drawImage(pm, f.x, f.y, f.w, f.h);
-      } else if (iv && iv.classList.contains("on") && $("rms-imgel") && $("rms-imgel").naturalWidth) {
-        var im = $("rms-imgel"), f2 = recFit(im.naturalWidth, im.naturalHeight, W, H); x.drawImage(im, f2.x, f2.y, f2.w, f2.h);
-        var mk = $("rms-imgmk"); if (mk && mk.width > 10) x.drawImage(mk, f2.x, f2.y, f2.w, f2.h);
-      } else if (cv) {
-        var r = cv.getBoundingClientRect(), f3 = recFit(r.width, r.height, W, H);
-        x.save(); x.beginPath(); x.rect(f3.x, f3.y, f3.w, f3.h); x.clip(); x.fillStyle = "#fff"; x.fillRect(f3.x, f3.y, f3.w, f3.h);
-        x.translate(f3.x, f3.y); x.scale(f3.s, f3.s); x.translate(V.x, V.y); x.scale(V.z, V.z);
-        K.strokes.forEach(function (s) { line(x, s); });
-        if (K.live) Object.keys(K.live).forEach(function (k) { line(x, K.live[k]); });
-        if (K.cur) line(x, K.cur);
-        x.restore();
+      var iv = $("rms-imgview"), im = $("rms-imgel");
+      if (iv && iv.classList.contains("on") && im && im.naturalWidth) {
+        /* image view: copy the screen exactly (stage position, zoom, pan and the ink layer on top) */
+        var vw = Math.max(1, window.innerWidth || W), vh = Math.max(1, window.innerHeight || H);
+        var sx = W / vw, sy = H / vh;
+        var st = $("rms-imgstage") || im, sr = st.getBoundingClientRect();
+        if (sr.width > 1 && sr.height > 1) {
+          x.save(); x.beginPath(); x.rect(0, 0, W, H); x.clip();
+          x.drawImage(im, sr.left * sx, sr.top * sy, sr.width * sx, sr.height * sy);
+          var mk = $("rms-imgmk"); if (mk && mk.width > 10) x.drawImage(mk, sr.left * sx, sr.top * sy, sr.width * sx, sr.height * sy);
+          x.restore();
+        }
+      } else {
+        /* board box: it holds the board ink canvas AND the file layer canvas (PDF pages + page ink) */
+        var bd = $("rms-board"), fc = $("rms-filecv"), bc = $("rms-cv");
+        if (bd) {
+          var br = bd.getBoundingClientRect(), f3 = recFit(br.width, br.height, W, H);
+          x.save(); x.beginPath(); x.rect(f3.x, f3.y, f3.w, f3.h); x.clip();
+          x.fillStyle = "#fff"; x.fillRect(f3.x, f3.y, f3.w, f3.h);
+          if (fc && fc.width > 10) x.drawImage(fc, f3.x, f3.y, f3.w, f3.h);
+          if (bc && bc.width > 10) x.drawImage(bc, f3.x, f3.y, f3.w, f3.h);
+          x.restore();
+        }
       }
       x.setTransform(1, 0, 0, 1, 0, 0);
       try { var ms = (K.chat || []).slice(-3), fs = Math.max(11, Math.round(13 * kk + 4)), lh = fs + 8, y0 = H - 4 - ms.length * (lh + 3); x.font = "600 " + fs + "px sans-serif"; x.textBaseline = "middle"; try { x.direction = "rtl"; } catch (e) {} x.textAlign = "right"; ms.forEach(function (m, i) { var tx = (m.name || "") + ": " + String(m.text || "").slice(0, 70), w = Math.min(W - 12, x.measureText(tx).width + 16), yy = y0 + i * (lh + 3); x.fillStyle = "rgba(0,0,0,.62)"; x.fillRect(W - 6 - w, yy, w, lh); x.fillStyle = "#fff"; x.fillText(tx, W - 6 - 8, yy + lh / 2); }); x.textBaseline = "alphabetic"; try { x.direction = "ltr"; } catch (e) {} } catch (e) {}
