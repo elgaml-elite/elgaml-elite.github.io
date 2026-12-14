@@ -197,7 +197,7 @@
     ".rms-fab.off{background:linear-gradient(160deg,#2a2f39,#14171d)!important;color:#8d98a6!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 14px 28px -16px #000!important}",
     ".rms-fab svg{width:27px!important;height:27px!important}",
     ".rms-rh #rms-share{position:static!important;top:auto!important;left:auto!important;width:36px!important;height:36px!important;margin:0!important;flex:0 0 auto}",
-    ".rms-grid{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;max-width:100%;min-width:0;scrollbar-width:none}.rms-strip{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;max-width:100%;min-width:0;row-gap:6px;scrollbar-width:none}",
+    ".rms-grid{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;max-width:100%;min-width:0;scrollbar-width:none}.rms-strip{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;max-width:100%;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}",
     ".rms-strip::-webkit-scrollbar,.rms-grid::-webkit-scrollbar{display:none}",
     ".rms-strip>*,.rms-grid>*{flex:0 0 auto!important}",
     ".rms-grid{gap:9px!important}",
@@ -655,7 +655,11 @@
       return;
     }
 
-    var html = '<button data-tool="pen" class="' + (K.tool === "pen" ? "on" : "") + '">' + ic("pen", 16) + "</button>" +
+    var html = '<span class="div"></span><button id="rms-undo" aria-label="تراجع" title="تراجع">' + ic("undo", 15) + "</button>" +
+      '<button id="rms-clearall" type="button" aria-label="مسح الكل" title="مسح الكل" style="font-size:11px;font-weight:800;color:#ff8a8a">مسح الكل</button>' +
+      '<button id="rms-pdfbtn" type="button" aria-label="إرسال ملف PDF" title="إرسال ملف PDF" style="font-size:11px;font-weight:800">PDF</button>' +
+      '<span class="div"></span>' +
+      '<button data-tool="pen" class="' + (K.tool === "pen" ? "on" : "") + '">' + ic("pen", 16) + "</button>" +
       '<button data-tool="high" class="' + (K.tool === "high" ? "on" : "") + '">' + ic("board", 16) + "</button>" +
       '<button data-tool="eraser" class="' + (K.tool === "eraser" ? "on" : "") + '">' + ic("eraser", 16) + "</button>" +
       '<button data-tool="hand" class="' + (K.tool === "hand" ? "on" : "") + '" title="تحريك"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>' +
@@ -668,9 +672,7 @@
     SIZES.forEach(function (z) {
       html += '<button data-size="' + z + '" class="' + (K.size === z ? "on" : "") + '" style="font-size:' + Math.min(30, 8 + z * 2) + 'px">•</button>';
     });
-    html += '<span class="div"></span><button id="rms-undo" aria-label="تراجع" title="تراجع">' + ic("undo", 15) + "</button>";
-    html += '<button id="rms-clearall" type="button" aria-label="مسح الكل" title="مسح الكل" style="font-size:11px;font-weight:800;color:#ff8a8a">مسح الكل</button>';
-    html += '<button id="rms-pdfbtn" type="button" aria-label="إرسال ملف PDF" title="إرسال ملف PDF" style="font-size:11px;font-weight:800">PDF</button>';
+
     s.innerHTML = html;
     var zi = $("rms-zin"), zo = $("rms-zout"), zf = $("rms-zfit"), pb = $("rms-pdfbtn");
     if (pb) pb.onclick = function (e) { e.preventDefault(); pdfPick(); };
