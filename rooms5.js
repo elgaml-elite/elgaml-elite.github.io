@@ -2579,26 +2579,39 @@
     var b = $("rms-lec");
     if (b) { b.classList.toggle("on", !!LEC.on); b.title = LEC.on ? "المحاضرة بتتسجل — دوس للإنهاء" : "بدء المحاضرة والتسجيل"; }
     var html = "", cls = "";
+    var _pct = LEC.size ? Math.min(99, Math.round(100 * (LEC.sent || 0) / Math.max(1, LEC.size))) : 0;
     if (LEC.on) {
       cls = "rec";
-      html = '<i></i><span>🔴 المحاضرة بتتسجل — ' + recFmt((Date.now() - LEC.t0) / 1000) + (LEC.size ? " · " + recSize(LEC.size) : "") + (LEC.noAud ? " · ⚠ من غير صوت" : "") + (LEC.q.length ? " · فاضل " + LEC.q.length + " جزء" : "") + "</span>" + (K.host ? '<button type="button" id="rms-lecend">إنهاء وحفظ</button>' : "");
+      html = '<i></i><span>\u{1F534} المحاضرة بتتسجل — ' + recFmt((Date.now() - LEC.t0) / 1000) + (LEC.size ? " · " + recSize(LEC.size) : "") + (LEC.noAud ? " · \u26A0 من غير صوت" : "") + (LEC.q.length ? " · فاضل " + LEC.q.length + " جزء" : "") + '</span>';
     } else if (LEC.stopping && !LEC.saved) {
       cls = "warn";
-      html = '<i></i><span>بوقف التسجيل وبجمّع الأجزاء…</span>';
-    } else if (LEC.pend || LEC.recover) {
-      cls = "warn";
-      html = '<span>' + (LEC.pend ? "الرفع لسه ماكملش — التسجيل محفوظ على الجهاز" : "فيه تسجيل محاضرة ماتحفظش على الجهاز ده") + "</span>" + (K.host ? '<button type="button" id="rms-lecretry">إعادة الرفع</button>' : "");
+      html = '<i></i><span>بنحفظ المحاضرة وبنرفعها… ' + _pct + '%' + (LEC.pend ? " — الرفع واقف" : "") + '</span>' + (LEC.pend ? '<button type="button" id="rms-lecretry">جرّب تاني</button>' : '');
     } else if (LEC.saved) {
       cls = "ok";
-      html = '<span>✓ المحاضرة اتحفظت — هتلاقيها في «الشروحات»</span>';
+      html = '<span>\u2713 المحاضرة اتحفظت في «المحاضرات المسجلة»' + (LEC.dur ? " · " + recFmt(LEC.dur) : "") + '</span><button type="button" id="rms-lecok">تمام</button>';
+    } else if (LEC.pend || LEC.recover || LEC.err) {
+      cls = "warn";
+      html = '<span>المحاضرة مااتحفظتش: ' + esc(lecWhy()) + '</span><button type="button" id="rms-lecretry">جرّب تاني</button><button type="button" id="rms-lecok">مسح</button>';
     } else if (LEC.live) {
       cls = "rec";
-      html = '<i></i><span>🔴 المحاضرة بتتسجل' + (LEC.liveN ? " · " + esc(LEC.liveN) : "") + "</span>";
+      html = '<i></i><span>\u{1F534} المحاضرة بتتسجل' + (LEC.liveN ? " · " + esc(LEC.liveN) : "") + "</span>";
     }
     if (!html) { e.style.display = "none"; e.className = ""; return; }
     e.className = cls; e.innerHTML = html; e.style.display = "flex";
     var en = $("rms-lecend"); if (en) en.onclick = function () { lecStop(); };
     var rt = $("rms-lecretry"); if (rt) rt.onclick = function () { lecResume(); };
+    var okb = $("rms-lecok"); if (okb) okb.onclick = function () { LEC.saved = 0; LEC.pend = 0; LEC.recover = 0; LEC.err = ""; LEC.stopping = 0; lecPaint(); };
+  }
+
+  function lecWhy() {
+    var er = String(LEC.err || "");
+    if (!er || er === "net") return "النت قطع أثناء الرفع";
+    if (er === "auth" || er === "nothost") return "الصلاحية — اعمل خروج ودخول وجرّب تاني";
+    if (/quota|exceeded|limit/i.test(er)) return "حد يوتيوب اليومي";
+    if (/permission|إذن|صلاح/i.test(er)) return "صلاحية الحساب على السكربت";
+    if (er === "nosess") return "جلسة الرفع ضاعت — جرّب تاني";
+    if (er === "notdone") return "الرفع ماكملش على يوتيوب — جرّب تاني";
+    return er.slice(0, 90);
   }
 
   function lecB64(b) {
@@ -2648,6 +2661,15 @@
           x.restore();
         }
       }
+      /* شارة REC بتتغيّر كل تيك — الكانفس لازم يفضل بيتغيّر عشان التسجيل مايقفش */
+      try {
+        var tm2 = recFmt((Date.now() - LEC.t0) / 1000), kk3 = Math.max(.9, Math.min(1.5, W / 900));
+        x.fillStyle = "rgba(0,0,0,.62)"; x.fillRect(4, 4, Math.round(96 * kk3 + 14), Math.round(18 * kk3 + 8));
+        x.fillStyle = "rgba(220,38,38,.95)"; x.beginPath(); x.arc(14 * kk3 + 4, 14 * kk3 + 4, 6 * kk3, 0, Math.PI * 2); x.fill();
+        x.fillStyle = "#fff"; x.font = "700 " + Math.round(12 * kk3) + "px sans-serif"; x.textAlign = "left"; x.textBaseline = "middle";
+        x.fillText("REC " + tm2, 26 * kk3 + 4, 14 * kk3 + 4);
+        x.textAlign = "right"; x.textBaseline = "alphabetic";
+      } catch (e) {}
       /* الشات زي ما الطلبة شايفينه (آخر ٣ رسايل) */
       try {
         var ms = (K.chat || []).slice(-3), kk2 = Math.max(1, H / 540);
@@ -2741,13 +2763,18 @@
         var built = recBuild(new MediaStream(out));
         if (!built) { lecFail("التسجيل مش اشتغل على الجهاز ده"); return; }
         var mr = built.mr; LEC.mr = mr; LEC.mt = built.mt;
-        mr.ondataavailable = function (e) { if (e.data && e.data.size) lecFeed(e.data); };
+        mr.ondataavailable = function (e) { if (e.data && e.data.size) { LEC.lastD = Date.now(); LEC.starve = 0; lecFeed(e.data); } };
         mr.onerror = function (ev) { var er = (ev && (ev.error || (ev.target && ev.target.error))) || {}; LEC.err = er.name || "err"; };
         mr.onstop = function () { clearInterval(LEC.tick); LEC.tick = null; lecFlush(); };
         mr.start(1000);
         LEC.on = 1;
         try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { LEC.wl = w; }).catch(function () {}); } catch (e) {}
-        LEC.tick = setInterval(function () { lecDraw(); lecPaint(); }, 120);
+        LEC.lastD = Date.now();
+        LEC.tick = setInterval(function () { lecDraw(); lecPaint(); }, 66);
+        try { clearInterval(LEC.wd); LEC.wd = setInterval(function () {
+          if (!LEC.on) return;
+          if (LEC.lastD && Date.now() - LEC.lastD > 12000 && !LEC.starve) { LEC.starve = 1; toast("التسجيل مش بياخد فريمات — أوقف وابدأ من تاني", true); }
+        }, 8000); } catch (e) {}
         lecDraw(); recSend(1); lecPaint();
         toast(LEC.noAud ? (K.host ? "المحاضرة بدأت — بس مفيش صوت! شغّل المايك" : "المحاضرة بدأت — مش لاقي صوت المحاضر، اتأكد إن مايكه شغال") : "المحاضرة بدأت والتسجيل شغال · استخدم سماعات", LEC.noAud ? true : false);
       } catch (e) { lecFail("التسجيل مش اشتغل على الجهاز ده"); }
@@ -2813,7 +2840,7 @@
 
   function lecFlush() {
     LEC.on = 0;
-    clearInterval(LEC.tick); LEC.tick = null;
+    clearInterval(LEC.tick); LEC.tick = null; clearInterval(LEC.wd); LEC.wd = null;
     try { if (LEC.wl) { LEC.wl.release(); LEC.wl = null; } } catch (e) {}
     try { if (LEC.ac) LEC.ac.close(); } catch (e) {} LEC.ac = null;
     try { if (LEC.own) LEC.own.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} LEC.own = null;
