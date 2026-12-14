@@ -2707,7 +2707,7 @@
        وممنوع نسجل مايك أي حد تاني. */
     if (K.host) {
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false, channelCount: 1, sampleRate: 48000 } })
+        return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false, channelCount: 1, sampleRate: 48000, googEchoCancellation: true, googNoiseSuppression: false, googAutoGainControl: false, googHighpassFilter: true, googDucking: false } })
           .then(function (st) { LEC.own = st; return st.getAudioTracks()[0]; })
           .catch(function () { var h0 = lecHostTrack(); return h0.track || null; });
       }
@@ -2745,21 +2745,13 @@
     if (!MR || !HTMLCanvasElement.prototype.captureStream) { lecFail("المتصفح ده مش بيدعم التسجيل — جرّب Chrome"); return; }
     lecAudio().then(function (track) {
       try {
-        var c = document.createElement("canvas"); c.width = 1280; c.height = 720;
+        var c = document.createElement("canvas"); c.width = 960; c.height = 540;
         LEC.cv = c; LEC.ctx = c.getContext("2d");
-        var vs = c.captureStream(12);
+        var vs = c.captureStream(10);
         var out = vs.getVideoTracks();
         LEC.noAud = track ? 0 : 1;
-        if (track) {
-          try {
-            var AC = window.AudioContext || window.webkitAudioContext;
-            var ac = new AC(); var dst = ac.createMediaStreamDestination();
-            var src = ac.createMediaStreamSource(new MediaStream([track]));
-            src.connect(dst);
-            out = out.concat(dst.stream.getAudioTracks());
-            LEC.ac = ac; LEC.dst = dst;
-          } catch (e) { out = out.concat([track]); }
-        }
+        /* الصوت بيدخل المسجّل على طول من غير Web Audio — نفس مسار مسجّل الرومات اللي صوته نضيف */
+        if (track) { try { track.enabled = true; } catch (e) {} out = out.concat([track]); }
         var built = recBuild(new MediaStream(out));
         if (!built) { lecFail("التسجيل مش اشتغل على الجهاز ده"); return; }
         var mr = built.mr; LEC.mr = mr; LEC.mt = built.mt;
