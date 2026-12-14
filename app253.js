@@ -39,7 +39,7 @@ if(liq){h+='<div class="swg">'+Object.keys(GC).map(function(n){var v=GC[n];retur
 else{var K=lux?LUXC:ACC;h+='<div class="sw">'+Object.keys(K).map(function(n){var col=lux?K[n][1]:K[n],on=lux?S.lx===n:S.ac===n;return '<button type="button" data-'+(lux?"lx":"ac")+'="'+n+'" class="'+(on?"on":"")+'" style="--sc:'+col+';background:'+col+'" aria-label="'+n+'" title="'+n+'"></button>'}).join("")+'</div>'}
 return h+'<h2 class="h2c">خيارات</h2><div class="optw">'+pushBlock()+'</div>'}
 function setp(){return head()+acSettings()+swhV()+foot()}
-var ADMIN=false,AT="",ADMH="70e0b190b2bdfa383f41a5b2024b00b97f69eb98471f9bcd204ff12390953f36";window.ADMIN=false;
+var ADMIN=false,AT="";window.ADMIN=false;
 function boot(cb){var m=location.search.match(/[?&]admin=([^&]+)/);try{if(m&&m[1]==="off"){localStorage.removeItem("eg_admin");localStorage.removeItem("eg_at");try{sessionStorage.removeItem("eg_adm_s")}catch(e){}history.replaceState(null,"",location.pathname+location.hash)}}catch(e){}
 if(m&&m[1]!=="off"){try{var _q=location.search.replace(/([?&])admin=[^&]*/,"").replace(/^&/,"?");
 history.replaceState(null,"",location.pathname+_q+location.hash);
@@ -49,7 +49,7 @@ if(!_ak){try{_ak=sessionStorage.getItem("eg_adm_s")||null}catch(e){}}
 var _at="";try{_at=sessionStorage.getItem("eg_adm_t")||""}catch(e){}
 if(_at){fetch(API+"?adm=check&at="+encodeURIComponent(_at)+"&_="+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){ADMIN=true;window.ADMIN=true;AT=_at;cb()}else admAuth(_ak,cb)}).catch(function(){admAuth(_ak,cb)});return}
 admAuth(_ak,cb)}
-function admAuth(_ak,cb){function loc(){if(_ak&&window.crypto&&crypto.subtle){crypto.subtle.digest("SHA-256",new TextEncoder().encode(_ak)).then(function(b){var x=Array.from(new Uint8Array(b)).map(function(v){return("0"+v.toString(16)).slice(-2)}).join("");if(x===ADMH){ADMIN=true;window.ADMIN=true;AT=_ak;try{sessionStorage.setItem("eg_adm_s",_ak)}catch(e){}}cb()},function(){cb()});return}try{localStorage.removeItem("eg_admin");localStorage.removeItem("eg_at")}catch(e){}cb()}if(!_ak){loc();return}fetch(API+"?adm=login&t="+encodeURIComponent(_ak)+"&_="+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.at){ADMIN=true;window.ADMIN=true;AT=j.at;try{if(_ak)sessionStorage.setItem("eg_adm_s",_ak)}catch(e){}cb();return}loc()}).catch(function(){loc()})}
+function admAuth(_ak,cb){function loc(f){try{localStorage.removeItem("eg_admin");localStorage.removeItem("eg_at")}catch(e){}if(f){try{sessionStorage.setItem("eg_adm_try",String(f))}catch(e){}}cb()}if(!_ak){loc();return}fetch(API+"?adm=login&t="+encodeURIComponent(_ak)+"&_="+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.at){ADMIN=true;window.ADMIN=true;AT=j.at;try{if(_ak)sessionStorage.setItem("eg_adm_s",_ak)}catch(e){}cb();return}loc(1)}).catch(function(){loc(2)})}
 var API="https://script.google.com/macros/s/AKfycbyHsGL2hohSRjeYEIvfY7zqllfBMCNfmoNt1rM_yR-ZTk7VAm17GqaRNf3VxsSBQk_RbQ/exec";
 (function(){var wl=null,vid=null,want=0;
 function inRoom(){var o=document.getElementById("rmOv");return !!(o&&o.classList.contains("on"))}
@@ -1147,7 +1147,7 @@ var r=f.querySelector(".r");if(r&&r.parentNode){r.parentNode.insertBefore(er,r)}
 function show(m){if(m){er.textContent=m;er.hidden=false}else{er.hidden=true}}
 f.addEventListener("submit",function(){show("");try{sessionStorage.setItem("eg_adm_try","1")}catch(e){}},true);
 o.addEventListener("click",function(e){if(e.target===o){o.classList.remove("on")}});
-try{if(sessionStorage.getItem("eg_adm_try")==="1"){setTimeout(function(){try{if(window.ADMIN===true){sessionStorage.removeItem("eg_adm_try");return}var v=sessionStorage.getItem("eg_adm_s")||"";if(v&&i){i.value=v}o.classList.add("on");show("المفتاح مش مظبوط. راجع المفتاح وجرّب تاني.")}catch(e){}},1600)}}catch(e){}
+try{if(sessionStorage.getItem("eg_adm_try")==="1"){setTimeout(function(){try{if(window.ADMIN===true){sessionStorage.removeItem("eg_adm_try");return}var v=sessionStorage.getItem("eg_adm_s")||"";if(v&&i){i.value=v}o.classList.add("on");show(sessionStorage.getItem("eg_adm_try")==="2"?"مش قادر أوصل للسيرفر. اتأكد من الاتصال وجرّب تحديث الصفحة.":"المفتاح مش مظبوط. راجع المفتاح وجرّب تاني.")}catch(e){}},1600)}}catch(e){}
 }
 if(document.readyState!=="loading"){fx()}else{document.addEventListener("DOMContentLoaded",fx)}
 var tk=setInterval(fx,600);setTimeout(function(){clearInterval(tk)},15000)})();
