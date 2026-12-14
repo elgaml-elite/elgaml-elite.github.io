@@ -722,3 +722,44 @@ html body #app.eg .qc .qopt.bad,html body #app.eg .qc button.row.qopt.bad{backgr
 .qsk{padding:6px 0}
 .qskr{height:76px;margin:10px 0;border-radius:18px;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.16),rgba(255,255,255,.08));background-size:200% 100%;animation:qskm 1.1s linear infinite}
 @keyframes qskm{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* ===== المحاضرات المسجلة (قسم الشروحات) ===== */
+.lectabs{display:flex;gap:8px;margin:6px 0 14px}
+.lectabs button{flex:1;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;font-family:inherit;font-weight:700;font-size:14.5px;padding:10px 8px;border-radius:999px;cursor:pointer;opacity:.72}
+.lectabs button.on{opacity:1;border-color:currentColor;box-shadow:0 0 0 1px currentColor inset}
+.leclist{display:flex;flex-direction:column;gap:9px}
+.lecrow{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.lecrow .leth{position:relative;flex:0 0 108px;width:108px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0d1b19}
+.lecrow .leth img{width:100%;height:100%;object-fit:cover;display:block}
+.lecrow .leth b{position:absolute;bottom:4px;left:4px;background:rgba(0,0,0,.72);color:#fff;font-size:10.5px;font-weight:700;padding:3px 6px;border-radius:6px;direction:ltr}
+.lecrow .lt{flex:1;min-width:0}
+.lecrow .lt b{display:block;font-size:15px;line-height:1.35}
+.lecrow .lt small{display:block;font-size:12.5px;opacity:.7;margin-top:3px}
+.lecrow .lgo{flex:0 0 auto;opacity:.6;font-size:18px}
+.lecplay{overflow:hidden;padding:0}
+.lecvid{position:relative;aspect-ratio:16/9;background:#000}
+.lecvid #lecvid,.lecvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.lecctl{display:flex;align-items:center;gap:10px;padding:10px 12px;direction:ltr}
+.lecctl button{border:0;background:transparent;color:inherit;font-family:inherit;font-size:16px;cursor:pointer;padding:6px;border-radius:10px}
+.lecseek{flex:1;height:6px;border-radius:99px;background:rgba(128,128,128,.35);position:relative;cursor:pointer}
+.lecseek i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:currentColor;opacity:.85}
+#lectime{font-size:11.5px;font-weight:700;direction:ltr;opacity:.8;white-space:nowrap}
+.lecrates{display:flex;gap:6px;padding:0 12px 12px;direction:ltr;flex-wrap:wrap}
+.lecrates button{border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font-family:inherit;font-weight:700;font-size:11.5px;padding:6px 10px;border-radius:999px;cursor:pointer;opacity:.78}
+.lecrates button.on{opacity:1;border-color:currentColor}
+.lecinfo{padding:0 14px 14px}
+.lecinfo h3{margin:0;font-size:16px}
+.lecinfo .sb{margin-top:4px}
+.arow{display:block}
+.arow .atop{display:flex;gap:10px;align-items:flex-start}
+.arow .at{flex:1;min-width:0}
+.arow .at b{display:block;font-size:15px}
+.arow .at small{display:block;font-size:12px;opacity:.7;margin-top:3px}
+.arow .aacts{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.arow .aacts button,.arow .aacts .abtn{border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;font-family:inherit;font-weight:700;font-size:12px;padding:7px 11px;border-radius:11px;cursor:pointer;text-decoration:none}
+.arow .aacts button.warn{border-color:rgba(185,28,28,.55);color:#b91c1c}
+.st{font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px;white-space:nowrap}
+.st.ok{background:#1f7a4d;color:#eafff2}
+.st.up{background:#8a6410;color:#fff6dd}
+.st.fail{background:#9b1c1c;color:#ffecec}
+.st.rec{background:#37474f;color:#e6f0f3}
+@media (max-width:430px){.lecrow .leth{flex-basis:92px;width:92px}}
