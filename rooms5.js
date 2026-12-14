@@ -143,7 +143,7 @@
     ".rms-chatbar{display:flex;align-items:center;gap:8px;padding:0 16px 8px}",
     ".rms-chatbar input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;color:#eef2f7;font-size:12px;font-family:inherit;outline:none}",
     ".rms-chatbar button{width:42px;height:42px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;cursor:pointer}",
-    ".rms-strip{display:flex;align-items:center;gap:6px;padding:0 16px 6px;overflow-x:auto;scrollbar-width:none}",
+    ".rms-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;row-gap:6px;padding:0 16px 6px;overflow-x:visible;scrollbar-width:none}",
     ".rms-strip::-webkit-scrollbar{display:none}",
     ".rms-strip button{width:34px;height:34px;border-radius:11px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.055);color:#cfd9e4;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:13px;cursor:pointer;flex:0 0 auto}",
     ".rms-strip button.on{background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;border-color:transparent}",
