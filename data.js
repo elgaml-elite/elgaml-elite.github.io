@@ -59,3 +59,54 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
   }
   if(document.readyState==='complete') setTimeout(check,1500); else window.addEventListener('load',function(){ setTimeout(check,1500); });
 }catch(e){}})();
+
+/* الأدمن: توضيح معنى عدّاد الأجهزة + سبب واضح لو الإحصائيات فشلت */
+(function(){try{
+  if(!/admin/.test(location.hostname))return;
+  var NOTE='الأجهزة = متصفحات فتحت المنصة. الفتح من جوّه واتساب أو التصفح الخاص بيتحسب جهاز جديد.';
+  var lastErr='';
+  function putNote(){
+    try{
+      if(document.getElementById('egCntNote'))return;
+      var el=[].slice.call(document.querySelectorAll('span,div')).filter(function(x){return (x.textContent||'').trim()==='إجمالي الحسابات المسجلة'})[0];
+      if(!el)return;
+      var box=el.parentNode&&el.parentNode.parentNode?el.parentNode.parentNode:null;
+      if(!box)return;
+      var d=document.createElement('div'); d.id='egCntNote';
+      d.setAttribute('style','margin:8px 2px 0;font:500 11px/1.6 system-ui,-apple-system,Tahoma,sans-serif;color:#7c8b88;text-align:right;direction:rtl');
+      d.textContent=NOTE;
+      box.appendChild(d);
+    }catch(e){}
+  }
+  function putErr(){
+    try{
+      var t=[].slice.call(document.querySelectorAll('div,span,p')).filter(function(x){return (x.textContent||'').trim().indexOf('تعذّر تحميل الإحصائيات')===0})[0];
+      if(!t)return;
+      if(document.getElementById('egCntWhy'))return;
+      var d=document.createElement('div'); d.id='egCntWhy';
+      d.setAttribute('style','margin:6px 0 0;font:600 11px/1.6 system-ui,-apple-system,Tahoma,sans-serif;color:#b3453f;text-align:right;direction:rtl');
+      d.textContent='السبب: ' + (lastErr || 'فشل الاتصال بالسيرفر') + ' — جرّب ريفريش، ولو اتكرر قولّي الكود ده.';
+      t.parentNode.appendChild(d);
+    }catch(e){}
+  }
+  function scan(){ putNote(); putErr(); }
+  /* سبب الفشل: من لفّة fetch اللي فوق */
+  try{
+    var F2=window.fetch;
+    if(F2){
+      window.fetch=function(u,o){
+        var p=F2.apply(this,arguments);
+        try{
+          var s2=(typeof u==='string')?u:((u&&u.url)||'');
+          if(/script\.google\.com\/macros\/s\//.test(s2)&&o&&o.method==='POST'){
+            return p.then(function(r){ if(!r||r.ok)return r; lastErr='HTTP '+r.status; setTimeout(scan,50); return r; },
+                          function(e){ lastErr='شبكة: '+String(e&&e.message||e).slice(0,60); setTimeout(scan,50); throw e; });
+          }
+        }catch(e){}
+        return p;
+      };
+    }
+  }catch(e){}
+  setInterval(scan, 1200);
+  if(document.readyState==='complete') scan(); else window.addEventListener('load', scan);
+}catch(e){}})();
