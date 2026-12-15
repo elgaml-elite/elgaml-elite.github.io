@@ -111,11 +111,11 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
   if(document.readyState==='complete') scan(); else window.addEventListener('load', scan);
 }catch(e){}})();
 
-/* throttle the presence heartbeat: hidden tab = no heartbeat, min 100s between beats */
+/* throttle the presence heartbeat: hidden tab = no heartbeat, min 90s between beats, only a successful beat counts */
 (function(){try{
   var F=window.fetch; if(!F)return;
   var last=0, KEY='egHbGate';
-  try{ last=Number(localStorage.getItem(KEY)||0)||0; }catch(e){}
+  try{ var st=Number(localStorage.getItem(KEY)||0)||0; if(st && Date.now()-st<20000) last=st; }catch(e){}
   function fake(){ return Promise.resolve(new Response('{"ok":1,"online":0}',{status:200,headers:{'Content-Type':'application/json'}})); }
   window.fetch=function(u,o){
     var s2='';
@@ -124,8 +124,13 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
       var now=Date.now();
       if(document.hidden) return fake();
       if(now-last < 90000) return fake();
-      last=now;
-      try{ localStorage.setItem(KEY,String(now)); }catch(e){}
+      var p=F.apply(this,arguments);
+      try{
+        return p.then(function(r){
+          if(r && r.ok){ last=Date.now(); try{ localStorage.setItem(KEY,String(last)); }catch(e){} }
+          return r;
+        });
+      }catch(e){ return p; }
     }
     return F.apply(this,arguments);
   };
