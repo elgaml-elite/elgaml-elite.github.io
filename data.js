@@ -138,3 +138,28 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
     if(!document.hidden){ last=0; try{ localStorage.removeItem(KEY); }catch(e){} }
   });
 }catch(e){}})();
+
+/* throttle the quiz/presence poll (qb): at most one network call per 30s when there is nothing to upload; hidden tab = no call */
+(function(){try{
+  var F=window.fetch; if(!F)return;
+  var last=0, lastOn=0;
+  window.fetch=function(u,o){
+    var s='';
+    try{ s=(typeof u==='string')?u:((u&&u.url)||''); }catch(e){}
+    if(!/[?&]qb=1(&|$)/.test(s)) return F.apply(this,arguments);
+    var bb='';
+    try{ var m=/[?&]bb=([^&]*)/.exec(s); bb=m?m[1]:''; }catch(e){}
+    if(!bb && (document.hidden || (Date.now()-last < 30000))){
+      return Promise.resolve(new Response('{"ok":1,"on":'+(lastOn||30)+'}',{status:200,headers:{'Content-Type':'application/json'}}));
+    }
+    last=Date.now();
+    var p=F.apply(this,arguments);
+    try{
+      return p.then(function(r){
+        try{ r.clone().json().then(function(j){ if(j&&typeof j.on!=='undefined'&&j.on>=0) lastOn=j.on; },function(){}); }catch(e){}
+        return r;
+      });
+    }catch(e){ return p; }
+  };
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) last=0; });
+}catch(e){}})();
