@@ -163,3 +163,20 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
   };
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) last=0; });
 }catch(e){}})();
+
+/* throttle the live-content poll (exec?v=): at most one call per 60s, hidden tab = no call */
+(function(){try{
+  var F=window.fetch; if(!F)return;
+  var last=0;
+  window.fetch=function(u,o){
+    var s='';
+    try{ s=(typeof u==='string')?u:((u&&u.url)||''); }catch(e){}
+    if(!/script\.google\.com\/macros\/s\/[^?]*\?v=\d{10,}$/.test(s)) return F.apply(this,arguments);
+    if(document.hidden || (Date.now()-last < 60000)){
+      return Promise.resolve(new Response('{}',{status:200,headers:{'Content-Type':'application/json'}}));
+    }
+    last=Date.now();
+    return F.apply(this,arguments);
+  };
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) last=0; });
+}catch(e){}})();
