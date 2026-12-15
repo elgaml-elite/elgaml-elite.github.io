@@ -110,3 +110,26 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
   setInterval(scan, 1200);
   if(document.readyState==='complete') scan(); else window.addEventListener('load', scan);
 }catch(e){}})();
+
+/* throttle the presence heartbeat: hidden tab = no heartbeat, min 100s between beats */
+(function(){try{
+  var F=window.fetch; if(!F)return;
+  var last=0, KEY='egHbGate';
+  try{ last=Number(localStorage.getItem(KEY)||0)||0; }catch(e){}
+  function fake(){ return Promise.resolve(new Response('{"ok":1,"online":0}',{status:200,headers:{'Content-Type':'application/json'}})); }
+  window.fetch=function(u,o){
+    var s2='';
+    try{ s2=(typeof u==='string')?u:((u&&u.url)||''); }catch(e){}
+    if(/[?&]hb=1(&|$)/.test(s2)){
+      var now=Date.now();
+      if(document.hidden) return fake();
+      if(now-last < 100000) return fake();
+      last=now;
+      try{ localStorage.setItem(KEY,String(now)); }catch(e){}
+    }
+    return F.apply(this,arguments);
+  };
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden){ last=0; try{ localStorage.removeItem(KEY); }catch(e){} }
+  });
+}catch(e){}})();
