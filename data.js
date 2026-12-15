@@ -123,7 +123,7 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
     if(/[?&]hb=1(&|$)/.test(s2)){
       var now=Date.now();
       if(document.hidden) return fake();
-      if(now-last < 100000) return fake();
+      if(now-last < 90000) return fake();
       last=now;
       try{ localStorage.setItem(KEY,String(now)); }catch(e){}
     }
