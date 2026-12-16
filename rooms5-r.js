@@ -1497,7 +1497,7 @@
     try { localStorage.setItem("eg_csq", String(v)); } catch (e) {}
     return v;
   }
-  function chatLocked() { try { if (window.ADMIN) return false; var c = (window.EG_CFG || {}).chat; if (!c) { var l = JSON.parse(localStorage.getItem("eg_live") || "{}"); c = ((l || {}).cfg || {}).chat; } return !!(c && +c.lock); } catch (e) { return false; } }
+  function chatLocked() { try { if (window.ADMIN || K.host) return false; var c = (window.EG_CFG || {}).chat; if (!c) { var l = JSON.parse(localStorage.getItem("eg_live") || "{}"); c = ((l || {}).cfg || {}).chat; } return !!(c && +c.lock); } catch (e) { return false; } }
   function chatKey(m) {
     if (!m) return "";
     if (m.g) return "g:" + m.g + ":" + (+(m.q || 1));
