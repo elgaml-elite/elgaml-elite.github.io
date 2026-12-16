@@ -217,6 +217,14 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
   window.RTCPeerConnection=W;
   function ar(n){return String(n==null?"-":n).replace(/\d/g,function(g){return "٠١٢٣٤٥٦٧٨٩"[+g]})}
   function fmt(o){var s=[];for(var k in o){s.push(k+" "+ar(o[k]))}return s.length?s.join(" · "):"٠"}
+  try{
+    var F0=window.fetch;
+    if(F0){window.fetch=function(u,o){var p=F0.apply(this,arguments);try{
+      var body=(o&&typeof o.body==="string")?o.body:"";
+      if(body.indexOf('"turn"')>-1&&body.indexOf('"1"')>-1){
+        p.then(function(r){return r.clone().text().then(function(x){var j=null;try{j=JSON.parse(x)}catch(e){}window.__turnDbg={t:Date.now(),ok:!!(j&&j.ok),n:(j&&j.iceServers?j.iceServers.length:0),err:(j&&j.error)||null,cached:(j&&j.cached)?1:0}}).catch(function(){})},function(e){window.__turnDbg={t:Date.now(),ok:0,n:0,err:"net"}});
+      }}catch(e){}return p}}
+  }catch(e){}
   function box(){
     var d=document.getElementById("rmsdbg");
     if(!d){d=document.createElement("div");d.id="rmsdbg";
@@ -256,7 +264,9 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
       out.push(r);
     }
     var errs=(window.__avErr||[]).slice(-2);
+    var td=window.__turnDbg||null;
     var h="<b>تشخيص الصوت v2 (rmsdbg)</b> · اتصالات: "+ar((window.__pcs||[]).length);
+    h+="<br>إعداد TURN من السيرفر: "+(td?(td.ok?("نجح · "+ar(td.n)+" سيرفر"+(td.cached?" · كاش":"")):("فشل · "+(td.err||"?"))):"لسه ماجاش");
     if(!out.length)h+="<br>مفيش اتصال صوت شغال دلوقتي.";
     out.forEach(function(r){
       h+="<br><b>#"+ar(r.n)+"</b> · "+r.conn+" · ICE "+r.ice+" · جمع "+r.gat+" · عمر "+ar(r.age)+"ث"
