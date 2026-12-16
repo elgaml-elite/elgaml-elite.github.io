@@ -212,6 +212,15 @@ h1,h2,h3,h4{margin:0;font-weight:900}
     <div id="listBooks"></div>
   </section>
 
+  <section class="screen" id="s-rooms">
+    <div class="sec"><div class="top"><b>الرومات</b><a href="https://elgaml-elite.github.io/">الرومات الحالية ›</a></div></div>
+    <div class="card" style="padding:18px 16px;text-align:center">
+      <div style="font-size:14px;font-weight:800;margin-bottom:8px">شاشة الرومات</div>
+      <div style="font-size:11px;color:var(--text-muted);line-height:2">نفس المكوّنات والثيمات. الرومات شغالة بالفعل في المنصة الحالية — اللينك فوق.</div>
+    </div>
+    <div class="foot">إعداد الجمل · معاينة تصميم</div>
+  </section>
+
   <section class="screen" id="s-acc">
     <div class="card acc">
       <div class="av">إ</div>
@@ -267,7 +276,6 @@ h1,h2,h3,h4{margin:0;font-weight:900}
   /* tabs */
   var TABS=['home','extra','books','acc','rooms'];
   function go(t){
-    if(t==='rooms'){location.href='https://elgaml-elite.github.io/';return;}
     TABS.forEach(function(x){var el=$('s-'+x);if(el)el.classList.toggle('on',x===t);});
     Array.prototype.forEach.call(document.querySelectorAll('.nav .tab'),function(b){b.classList.toggle('on',b.getAttribute('data-t')===t);});
     window.scrollTo(0,0);
