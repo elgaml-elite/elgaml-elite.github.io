@@ -284,33 +284,37 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
   setTimeout(tick,1500);
 }catch(e){}})();
 
-/* ===== room one-screen fit (added v118) ===== */
+/* ===== room one-screen fit (v119: scoped to the room root only) ===== */
 (function () {
   try {
     if (document.getElementById("eg-roomfit")) return;
     var st = document.createElement("style");
     st.id = "eg-roomfit";
     st.textContent = [
-      "body.eg-roomfit{overflow:hidden!important}",
-      "body.eg-roomfit #rms-root{overflow:hidden!important}",
-      "body.eg-roomfit #rms-app{height:100dvh!important;max-height:100dvh!important;min-height:0!important;overflow:hidden!important;padding:8px 0 calc(6px + env(safe-area-inset-bottom))!important}",
-      "body.eg-roomfit #rms-app>*{flex:0 0 auto}",
-      "body.eg-roomfit .rms-rh{flex:0 0 auto!important}",
-      "body.eg-roomfit .rms-cavs{flex:0 0 auto!important}",
-      "body.eg-roomfit .rms-stage{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:0 16px 6px!important}",
-      "body.eg-roomfit .rms-board{height:auto!important;flex:1 1 auto!important;min-height:96px!important}",
-      "body.eg-roomfit .rms-msgs{flex:0 0 auto!important;max-height:16vh!important;overflow-y:auto!important}",
-      "body.eg-roomfit .rms-sheet{flex:0 0 auto!important;max-height:34vh!important;overflow-y:auto!important}",
-      "body.eg-roomfit .rms-chatbar{flex:0 0 auto!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}",
-      "body.eg-roomfit .rms-strip{flex:0 0 auto!important;padding-bottom:4px!important}",
-      "@supports not (height:100dvh){body.eg-roomfit #rms-app{height:100vh!important;max-height:100vh!important}}"
+      "#rms-root.eg-fit{overflow:hidden!important}",
+      "#rms-root.eg-fit #rms-app{height:100dvh!important;max-height:100dvh!important;min-height:0!important;overflow:hidden!important;padding:8px 0 calc(6px + env(safe-area-inset-bottom))!important}",
+      "#rms-root.eg-fit #rms-app>*{flex:0 0 auto}",
+      "#rms-root.eg-fit .rms-rh{flex:0 0 auto!important}",
+      "#rms-root.eg-fit .rms-cavs{flex:0 0 auto!important}",
+      "#rms-root.eg-fit .rms-stage{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:0 16px 6px!important}",
+      "#rms-root.eg-fit .rms-board{height:auto!important;flex:1 1 auto!important;min-height:96px!important}",
+      "#rms-root.eg-fit .rms-msgs{flex:0 0 auto!important;max-height:16vh!important;overflow-y:auto!important}",
+      "#rms-root.eg-fit .rms-sheet{flex:0 0 auto!important;max-height:34vh!important;overflow-y:auto!important}",
+      "#rms-root.eg-fit .rms-chatbar{flex:0 0 auto!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}",
+      "#rms-root.eg-fit .rms-strip{flex:0 0 auto!important;padding-bottom:4px!important}",
+      "@supports not (height:100dvh){#rms-root.eg-fit #rms-app{height:100vh!important;max-height:100vh!important}}"
     ].join("\n");
     (document.head || document.documentElement).appendChild(st);
-    var on = false;
+    try { document.body.classList.remove("eg-roomfit"); } catch (e) {}
+    var cur = null;
     function chk() {
-      var has = !!document.querySelector("#rms-app");
-      if (has !== on) { on = has; try { document.body.classList.toggle("eg-roomfit", has); } catch (e) {} }
+      var r = document.getElementById("rms-root");
+      var open = !!(r && r.classList && r.classList.contains("on") && document.querySelector("#rms-app .rms-rh"));
+      if (open !== cur) {
+        cur = open;
+        try { if (r) r.classList.toggle("eg-fit", open); } catch (e) {}
+      }
     }
-    setInterval(chk, 600); chk();
+    setInterval(chk, 500); chk();
   } catch (e) {}
 })();
