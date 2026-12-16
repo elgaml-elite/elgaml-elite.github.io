@@ -231,6 +231,24 @@ body.home .hdr .ic.mode{position:absolute;top:8px;inset-inline-end:8px;width:36p
 #introOv.out{opacity:0}
 #introOv video{width:100%;height:100%;object-fit:cover;display:block;background:#F4F7FF}
 #introSkip{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));inset-inline-end:18px;padding:9px 18px;border-radius:999px;border:1px solid rgba(16,36,84,.18);background:rgba(255,255,255,.84);color:#0B1533;font-family:inherit;font-size:12px;font-weight:800;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;box-shadow:0 8px 20px rgba(20,40,90,.14)}
+
+/* ===== avatar picker ===== */
+.acc .av{overflow:hidden;position:relative}
+.acc .av img{width:100%;height:100%;object-fit:cover;display:block}
+.acc .avBtn{margin-top:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--brd);background:var(--glass);color:var(--text);font-family:inherit;font-size:11px;font-weight:800;min-height:36px;cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:9000;display:none;align-items:flex-end;justify-content:center;background:rgba(4,8,24,.55);backdrop-filter:blur(4px)}
+.sheet.on{display:flex}
+.sheetIn{width:100%;max-width:480px;background:linear-gradient(180deg,var(--bg2),var(--bg));border:1px solid var(--brd);border-radius:26px 26px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -18px 40px rgba(2,6,24,.5);animation:up .22s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+.sheetTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sheetTop b{font-size:14px;font-weight:900}
+.sheetTop button{width:34px;height:34px;border-radius:50%;border:1px solid var(--brd);background:var(--glass);color:var(--text);font-size:18px;line-height:1;cursor:pointer;font-family:inherit}
+.avGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-height:52vh;overflow-y:auto;padding:2px}
+.avGrid button{position:relative;aspect-ratio:1;border-radius:50%;border:2px solid transparent;background:transparent;padding:0;cursor:pointer}
+.avGrid button img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:rgba(255,255,255,.08)}
+.avGrid button.on{border-color:#E8B54B;box-shadow:0 0 0 3px rgba(232,181,75,.28),0 0 18px rgba(232,181,75,.45)}
+.avGrid button.on::after{content:"✓";position:absolute;inset-inline-end:-2px;bottom:-2px;width:18px;height:18px;border-radius:50%;background:#E8B54B;color:#1A1206;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
+@media(max-width:380px){.avGrid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body class="home">
@@ -323,8 +341,8 @@ body.home .hdr .ic.mode{position:absolute;top:8px;inset-inline-end:8px;width:36p
 
   <section class="screen" id="s-acc">
     <div class="card acc">
-      <div class="av">إ</div>
-      <div class="tx"><b>إسماعيل الجمل</b><span><span dir="ltr" id="accKey">—</span> · <span class="badge">الجهاز ده</span></span></div>
+      <div class="av"><img id="accAv" alt="" src=""></div>
+      <div class="tx"><b>إسماعيل الجمل</b><span><span dir="ltr" id="accKey">—</span> · <span class="badge">الجهاز ده</span></span><button class="avBtn" id="avOpen">تغيير الصورة</button></div>
     </div>
     <div class="sec"><div class="top"><b>المظهر</b><span style="font-size:10px;color:var(--text-muted)">محفوظ تلقائيًا</span></div></div>
     <div class="seg modesw" id="modeSw">
@@ -344,6 +362,13 @@ body.home .hdr .ic.mode{position:absolute;top:8px;inset-inline-end:8px;width:36p
   </section>
 </main>
 
+
+<div class="sheet" id="avSheet">
+  <div class="sheetIn">
+    <div class="sheetTop"><b>اختار صورتك</b><button id="avClose" aria-label="قفل">×</button></div>
+    <div class="avGrid" id="avGrid"></div>
+  </div>
+</div>
 
 <div id="introOv" aria-hidden="true">
   <video id="introV" playsinline muted preload="none" src="assets/intro/elgaml-intro-4-light-mode-9x16-394a8a3c.mp4"></video>
@@ -557,6 +582,40 @@ body.home .hdr .ic.mode{position:absolute;top:8px;inset-inline-end:8px;width:36p
     if(sk)sk.addEventListener('click',function(e){e.stopPropagation();close();});
     function kick(){setTimeout(start,350);}
     if(document.readyState==='complete')kick();else window.addEventListener('load',kick,{once:true});
+  })();
+
+  /* avatars: one place to swap the gallery */
+  (function(){
+    var AV={dir:'avatars/',ext:'webp',n:24,pat:function(i){return 'a64_'+String(i).padStart(2,'0')+'.'+this.ext;},
+            url:function(i){return this.dir+this.pat(i);}};
+    var sh=document.getElementById('avSheet'),grid=document.getElementById('avGrid'),op=document.getElementById('avOpen'),
+        cl=document.getElementById('avClose'),img=document.getElementById('accAv');
+    if(!sh||!grid)return;
+    function key(){try{var k=localStorage.getItem('eg_tk');return k?k.split('|')[0]:'زائر';}catch(e){return 'زائر';}}
+    function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0;}return h;}
+    function current(){var v=0;try{v=+localStorage.getItem('pv_av')||0;}catch(e){}if(!v){v=(hash(key())%AV.n)+1;}return Math.min(AV.n,Math.max(1,v));}
+    function paint(){
+      var c=current();
+      if(img)img.src=AV.url(c);
+      grid.innerHTML='';
+      for(var i=1;i<=AV.n;i++){
+        var b=document.createElement('button');b.type='button';b.setAttribute('data-i',i);
+        if(i===c)b.className='on';
+        b.innerHTML='<img alt="" loading="lazy" src="'+AV.url(i)+'">';
+        grid.appendChild(b);
+      }
+    }
+    grid.addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b)return;
+      var i=+b.getAttribute('data-i');
+      try{localStorage.setItem('pv_av',String(i));}catch(e){}
+      paint();setTimeout(function(){sh.classList.remove('on');},120);
+    });
+    if(op)op.onclick=function(){paint();sh.classList.add('on');};
+    if(cl)cl.onclick=function(){sh.classList.remove('on');};
+    sh.addEventListener('click',function(e){if(e.target===sh)sh.classList.remove('on');});
+    paint();
+    window.__pvAvatar=function(){return AV.url(current());};
   })();
 })();
 
