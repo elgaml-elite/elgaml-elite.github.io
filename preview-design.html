@@ -13,7 +13,7 @@ try{var t=localStorage.getItem('pv_theme');if(t)document.documentElement.setAttr
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--font:'Cairo',system-ui,sans-serif;--r:24px;--rs:18px;--nav-h:64px;--hdr-h:56px}
+:root{--font:'Cairo',system-ui,sans-serif;--r:24px;--rs:18px;--nav-h:64px;--hdr-h:72px}
 [data-theme="aurora"]{--bg:#0B0A12;--bg-alt:#141024;--surface:#18171F;--surface-2:#212027;--surface-glass:rgba(255,255,255,0.055);--text:#F6F4FF;--text-muted:#A79DC4;--line:rgba(255,255,255,0.10);--primary:#7C5CFF;--secondary:#FF4D8D;--success:#34D399;--error:#FF6B7A;--primary-ink:#7C5CFF;--secondary-ink:#FF4D8D;--success-ink:#34D399;--error-ink:#FF6B7A;--on-primary:#0B0A12;--nav-bg:rgba(18,14,32,.72);--r:26px;--rs:19px;--shadow:0 14px 30px rgba(4,0,18,.45)}
 [data-theme="mint"]{--bg:#F5F7F5;--bg-alt:#E8F1EC;--surface:#FFFFFF;--surface-2:#EDF3EF;--surface-glass:#FFFFFF;--text:#0F2A22;--text-muted:#5B756C;--line:rgba(15,42,34,0.10);--primary:#00A97B;--secondary:#123B31;--success:#0E9F6E;--error:#D92D20;--primary-ink:#00805D;--secondary-ink:#123B31;--success-ink:#0B7F58;--error-ink:#D52C1F;--on-primary:#0B0A12;--nav-bg:rgba(255,255,255,.86);--r:24px;--rs:18px;--shadow:0 10px 22px rgba(20,60,45,.10)}
 [data-theme="gold"]{--bg:#0F0E12;--bg-alt:#17151B;--surface:#1B1A1E;--surface-2:#232226;--surface-glass:rgba(255,255,255,0.05);--text:#F6EFE2;--text-muted:#B4A78C;--line:rgba(232,181,75,0.18);--primary:#E8B54B;--secondary:#8A6420;--success:#3FBF7F;--error:#FF6B6B;--primary-ink:#E8B54B;--secondary-ink:#98773B;--success-ink:#3FBF7F;--error-ink:#FF6B6B;--on-primary:#0B0A12;--nav-bg:rgba(23,21,27,.74);--r:18px;--rs:13px;--shadow:0 12px 26px rgba(0,0,0,.55)}
@@ -25,10 +25,10 @@ a{color:inherit;text-decoration:none}
 .wrap{max-width:480px;margin:0 auto;padding:0 14px}
 h1,h2,h3,h4{margin:0;font-weight:900}
 .hdr{position:fixed;top:0;left:0;right:0;height:calc(var(--hdr-h) + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);display:flex;align-items:center;gap:10px;padding-inline:14px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:40}
-.hdr .lg{width:28px;height:28px;flex:0 0 auto;color:var(--text)}
+.hdr .lg{width:40px;height:40px;flex:0 0 auto;color:var(--text)}
 .hdr .tt{display:flex;flex-direction:column;line-height:1.15;flex:1;min-width:0}
-.hdr .tt b{font-size:13px;font-weight:900;letter-spacing:.08em}
-.hdr .tt span{font-size:10px;color:var(--text-muted)}
+.hdr .tt b{font-size:17px;font-weight:900;letter-spacing:.06em}
+.hdr .tt span{font-size:11px;color:var(--text-muted)}
 .hdr .ic{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--text);background:transparent;border:0;cursor:pointer}
 .main{padding-top:calc(var(--hdr-h) + env(safe-area-inset-top) + 10px)}
 .screen{display:none}
@@ -46,6 +46,11 @@ h1,h2,h3,h4{margin:0;font-weight:900}
 .sec .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .sec .top b{font-size:15px;font-weight:700}
 .sec .top a{font-size:11px;color:var(--text-muted);min-height:24px;display:inline-flex;align-items:center}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:5px;margin:4px 0 10px}
+.seg button{border:0;background:transparent;color:var(--text-muted);font-family:inherit;font-size:12px;font-weight:700;min-height:38px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--primary);color:var(--on-primary)}
+.hsec{display:none}
+.hsec.on{display:block}
 .row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .row::-webkit-scrollbar{display:none}
 .tbl{flex:0 0 128px;background:var(--surface);border:1px solid var(--line);border-radius:var(--rs);padding:12px;box-shadow:var(--shadow)}
@@ -186,18 +191,30 @@ h1,h2,h3,h4{margin:0;font-weight:900}
       <button class="go" id="rsGo">كمل</button>
     </div>
 
-    <div class="sec"><div class="top"><b>الجداول</b><a href="https://elgaml-elite.github.io/#/tb">الكل ›</a></div>
-      <div class="row" id="rowTbl"></div>
+    <div class="seg" id="homeSeg" role="tablist" aria-label="أقسام الرئيسية">
+      <button class="on" data-s="tbl" role="tab">الجداول</button>
+      <button data-s="lec" role="tab">المحاضرات</button>
+      <button data-s="bk" role="tab">الكتب</button>
     </div>
 
-    <div class="sec"><div class="top"><b>المحاضرات</b><a href="https://elgaml-elite.github.io/#/k/lec" id="lecAll">›</a></div>
-      <div class="grid3" id="gridLec"></div>
-    </div>
+    <section class="hsec on" id="h-tbl">
+      <div class="sec"><div class="top"><b>الجداول</b><a href="https://elgaml-elite.github.io/#/tb">الكل ›</a></div>
+        <div class="row" id="rowTbl"></div>
+      </div>
+    </section>
 
-    <div class="sec"><div class="top"><b>الكتب</b><a href="#books" data-go="books" id="bkAll">›</a></div>
-      <div id="warnBooks"></div>
-      <div class="grid2" id="gridBooks"></div>
-    </div>
+    <section class="hsec" id="h-lec">
+      <div class="sec"><div class="top"><b>المحاضرات</b><a href="https://elgaml-elite.github.io/#/k/lec" id="lecAll">›</a></div>
+        <div class="grid3" id="gridLec"></div>
+      </div>
+    </section>
+
+    <section class="hsec" id="h-bk">
+      <div class="sec"><div class="top"><b>الكتب</b><a href="#books" data-go="books" id="bkAll">›</a></div>
+        <div id="warnBooks"></div>
+        <div class="grid2" id="gridBooks"></div>
+      </div>
+    </section>
   </section>
 
   <section class="screen" id="s-extra">
@@ -254,7 +271,7 @@ h1,h2,h3,h4{margin:0;font-weight:900}
   function ar(n){return String(n).replace(/[0-9]/g,function(d){return AR[+d];});}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   var TH=[{id:'aurora',n:'شفق',c:['#7C5CFF','#FF4D8D','#18171F']},{id:'mint',n:'حليب ونعناع',c:['#00A97B','#123B31','#F5F7F5']},{id:'gold',n:'فحم وذهب',c:['#E8B54B','#8A6420','#1B1A1E']},{id:'royal',n:'أزرق ملكي',c:['#2F5BFF','#0B1B3A','#FFFFFF']}];
-  var SECS=[['الملخصات','summary','https://elgaml-elite.github.io/#/k/sum'],['تاني','other','https://elgaml-elite.github.io/#/top'],['روابط','links','https://elgaml-elite.github.io/#/links'],['التقرير الأسبوعي','report','https://elgaml-elite.github.io/#/syl'],['حساب النتيجة','gpa','https://elgaml-elite.github.io/#/'],['الاختيارات','quiz','https://elgaml-elite.github.io/#/quiz'],['الرومات','rooms','https://elgaml-elite.github.io/'],['الإعدادات','set','https://elgaml-elite.github.io/#/set']];
+  var SECS=[['الملخصات','summary','https://elgaml-elite.github.io/#/k/sum'],['تاني','other','https://elgaml-elite.github.io/#/top'],['روابط','links','https://elgaml-elite.github.io/#/links'],['التقرير الأسبوعي','report','https://elgaml-elite.github.io/#/syl'],['حساب النتيجة','gpa','https://elgaml-elite.github.io/#/'],['الاختيارات','quiz','https://elgaml-elite.github.io/#/quiz'],['الإعدادات','set','https://elgaml-elite.github.io/#/set']];
   var IC={
     summary:'<path d="M4 5h7v14H4z"/><path d="M13 5h7v14h-7z"/>',
     other:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',
@@ -276,6 +293,12 @@ h1,h2,h3,h4{margin:0;font-weight:900}
     window.scrollTo(0,0);
   }
   Array.prototype.forEach.call(document.querySelectorAll('.nav .tab'),function(b){b.onclick=function(){go(b.getAttribute('data-t'));};});
+  Array.prototype.forEach.call(document.querySelectorAll('#homeSeg button'),function(b){b.onclick=function(){
+    var sk=b.getAttribute('data-s');
+    Array.prototype.forEach.call(document.querySelectorAll('#homeSeg button'),function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b?'true':'false');});
+    Array.prototype.forEach.call(document.querySelectorAll('.hsec'),function(x){x.classList.toggle('on',x.id==='h-'+sk);});
+    window.scrollTo(0,0);
+  };});
   Array.prototype.forEach.call(document.querySelectorAll('[data-go]'),function(a){a.onclick=function(e){e.preventDefault();go(a.getAttribute('data-go'));};});
 
   /* themes */
