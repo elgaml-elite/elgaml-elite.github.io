@@ -283,3 +283,31 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
   setInterval(function(){tick().catch(function(){})},2500);
   setTimeout(tick,1500);
 }catch(e){}})();
+
+/* ===== room one-screen fit (added v117) ===== */
+(function () {
+  try {
+    if (document.getElementById("eg-roomfit")) return;
+    var st = document.createElement("style");
+    st.id = "eg-roomfit";
+    st.textContent = [
+      "body.eg-roomfit{overflow:hidden!important}",
+      "body.eg-roomfit #rms-root{overflow:hidden!important}",
+      "body.eg-roomfit #rms-app{height:100dvh;max-height:100dvh;min-height:0;padding:8px 0 calc(6px + env(safe-area-inset-bottom))}",
+      "body.eg-roomfit .rms-rh{flex:0 0 auto}",
+      "body.eg-roomfit .rms-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0 16px 6px}",
+      "body.eg-roomfit .rms-board{height:auto;flex:1 1 auto;min-height:110px}",
+      "body.eg-roomfit .rms-msgs{flex:0 0 auto;max-height:20vh;overflow-y:auto}",
+      "body.eg-roomfit .rms-chatbar{flex:0 0 auto;padding-bottom:calc(6px + env(safe-area-inset-bottom))}",
+      "body.eg-roomfit .rms-strip{flex:0 0 auto;padding-bottom:4px}",
+      "@supports not (height:100dvh){body.eg-roomfit #rms-app{height:100vh;max-height:100vh}}"
+    ].join("\n");
+    (document.head || document.documentElement).appendChild(st);
+    var on = false;
+    function chk() {
+      var has = !!document.querySelector("#rms-app");
+      if (has !== on) { on = has; try { document.body.classList.toggle("eg-roomfit", has); } catch (e) {} }
+    }
+    setInterval(chk, 700); chk();
+  } catch (e) {}
+})();
