@@ -277,6 +277,9 @@ body.home .hdr .ic.mode{position:absolute;top:8px;inset-inline-end:8px;width:36p
 .okWrap b{display:block;font-size:17px;font-weight:900;margin-bottom:4px}
 .okWrap span{font-size:12px;color:var(--text-muted)}
 .loginMode #fName,.loginMode #fYear,.loginMode .onlySignup{display:none}
+
+.err{display:none;margin:0 0 10px;font-size:11.5px;font-weight:700;color:#FF8A96;background:rgba(255,107,122,.12);border:1px solid rgba(255,107,122,.35);border-radius:12px;padding:9px 12px}
+.err.on{display:block}
 </style>
 </head>
 <body class="home">
@@ -374,7 +377,7 @@ body.home .hdr .ic.mode{position:absolute;top:8px;inset-inline-end:8px;width:36p
     </div>
     <div class="card acc">
       <div class="av"><img id="accAv" alt="" src=""></div>
-      <div class="tx"><b>إسماعيل الجمل</b><span><span dir="ltr" id="accKey">—</span> · <span class="badge">الجهاز ده</span></span><button class="avBtn" id="avOpen">تغيير الصورة</button></div>
+      <div class="tx"><b id="accName">إسماعيل الجمل</b><span><span dir="ltr" id="accKey">—</span> · <span class="badge">الجهاز ده</span></span><button class="avBtn" id="avOpen">تغيير الصورة</button></div>
     </div>
     <div class="sec"><div class="top"><b>المظهر</b><span style="font-size:10px;color:var(--text-muted)">محفوظ تلقائيًا</span></div></div>
     <div class="seg modesw" id="modeSw">
@@ -399,9 +402,8 @@ body.home .hdr .ic.mode{position:absolute;top:8px;inset-inline-end:8px;width:36p
   <div class="authTop"><button class="authX" id="authBack" aria-label="رجوع">‹</button><b id="authTitle">إنشاء حساب</b></div>
   <section class="aStep on" id="aStep1">
     <div class="fld"><label>الاسم</label><input id="fName" type="text" placeholder="اسمك الكامل" autocomplete="off"></div>
-    <div class="fld"><label>رقم الموبايل</label><input id="fPhone" type="tel" inputmode="numeric" placeholder="01xxxxxxxxx" dir="ltr"></div>
-    <div class="fld onlySignup"><label>الكلية / السنة</label><select id="fYear"><option>كلية الحقوق · الفرقة الأولى</option><option>كلية الحقوق · الفرقة التانية</option><option>كلية الحقوق · الفرقة التالتة</option><option>كلية الحقوق · الفرقة الرابعة</option></select></div>
     <div class="fld"><label>كلمة السر</label><input id="fPass" type="password" placeholder="••••••" autocomplete="off"></div>
+    <p class="err" id="authErr"></p>
     <button class="btnPri" id="aNext">التالي</button>
     <p class="hint">تجربة تصميم — مفيش حساب حقيقي بيتعمل.</p>
   </section>
@@ -670,13 +672,14 @@ body.home .hdr .ic.mode{position:absolute;top:8px;inset-inline-end:8px;width:36p
     sh.addEventListener('click',function(e){if(e.target===sh)sh.classList.remove('on');});
     paint();
     window.__pvAvatar=function(){return AV.url(current());};
+    try{var nm0=localStorage.getItem('pv_name');var an0=document.getElementById('accName');if(nm0&&an0)an0.textContent=nm0;}catch(e){}
     window.__pvAV=AV;
   })();
 
   /* demo signup flow */
   (function(){
     var ov=document.getElementById('authOv');if(!ov||!window.__pvAV)return;
-    var AV=window.__pvAV, sel=0;
+    var AV=window.__pvAV, sel=0, pending=null;
     var t=document.getElementById('authTitle');
     function show(n){
       ['1','2','3'].forEach(function(i){var el=document.getElementById('aStep'+i);if(el)el.classList.toggle('on',i===String(n));});
@@ -697,6 +700,7 @@ body.home .hdr .ic.mode{position:absolute;top:8px;inset-inline-end:8px;width:36p
     function open(mode){
       ov.classList.toggle('loginMode',mode==='login');
       if(mode!=='login'&&!sel){sel=(function(){try{return +localStorage.getItem('pv_av')||1;}catch(e){return 1;}})();}
+      var er=document.getElementById('authErr');if(er)er.classList.remove('on');
       paintGrid();ov.classList.add('on');show(1);
     }
     function close(){ov.classList.remove('on');}
@@ -705,10 +709,21 @@ body.home .hdr .ic.mode{position:absolute;top:8px;inset-inline-end:8px;width:36p
     if(gs)gs.onclick=function(){open('signup');};
     document.getElementById('authBack').onclick=function(){close();};
     document.getElementById('aNext').onclick=function(){
-      var p=document.getElementById('fPhone'),ps=document.getElementById('fPass'),nm=document.getElementById('fName');
-      if(ov.classList.contains('loginMode')){ if(!p.value.trim()||!ps.value.trim()){p.focus();return;} show(3);document.getElementById('okName').textContent=p.value.trim();return; }
+      var nm=document.getElementById('fName'),ps=document.getElementById('fPass'),er=document.getElementById('authErr');
+      function say(m){if(er){er.textContent=m;er.classList.add('on');}}
+      if(er)er.classList.remove('on');
       if(!nm.value.trim()){nm.focus();return;}
-      if(!p.value.trim()){p.focus();return;}
+      if(!ps.value.trim()){ps.focus();return;}
+      var name=nm.value.trim(),pass=ps.value;
+      var accs=[];try{accs=JSON.parse(localStorage.getItem('pv_demo_accounts')||'[]');}catch(e){}
+      var same=accs.filter(function(a){return a.n===name&&a.p===pass;})[0];
+      if(ov.classList.contains('loginMode')){
+        if(same){document.getElementById('okName').textContent=name;document.getElementById('okAv').src=AV.url(same.av||1);show(3);}
+        else say('الاسم أو كلمة السر غلط');
+        return;
+      }
+      if(same){say('الحساب ده موجود بالفعل — سجّل دخول');return;}
+      pending={n:name,p:pass};
       show(2);
     };
     document.getElementById('avGrid2').addEventListener('click',function(e){
@@ -723,7 +738,11 @@ body.home .hdr .ic.mode{position:absolute;top:8px;inset-inline-end:8px;width:36p
       try{localStorage.setItem('pv_av',String(sel));}catch(e){}
       var ok=document.getElementById('okAv');if(ok)ok.src=AV.url(sel);
       var nm=document.getElementById('okName');if(nm)nm.textContent=(document.getElementById('fName').value||'يا بطل').trim();
+      try{localStorage.setItem('pv_name',(document.getElementById('fName').value||'').trim());
+        if(pending){var accs=JSON.parse(localStorage.getItem('pv_demo_accounts')||'[]');accs.push({n:pending.n,p:pending.p,av:sel});localStorage.setItem('pv_demo_accounts',JSON.stringify(accs));pending=null;}
+      }catch(e){}
       var acc=document.getElementById('accAv');if(acc){acc.src=AV.url(sel);}
+      var an=document.getElementById('accName');if(an&&document.getElementById('fName').value.trim())an.textContent=document.getElementById('fName').value.trim();
       show(3);
     }
     document.getElementById('aStart').onclick=function(){close();};
