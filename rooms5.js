@@ -1928,6 +1928,46 @@
       peer(p.id, true);
     });
   }
+  function iceRestart(remote, force) {
+    try {
+      var pc = K.pcs[remote];
+      if (!pc || !AVX || !K.open) return;
+      var now = Date.now();
+      if (!force && pc.__irT && now - pc.__irT < 15000) return;
+      pc.__irT = now;
+      if (K.uid < remote) {
+        pc.createOffer({ iceRestart: true }).then(function (o) { return pc.setLocalDescription(o); })
+          .then(function () { sig(remote, "offer", { sdp: pc.localDescription }); }).catch(function () {});
+      } else {
+        sig(remote, "rrq", {});
+      }
+    } catch (e) {}
+  }
+  function netKick() {
+    try {
+      if (!AVX || !K.open) return;
+      Object.keys(K.pcs || {}).forEach(function (id) { try { iceRestart(id); } catch (e) {} });
+    } catch (e) {}
+  }
+  function netWatch() {
+    try {
+      window.addEventListener("online", function () { netKick(); });
+      var cn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (cn && cn.addEventListener) {
+        var lastT = String(cn.type || "");
+        cn.addEventListener("change", function () {
+          var t = String(cn.type || "");
+          if (t !== lastT) { lastT = t; netKick(); }
+        });
+      }
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) { K.hidAt = Date.now(); return; }
+        if (K.hidAt && Date.now() - K.hidAt > 20000) netKick();
+        K.hidAt = 0;
+      });
+    } catch (e) {}
+  }
+  netWatch();
   function peer(remote, initiator) {
     if (K.pcs[remote]) return K.pcs[remote];
     var pc = new RTCPeerConnection({ iceServers: ICE });
@@ -1962,7 +2002,17 @@
       }
       if (pc.connectionState === "failed" || pc.connectionState === "closed") {
         clearTimeout(pc.__dgT);
-        if (AVX) { avDead(remote, pc); return; }
+        if (AVX) {
+          if (pc.connectionState === "failed" && (!pc.__irT || Date.now() - pc.__irT > 20000)) {
+            iceRestart(remote);
+            setTimeout(function () {
+              if (K.pcs[remote] !== pc) return;
+              if (pc.connectionState === "failed" || pc.connectionState === "disconnected") avDead(remote, pc);
+            }, 7000);
+            return;
+          }
+          avDead(remote, pc); return;
+        }
         try { pc.close(); } catch (_) {}
         delete K.pcs[remote];
         try { var a8 = $("rms-aud-" + remote); if (a8) a8.srcObject = null; } catch (_) {}
@@ -2097,6 +2147,8 @@
     } else if (p.kind === "ice" && p.candidate) {
       if (pc && pc.remoteDescription) pc.addIceCandidate(new RTCIceCandidate(p.candidate)).catch(function () {});
       else { K.ice[from] = K.ice[from] || []; K.ice[from].push(p.candidate); }
+    } else if (p.kind === "rrq") {
+      if (pc && K.uid < from) { try { pc.__irT = 0; iceRestart(from, true); } catch (e) {} }
     }
   }
 
