@@ -224,6 +224,13 @@ body.home .hdr .ic.mode{position:absolute;top:8px;inset-inline-end:8px;width:36p
 .hdr .ic.mode .moon{display:none}
 [data-mode="light"] .hdr .ic.mode .sun{display:none}
 [data-mode="light"] .hdr .ic.mode .moon{display:block}
+
+/* ===== intro overlay (once per session, skippable, never blocks) ===== */
+#introOv{position:fixed;inset:0;z-index:9999;background:#F4F7FF;display:none;align-items:center;justify-content:center;opacity:0;transition:opacity .28s ease}
+#introOv.on{display:flex;opacity:1}
+#introOv.out{opacity:0}
+#introOv video{width:100%;height:100%;object-fit:cover;display:block;background:#F4F7FF}
+#introSkip{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));inset-inline-end:18px;padding:9px 18px;border-radius:999px;border:1px solid rgba(16,36,84,.18);background:rgba(255,255,255,.84);color:#0B1533;font-family:inherit;font-size:12px;font-weight:800;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;box-shadow:0 8px 20px rgba(20,40,90,.14)}
 </style>
 </head>
 <body class="home">
@@ -337,6 +344,11 @@ body.home .hdr .ic.mode{position:absolute;top:8px;inset-inline-end:8px;width:36p
   </section>
 </main>
 
+
+<div id="introOv" aria-hidden="true">
+  <video id="introV" playsinline muted preload="none" src="assets/intro/elgaml-intro-4-light-mode-9x16-394a8a3c.mp4"></video>
+  <button id="introSkip" type="button">تخطي</button>
+</div>
 
 <nav class="nav" aria-label="التنقل">
   <button class="tab on" data-t="home"><span class="b"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg></span>الرئيسية</button>
@@ -518,8 +530,36 @@ body.home .hdr .ic.mode{position:absolute;top:8px;inset-inline-end:8px;width:36p
     $('gridLec').innerHTML='<div class="card" style="grid-column:1/-1;color:var(--text-muted)">مش قادر أجيب البيانات دلوقتي — جرّب تحديث الصفحة</div>';
     $('gridBooks').innerHTML='';
   });
+
+  /* intro overlay: once per session, skippable, starts after the app is interactive */
+  (function(){
+    var ov=document.getElementById('introOv'),v=document.getElementById('introV'),sk=document.getElementById('introSkip');
+    if(!ov||!v)return;
+    var KEY='pv_intro_v1',seen=false;
+    try{seen=sessionStorage.getItem(KEY)==='1';}catch(e){}
+    if(seen)return;
+    var done=false;
+    function close(){
+      if(done)return;done=true;
+      try{sessionStorage.setItem(KEY,'1');}catch(e){}
+      try{v.pause();}catch(e){}
+      ov.classList.add('out');
+      setTimeout(function(){ov.classList.remove('on','out');ov.style.display='none';},300);
+    }
+    function start(){
+      ov.style.display='flex';ov.classList.add('on');
+      v.addEventListener('ended',close,{once:true});
+      v.addEventListener('error',close,{once:true});
+      try{var p=v.play();if(p&&p.catch)p.catch(function(){close();});}catch(e){close();}
+      setTimeout(close,9000);
+    }
+    ov.addEventListener('click',close);
+    if(sk)sk.addEventListener('click',function(e){e.stopPropagation();close();});
+    function kick(){setTimeout(start,350);}
+    if(document.readyState==='complete')kick();else window.addEventListener('load',kick,{once:true});
+  })();
 })();
 
 </script>
 </body>
-</html>
+  </html>
