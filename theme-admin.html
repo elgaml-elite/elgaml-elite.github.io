@@ -37,12 +37,15 @@ h1,h2,h3{margin:0;font-weight:900}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(255,255,255,.07);border:1px solid var(--brd);border-radius:999px;padding:5px;margin-bottom:12px}
 .seg button{border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12px;font-weight:700;min-height:38px;border-radius:999px;cursor:pointer}
 .seg button.on{background:linear-gradient(180deg,rgba(75,139,255,.95),rgba(47,107,255,.95));color:#fff;box-shadow:0 8px 20px rgba(47,107,255,.45)}
-.row{display:grid;grid-template-columns:1fr 92px 34px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 104px 38px 32px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}
 .row:last-child{border-bottom:0}
 .row .nm{font-size:12px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .nm i{display:block;font-style:normal;font-size:9.5px;color:var(--muted);font-weight:400;direction:ltr;text-align:right}
 .row input[type=text]{width:100%;min-height:34px;border-radius:10px;border:1px solid var(--brd);background:rgba(0,0,0,.28);color:#fff;font-family:ui-monospace,Menlo,monospace;font-size:11px;padding:0 8px;direction:ltr;text-align:left}
-.row input[type=color]{width:34px;height:34px;padding:0;border:1px solid var(--brd);border-radius:10px;background:transparent;cursor:pointer}
+.row input[type=color]{-webkit-appearance:none;appearance:none;width:38px;height:34px;padding:0;border:1px solid var(--brd);border-radius:10px;background:transparent;cursor:pointer;overflow:hidden}
+.row input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.row input[type=color]::-webkit-color-swatch{border:0;border-radius:8px}
+.row input[type=color]::-moz-color-swatch{border:0;border-radius:8px}
 .row .del{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,107,122,.45);background:rgba(255,107,122,.12);color:#FF8A96;font-size:14px;line-height:1;cursor:pointer;font-family:inherit}
 .row .del[disabled]{opacity:.25;cursor:not-allowed;border-color:var(--brd);background:transparent;color:var(--muted)}
 .addrow{display:flex;gap:8px;margin-top:10px}
