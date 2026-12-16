@@ -216,7 +216,7 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
   W.prototype=R.prototype; try{Object.keys(R).forEach(function(k){try{W[k]=R[k]}catch(e){}})}catch(e){}
   window.RTCPeerConnection=W;
   function ar(n){return String(n==null?"-":n).replace(/\d/g,function(g){return "٠١٢٣٤٥٦٧٨٩"[+g]})}
-  function cnt(a){var o={};for(var i=0;i<a.length;i++){o[a[i]]=(o[a[i]]||0)+1}var s=[];for(var k in o)s.push(k+":"+o[k]);return s.length?s.join(" "):"٠"}
+  function fmt(o){var s=[];for(var k in o){s.push(k+" "+ar(o[k]))}return s.length?s.join(" · "):"٠"}
   function box(){
     var d=document.getElementById("rmsdbg");
     if(!d){d=document.createElement("div");d.id="rmsdbg";
@@ -261,9 +261,9 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
     out.forEach(function(r){
       h+="<br><b>#"+ar(r.n)+"</b> · "+r.conn+" · ICE "+r.ice+" · جمع "+r.gat+" · عمر "+ar(r.age)+"ث"
         +"<br>&nbsp;&nbsp;السيرفرات: "+r.srv
-        +"<br>&nbsp;&nbsp;مرشّحي محلي: "+cnt(Object.keys(r.lc).map(function(k){return k+":"+r.lc[k]}))
-        +"<br>&nbsp;&nbsp;مرشّحي بعيد: "+cnt(Object.keys(r.rc).map(function(k){return k+":"+r.rc[k]}))
-        +"<br>&nbsp;&nbsp;أزواج: "+cnt(Object.keys(r.pairs).map(function(k){return k+":"+r.pairs[k]}))+" · المختار "+r.sel
+        +"<br>&nbsp;&nbsp;مرشّحي محلي: "+fmt(r.lc)
+        +"<br>&nbsp;&nbsp;مرشّحي بعيد: "+fmt(r.rc)
+        +"<br>&nbsp;&nbsp;أزواج: "+fmt(r.pairs)+" · المختار "+r.sel
         +"<br>&nbsp;&nbsp;SDP: مرشّحين "+ar(r.sdpC)+" · ufrag "+r.ufrag
         +"<br>&nbsp;&nbsp;وارد "+ar(r.rx)+" · مفقود "+ar(r.lost)+" · jitter "+ar(r.jit==null?"-":Math.round(r.jit*1000))+"ms · RTT "+ar(r.rtt==null?"-":Math.round(r.rtt*1000))+"ms · صادر "+ar(r.tx);
     });
