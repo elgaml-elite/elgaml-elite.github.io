@@ -253,3 +253,32 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
   setInterval(function(){tick().catch(function(){})},2000);
   setTimeout(tick,1500);
 }catch(e){}})();
+
+/* allow Arabic names (1-3 words) in the app's own login/registration checks: app253 still tests ^[A-Za-z]{2,20} [A-Za-z]{2,20}$ */
+(function(){try{
+  var SRC="^[A-Za-z]{2,20} [A-Za-z]{2,20}$";
+  function norm(s){
+    var t=String(s==null?"":s);
+    t=t.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"");
+    t=t.replace(/[\u0622\u0623\u0625\u0671\u0672\u0673]/g,"\u0627");
+    t=t.replace(/\u0649/g,"\u064A");
+    t=t.replace(/\u0629/g,"\u0647");
+    t=t.replace(/\u0624/g,"\u0648");
+    t=t.replace(/\u0626/g,"\u064A");
+    t=t.replace(/[|\u0000-\u001F\u200B-\u200F\u202A-\u202E\uFEFF]/g," ");
+    t=t.replace(/[\u2019'`\u00B4]/g,"");
+    return t.replace(/\s+/g," ").replace(/^\s+|\s+$/g,"").toLowerCase();
+  }
+  function ok(k){
+    if(!k||k.length>48)return false;
+    var w=k.split(" ");
+    if(w.length<1||w.length>3)return false;
+    for(var i=0;i<w.length;i++){ if(w[i].length<1||w[i].length>24) return false; }
+    return (k.match(/[A-Za-z\u0621-\u064A]/g)||[]).length>=2;
+  }
+  var T=RegExp.prototype.test;
+  RegExp.prototype.test=function(s){
+    try{ if(this.source===SRC) return ok(norm(String(s))); }catch(e){}
+    return T.apply(this,arguments);
+  };
+}catch(e){}})();
