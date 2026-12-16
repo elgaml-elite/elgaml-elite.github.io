@@ -1,0 +1,392 @@
+{
+  "set": "elgaml-elite-anime-avatars",
+  "count": 24,
+  "ring": {
+    "color": "#f0d489",
+    "gradient": [
+      "#f0d489",
+      "#a87d24",
+      "#fff6d0",
+      "#c99b3a",
+      "#8f6a1e"
+    ],
+    "inner_hairline": "#0b1330",
+    "same_in_light_mode": true,
+    "note": "الحلقة الذهبية واحدة في الوضع الغامق والفاتح؛ الخلفية شفافة برّا الدايرة فالأفتار يشتغل على أي لون."
+  },
+  "sizes": {
+    "512": "512/{id}.png",
+    "128": "128/{id}_128.png"
+  },
+  "avatars": [
+    {
+      "id": "av01",
+      "order": 1,
+      "label_ar": "طالب · شعر أسود",
+      "tags": [
+        "male"
+      ],
+      "bg": "#B9E8CE",
+      "files": {
+        "512": "512/av01.png",
+        "128": "128/av01_128.png"
+      },
+      "sheet_no": 1,
+      "source": "ani01"
+    },
+    {
+      "id": "av02",
+      "order": 2,
+      "label_ar": "طالبة · شعر طويل",
+      "tags": [
+        "female"
+      ],
+      "bg": "#DCD3F5",
+      "files": {
+        "512": "512/av02.png",
+        "128": "128/av02_128.png"
+      },
+      "sheet_no": 2,
+      "source": "ani13"
+    },
+    {
+      "id": "av03",
+      "order": 3,
+      "label_ar": "طالب · شعر مموج",
+      "tags": [
+        "male"
+      ],
+      "bg": "#B9DCF2",
+      "files": {
+        "512": "512/av03.png",
+        "128": "128/av03_128.png"
+      },
+      "sheet_no": 3,
+      "source": "ani02"
+    },
+    {
+      "id": "av04",
+      "order": 4,
+      "label_ar": "طالبة · حجاب كريمي",
+      "tags": [
+        "female",
+        "hijab"
+      ],
+      "bg": "#CBDCC4",
+      "files": {
+        "512": "512/av04.png",
+        "128": "128/av04_128.png"
+      },
+      "sheet_no": 4,
+      "source": "ani14"
+    },
+    {
+      "id": "av05",
+      "order": 5,
+      "label_ar": "طالب · بشرة غامقة",
+      "tags": [
+        "male"
+      ],
+      "bg": "#F6CDB4",
+      "files": {
+        "512": "512/av05.png",
+        "128": "128/av05_128.png"
+      },
+      "sheet_no": 5,
+      "source": "ani03"
+    },
+    {
+      "id": "av06",
+      "order": 6,
+      "label_ar": "طالبة · حجاب وردي",
+      "tags": [
+        "female",
+        "hijab"
+      ],
+      "bg": "#F3C4CB",
+      "files": {
+        "512": "512/av06.png",
+        "128": "128/av06_128.png"
+      },
+      "sheet_no": 6,
+      "source": "ani15"
+    },
+    {
+      "id": "av07",
+      "order": 7,
+      "label_ar": "طالب · نضارة",
+      "tags": [
+        "male",
+        "glasses"
+      ],
+      "bg": "#D3CBF0",
+      "files": {
+        "512": "512/av07.png",
+        "128": "128/av07_128.png"
+      },
+      "sheet_no": 7,
+      "source": "ani04"
+    },
+    {
+      "id": "av08",
+      "order": 8,
+      "label_ar": "طالبة · حجاب أسود",
+      "tags": [
+        "female",
+        "hijab"
+      ],
+      "bg": "#B7C0D4",
+      "files": {
+        "512": "512/av08.png",
+        "128": "128/av08_128.png"
+      },
+      "sheet_no": 8,
+      "source": "ani16"
+    },
+    {
+      "id": "av09",
+      "order": 9,
+      "label_ar": "طالب · شعر مجعّد",
+      "tags": [
+        "male"
+      ],
+      "bg": "#A9D6CB",
+      "files": {
+        "512": "512/av09.png",
+        "128": "128/av09_128.png"
+      },
+      "sheet_no": 9,
+      "source": "ani05"
+    },
+    {
+      "id": "av10",
+      "order": 10,
+      "label_ar": "طالبة · شعر مرفوع",
+      "tags": [
+        "female"
+      ],
+      "bg": "#F5CDB8",
+      "files": {
+        "512": "512/av10.png",
+        "128": "128/av10_128.png"
+      },
+      "sheet_no": 10,
+      "source": "ani19"
+    },
+    {
+      "id": "av11",
+      "order": 11,
+      "label_ar": "طالب · شعر قصير",
+      "tags": [
+        "male"
+      ],
+      "bg": "#F2C3CE",
+      "files": {
+        "512": "512/av11.png",
+        "128": "128/av11_128.png"
+      },
+      "sheet_no": 11,
+      "source": "ani06"
+    },
+    {
+      "id": "av12",
+      "order": 12,
+      "label_ar": "طالبة · شعر بوب",
+      "tags": [
+        "female"
+      ],
+      "bg": "#B7E3CB",
+      "files": {
+        "512": "512/av12.png",
+        "128": "128/av12_128.png"
+      },
+      "sheet_no": 12,
+      "source": "ani20"
+    },
+    {
+      "id": "av13",
+      "order": 13,
+      "label_ar": "طالب · لحية خفيفة",
+      "tags": [
+        "male"
+      ],
+      "bg": "#E4D3B4",
+      "files": {
+        "512": "512/av13.png",
+        "128": "128/av13_128.png"
+      },
+      "sheet_no": 13,
+      "source": "ani07"
+    },
+    {
+      "id": "av14",
+      "order": 14,
+      "label_ar": "طالبة · حجاب أزرق",
+      "tags": [
+        "female",
+        "hijab"
+      ],
+      "bg": "#BCD8EF",
+      "files": {
+        "512": "512/av14.png",
+        "128": "128/av14_128.png"
+      },
+      "sheet_no": 14,
+      "source": "ani17"
+    },
+    {
+      "id": "av15",
+      "order": 15,
+      "label_ar": "طالب · شعر طويل مرفوع",
+      "tags": [
+        "male"
+      ],
+      "bg": "#F2C3BB",
+      "files": {
+        "512": "512/av15.png",
+        "128": "128/av15_128.png"
+      },
+      "sheet_no": 15,
+      "source": "ani08"
+    },
+    {
+      "id": "av16",
+      "order": 16,
+      "label_ar": "طالبة · حجاب منقوش",
+      "tags": [
+        "female",
+        "hijab"
+      ],
+      "bg": "#E0D2BC",
+      "files": {
+        "512": "512/av16.png",
+        "128": "128/av16_128.png"
+      },
+      "sheet_no": 16,
+      "source": "ani18"
+    },
+    {
+      "id": "av17",
+      "order": 17,
+      "label_ar": "طالب · شعر كيرلي",
+      "tags": [
+        "male"
+      ],
+      "bg": "#B9E3CC",
+      "files": {
+        "512": "512/av17.png",
+        "128": "128/av17_128.png"
+      },
+      "sheet_no": 17,
+      "source": "ani09"
+    },
+    {
+      "id": "av18",
+      "order": 18,
+      "label_ar": "طالبة · شعر كيرلي",
+      "tags": [
+        "female"
+      ],
+      "bg": "#F2BFB4",
+      "files": {
+        "512": "512/av18.png",
+        "128": "128/av18_128.png"
+      },
+      "sheet_no": 18,
+      "source": "ani21"
+    },
+    {
+      "id": "av19",
+      "order": 19,
+      "label_ar": "طالب · شعر سبايكي",
+      "tags": [
+        "male"
+      ],
+      "bg": "#C3CBF0",
+      "files": {
+        "512": "512/av19.png",
+        "128": "128/av19_128.png"
+      },
+      "sheet_no": 19,
+      "source": "ani10"
+    },
+    {
+      "id": "av20",
+      "order": 20,
+      "label_ar": "طالبة · نضارة",
+      "tags": [
+        "female",
+        "glasses"
+      ],
+      "bg": "#D9CDF0",
+      "files": {
+        "512": "512/av20.png",
+        "128": "128/av20_128.png"
+      },
+      "sheet_no": 20,
+      "source": "ani22"
+    },
+    {
+      "id": "av21",
+      "order": 21,
+      "label_ar": "طالب · نضارة",
+      "tags": [
+        "male",
+        "glasses"
+      ],
+      "bg": "#BFE3D8",
+      "files": {
+        "512": "512/av21.png",
+        "128": "128/av21_128.png"
+      },
+      "sheet_no": 21,
+      "source": "ani11"
+    },
+    {
+      "id": "av22",
+      "order": 22,
+      "label_ar": "طالبة · نضارة · شعر مرفوع",
+      "tags": [
+        "female",
+        "glasses"
+      ],
+      "bg": "#A9D3D0",
+      "files": {
+        "512": "512/av22.png",
+        "128": "128/av22_128.png"
+      },
+      "sheet_no": 22,
+      "source": "ani23"
+    },
+    {
+      "id": "av23",
+      "order": 23,
+      "label_ar": "طالب · تيرتل نيك",
+      "tags": [
+        "male"
+      ],
+      "bg": "#F3CBD4",
+      "files": {
+        "512": "512/av23.png",
+        "128": "128/av23_128.png"
+      },
+      "sheet_no": 23,
+      "source": "ani12"
+    },
+    {
+      "id": "av24",
+      "order": 24,
+      "label_ar": "طالبة · نمش",
+      "tags": [
+        "female"
+      ],
+      "bg": "#BDE3D4",
+      "files": {
+        "512": "512/av24.png",
+        "128": "128/av24_128.png"
+      },
+      "sheet_no": 24,
+      "source": "ani24"
+    }
+  ]
+}
