@@ -205,3 +205,51 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
     }catch(e){}
   });
 }catch(e){}})();
+
+/* rmsdbg=1 : rooms audio diagnostics (inert unless the flag is in the URL) */
+(function(){try{
+  if(!/[?&]rmsdbg=1/.test(location.search||""))return;
+  var R=window.RTCPeerConnection; if(!R)return;
+  if(window.__pcs)return;
+  window.__pcs=[];
+  var W=function(cfg){var pc=new R(cfg);try{window.__pcs.push(pc)}catch(e){}return pc};
+  W.prototype=R.prototype; try{Object.keys(R).forEach(function(k){try{W[k]=R[k]}catch(e){}})}catch(e){}
+  window.RTCPeerConnection=W;
+  function ar(n){return String(n==null?"-":n).replace(/\d/g,function(g){return "٠١٢٣٤٥٦٧٨٩"[+g]})}
+  function box(){
+    var d=document.getElementById("rmsdbg");
+    if(!d){d=document.createElement("div");d.id="rmsdbg";
+      d.setAttribute("style","position:fixed;left:6px;right:6px;bottom:6px;z-index:2147483000;max-height:42vh;overflow:auto;background:rgba(10,16,14,.92);color:#d9f5e8;border:1px solid #2f6f5a;border-radius:12px;padding:8px 10px;font:600 11px/1.6 ui-monospace,Tahoma,sans-serif;direction:rtl;text-align:right");
+      document.body.appendChild(d);}
+    return d;
+  }
+  async function tick(){
+    var pcs=window.__pcs||[],rows=[];
+    for(var i=0;i<pcs.length;i++){
+      var pc=pcs[i]; if(!pc)continue;
+      var r={n:i+1,conn:pc.connectionState||"-",ice:pc.iceConnectionState||"-",sig:pc.signalingState||"-",type:"-",rx:null,lost:null,jit:null,rtt:null,tx:null,track:"-"};
+      try{
+        var s=await pc.getStats(),pair=null,loc=null,rem=null;
+        s.forEach(function(st){
+          if(st.type==="transport"&&st.selectedCandidatePairId)pair=st.selectedCandidatePairId;
+          if(st.type==="inbound-rtp"&&st.kind==="audio"){r.rx=st.packetsReceived;r.lost=st.packetsLost;r.jit=st.jitter;r.track=st.trackIdentifier||"-"}
+          if(st.type==="outbound-rtp"&&st.kind==="audio"){r.tx=st.packetsSent}
+        });
+        s.forEach(function(st){if(st.type==="candidate-pair"&&(st.selected||st.id===pair)){loc=st.localCandidateId;rem=st.remoteCandidateId;r.rtt=st.currentRoundTripTime}});
+        s.forEach(function(st){if(st.type==="local-candidate"&&st.id===loc)r.type=st.candidateType||"-"});
+      }catch(e){}
+      rows.push(r);
+    }
+    var h="<b>تشخيص الصوت (rmsdbg)</b> · اتصالات: "+ar(pcs.length);
+    if(!pcs.length)h+="<br>مفيش اتصال صوت شغال دلوقتي.";
+    rows.forEach(function(r){
+      h+="<br>#"+ar(r.n)+" · "+(r.type==="relay"?"RELAY (TURN)":r.type==="srflx"?"مباشر عبر NAT":r.type==="host"?"مباشر محلي":r.type)
+        +" · ICE "+r.ice+" · اتصال "+r.conn
+        +"<br>&nbsp;&nbsp;وارد "+ar(r.rx)+" · مفقود "+ar(r.lost)+" · jitter "+ar(r.jit==null?"-":Math.round(r.jit*1000))+"ms · RTT "+ar(r.rtt==null?"-":Math.round(r.rtt*1000))+"ms · صادر "+ar(r.tx)
+        +"<br>&nbsp;&nbsp;track: "+r.track;
+    });
+    box().innerHTML=h;
+  }
+  setInterval(function(){tick().catch(function(){})},2000);
+  setTimeout(tick,1500);
+}catch(e){}})();
