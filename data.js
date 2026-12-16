@@ -206,79 +206,70 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
   });
 }catch(e){}})();
 
-/* rmsdbg=1 : rooms audio diagnostics (inert unless the flag is in the URL) */
+/* rmsdbg=1 : rooms audio diagnostics v2 (inert unless the flag is in the URL) */
 (function(){try{
   if(!/[?&]rmsdbg=1/.test(location.search||""))return;
   var R=window.RTCPeerConnection; if(!R)return;
   if(window.__pcs)return;
   window.__pcs=[];
-  var W=function(cfg){var pc=new R(cfg);try{window.__pcs.push(pc)}catch(e){}return pc};
+  var W=function(cfg){var pc=new R(cfg);try{window.__pcs.push({pc:pc,cfg:cfg||{},t:Date.now()})}catch(e){}return pc};
   W.prototype=R.prototype; try{Object.keys(R).forEach(function(k){try{W[k]=R[k]}catch(e){}})}catch(e){}
   window.RTCPeerConnection=W;
   function ar(n){return String(n==null?"-":n).replace(/\d/g,function(g){return "٠١٢٣٤٥٦٧٨٩"[+g]})}
+  function cnt(a){var o={};for(var i=0;i<a.length;i++){o[a[i]]=(o[a[i]]||0)+1}var s=[];for(var k in o)s.push(k+":"+o[k]);return s.length?s.join(" "):"٠"}
   function box(){
     var d=document.getElementById("rmsdbg");
     if(!d){d=document.createElement("div");d.id="rmsdbg";
-      d.setAttribute("style","position:fixed;left:6px;right:6px;bottom:6px;z-index:2147483000;max-height:42vh;overflow:auto;background:rgba(10,16,14,.92);color:#d9f5e8;border:1px solid #2f6f5a;border-radius:12px;padding:8px 10px;font:600 11px/1.6 ui-monospace,Tahoma,sans-serif;direction:rtl;text-align:right");
+      d.setAttribute("style","position:fixed;left:6px;right:6px;bottom:6px;z-index:2147483000;max-height:52vh;overflow:auto;background:rgba(10,16,14,.94);color:#d9f5e8;border:1px solid #2f6f5a;border-radius:12px;padding:8px 10px;font:600 11px/1.55 ui-monospace,Tahoma,sans-serif;direction:rtl;text-align:right");
       document.body.appendChild(d);}
     return d;
   }
   async function tick(){
-    var pcs=window.__pcs||[],rows=[];
-    for(var i=0;i<pcs.length;i++){
-      var pc=pcs[i]; if(!pc)continue;
-      var r={n:i+1,conn:pc.connectionState||"-",ice:pc.iceConnectionState||"-",sig:pc.signalingState||"-",type:"-",rx:null,lost:null,jit:null,rtt:null,tx:null,track:"-"};
+    var list=window.__pcs||[],out=[];
+    for(var i=0;i<list.length;i++){
+      var it=list[i],pc=it&&it.pc?it.pc:it; if(!pc)continue;
+      var cfg=it.cfg||{};
+      var isv=(cfg.iceServers||[]),turnN=0,stunN=0,urls=[];
+      for(var q=0;q<isv.length;q++){
+        var u=isv[q].urls||isv[q].url||""; if(typeof u==="string")urls.push(u); else if(u&&u.length)urls=urls.concat(u);
+      }
+      for(var q2=0;q2<urls.length;q2++){ var uu=String(urls[q2]).toLowerCase(); if(uu.indexOf("turns:")===0)turnN++; else if(uu.indexOf("turn:")===0)turnN++; else if(uu.indexOf("stun:")===0)stunN++; }
+      var r={n:i+1,conn:pc.connectionState||"-",ice:pc.iceConnectionState||"-",gat:pc.iceGatheringState||"-",
+             srv:(turnN?"TURN "+turnN+" ":"TURN ٠ ")+"· STUN "+stunN,
+             lc:{},rc:{},pairs:{},sel:"-",rx:null,lost:null,jit:null,rtt:null,tx:null,track:"-",ufrag:"-",sdpC:0,age:Math.round((Date.now()-(it.t||Date.now()))/1000)};
       try{
-        var s=await pc.getStats(),pair=null,loc=null,rem=null;
+        var s=await pc.getStats(),locId=null,remId=null,pairId=null;
         s.forEach(function(st){
-          if(st.type==="transport"&&st.selectedCandidatePairId)pair=st.selectedCandidatePairId;
+          if(st.type==="local-candidate"){r.lc[st.candidateType||"?"]=(r.lc[st.candidateType||"?"]||0)+1}
+          if(st.type==="remote-candidate"){r.rc[st.candidateType||"?"]=(r.rc[st.candidateType||"?"]||0)+1}
+          if(st.type==="candidate-pair"){var k=st.state||"?";r.pairs[k]=(r.pairs[k]||0)+1;if(st.selected||st.nominated||st.state==="succeeded"){locId=st.localCandidateId;remId=st.remoteCandidateId;r.rtt=st.currentRoundTripTime}}
+          if(st.type==="transport"&&st.selectedCandidatePairId)pairId=st.selectedCandidatePairId;
           if(st.type==="inbound-rtp"&&st.kind==="audio"){r.rx=st.packetsReceived;r.lost=st.packetsLost;r.jit=st.jitter;r.track=st.trackIdentifier||"-"}
           if(st.type==="outbound-rtp"&&st.kind==="audio"){r.tx=st.packetsSent}
         });
-        s.forEach(function(st){if(st.type==="candidate-pair"&&(st.selected||st.id===pair)){loc=st.localCandidateId;rem=st.remoteCandidateId;r.rtt=st.currentRoundTripTime}});
-        s.forEach(function(st){if(st.type==="local-candidate"&&st.id===loc)r.type=st.candidateType||"-"});
+        if(locId){s.forEach(function(st){if(st.type==="local-candidate"&&st.id===locId)r.sel=st.candidateType+"/"+st.protocol})}
       }catch(e){}
-      rows.push(r);
+      try{
+        var d0=pc.localDescription;
+        if(d0&&d0.sdp){var m=/a=ice-ufrag:(\S+)/.exec(d0.sdp);r.ufrag=m?m[1].slice(0,6)+"…":"-";r.sdpC=(d0.sdp.match(/a=candidate:/g)||[]).length}
+      }catch(e){}
+      out.push(r);
     }
-    var h="<b>تشخيص الصوت (rmsdbg)</b> · اتصالات: "+ar(pcs.length);
-    if(!pcs.length)h+="<br>مفيش اتصال صوت شغال دلوقتي.";
-    rows.forEach(function(r){
-      h+="<br>#"+ar(r.n)+" · "+(r.type==="relay"?"RELAY (TURN)":r.type==="srflx"?"مباشر عبر NAT":r.type==="host"?"مباشر محلي":r.type)
-        +" · ICE "+r.ice+" · اتصال "+r.conn
-        +"<br>&nbsp;&nbsp;وارد "+ar(r.rx)+" · مفقود "+ar(r.lost)+" · jitter "+ar(r.jit==null?"-":Math.round(r.jit*1000))+"ms · RTT "+ar(r.rtt==null?"-":Math.round(r.rtt*1000))+"ms · صادر "+ar(r.tx)
-        +"<br>&nbsp;&nbsp;track: "+r.track;
+    var errs=(window.__avErr||[]).slice(-2);
+    var h="<b>تشخيص الصوت v2 (rmsdbg)</b> · اتصالات: "+ar((window.__pcs||[]).length);
+    if(!out.length)h+="<br>مفيش اتصال صوت شغال دلوقتي.";
+    out.forEach(function(r){
+      h+="<br><b>#"+ar(r.n)+"</b> · "+r.conn+" · ICE "+r.ice+" · جمع "+r.gat+" · عمر "+ar(r.age)+"ث"
+        +"<br>&nbsp;&nbsp;السيرفرات: "+r.srv
+        +"<br>&nbsp;&nbsp;مرشّحي محلي: "+cnt(Object.keys(r.lc).map(function(k){return k+":"+r.lc[k]}))
+        +"<br>&nbsp;&nbsp;مرشّحي بعيد: "+cnt(Object.keys(r.rc).map(function(k){return k+":"+r.rc[k]}))
+        +"<br>&nbsp;&nbsp;أزواج: "+cnt(Object.keys(r.pairs).map(function(k){return k+":"+r.pairs[k]}))+" · المختار "+r.sel
+        +"<br>&nbsp;&nbsp;SDP: مرشّحين "+ar(r.sdpC)+" · ufrag "+r.ufrag
+        +"<br>&nbsp;&nbsp;وارد "+ar(r.rx)+" · مفقود "+ar(r.lost)+" · jitter "+ar(r.jit==null?"-":Math.round(r.jit*1000))+"ms · RTT "+ar(r.rtt==null?"-":Math.round(r.rtt*1000))+"ms · صادر "+ar(r.tx);
     });
+    if(errs.length){h+="<br><b>أخطاء TURN/مرشّحين:</b>";errs.forEach(function(e){h+="<br>&nbsp;&nbsp;"+String(e.u||"").replace(/^turn(s)?:\/\//,"")+" · كود "+ar(e.c)+" · "+String(e.t||"").slice(0,40)})}
     box().innerHTML=h;
   }
-  setInterval(function(){tick().catch(function(){})},2000);
+  setInterval(function(){tick().catch(function(){})},2500);
   setTimeout(tick,1500);
-}catch(e){}})();
-
-/* allow Arabic names (1-3 words) in the app's own login/registration checks: app253 still tests ^[A-Za-z]{2,20} [A-Za-z]{2,20}$ */
-(function(){try{
-  var SRC="^[A-Za-z]{2,20} [A-Za-z]{2,20}$";
-  function norm(s){
-    var t=String(s==null?"":s);
-    t=t.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"");
-    t=t.replace(/[\u0622\u0623\u0625\u0671\u0672\u0673]/g,"\u0627");
-    t=t.replace(/\u0649/g,"\u064A");
-    t=t.replace(/\u0629/g,"\u0647");
-    t=t.replace(/\u0624/g,"\u0648");
-    t=t.replace(/\u0626/g,"\u064A");
-    t=t.replace(/[|\u0000-\u001F\u200B-\u200F\u202A-\u202E\uFEFF]/g," ");
-    t=t.replace(/[\u2019'`\u00B4]/g,"");
-    return t.replace(/\s+/g," ").replace(/^\s+|\s+$/g,"").toLowerCase();
-  }
-  function ok(k){
-    if(!k||k.length>48)return false;
-    var w=k.split(" ");
-    if(w.length<1||w.length>3)return false;
-    for(var i=0;i<w.length;i++){ if(w[i].length<1||w[i].length>24) return false; }
-    return (k.match(/[A-Za-z\u0621-\u064A]/g)||[]).length>=2;
-  }
-  var T=RegExp.prototype.test;
-  RegExp.prototype.test=function(s){
-    try{ if(this.source===SRC) return ok(norm(String(s))); }catch(e){}
-    return T.apply(this,arguments);
-  };
 }catch(e){}})();
