@@ -180,3 +180,28 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
   };
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) last=0; });
 }catch(e){}})();
+
+/* fix: app253 v347 calls token() but that function no longer exists (renamed to egTokGet) -> quiz folders (xq=1), folder body (xqb) and gp=set threw "token is not defined" and never loaded */
+(function(){try{
+  if(typeof window.token==='function')return;
+  window.token=function(){
+    var t="";
+    try{t=localStorage.getItem('eg_tk')||""}catch(e){}
+    if(!t){try{t=sessionStorage.getItem('eg_tk')||""}catch(e){}}
+    if(!t){try{var m=(document.cookie||"").match(/(?:^|;\s*)egt=([^;]+)/);if(m&&m[1])t=decodeURIComponent(m[1])}catch(e){}}
+    return t||"";
+  };
+}catch(e){}})();
+
+/* Esc closes the account overlay (password change etc.) through its own back button; the app has no Escape handler for it */
+(function(){try{
+  document.addEventListener("keydown",function(ev){
+    try{
+      if(ev.key!=="Escape"&&ev.keyCode!==27)return;
+      var g=document.getElementById("acg");
+      if(!g)return;
+      var b=g.querySelector("[data-ac=close]");
+      if(b&&b.getBoundingClientRect().width>0){b.click()}
+    }catch(e){}
+  });
+}catch(e){}})();
