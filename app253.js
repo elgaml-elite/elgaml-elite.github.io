@@ -510,11 +510,12 @@ return '<a class="card kc vc" href="'+esc(u)+'" target="_blank" rel="noopener" d
     LECI.loading = 1;
     var _lp;
     if (window.ADMIN) {
-      _lp = lecApi({ lecture: "adm", a: "list", t: AT }).then(function (j) {
+      _lp = lecApi({ lecture: "adm", a: "list", t: AT, at: AT }).then(function (j) {
         if (j && j.ok) return { ok: 1, items: (j.items || []).filter(function (x) { return x && x.published; }) };
         return j;
       });
-    } else { _lp = lecApi({ lecture: "list", tk: lecTok() }); }
+    } else if (!lecTok()) { LECI.loading = 0; LECI.items = []; LECI.err = "login"; if (cb) cb(); var _b0 = document.getElementById("leclist"); if (_b0) _b0.innerHTML = lecListHtml(); return; }
+    else { _lp = lecApi({ lecture: "list", tk: lecTok() }); }
     _lp.then(function (j) {
       LECI.loading = 0;
       if (j && j.ok) { LECI.items = j.items || []; LECI.err = ""; LECI.t = Date.now(); }
@@ -527,11 +528,13 @@ return '<a class="card kc vc" href="'+esc(u)+'" target="_blank" rel="noopener" d
 
   function lecErrMsg(e) {
     e = String(e || "");
+    if (e === "login") return "سجّل دخول الأول عشان تشوف المحاضرات المسجلة";
     if (e === "auth" || e === "noacct") return "الجلسة انتهت — اعمل تسجيل خروج ودخول تاني وجرّب";
+    if (e === "no") return "المحاضرات المسجلة مش متاحة للأدمن على السيرفر دلوقتي — محتاجة تحديث من إدارة المنصة";
     if (e === "net") return "مش قادر أوصل للسيرفر — اتأكد من النت وجرّب تاني";
     if (e === "nothost") return "المحاضرات دي بتظهر للمضيف أو للأدمن بس";
     if (e === "nosess" || e === "notdone") return "الرفع ماكملش — جرّب تحديث الصفحة";
-    return "مش قادر أجيب المحاضرات دلوقتي (" + e + ") — جرّب تحديث الصفحة";
+    return "مش قادر أجيب المحاضرات دلوقتي — جرّب تحديث الصفحة";
   }
   function lecListHtml() {
     if (!LECI.items && !LECI.err) return '<div class="empty">بيتحمّل…</div>';
