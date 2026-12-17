@@ -142,6 +142,9 @@
     ".rms-chtog::after{content:\"\";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;min-width:44px;height:44px}",    "#rms-app.chc .rms-msgs,#rms-app.chc .rms-chatbar{display:none!important}#rms-app.chc .rms-chtog i{transform:rotate(180deg)}",
     ".rms-chatbar{display:flex;align-items:center;gap:8px;padding:0 16px 8px}",
     ".rms-chatbar input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;color:#eef2f7;font-size:12px;font-family:inherit;outline:none}",
+    ".rms-locknote{flex:0 0 auto;margin:0 14px 8px;padding:8px 10px;border-radius:12px;background:rgba(224,96,127,.12);border:1px solid rgba(224,96,127,.32);color:#ffc9d5;font-size:11.5px;font-weight:700;text-align:center}",
+    ".rms-chatbar input:disabled{color:#8d98a6;background:rgba(255,255,255,.03);border-style:dashed;cursor:not-allowed}",
+    ".rms-chatbar button:disabled{opacity:.35;cursor:not-allowed}",
     ".rms-chatbar button{width:42px;height:42px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;cursor:pointer}",
     ".rms-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;row-gap:6px;padding:0 16px 6px;overflow-x:visible;scrollbar-width:none}",
     ".rms-strip::-webkit-scrollbar{display:none}",
@@ -541,7 +544,7 @@
       '<div class="rms-cavs" id="rms-cavs"></div>' +
       '<div class="rms-stage"><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-fprog" id="rms-fprog"></div><div class="rms-bld" id="rms-bld"><i></i><span>بيتحمّل السبورة…</span></div><div class="rms-vnote">وضع المشاهدة — الرسم للمضيف</div></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div>' +
       '<button type="button" class="rms-chtog" id="rms-chtog" aria-label="الشات">💬 <i>▾</i></button><div class="rms-msgs" id="rms-msgs"></div>' +
-      '<div class="rms-chatbar"><input id="rms-msg" placeholder="اكتب رسالة…" maxlength="2000"><span id="rms-mcnt" style="font-size:9px;color:#8d98a6;min-width:22px;text-align:center">0</span><button id="rms-send" type="button" aria-label="إرسال" title="إرسال">' + ic("send", 17) + "</button></div>" +
+      '<div class="rms-chatbar"><input id="rms-msg" placeholder="' + (chatLocked() ? "الشات مقفول من الإدارة" : "اكتب رسالة…") + '" maxlength="2000"' + (chatLocked() ? " disabled" : "") + '><span id="rms-mcnt" style="font-size:9px;color:#8d98a6;min-width:22px;text-align:center">0</span><button id="rms-send" type="button" aria-label="إرسال" title="إرسال"' + (chatLocked() ? " disabled" : "") + '>' + ic("send", 17) + "</button></div>" + (chatLocked() ? '<div class="rms-locknote">الشات مقفول من الإدارة — تقدر تقرأ الرسائل القديمة</div>' : "") +
       '<div class="rms-strip" id="rms-strip"></div>' +
       '<div class="rms-sheet">' +
       '<button class="rms-share" id="rms-share" title="ابعت اللينك">' + ic("copy", 15) + "</button>" +
@@ -1443,6 +1446,7 @@
     try { localStorage.setItem("eg_csq", String(v)); } catch (e) {}
     return v;
   }
+  function chatLocked() { try { if (window.ADMIN || K.host) return false; var c = (window.EG_CFG || {}).chat; if (!c) { var l = JSON.parse(localStorage.getItem("eg_live") || "{}"); c = ((l || {}).cfg || {}).chat; } return !!(c && +c.lock); } catch (e) { return false; } }
   function chatKey(m) {
     if (!m) return "";
     if (m.g) return "g:" + m.g + ":" + (+(m.q || 1));
@@ -1493,7 +1497,7 @@
   }
   function sendChat() {
     var i = $("rms-msg"); if (!i) return;
-    var t = (i.value || "").trim(); if (!t) return;
+    var t = (i.value || "").trim(); if (!t) return; if (chatLocked()) { toast("الشات مقفول من الإدارة", true); return; }
     var parts = chatParts(t), ts0 = Date.now(), gid = chatGroup(), sq0 = chatSq();
     parts.forEach(function (p, ix) {
       var m = { uid: K.uid, name: K.me, av: K.av, text: p, ts: ts0 + ix, g: gid, q: ix + 1, n: parts.length, sq: sq0 + ix };
