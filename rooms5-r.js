@@ -564,6 +564,8 @@
     toast("بدخل الروم…");
     api({ room: "join", tk: token(), c: code, k: key || "" }).then(function (j) {
       if (!j || !j.ok) {
+        var trans = !j || j.error === "busy" || j.error === "net" || j.error === "lock";
+        if (trans && !K.jretry) { K.jretry = 1; setTimeout(function () { K.jretry = 0; join(code, key); }, 1300); return; }
         if (j && j.error === "key") toast("الروم ده بالدعوة — اطلب لينك الدعوة", true);
         else if (j && j.error === "gone") { rmsForget(code); toast(seenHas(code) || K.fromLink ? "الروم ده اتقفل — اطلب لينك جديد" : "الكود مش صح — اتأكد من كود الروم", true); }
         else if (j && j.error === "throttle") toast("جربت أكواد غلط كتير — استنى شوية وجرب تاني", true);
