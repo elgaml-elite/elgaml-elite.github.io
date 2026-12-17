@@ -1547,6 +1547,15 @@
     out.forEach(function (u) { u.list.forEach(function (m) { res.push(m); }); });
     return res;
   }
+  function msSend(body) { msTry(body, 0); }
+  function msTry(body, n) {
+    api(body).then(function (j) {
+      if (j && j.ok) return;
+      var again = (j && (j.error === "busy" || j.error === "net")) && n < 3;
+      if (again) { setTimeout(function () { msTry(body, n + 1); }, 350 * (n + 1)); return; }
+      toast("الرسالة مااتبعتتش — جرّب تاني", true);
+    });
+  }
   function sendChat() {
     var i = $("rms-msg"); if (!i) return;
     var t = (i.value || "").trim(); if (!t) return; if (chatLocked()) { toast("الشات مقفول من الإدارة", true); return; }
@@ -1555,7 +1564,7 @@
       var m = { uid: K.uid, name: K.me, av: K.av, text: p, ts: ts0 + ix, g: gid, q: ix + 1, n: parts.length, sq: sq0 + ix };
       K.chat.push(m);
       if (K.ch) { try { K.ch.send({ type: "broadcast", event: "chat", payload: m }); } catch (e) {} }
-      api({ room: "ms", tk: token(), c: K.code, t: "[[" + gid + ":" + (ix + 1) + "/" + parts.length + ":" + (sq0 + ix) + "]]" + p, n: K.me });
+      msSend({ room: "ms", tk: token(), c: K.code, t: "[[" + gid + ":" + (ix + 1) + "/" + parts.length + ":" + (sq0 + ix) + "]]" + p, n: K.me });
     });
     renderChat(); i.value = "";
   }
