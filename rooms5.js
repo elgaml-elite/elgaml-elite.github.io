@@ -603,7 +603,7 @@
       '<div class="rms-cavs" id="rms-cavs"></div>' +
       '<div class="rms-stage"><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-fprog" id="rms-fprog"></div><div class="rms-bld" id="rms-bld"><i></i><span>بيتحمّل السبورة…</span></div><div class="rms-vnote">وضع المشاهدة — الرسم للمضيف</div></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div>' +
       '<button type="button" class="rms-chtog" id="rms-chtog" aria-label="الشات">💬 <i>▾</i></button><div class="rms-msgs" id="rms-msgs"></div>' +
-      '<div class="rms-chatbar"><input id="rms-msg" placeholder="' + (chatLocked() ? "الشات مقفول من الإدارة" : "اكتب رسالة…") + '" maxlength="2000"' + (chatLocked() ? " disabled" : "") + '><span id="rms-mcnt" style="font-size:9px;color:#8d98a6;min-width:22px;text-align:center">0</span><button id="rms-send" type="button" aria-label="إرسال" title="إرسال"' + (chatLocked() ? " disabled" : "") + '>' + ic("send", 17) + "</button></div>" + (chatLocked() ? '<div class="rms-locknote">الشات مقفول من الإدارة — تقدر تقرأ الرسائل القديمة</div>' : "") +
+      '<div class="rms-chatbar"><input id="rms-msg" placeholder="' + (chatLocked() ? "الشات مقفول من صاحب الروم" : "اكتب رسالة…") + '" maxlength="2000"' + (chatLocked() ? " disabled" : "") + '><span id="rms-mcnt" style="font-size:9px;color:#8d98a6;min-width:22px;text-align:center">0</span><button id="rms-send" type="button" aria-label="إرسال" title="إرسال"' + (chatLocked() ? " disabled" : "") + '>' + ic("send", 17) + "</button></div>" + (chatLocked() ? '<div class="rms-locknote">الشات مقفول من صاحب الروم — تقدر تقرأ الرسائل القديمة بس مش تكتب</div>' : "") +
       '<div class="rms-strip" id="rms-strip"></div>' +
       '<div class="rms-sheet">' +
       '<button class="rms-share" id="rms-share" title="ابعت اللينك">' + ic("copy", 15) + "</button>" +
@@ -1571,7 +1571,7 @@
   }
   function sendChat() {
     var i = $("rms-msg"); if (!i) return;
-    var t = (i.value || "").trim(); if (!t) return; if (chatLocked()) { toast("الشات مقفول من الإدارة", true); return; }
+    var t = (i.value || "").trim(); if (!t) return; if (chatLocked()) { toast("الشات مقفول من صاحب الروم — مش هتقدر تكتب دلوقتي", true); return; }
     var parts = chatParts(t), ts0 = Date.now(), gid = chatGroup(), sq0 = chatSq();
     parts.forEach(function (p, ix) {
       var m = { uid: K.uid, name: K.me, av: K.av, text: p, ts: ts0 + ix, g: gid, q: ix + 1, n: parts.length, sq: sq0 + ix };
