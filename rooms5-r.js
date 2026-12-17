@@ -190,6 +190,8 @@
     ".rms-chtog::after{content:\"\";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;min-width:44px;height:44px}",    "#rms-app.chc .rms-msgs,#rms-app.chc .rms-chatbar{display:none!important}#rms-app.chc .rms-chtog i{transform:rotate(180deg)}",
     ".rms-chatbar{display:flex;align-items:center;gap:8px;padding:0 16px 8px}",
     ".rms-chatbar input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;color:#eef2f7;font-size:12px;font-family:inherit;outline:none}",
+    ".rms-bub.failed{background:rgba(224,96,127,.14);border:1px solid rgba(224,96,127,.45)}",
+    ".rms-fail{display:block;margin-top:3px;font-size:10.5px;font-weight:800;color:#ffb4b4;cursor:pointer;font-style:normal}",
     ".rms-locknote{flex:0 0 auto;margin:0 14px 8px;padding:8px 10px;border-radius:12px;background:rgba(224,96,127,.12);border:1px solid rgba(224,96,127,.32);color:#ffc9d5;font-size:11.5px;font-weight:700;text-align:center}",
     ".rms-chatbar input:disabled{color:#8d98a6;background:rgba(255,255,255,.03);border-style:dashed;cursor:not-allowed}",
     ".rms-chatbar button:disabled{opacity:.35;cursor:not-allowed}",
@@ -1467,8 +1469,9 @@
     var atBot = !box.__r || box.scrollHeight - box.scrollTop - box.clientHeight < 48;
     var st0 = box.scrollTop;
     box.innerHTML = chatSorted().slice(-200).map(function (m) {
-      return '<div class="rms-bub' + (m.uid && m.uid === K.uid ? " mine" : "") + '"><span class="rms-cav">' + avImg(m.av, m.name) + '</span><span class="nc">' + esc(m.name) + "</span>" + esc(m.text) + "</div>";
+      return '<div class="rms-bub' + (m.uid && m.uid === K.uid ? " mine" : "") + (m.fail ? " failed" : "") + '"><span class="rms-cav">' + avImg(m.av, m.name) + '</span><span class="nc">' + esc(m.name) + "</span>" + esc(m.text) + (m.fail ? '<i class="rms-fail" data-sid="' + (m.sid || "") + '">مش متسجلة — دوس تاني</i>' : "") + "</div>";
     }).join("");
+    if (!box.__fw) { box.__fw = 1; box.addEventListener("click", function (e) { var el = e.target && e.target.closest ? e.target.closest(".rms-fail") : null; if (!el) return; var sid = el.getAttribute("data-sid"); var mm = K.chat.filter(function (x) { return String(x.sid) === String(sid); })[0]; if (!mm || !mm.__b) return; mm.fail = 0; renderChat(); msTry(mm.__b, 0, mm); }); }
     box.__r = 1;
     box.scrollTop = atBot ? box.scrollHeight : st0;
   }
@@ -1547,13 +1550,15 @@
     out.forEach(function (u) { u.list.forEach(function (m) { res.push(m); }); });
     return res;
   }
-  function msSend(body) { msTry(body, 0); }
-  function msTry(body, n) {
+  var MSID = 0;
+  function msSend(body, m) { msTry(body, 0, m); }
+  function msTry(body, n, m) {
     api(body).then(function (j) {
-      if (j && j.ok) return;
+      if (j && j.ok) { if (m && m.fail) { m.fail = 0; renderChat(); } return; }
       var again = (j && (j.error === "busy" || j.error === "net")) && n < 3;
-      if (again) { setTimeout(function () { msTry(body, n + 1); }, 350 * (n + 1)); return; }
-      toast("الرسالة مااتبعتتش — جرّب تاني", true);
+      if (again) { setTimeout(function () { msTry(body, n + 1, m); }, 350 * (n + 1)); return; }
+      if (m) { m.fail = 1; m.__b = body; renderChat(); }
+      toast("الرسالة مااتسجلتش في الأرشيف — دوس عليها تاني", true);
     });
   }
   function sendChat() {
@@ -1564,7 +1569,8 @@
       var m = { uid: K.uid, name: K.me, av: K.av, text: p, ts: ts0 + ix, g: gid, q: ix + 1, n: parts.length, sq: sq0 + ix };
       K.chat.push(m);
       if (K.ch) { try { K.ch.send({ type: "broadcast", event: "chat", payload: m }); } catch (e) {} }
-      msSend({ room: "ms", tk: token(), c: K.code, t: "[[" + gid + ":" + (ix + 1) + "/" + parts.length + ":" + (sq0 + ix) + "]]" + p, n: K.me });
+      m.sid = ++MSID; m.__b = { room: "ms", tk: token(), c: K.code, t: "[[" + gid + ":" + (ix + 1) + "/" + parts.length + ":" + (sq0 + ix) + "]]" + p, n: K.me };
+      msSend(m.__b, m);
     });
     renderChat(); i.value = "";
   }
