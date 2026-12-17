@@ -675,7 +675,7 @@
       }
       (j.msgs || []).forEach(function (m) {
         var pm = chatParse(m.t, m.n || "", m.ts || Date.now(), m.i);
-        var pk = chatKey(pm);
+        pm.h = 1; var pk = chatKey(pm);
         var hit = null;
         K.chat.some(function (x) { if (chatKey(x) === pk) { hit = x; return true; } return false; });
         if (hit) { hit.i = pm.i; if (pm.ts) hit.ts = pm.ts; }
@@ -1525,6 +1525,7 @@
       });
       u.i = i0; u.ts = t0; u.sq = s0;
     });
+    units = units.filter(function (u) { var n0 = +(u.list[0] && u.list[0].n || 1); if (!(n0 > 1)) return true; var fromHist = u.list.some(function (m) { return m.h; }); if (!fromHist) return true; var have = {}; u.list.forEach(function (m) { have[+(m.q || 1)] = 1; }); for (var q0 = 1; q0 <= n0; q0++) { if (!have[q0]) return false; } return true; });
     units.sort(function (a, b) {
       if (a.i && b.i) { if (a.i !== b.i) return a.i - b.i; }
       else if (a.i && !b.i) return -1;
