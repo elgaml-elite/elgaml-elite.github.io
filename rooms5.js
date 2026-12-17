@@ -9,13 +9,52 @@
     try { var s = (document.currentScript && document.currentScript.src) || ""; var m = s.match(/rooms5?\.js\?v=(\d+)/); return m ? m[1] : "41"; } catch (e) { return "41"; }
   })();
   var ICE = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }, { urls: "stun:stun.cloudflare.com:3478" }];
+  var ICE_KEY = "eg_ice_v2";
+  function iceSig(a) { try { return JSON.stringify(a || []); } catch (e) { return ""; } }
+  function iceCached() {
+    try {
+      var raw = sessionStorage.getItem(ICE_KEY); if (!raw) return null;
+      var o = JSON.parse(raw); if (!o || !o.s || !o.s.length) return null;
+      if (o.exp && Date.now() > o.exp) return null;
+      return o.s;
+    } catch (e) { return null; }
+  }
+  function iceSave(arr, exp) {
+    try { sessionStorage.setItem(ICE_KEY, JSON.stringify({ s: arr, exp: exp || (Date.now() + 1800000) })); } catch (e) {}
+  }
+  function iceApply(arr, why) {
+    if (!arr || !arr.length) return;
+    var before = iceSig(ICE);
+    ICE = arr;
+    if (iceSig(ICE) !== before) {
+      try { (window.__iceLog = window.__iceLog || []).push({ t: Date.now(), why: why || "", n: arr.length }); } catch (e) {}
+      if (AVX) { try { avRebuildAll(); } catch (e) {} }
+    }
+  }
   function iceLoad() {
-    return api({ turn: "1" }).then(function (j) {
-      if (j && j.iceServers && j.iceServers.length) { ICE = j.iceServers; }
-    }).catch(function () {}).then(function () {
-      if (!AVX) return;
+    var c = iceCached();
+    if (c) { iceApply(c, "cache"); K.iceReady = 1; return Promise.resolve("cache"); }
+    var tries = 0;
+    function go() {
+      tries++;
+      return api({ turn: "1" }).then(function (j) {
+        if (j && j.iceServers && j.iceServers.length) {
+          var exp = 0; try { exp = Date.parse(j.expiresAt || "") || 0; } catch (e) {}
+          iceSave(j.iceServers, exp ? Math.min(exp - 60000, Date.now() + 1800000) : 0);
+          iceApply(j.iceServers, "net" + tries);
+          return true;
+        }
+        return false;
+      }).catch(function () { return false; });
+    }
+    return go().then(function (ok) {
+      if (ok) return true;
+      return new Promise(function (r) { setTimeout(r, 2000); }).then(go);
+    }).then(function (ok) {
       K.iceReady = 1;
-      avRebuildAll();
+      if (AVX) { try { syncPeers(); } catch (e) {} }
+      try { (window.__iceLog = window.__iceLog || []).push({ t: Date.now(), done: ok ? 1 : 0, tries: tries, n: ICE.length }); } catch (e) {}
+      return ok;
     });
   }
   if (window.ROOMS) return;
@@ -32,7 +71,7 @@
     rooms: [], chat: [], strokes: [], presence: [],
     tool: "pen", color: INK[0], size: 4,
     uid: "", me: "", av: 1,
-    ch: null, sb: null, sbp: null, stream: null, streamP: null, micOn: false,
+    ch: null, sb: null, sbp: null, stream: null, streamP: null, micOn: false, ro: false,
     pcs: {}, ice: {}, imgTry: 1, imgFid: null, beat: 0, clock: 0, lst: 0, joinedAt: 0,
     drawing: false, cur: null, busy: false
   };
@@ -114,6 +153,15 @@
     "@keyframes rmsSpin{to{transform:rotate(360deg)}}",
     ".rms-vnote{display:none;position:absolute;top:8px;right:8px;z-index:8;pointer-events:none;background:rgba(226,181,59,.94);color:#1a1204;font:800 11px/1 inherit;padding:7px 10px;border-radius:9px;box-shadow:0 6px 16px -8px #000}",
     ".rms-guest .rms-vnote{display:block}",
+    ".rms-guest .rms-micbtn{display:none!important}",
+    ".rms-guest #rms-rec{display:none!important}",
+    ".rms-rostat{display:none}",
+    ".rms-guest .rms-rostat{display:inline-flex;align-items:center;gap:5px;margin-inline-start:8px;padding:4px 9px;border-radius:999px;background:rgba(15,18,24,.74);border:1px solid rgba(255,255,255,.18);font:800 10px/1 inherit;color:#dfe6ee;white-space:nowrap}",
+    ".rms-rostat i{display:block;width:6px;height:6px;border-radius:50%;background:#8d98a6}",
+    ".rms-rostat.on i{background:#3ecf8e}",
+    ".rms-rostat.idle i{background:#e2b53b}",
+    ".rms-rostat.re i{background:#ff6b6b}",
+    ".rms-rostat.wait i{background:#8d98a6}",
     ".rms-mode,#rms-mode,.rms-vnote,.rms-strip,.rms-fnav,#rms-fnav{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}",
     "#rms-filecv{pointer-events:none}",
     ".rms-mode{position:absolute;top:8px;left:8px;z-index:6;display:flex;gap:4px;background:rgba(15,18,24,.82);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:3px}",
@@ -178,6 +226,7 @@
     "#rms-toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);z-index:120;opacity:0;transition:.2s;padding:10px 14px;border-radius:12px;font-size:12px;font-weight:700;color:#0a0a0c;background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 60%,#9aa6b4);box-shadow:0 16px 30px -16px rgba(0,0,0,.9);pointer-events:none;max-width:88vw;text-align:center}",
     "#rms-toast.on{opacity:1;transform:translate(-50%,0)}",
     "#rms-toast.bad{background:linear-gradient(180deg,#ff9db5,#e0607f)}",
+    "@media (max-width:820px){",
     "#rms-root{overflow:hidden!important;height:100dvh!important;max-height:100dvh!important}",
     "#rms-root.on{display:flex!important;flex-direction:column}",
     "#rms-app{width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 6px)!important;overflow:hidden}",
@@ -188,6 +237,7 @@
     "#rms-hgone button{border:0;border-radius:10px;padding:7px 11px;font:inherit;font-size:12px;font-weight:800;background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;cursor:pointer;flex:0 0 auto}",
     ".rms-msgs{flex:0 0 auto!important;height:clamp(96px,15.5vh,150px)!important;max-height:none!important;min-height:0!important;margin:0 12px;padding:6px 4px 4px;border-top:1px solid rgba(255,255,255,.08);border-radius:14px 14px 0 0}",
     "@media (max-height:820px){.rms-stage{flex:0 0 auto!important}.rms-board{min-height:clamp(300px,44vh,430px)!important}#rms-app{overflow-y:auto!important;-webkit-overflow-scrolling:touch}.rms-msgs{height:clamp(76px,11vh,120px)!important}.rms-rh{gap:6px!important;padding:0 12px 4px!important}.rms-rh p{display:none!important}.rms-rh h4{font-size:14px!important}.rms-rh .rms-x,.rms-rh #rms-share{width:32px!important;height:32px!important}}",
+    "}",
     "#rms-toast{top:calc(env(safe-area-inset-top,0px) + 104px)!important;bottom:auto!important;padding:7px 12px;border-radius:10px;font-size:11.5px;transform:translate(-50%,-8px)!important}",
     "#rms-toast.on{transform:translate(-50%,0)!important}",
     "#rms-toast.bad{background:#2a1218!important;border:1px solid rgba(224,96,127,.45);color:#ffc9d5}",
@@ -201,12 +251,14 @@
     ".rms-fab{position:absolute!important;right:12px!important;bottom:12px!important;top:auto!important;left:auto!important;width:68px!important;height:68px!important;background:linear-gradient(160deg,#ff5a6e,#e01934)!important;color:#fff!important;border:2px solid rgba(255,255,255,.28)!important;box-shadow:0 18px 34px -14px rgba(224,25,52,.85)!important;z-index:5!important}",
     ".rms-fab.off{background:linear-gradient(160deg,#2a2f39,#14171d)!important;color:#8d98a6!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 14px 28px -16px #000!important}",
     ".rms-fab svg{width:27px!important;height:27px!important}",
+    "@media (max-width:820px){",
     ".rms-rh #rms-share{position:static!important;top:auto!important;left:auto!important;width:36px!important;height:36px!important;margin:0!important;flex:0 0 auto}",
     ".rms-strip{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;max-width:100%;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain}",
     ".rms-strip::-webkit-scrollbar,.rms-grid::-webkit-scrollbar{display:none}",
     ".rms-strip>*{flex:0 0 auto!important}",
     ".rms-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:9px!important;overflow:visible!important;max-width:100%!important;min-width:0!important}@media (max-width:420px){.rms-grid{grid-template-columns:repeat(3,1fr)!important;gap:7px!important}.rms-tile{min-width:0!important}}",
     ".rms-tile{width:78px!important}",
+    "}",
     ".rms-ho{display:none!important}.rms-ishost .rms-ho{display:flex!important}",
     ".rms-guest .rms-sheet,.rms-nopanel .rms-sheet{display:none!important}",
     ".rms-nopanel .rms-msgs{max-height:none!important}",
@@ -478,6 +530,7 @@
       var n = ($("rms-nm").value || "").trim();
       if (!n) { toast("اكتب اسم للروم", true); return; }
       if (!who()) { toast("سجّل دخول الأول", true); return; }
+      try { audioUnlock(); } catch (e) {}
       var b = $("rms-ok"); b.disabled = true; b.textContent = "بجهّز الروم…";
       var t0 = Date.now(), hint = 0;
       var iv = setInterval(function () {
@@ -495,6 +548,7 @@
     };
   }
   function joinByCode(raw) {
+    try { audioUnlock(); } catch (e) {}
     var s = String(raw || "").replace(/[\u0660-\u0669]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 1632); }).trim();
     var m = s.match(/[?&#]room=([A-Za-z0-9_-]{4,20})/) || s.match(/\/rooms?\/([A-Za-z0-9_-]{4,20})/) || s.match(/room[\s:=]+([A-Za-z0-9_-]{4,20})/i);
     var code = (m ? m[1] : s).replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 10);
@@ -510,6 +564,8 @@
     toast("بدخل الروم…");
     api({ room: "join", tk: token(), c: code, k: key || "" }).then(function (j) {
       if (!j || !j.ok) {
+        var trans = !j || j.error === "busy" || j.error === "net" || j.error === "lock";
+        if (trans && !K.jretry) { K.jretry = 1; setTimeout(function () { K.jretry = 0; join(code, key); }, 1300); return; }
         if (j && j.error === "key") toast("الروم ده بالدعوة — اطلب لينك الدعوة", true);
         else if (j && j.error === "gone") { rmsForget(code); toast(seenHas(code) || K.fromLink ? "الروم ده اتقفل — اطلب لينك جديد" : "الكود مش صح — اتأكد من كود الروم", true); }
         else if (j && j.error === "throttle") toast("جربت أكواد غلط كتير — استنى شوية وجرب تاني", true);
@@ -542,7 +598,8 @@
       '<button class="rms-x rms-ho" id="rms-ptoggle" title="لوحة التحكم"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
       '<div class="t"><h4>' + esc(name) + (host ? ' <span class="rms-host">HOST</span>' : "") + "</h4>" +
       "<p>روم صوتي · " + (cap || CAP_DEFAULT) + " حد أقصى<span class=\"rms-me\" id=\"rms-me\"></span></p></div>" +
-      '<div class="rms-timer"><i></i><span id="rms-clock">00:00</span></div></div>' +
+      '<div class="rms-timer"><i></i><span id="rms-clock">00:00</span></div>' +
+      '<div class="rms-rostat wait" id="rms-rostat"><i></i><span>جاري الاتصال…</span></div></div>' +
       '<div class="rms-cavs" id="rms-cavs"></div>' +
       '<div class="rms-stage"><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-fprog" id="rms-fprog"></div><div class="rms-bld" id="rms-bld"><i></i><span>بيتحمّل السبورة…</span></div><div class="rms-vnote">وضع المشاهدة — الرسم للمضيف</div></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div>' +
       '<button type="button" class="rms-chtog" id="rms-chtog" aria-label="الشات">💬 <i>▾</i></button><div class="rms-msgs" id="rms-msgs"></div>' +
@@ -572,7 +629,7 @@
     startClock();
     canvasSetup();
     K.pcs = {}; K.ice = {}; K.iceReady = 0;
-    if (AVX) setTimeout(function () { if (!K.iceReady) { K.iceReady = 1; syncPeers(); } }, 4000);
+    if (AVX) setTimeout(function () { if (!K.iceReady) { K.iceReady = 1; syncPeers(); } }, 12000);
     joinChannel().then(function () { return iceLoad(); }).then(function () { loadStrokes(); }).then(function () { void 0; loadImg(); pdfJoin(); });
     clearInterval(K.beat);
     K.beat = setInterval(beat, 15000);
@@ -722,7 +779,7 @@
     redraw();
   }
   function fitZ() { var P = pdfState(), fc = $("rms-filecv"); if (!P.doc || !P.pw || !fc) return 1; var d = window.devicePixelRatio || 1, cw = fc.width / d, ch = fc.height / d; if (!(cw > 0 && ch > 0)) return 1; return Math.max(0.05, Math.min(cw / P.pw, ch / (P.ph || 842))); }
-  function clampView() { var lo = mode() === "file" ? fitZ() : 0.02; V.z = Math.max(lo, Math.min(6, V.z)); clampPan(); }
+  function clampView() { var lo = mode() === "file" ? fitZ() : 0.02; var hi = mode() === "file" ? fitZ() * 3 : 6; V.z = Math.max(lo, Math.min(hi, V.z)); clampPan(); }
   function fileFit() {
     var P = pdfState(), fc = $("rms-filecv"); if (!P.doc || !P.pw || !fc) return;
     var d = window.devicePixelRatio || 1, cssW = fc.width / d, cssH = fc.height / d;
@@ -925,7 +982,9 @@
     }
     redraw();
   }
+  function guestUnfollow() { try { if (K.host || !K.follow) return; K.follow = 0; try { localStorage.setItem("eg_rms_follow", "0"); } catch (e) {} var fb = $("rms-follow"); if (fb) { fb.classList.add("off"); fb.title = "المتابعة مقفولة — دوس تتابع عرض صاحب الروم"; fb.style.opacity = ".45"; } toast("وقفت المتابعة عشان تكبّر وتحرّك براحتك"); } catch (e) {} }
   function zoomAt(cx, cy, nz) {
+    guestUnfollow();
     var r = cv.getBoundingClientRect(); var px = cx - r.left, py = cy - r.top;
     var dx = (px - V.x) / V.z, dy = (py - V.y) / V.z;
     V.z = Math.max(0.05, Math.min(6, nz)); V.x = px - dx * V.z; V.y = py - dy * V.z; clampView(); redraw(); vwTell();
@@ -960,7 +1019,7 @@
       var t2 = two(); G = { d: t2.d, x: t2.x, y: t2.y, z: V.z, vx: V.x, vy: V.y }; PAN = null; redraw(); return;
     }
     if (K.cur && !K.drawing) { var orph = K.cur; K.cur = null; try { commitStroke(orph); } catch (e4) {} }
-    if (!K.host) { dbgWhy("guest"); PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; if (!K.guestNote) { K.guestNote = 1; toast("إنت في وضع المشاهدة — الرسم للمضيف بس"); } return; }
+    if (!K.host) { dbgWhy("guest"); guestUnfollow(); PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; if (!K.guestNote) { K.guestNote = 1; toast("إنت في وضع المشاهدة — الرسم للمضيف بس"); } return; }
     if (K.tool === "hand" || e.button === 1) { dbgWhy("hand"); PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; return; }
     K.drawing = true;
     K.cur = { id: "W" + Date.now() + Math.random().toString(36).slice(2, 6), tool: K.tool, color: K.color, size: K.size, ww: Math.round((K.size / V.z) * 10) / 10, points: [pt(e)], mine: true, layer: layerTag() }; K.sent = 0; K.segT = 0; K.cur.tLast = Date.now(); try { flushSeg(true); } catch (e5) {} armWatch();
@@ -1766,6 +1825,8 @@
 
   /* ---------- voice ---------- */
   function startVoice() {
+    /* student = receive only: never touch the microphone */
+    if (!K.host) { K.ro = true; K.micOn = false; K.micAvail = false; K.stDone = true; K.stream = null; K.streamP = null; paintMic(); track(); paintRo(); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { K.micOn = false; K.stDone = true; paintMic(); return; }
     K.streamP = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 48000, channelCount: 1, googEchoCancellation: true, googAutoGainControl: true, googNoiseSuppression: true, googDucking: false, googHighpassFilter: true }, video: false })
       .then(function (st) { K.stream = st; K.micAvail = true; K.stDone = true; K.micOn = !MUA || K.host; if (!K.micOn) st.getAudioTracks().forEach(function (t) { t.enabled = false; }); paintMic(); track(); syncPeers(); return st; })
@@ -1788,6 +1849,39 @@
     if (!K.host) { r.classList.remove("rms-nopanel"); if (K.tool !== "hand") K.tool = "hand"; }
     try { drawStrip(); } catch (e) {}
   }
+  function roAudState() {
+    var playing = 0, waiting = 0;
+    try {
+      (K.presence || []).forEach(function (p) {
+        if (!p || !p.id || p.id === K.uid) return;
+        var a = $("rms-aud-" + p.id); if (!a) return;
+        var has = 0; try { has = a.srcObject && a.srcObject.getAudioTracks ? a.srcObject.getAudioTracks().length : 0; } catch (e) {}
+        if (!has) return;
+        if (!a.paused && a.readyState >= 2) playing = 1; else waiting = 1;
+      });
+    } catch (e) {}
+    return { playing: playing, waiting: waiting };
+  }
+  function paintRo() {
+    var el = $("rms-rostat"); if (!el) return;
+    var st = "wait", rx = 0, ok = 0, re = 0;
+    try {
+      Object.keys(K.pcs || {}).forEach(function (id) {
+        var pc = K.pcs[id]; if (!pc) return;
+        var cs = pc.connectionState;
+        if (cs === "connected") ok = 1;
+        else if (cs === "disconnected" || cs === "failed") re = 1;
+      });
+    } catch (e) {}
+    var au = roAudState();
+    if (au.playing) { st = "ok"; rx = 1; }
+    else if (ok) st = "ok";
+    else if (re) st = "re";
+    var txt = st === "ok" ? (rx ? "متصل · بيستقبل صوت" : "متصل · مستني الصوت") : st === "re" ? "إعادة اتصال…" : "جاري الاتصال…";
+    var sp = el.querySelector("span"); if (sp && sp.textContent !== txt) sp.textContent = txt;
+    var cls = "rms-rostat " + (st === "ok" ? (rx ? "on" : "idle") : st);
+    if (el.className !== cls) el.className = cls;
+  }
   function paintMic() {
     var b = $("rms-mic"); if (!b) return;
     b.classList.toggle("off", !K.micOn);
@@ -1795,6 +1889,7 @@
     b.innerHTML = ic(K.micOn ? "mic" : "micoff", 17);
   }
   function toggleMic() {
+    if (K.ro) return;
     if (!K.host && MUA && !K.micOn) { toast("المضيف كاتم الكل", true); return; }
     if (K.micOn) {
       K.micOn = false;
@@ -1838,6 +1933,26 @@
     if (!a) { a = document.createElement("audio"); a.id = "rms-aud-" + remote; a.autoplay = true; a.setAttribute("playsinline", ""); a.playsInline = true; a.muted = false; a.volume = 1; a.style.display = "none"; document.body.appendChild(a); }
     return a;
   }
+  var ACU = null;
+  function audioUnlock() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { if (!ACU) { try { ACU = new AC(); } catch (e) { ACU = null; } } if (ACU && ACU.state === "suspended") { try { var pr = ACU.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} } }
+    } catch (e) {}
+    try {
+      if (!window.__rmsSilent) {
+        var s0 = document.createElement("audio");
+        s0.id = "rms-silent"; s0.setAttribute("playsinline", ""); s0.playsInline = true;
+        s0.muted = true; s0.loop = true;
+        s0.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+        s0.style.display = "none";
+        (document.body || document.documentElement).appendChild(s0);
+        window.__rmsSilent = s0;
+      }
+      var p0 = window.__rmsSilent.play(); if (p0 && p0.catch) p0.catch(function () {});
+    } catch (e) {}
+    try { audResumeAll(); } catch (e) {}
+  }
   function audPlay(a) { if (!a) return; try { var p = a.play(); if (p && p.catch) p.catch(function (e) { if (AVX) { try { (window.__avErr = window.__avErr || []).push({ play: String((e && e.name) || e) }); } catch (_) {} avPlayBtn(true); } }); } catch (e) {} }
   function avPlayBtn(show) {
     var b = $("rms-playbtn");
@@ -1865,7 +1980,9 @@
   }
   function audWatch() {
     if (K.audIv) return;
-    document.addEventListener("pointerdown", audResumeAll, true);
+    document.addEventListener("pointerdown", function () { try { audioUnlock(); } catch (e) {} audResumeAll(); }, true);
+    document.addEventListener("touchend", function () { try { audioUnlock(); } catch (e) {} audResumeAll(); }, true);
+    document.addEventListener("keydown", function () { try { audioUnlock(); } catch (e) {} audResumeAll(); }, true);
     K.audIv = setInterval(function () {
       if (!$("rms-app")) { clearInterval(K.audIv); K.audIv = null; return; }
       if (!K.code) return;
@@ -1927,6 +2044,7 @@
           }
         }
       }
+      try { paintRo(); } catch (e) {}
       if (AVX && !K.host) {
         var hid4 = hostUid(), pc4 = hid4 ? K.pcs[hid4] : null;
         var dead4 = !pc4 || pc4.connectionState === "failed" || pc4.connectionState === "closed" || pc4.connectionState === "disconnected";
@@ -1988,6 +2106,7 @@
     } catch (e) {}
   }
   netWatch();
+  setInterval(function () { try { paintRo(); } catch (_) {} }, 1500);
   function peer(remote, initiator) {
     if (K.pcs[remote]) return K.pcs[remote];
     var pc = new RTCPeerConnection({ iceServers: ICE });
@@ -2007,6 +2126,7 @@
       audAttach(remote, (e.streams && e.streams[0]) || (e.track ? new MediaStream([e.track]) : null));
     };
     pc.onconnectionstatechange = function () {
+      try { paintRo(); } catch (_) {}
       if (pc.connectionState === "connected") { pc.__discT = 0; K.rt = K.rt || {}; K.rtT = K.rtT || {}; K.rt[remote] = 0; K.rtT[remote] = 0; }
       if (pc.connectionState === "disconnected") {
         if (AVX) { try { pc.restartIce(); } catch (_) {} }
@@ -2101,7 +2221,7 @@
     if (el.textContent !== tx) el.textContent = tx;
   }
   function avDiag() {
-    var out = { uid: K.uid, host: !!K.host, mic: !!K.micOn, stream: !!K.stream, pcs: [] };
+    var out = { uid: K.uid, host: !!K.host, mic: !!K.micOn, stream: !!K.stream, iceReady: !!K.iceReady, iceN: (ICE || []).length, iceLog: window.__iceLog || [], pcs: [] };
     Object.keys(K.pcs || {}).forEach(function (id) {
       var pc = K.pcs[id], o = { id: id, cs: pc.connectionState, ice: pc.iceConnectionState, sig: pc.signalingState, senders: 0, receivers: 0 };
       try { o.senders = (pc.getSenders() || []).filter(function (s) { return s.track; }).length; } catch (_) {}
@@ -2466,6 +2586,7 @@
     return null;
   }
   function recStart() {
+    if (K.ro) return;
     if (REC.on) return;
     var MR = window.MediaRecorder; if (!MR || !HTMLCanvasElement.prototype.captureStream) { toast("المتصفح ده مش بيدعم التسجيل — جرب Chrome", true); return; }
     var roomMic = function () {
@@ -3182,7 +3303,7 @@
   function dgCt(v) { return v === "wifi" ? "واي فاي" : v === "cell" ? "داتا" : "غير معروف"; }
   function dgQ(ms) { if (ms == null || !isFinite(ms)) return { t: "\u2014", c: "u" }; if (ms < 200) return { t: "نت سريع", c: "f" }; if (ms <= 450) return { t: "نت متوسط", c: "m" }; return { t: "نت بطيء", c: "s" }; }
   function dgHtml(q, mid, heard) { return '<b class="dgq ' + q.c + '">' + q.t + "</b> \u00b7 " + mid + " \u00b7 " + heard; }
-  function dgRx(v) { return v === "ok" ? "بيسمع" : v === "no" ? "مش سامع" : "—"; } function micTxt(p) { var m = micMs(p); return m === 0 ? "مايك مش متاح" : m === 1 ? "مايك مقفول" : "مايك مفتوح"; } function micMs(p) { if (!p) return 1; if (p.ms != null) return Number(p.ms); return p.mic === false ? 1 : 2; } function micLbl(p) { var m = micMs(p); return m === 0 ? "مايك مش متاح" : m === 1 ? "مايك مقفول" : "المايك مفتوح"; } function micState() { if (K.micAvail === false) return 0; if (!K.micOn) return 1; var live = false; try { (K.stream && K.stream.getAudioTracks ? K.stream.getAudioTracks() : []).forEach(function (t) { if (t.enabled && t.readyState === "live") live = true; }); } catch (e2) {} return live ? 2 : 1; }
+  function dgRx(v) { return v === "ok" ? "بيسمع" : v === "no" ? "مش سامع" : "—"; } function micTxt(p) { var m = micMs(p); return m === 3 ? "مستقبل فقط" : m === 0 ? "مايك مش متاح" : m === 1 ? "مايك مقفول" : "مايك مفتوح"; } function micMs(p) { if (!p) return 1; if (p.ms != null) return Number(p.ms); return p.mic === false ? 1 : 2; } function micLbl(p) { var m = micMs(p); return m === 3 ? "مستقبل فقط" : m === 0 ? "مايك مش متاح" : m === 1 ? "مايك مقفول" : "المايك مفتوح"; } function micState() { if (K.ro) return 3; if (K.micAvail === false) return 0; if (!K.micOn) return 1; var live = false; try { (K.stream && K.stream.getAudioTracks ? K.stream.getAudioTracks() : []).forEach(function (t) { if (t.enabled && t.readyState === "live") live = true; }); } catch (e2) {} return live ? 2 : 1; }
   function hostUid() { var h = ""; (K.presence || []).forEach(function (x) { if (x.host) h = x.id; }); return h; }
   var HG = 0, HGs = 0, HGt = 0, HGl = 0, HGlAt = 0;
   function hgShow(soft) {
