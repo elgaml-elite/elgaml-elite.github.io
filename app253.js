@@ -1129,7 +1129,13 @@ if(tk){AX.tk=tk;AX.nm=acLS("eg_an");AX.av=+acLS("eg_av")||1;acCss();
 acPost({acct:"me",tk:tk},function(j){if(j&&j.ok){if(j.token){AX.tk=j.token;acLS("eg_tk",j.token)}AX.nm=j.name;AX.av=j.avatar;acLS("eg_an",AX.nm);acLS("eg_av",String(AX.av));acChipUpd();AX.last=acProg();return}if(j&&j.err==="blocked"){acBlocked();return}if(j&&(j.err==="auth"||j.err==="noacct")){acLS("eg_tk",null);AX.tk="";acGate()}},15000);return}
 if(AX.tmp)return;
 acGate();
-acPost({acct:"count"},function(j){if(!j||!j.ok){AX.down=1;var o=document.getElementById("acg");if(o&&o.getAttribute("data-k")==="gate")acGate()}},7000)}
+acPost({acct:"count"},function(j){acCountRes(j,1)},15000)}
+function acCountRes(j,tryN){
+  if(j&&j.ok){AX.down=0;AX.cf=0;return}
+  AX.cf=(AX.cf||0)+1;
+  if(tryN<2){setTimeout(function(){acPost({acct:"count"},function(k){acCountRes(k,tryN+1)},15000)},900);return}
+  if(AX.cf>=2){AX.down=1;var o=document.getElementById("acg");if(o&&o.getAttribute("data-k")==="gate")acGate()}
+}
 /* ===== ADMIN: accounts list + counters ===== */
 function acAgo(ms){var m=Math.max(0,Math.round((Date.now()-ms)/60000));if(m<2)return "دلوقتي";if(m<60)return "من "+m+" دقيقة";var h=Math.round(m/60);if(h<24)return "من "+h+" ساعة";return "من "+Math.round(h/24)+" يوم"}
 function acAdminList(){acOv('<div class="achd"><div class="bck" data-ac="close">\u2192</div><h2>الطلبة</h2><div class="sp"></div></div><div class="acbd" id="acl" style="gap:10px"><div class="subnote">بيحمّل...</div></div>',"list");
