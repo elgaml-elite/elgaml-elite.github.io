@@ -777,7 +777,7 @@
     redraw();
   }
   function fitZ() { var P = pdfState(), fc = $("rms-filecv"); if (!P.doc || !P.pw || !fc) return 1; var d = window.devicePixelRatio || 1, cw = fc.width / d, ch = fc.height / d; if (!(cw > 0 && ch > 0)) return 1; return Math.max(0.05, Math.min(cw / P.pw, ch / (P.ph || 842))); }
-  function clampView() { var lo = mode() === "file" ? fitZ() : 0.02; V.z = Math.max(lo, Math.min(6, V.z)); clampPan(); }
+  function clampView() { var lo = mode() === "file" ? fitZ() : 0.02; var hi = mode() === "file" ? fitZ() * 3 : 6; V.z = Math.max(lo, Math.min(hi, V.z)); clampPan(); }
   function fileFit() {
     var P = pdfState(), fc = $("rms-filecv"); if (!P.doc || !P.pw || !fc) return;
     var d = window.devicePixelRatio || 1, cssW = fc.width / d, cssH = fc.height / d;
@@ -980,7 +980,9 @@
     }
     redraw();
   }
+  function guestUnfollow() { try { if (K.host || !K.follow) return; K.follow = 0; try { localStorage.setItem("eg_rms_follow", "0"); } catch (e) {} var fb = $("rms-follow"); if (fb) { fb.classList.add("off"); fb.title = "المتابعة مقفولة — دوس تتابع عرض صاحب الروم"; fb.style.opacity = ".45"; } toast("وقفت المتابعة عشان تكبّر وتحرّك براحتك"); } catch (e) {} }
   function zoomAt(cx, cy, nz) {
+    guestUnfollow();
     var r = cv.getBoundingClientRect(); var px = cx - r.left, py = cy - r.top;
     var dx = (px - V.x) / V.z, dy = (py - V.y) / V.z;
     V.z = Math.max(0.05, Math.min(6, nz)); V.x = px - dx * V.z; V.y = py - dy * V.z; clampView(); redraw(); vwTell();
@@ -1015,7 +1017,7 @@
       var t2 = two(); G = { d: t2.d, x: t2.x, y: t2.y, z: V.z, vx: V.x, vy: V.y }; PAN = null; redraw(); return;
     }
     if (K.cur && !K.drawing) { var orph = K.cur; K.cur = null; try { commitStroke(orph); } catch (e4) {} }
-    if (!K.host) { dbgWhy("guest"); PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; if (!K.guestNote) { K.guestNote = 1; toast("إنت في وضع المشاهدة — الرسم للمضيف بس"); } return; }
+    if (!K.host) { dbgWhy("guest"); guestUnfollow(); PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; if (!K.guestNote) { K.guestNote = 1; toast("إنت في وضع المشاهدة — الرسم للمضيف بس"); } return; }
     if (K.tool === "hand" || e.button === 1) { dbgWhy("hand"); PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; return; }
     K.drawing = true;
     K.cur = { id: "W" + Date.now() + Math.random().toString(36).slice(2, 6), tool: K.tool, color: K.color, size: K.size, ww: Math.round((K.size / V.z) * 10) / 10, points: [pt(e)], mine: true, layer: layerTag() }; K.sent = 0; K.segT = 0; K.cur.tLast = Date.now(); try { flushSeg(true); } catch (e5) {} armWatch();
