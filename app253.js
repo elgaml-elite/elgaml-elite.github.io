@@ -389,7 +389,8 @@ document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){var zz2=d
 document.addEventListener("keydown",function(ev){if(ev.key!=="Escape"&&ev.keyCode!==27)return;try{var sh=document.getElementById("rms-sheet");if(sh&&sh.classList.contains("on")){try{if(window.ROOMS&&window.ROOMS.closeSheet)window.ROOMS.closeSheet()}catch(e){}sh.classList.remove("on");var sc=document.getElementById("rms-scrim");if(sc)sc.classList.remove("on");return}var mv=document.getElementById("mvov");if(mv){var x=mv.querySelector("[data-mvx]");if(x)x.click();else{mv.remove();document.documentElement.classList.remove("tbopen")}return}if(window.ROOMS){var f=window.ROOMS.close||window.ROOMS.closeAll||window.ROOMS.exit;var rt=document.getElementById("rms-root");if(typeof f==="function"&&rt&&rt.offsetHeight>0)f()}}catch(e){}});
 window.addEventListener("hashchange",function(){try{var mv=document.getElementById("mvov");if(mv){mv.remove();document.documentElement.classList.remove("tbopen")}var tb=document.getElementById("tbov");if(tb){tb.remove();document.documentElement.classList.remove("tbopen")}var gp=document.getElementById("gpov");if(gp)gp.remove();var mv2=document.getElementById("mov");if(mv2){try{mdClose()}catch(e){mv2.remove();document.documentElement.classList.remove("tbopen")}}if(window.ROOMS){var f=window.ROOMS.close||window.ROOMS.closeAll||window.ROOMS.exit;var rt=document.getElementById("rms-root");if(typeof f==="function"&&rt&&rt.offsetHeight>0)f()}}catch(e){}});
 
-var GPD=["اقتصاد","اثبات","عقوبات","اداري","دولي عام","شريعة اسلامية","مدني"];
+var GPD=["اقتصاد","اثبات","شريعة اسلامية","ريادة أعمال","دولي عام","اداري","عقوبات","مدني"];
+var GPD_OLD=["اقتصاد","اثبات","عقوبات","اداري","دولي عام","شريعة اسلامية","مدني"];
 function GPN(){var t=(CF().texts||{}).gp_n,l=t?String(t).split("|").map(function(x){return x.trim()}).filter(Boolean):[];return l.length?l:GPD}
 function gpNum(v){v=String(v==null?"":v).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[\u06F0-\u06F9]/g,function(c){return c.charCodeAt(0)-1776}).replace(/[\u066B,\u060C]/g,".").trim();if(v===""||!/^\d*\.?\d+$|^\d+\.$/.test(v))return null;return parseFloat(v)}
 function gpGrade(s){return s>=20?["A+","ممتاز"]:s>=18?["A","ممتاز"]:s>=17?["B+","جيد جدا"]:s>=16?["B","جيد جدا"]:s>=15?["C+","جيد"]:s>=12?["C","جيد"]:s>=10?["D","مقبول"]:["F","راسب"]}
@@ -399,14 +400,14 @@ var GPY={1:[120,120,240],2:[140,160,300],3:[100,100,200],4:[110,110,220]};
 function gpYr(){var y=+((S.gp||{}).yr||1);return GPY[y]?y:1}
 function gpM(){var d=GPY[gpYr()];return{a:d[0],b:d[1],y:d[2]}}
 function gpT2(n){return Math.floor(n*100+1e-9)/100}
-var GPDH={s:[2,3,2,3,2,3],t:[1,3,3,2,1,2]};
+var GPDH={s:[2,3,3,2,2,3,2,3],t:[1,3,2,2,1,2,3,3]};
 function gpH(pre,n){var t=(CF().texts||{})[pre==="s"?"gp_h":"gp_h2"],l=t?String(t).split("|").map(function(x){return gpNum(x)}):[],d=GPDH[pre]||[],r=[];for(var i=0;i<n;i++){var v=l[i];r.push(v!=null&&v>=0&&v<=20?v:(d[i]!=null?d[i]:3))}return r}
 function gpYearG(t,y){var p=t/y*100;return p>=90?"ممتاز":p>=80?"جيد جدا":p>=65?"جيد":p>=50?"مقبول":"راسب"}
 function gpF(n,d){return String(parseFloat(n.toFixed(d)))}
 function gpN2(){var t=(CF().texts||{}).gp_n2;return t?String(t).split("|").map(function(x){return x.trim()}).filter(Boolean):[]}
 function gpID(){if(!S.gpid){var c="abcdefghijkmnpqrstuvwxyz23456789",s="";for(var i=0;i<12;i++)s+=c.charAt(Math.floor(Math.random()*c.length));S.gpid=s;persist()}return S.gpid}
 function gpSig(){var c=CF().texts||{};return[String(c.gp_n||""),String(c.gp_n2||"")]}
-function gpSync(){var G=S.gp=S.gp||{s:{},t:{}},sg=gpSig(),ch=0;if(!G.s)G.s={};if(!G.t)G.t={};if(!G.sh)G.sh={};if(!G.th)G.th={};if(!CF().texts)return G;if(G.g1!==undefined&&G.g1!==sg[0]){G.s={};G.sh={};ch=1}if(G.g2!==undefined&&G.g2!==sg[1]){G.t={};G.th={};ch=1}G.g1=sg[0];G.g2=sg[1];if(ch){delete G.rk;delete G.rks;gpSend("x");gpSend("x","s")}persist();return G}
+function gpSync(){var G=S.gp=S.gp||{s:{},t:{}},sg=gpSig(),ch=0;if(!G.s)G.s={};if(!G.t)G.t={};if(!G.sh)G.sh={};if(!G.th)G.th={};if(!CF().texts)return G;if(G.g1!==undefined&&G.g1!==sg[0]){G.s={};G.sh={};ch=1}if(G.g2!==undefined&&G.g2!==sg[1]){G.t={};G.th={};ch=1}if(!String(sg[0]||"").trim()){var _gd=String(G.gd||""),_nowL=GPD.join("|"),_oldL=GPD_OLD.join("|");if(_gd!==_nowL){if(!_gd||_gd===_oldL){var _map={};for(var _i=0;_i<GPD.length;_i++)_map[GPD[_i]]=_i;var _remap=function(s2,h2){var o={},h={};for(var k in (s2||{})){var nm=GPD_OLD[+k];if(nm==null)continue;var ni=_map[nm];if(ni==null)continue;o[ni]=s2[k];if(h2&&h2[k]!=null)h[ni]=h2[k];}return [o,h];};var _A=_remap(G.s,G.sh);G.s=_A[0];G.sh=_A[1];var _B=_remap(G.t,G.th);G.t=_B[0];G.th=_B[1];}G.gd=_nowL;}}G.g1=sg[0];G.g2=sg[1];if(ch){delete G.rk;delete G.rks;gpSend("x");gpSend("x","s")}persist();return G}
 var gpTm=0;
 function gpSend(v,p){p=p==="s"?"s":"y";var tm=p==="s"?"gpTm1":"gpTm";clearTimeout(window[tm]);window[tm]=setTimeout(function(){try{fetch(API+"?gp=set&d="+gpID()+(p==="s"?"&p=s":"")+"&tk="+encodeURIComponent(token()||"")+"&v="+v+"&_="+Date.now()).then(function(r){return r.json()}).then(function(j){gpRk(j,p)}).catch(function(){})}catch(e){}},700)}
 function gpGet(){["y","s"].forEach(function(p){try{fetch(API+"?gp=get&d="+gpID()+(p==="s"?"&p=s":"")+"&_="+Date.now()).then(function(r){return r.json()}).then(function(j){gpRk(j,p)}).catch(function(){})}catch(e){}})}
