@@ -65,7 +65,7 @@
   var SIZES = [2, 4, 8, 16, 32];
   var CAP_DEFAULT = 150;
 
-  var DOCW = 2400, DOCH = 1800, MUA = false, HM = false, V = { z: 1, x: 0, y: 0, init: false }, ptrs = {}, G = null, PAN = null;
+  var DOCW = 2400, DOCH = 1800, MUA = false, HM = false, HC = false, MC = false, V = { z: 1, x: 0, y: 0, init: false }, ptrs = {}, G = null, PAN = null;
   var K = {
     open: false, mounted: false, code: null, name: "", key: "", host: false, cap: CAP_DEFAULT,
     rooms: [], chat: [], strokes: [], presence: [],
@@ -97,7 +97,9 @@
     send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
     copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>'
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+    unlock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 7.6-1.7"/>'
   };
   function ic(id, n) { n = n || 18; return '<svg viewBox="0 0 24 24" width="' + n + '" height="' + n + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (SPR[id] || "") + "</svg>"; }
 
@@ -187,12 +189,13 @@
     ".rms-mode button{position:relative}",
     ".rms-mode button::after{content:\"\";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px}",
     ".rms-chtog{position:relative}",
-    ".rms-chtog::after{content:\"\";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;min-width:44px;height:44px}",    "#rms-app.chc .rms-msgs,#rms-app.chc .rms-chatbar{display:none!important}#rms-app.chc .rms-chtog i{transform:rotate(180deg)}",
+    ".rms-chtog::after{content:\"\";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;min-width:44px;height:44px}",    "#rms-app.chc .rms-msgs,#rms-app.chc .rms-chatbar,#rms-app.chc .rms-locknote{display:none!important}#rms-app.chc .rms-chtog i{transform:rotate(180deg)}",
     ".rms-chatbar{display:flex;align-items:center;gap:8px;padding:0 16px 8px}",
     ".rms-chatbar input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;color:#eef2f7;font-size:12px;font-family:inherit;outline:none}",
     ".rms-bub.failed{background:rgba(224,96,127,.14);border:1px solid rgba(224,96,127,.45)}",
     ".rms-fail{display:block;margin-top:3px;font-size:10.5px;font-weight:800;color:#ffb4b4;cursor:pointer;font-style:normal}",
     ".rms-locknote{flex:0 0 auto;margin:0 14px 8px;padding:8px 10px;border-radius:12px;background:rgba(224,96,127,.12);border:1px solid rgba(224,96,127,.32);color:#ffc9d5;font-size:11.5px;font-weight:700;text-align:center}",
+    "#rms-chatlock.on{color:#ffc9d5;border-color:rgba(224,96,127,.45);background:rgba(224,96,127,.18)}",
     ".rms-chatbar input:disabled{color:#8d98a6;background:rgba(255,255,255,.03);border-style:dashed;cursor:not-allowed}",
     ".rms-chatbar button:disabled{opacity:.35;cursor:not-allowed}",
     ".rms-chatbar button{width:42px;height:42px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;cursor:pointer}",
@@ -595,6 +598,7 @@
       '<button class="rms-x" id="rms-follow" title="متابعة عرض صاحب الروم">👁</button>' +
       '<button class="rms-x rms-micbtn" id="rms-mic" title="المايك">' + ic("mic", 17) + "</button>" +
       '<button class="rms-x rms-ho" id="rms-muteall" title="كتم الكل">' + ic("micoff", 17) + "</button>" +
+      '<button class="rms-x rms-ho" id="rms-chatlock" title="قفل شات الطلبة">' + ic("lock", 17) + "</button>" +
       '<button class="rms-x rms-ho" id="rms-ptoggle" title="لوحة التحكم"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
       '<div class="t"><h4>' + esc(name) + (host ? ' <span class="rms-host">HOST</span>' : "") + "</h4>" +
       "<p>روم صوتي · " + (cap || CAP_DEFAULT) + " حد أقصى<span class=\"rms-me\" id=\"rms-me\"></span></p></div>" +
@@ -603,7 +607,8 @@
       '<div class="rms-cavs" id="rms-cavs"></div>' +
       '<div class="rms-stage"><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-fprog" id="rms-fprog"></div><div class="rms-bld" id="rms-bld"><i></i><span>بيتحمّل السبورة…</span></div><div class="rms-vnote">وضع المشاهدة — الرسم للمضيف</div></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div>' +
       '<button type="button" class="rms-chtog" id="rms-chtog" aria-label="الشات">💬 <i>▾</i></button><div class="rms-msgs" id="rms-msgs"></div>' +
-      '<div class="rms-chatbar"><input id="rms-msg" placeholder="' + (chatLocked() ? "الشات مقفول من الإدارة" : "اكتب رسالة…") + '" maxlength="2000"' + (chatLocked() ? " disabled" : "") + '><span id="rms-mcnt" style="font-size:9px;color:#8d98a6;min-width:22px;text-align:center">0</span><button id="rms-send" type="button" aria-label="إرسال" title="إرسال"' + (chatLocked() ? " disabled" : "") + '>' + ic("send", 17) + "</button></div>" + (chatLocked() ? '<div class="rms-locknote">الشات مقفول من الإدارة — تقدر تقرأ الرسائل القديمة</div>' : "") +
+      '<div class="rms-chatbar"><input id="rms-msg" placeholder="اكتب رسالة…" maxlength="2000"><span id="rms-mcnt" style="font-size:9px;color:#8d98a6;min-width:22px;text-align:center">0</span><button id="rms-send" type="button" aria-label="إرسال" title="إرسال">' + ic("send", 17) + "</button></div>" +
+      '<div class="rms-locknote" id="rms-locknote" style="display:none">الشات مقفول — تقدر تقرأ الرسائل القديمة</div>' +
       '<div class="rms-strip" id="rms-strip"></div>' +
       '<div class="rms-sheet">' +
       '<button class="rms-share" id="rms-share" title="ابعت اللينك">' + ic("copy", 15) + "</button>" +
@@ -619,6 +624,7 @@
     document.body.classList.add("rms-open");
     K.open = true; K.ent = Date.now(); pushH();
     applyRole();
+    chatLockInit();
     try { who(); } catch (e) {}
     wire();
     audWatch();
@@ -1508,7 +1514,31 @@
     try { localStorage.setItem("eg_csq", String(v)); } catch (e) {}
     return v;
   }
-  function chatLocked() { try { if (window.ADMIN || K.host) return false; var c = (window.EG_CFG || {}).chat; if (!c) { var l = JSON.parse(localStorage.getItem("eg_live") || "{}"); c = ((l || {}).cfg || {}).chat; } return !!(c && +c.lock); } catch (e) { return false; } }
+  function adminChatLock() { try { var c = (window.EG_CFG || {}).chat; if (!c) { var l = JSON.parse(localStorage.getItem("eg_live") || "{}"); c = ((l || {}).cfg || {}).chat; } return !!(c && +c.lock); } catch (e) { return false; } }
+  function chatLocked() { try { if (window.ADMIN || K.host) return false; if (MC) return true; return adminChatLock(); } catch (e) { return false; } }
+  function applyChatLock() {
+    var i = $("rms-msg"), s = $("rms-send"), n = $("rms-locknote");
+    var lk = chatLocked(), room = !!(MC && !adminChatLock());
+    if (i) { i.disabled = lk; i.placeholder = lk ? (room ? "الشات مقفول من صاحب الروم" : "الشات مقفول من الإدارة") : "اكتب رسالة…"; }
+    if (s) s.disabled = lk;
+    if (n) { n.textContent = room ? "الشات مقفول من صاحب الروم — تقدر تقرأ الرسائل" : "الشات مقفول من الإدارة — تقدر تقرأ الرسائل القديمة"; n.style.display = lk ? "" : "none"; }
+  }
+  function setRoomChatLock(on) {
+    on = !!on; if (MC === on) return;
+    MC = on; applyChatLock();
+    if (on) { try { toast("صاحب الروم قفل الشات — مش هتقدر تكتب دلوقتي"); } catch (e) {} }
+  }
+  function paintChatLockBtn() {
+    var b = $("rms-chatlock"); if (!b) return;
+    b.classList.toggle("on", !!HC);
+    b.title = HC ? "فتح شات الطلبة" : "قفل شات الطلبة";
+    b.innerHTML = ic(HC ? "lock" : "unlock", 17);
+  }
+  function chatLockInit() {
+    MC = false; HC = false;
+    if (K.host && K.code) { try { HC = localStorage.getItem("eg_rms_cl_" + K.code) === "1"; } catch (e) {} }
+    applyChatLock(); paintChatLockBtn();
+  }
   function chatKey(m) {
     if (!m) return "";
     if (m.g) return "g:" + m.g + ":" + (+(m.q || 1));
@@ -1765,6 +1795,12 @@
         if (K.stream) K.stream.getAudioTracks().forEach(function (t) { t.enabled = false; });
         paintMic(); track(); toast("المضيف كتم الكل");
       });
+      ch.on("broadcast", { event: "chatlock" }, function (m) {
+        if (K.host) return;
+        var p = m && m.payload; if (!p) return;
+        if (p.c && p.c !== K.code) return;
+        setRoomChatLock(!!p.on);
+      });
       ch.on("broadcast", { event: "pv" }, function (m) {
         if (!m || !m.payload) return;
         if (m.payload.cl) { platPreviewClose(false); return; }
@@ -1785,7 +1821,7 @@
         Object.keys(st).forEach(function (k) {
           (st[k] || []).forEach(function (p) {
             var id = p.uid || k;
-            seen[id] = { id: id, name: p.name || "", av: p.av || 0, mic: p.mic !== false, ms: (p.ms != null ? Number(p.ms) : (p.mic === false ? 1 : 2)), host: !!p.host, v: p.v || "", ct: p.ct || "?", rx: p.rx || "none", at: p.at || 0 };
+            seen[id] = { id: id, name: p.name || "", av: p.av || 0, mic: p.mic !== false, ms: (p.ms != null ? Number(p.ms) : (p.mic === false ? 1 : 2)), host: !!p.host, cl: p.cl ? 1 : 0, v: p.v || "", ct: p.ct || "?", rx: p.rx || "none", at: p.at || 0 };
           });
         });
         var _now = Date.now(), _ids = Object.keys(seen);
@@ -1795,6 +1831,7 @@
         } else if (!(K.presence && K.presence.length && (_now - (K.presT || 0) < 6000))) {
           K.presence = [];
         }
+        if (!K.host) { var _hcl = 0, _hseen = 0; _ids.forEach(function (k5) { var p5 = seen[k5]; if (p5 && p5.host) { _hseen = 1; if (p5.cl) _hcl = 1; } }); if (_hseen) setRoomChatLock(!!_hcl); }
         renderPresence(); syncPeers(); peopleRefresh();
         if (K.host) vwTell(true);
       });
@@ -1820,7 +1857,7 @@
     }).catch(function () { return null; });
   }
   function track() {
-    if (K.ch && K.ch.track) K.ch.track({ uid: K.uid, name: K.me, av: K.av, mic: micState() === 2, ms: micState(), host: K.host, v: VER, at: Date.now(), ct: connType(), rx: K.rx || "none" });
+    if (K.ch && K.ch.track) K.ch.track({ uid: K.uid, name: K.me, av: K.av, mic: micState() === 2, ms: micState(), host: K.host, cl: HC ? 1 : 0, v: VER, at: Date.now(), ct: connType(), rx: K.rx || "none" });
   }
 
   /* ---------- voice ---------- */
@@ -3277,6 +3314,7 @@
     if (mcEl && mcN) { var mcUpd = function () { mcN.textContent = String(mcEl.value.length); mcN.style.color = mcEl.value.length > 1800 ? "#f87171" : "#8d98a6"; }; mcEl.addEventListener("input", mcUpd); mcUpd(); }
     $("rms-mic").onclick = toggleMic;
     var ma = $("rms-muteall"); if (ma) ma.onclick = function () { if (!K.host) return; HM = !HM; api({ room: "mute", tk: token(), c: K.code, u: "all", on: HM ? 1 : 0 }); if (K.ch) K.ch.send({ type: "broadcast", event: "muteall", payload: { by: K.uid, on: HM ? 1 : 0 } }); ma.classList.toggle("on", HM); toast(HM ? "اتكتم الكل" : "اتفتحت المايكات"); };
+    var cl9 = $("rms-chatlock"); if (cl9) cl9.onclick = function () { if (!K.host) return; HC = !HC; try { if (K.code) localStorage.setItem("eg_rms_cl_" + K.code, HC ? "1" : "0"); } catch (e) {} paintChatLockBtn(); if (K.ch) { try { K.ch.send({ type: "broadcast", event: "chatlock", payload: { by: K.uid, c: K.code, on: HC ? 1 : 0 } }); } catch (e) {} } try { track(); } catch (e) {} toast(HC ? "قفلت شات الطلبة — مش هيكتبوا" : "فتحت شات الطلبة — يقدروا يكتبوا"); };
     var pt9 = $("rms-ptoggle"); if (pt9) pt9.onclick = function () { if (!K.host) return; $("rms-root").classList.toggle("rms-nopanel"); };
     $("rms-share").onclick = share;
     Array.prototype.forEach.call(document.querySelectorAll(".rms-tile"), function (b) {
@@ -3582,6 +3620,7 @@
     try { if (K.chSlow) { clearTimeout(K.chSlow); K.chSlow = 0; } } catch (_) {}
     try { if (K.sbT) { clearTimeout(K.sbT); K.sbT = 0; } } catch (_) {}
     try { if (K.wk) { K.wk.terminate(); K.wk = null; } } catch (e) {}
+    try { if (K.host && K.code) localStorage.removeItem("eg_rms_cl_" + K.code); } catch (e) {}
     K.code = null; K.chat = []; K.strokes = []; K.presence = []; K.drawing = false; K.cur = null;
     closeSheet();
     K.open = false; K.ent = 0;
