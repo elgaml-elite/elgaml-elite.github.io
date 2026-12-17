@@ -290,7 +290,7 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
     if (document.getElementById("eg-roomfit")) return;
     var st = document.createElement("style");
     st.id = "eg-roomfit";
-    st.textContent = [
+    st.textContent = "@media (max-width:820px){\n" + [
       "#rms-root.eg-fit{overflow:hidden!important}",
       "#rms-root.eg-fit #rms-app{height:100dvh!important;max-height:100dvh!important;min-height:0!important;overflow:hidden!important;padding:8px 0 calc(6px + env(safe-area-inset-bottom))!important}",
       "#rms-root.eg-fit #rms-app>*{flex:0 0 auto}",
@@ -303,7 +303,7 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
       "#rms-root.eg-fit .rms-chatbar{flex:0 0 auto!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}",
       "#rms-root.eg-fit .rms-strip{flex:0 0 auto!important;padding-bottom:4px!important}",
       "@supports not (height:100dvh){#rms-root.eg-fit #rms-app{height:100vh!important;max-height:100vh!important}}"
-    ].join("\n");
+    ].join("\n") + "\n}";
     (document.head || document.documentElement).appendChild(st);
     try { document.body.classList.remove("eg-roomfit"); } catch (e) {}
     var cur = null;
