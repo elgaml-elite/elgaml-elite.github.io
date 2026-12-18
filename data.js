@@ -173,7 +173,7 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
     try{ s=(typeof u==='string')?u:((u&&u.url)||''); }catch(e){}
     if(!/script\.google\.com\/macros\/s\/[^?]*\?v=\d{10,}$/.test(s)) return F.apply(this,arguments);
     if(document.hidden || (Date.now()-last < 60000)){
-      return Promise.resolve(new Response('{}',{status:200,headers:{'Content-Type':'application/json'}}));
+      return Promise.resolve(new Response('{"skip":1}',{status:200,headers:{'Content-Type':'application/json'}}));
     }
     last=Date.now();
     return F.apply(this,arguments);
