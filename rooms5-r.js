@@ -3289,7 +3289,7 @@
     var pzo=$("rms-pdfzo"); if(pzo) pzo.onclick=function(){ var P=pdfState(); P.scale=Math.max(.25,(P.scale||1)/1.25); pdfRender(); };
     var ix=$("rms-imgx"); if(ix) ix.onclick=function(){ hideImg(K.host?true:false); };
     mkInit(); recInit();
-    $("rms-back").onclick = closeAll;
+    $("rms-back").onclick = leaveRoom;
         var endB = $("rms-end");
     if (endB) {
       var endBusy = 0;
@@ -3346,7 +3346,7 @@
     Array.prototype.forEach.call(document.querySelectorAll(".rms-tile"), function (b) {
       b.onclick = function () {
         var a = b.getAttribute("data-act");
-        if (a === "leave") { closeAll(); return; }
+        if (a === "leave") { leaveRoom(); return; }
         if (a === "people") { peopleSheet(); return; }
         if (a === "chat") { var i = $("rms-msg"); if (i) i.focus(); return; }
         if (a === "pen" || a === "eraser") { K.tool = a; }
@@ -3630,11 +3630,17 @@
   }
   window.addEventListener("popstate", function () { if (!K.open) { if (HS) HS = false; return; } setTimeout(roomShow, 0); });
   window.addEventListener("hashchange", function () { if (K.open) setTimeout(roomHide, 0); });
+  function leaveRoom() {
+    if (K.host) {
+      try { if (!confirm("انت صاحب الروم — لو خرجت الصلاحية هتفضل معاك والروم هيفضل مفتوح للطلاب. تأكد إنك عايز تخرج؟")) return; } catch (_) {}
+    }
+    closeAll();
+  }
   function closeAll(fromPop) {
     backShow(false);
     try { if (REC.on) { REC.autosave = 1; recStop(); } } catch (_) {}
     if (HS && fromPop !== true) { HS = false; try { history.back(); } catch (_) {} }
-    try { if (K.code) api({ room: "leave", tk: token(), c: K.code }); } catch (_) {}
+    try { if (K.code && !K.host) api({ room: "leave", tk: token(), c: K.code }); } catch (_) {}
     try { if (K.ch && K.sb) K.sb.removeChannel(K.ch); } catch (_) {}
     K.ch = null;
     Object.keys(K.pcs).forEach(function (k) { try { K.pcs[k].close(); } catch (_) {} delete K.pcs[k]; });
