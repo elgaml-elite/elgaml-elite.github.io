@@ -1137,7 +1137,7 @@ acPost({acct:"count"},function(j){acCountRes(j,1)},15000)}
 function acCountRes(j,tryN){
   if(j&&j.ok){AX.down=0;AX.cf=0;return}
   AX.cf=(AX.cf||0)+1;
-  if(tryN<2){setTimeout(function(){acPost({acct:"count"},function(k){acCountRes(k,tryN+1)},15000)},900);return}
+  if(tryN<2){setTimeout(function(){acPost({acct:"count"},function(k){acCountRes(k,tryN+1)},15000)},3000);return}
   if(AX.cf>=2){AX.down=1;var o=document.getElementById("acg");if(o&&o.getAttribute("data-k")==="gate")acGate()}
 }
 /* ===== ADMIN: accounts list + counters ===== */
