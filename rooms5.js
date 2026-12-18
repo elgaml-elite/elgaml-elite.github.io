@@ -3632,7 +3632,8 @@
   window.addEventListener("hashchange", function () { if (K.open) setTimeout(roomHide, 0); });
   function leaveRoom() {
     if (K.host) {
-      try { if (!confirm("انت صاحب الروم — لو خرجت الصلاحية هتفضل معاك والروم هيفضل مفتوح للطلاب. تأكد إنك عايز تخرج؟")) return; } catch (_) {}
+      askOk("انت صاحب الروم — لو خرجت الصلاحية هتفضل معاك والروم هيفضل مفتوح للطلاب. تأكد إنك عايز تخرج؟", function () { closeAll(); });
+      return;
     }
     closeAll();
   }
