@@ -393,12 +393,16 @@
     var s = $("rms-sheet"), sc = $("rms-scrim");
     if (!s) return;
     s.innerHTML = html; s.classList.add("on"); sc.classList.add("on");
+    if (K.open && !K.code && !K.sh) { try { history.pushState({ rmsSheet: 1 }, "", location.href); K.sh = 1; } catch (e) {} }
   }
-  function closeSheet() {
+  function closeSheet(fromPop) {
     K.peopleOpen = 0;
     var s = $("rms-sheet"), sc = $("rms-scrim");
+    var pop = !!(K.sh && fromPop !== true);
+    K.sh = 0;
     if (s) { s.classList.remove("on"); s.innerHTML = ""; }
     if (sc) sc.classList.remove("on");
+    if (pop) { K.shLock = Date.now(); try { history.back(); } catch (e) {} }
   }
 
   /* ---------- mount ---------- */
@@ -3629,7 +3633,7 @@
     document.body.classList.remove("rms-open");
     backShow(true);
   }
-  window.addEventListener("popstate", function () { if (!K.open) { if (HS) HS = false; return; } if (K.code) { setTimeout(roomShow, 0); return; } HS = false; setTimeout(function () { closeAll(true); }, 0); });
+  window.addEventListener("popstate", function () { if (!K.open) { if (HS) HS = false; return; } if (K.shLock && Date.now() - K.shLock < 700) { K.shLock = 0; K.sh = 0; return; } var sh = $("rms-sheet"); if (sh && sh.classList.contains("on")) { closeSheet(true); return; } if (K.code) { setTimeout(roomShow, 0); return; } HS = false; setTimeout(function () { closeAll(true); }, 0); });
   window.addEventListener("hashchange", function () { if (K.open) setTimeout(roomHide, 0); });
   function leaveRoom() {
     if (K.host) {
@@ -3640,6 +3644,7 @@
   }
   function closeAll(fromPop) {
     backShow(false);
+    K.sh = 0; K.shLock = 0;
     try { if (REC.on) { REC.autosave = 1; recStop(); } } catch (_) {}
     if (HS && fromPop !== true) { HS = false; try { history.back(); } catch (_) {} }
     try { if (K.code && !K.host) api({ room: "leave", tk: token(), c: K.code }); } catch (_) {}
