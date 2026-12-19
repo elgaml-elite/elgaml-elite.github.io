@@ -749,6 +749,7 @@
       '<button data-tool="pen" class="' + (K.tool === "pen" ? "on" : "") + '">' + ic("pen", 16) + "</button>" +
       '<button data-tool="high" class="' + (K.tool === "high" ? "on" : "") + '">' + ic("board", 16) + "</button>" +
       '<button data-tool="eraser" class="' + (K.tool === "eraser" ? "on" : "") + '">' + ic("eraser", 16) + "</button>" +
+      '<button data-tool="text" class="' + (K.tool === "text" ? "on" : "") + '" title="نص" aria-label="نص" style="font-weight:800;font-size:13px;font-family:Amiri,Tahoma,serif">T</button>' +
       '<button data-tool="hand" class="' + (K.tool === "hand" ? "on" : "") + '" title="تحريك"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>' +
       '<button id="rms-zin" title="تكبير">+</button><button id="rms-zout" title="تصغير">−</button><button id="rms-zfit" title="رجوع للمنتصف">◎</button>' +
       '<span class="div"></span>';
@@ -846,6 +847,7 @@
     return [ Math.round((((e.clientX - r.left) - V.x) / V.z) * 10) / 10, Math.round((((e.clientY - r.top) - V.y) / V.z) * 10) / 10 ];
   }
   function line(c, s) {
+    if (s.tool === "text") { var tp0 = (s.points && s.points[0]) || [0, 0]; var fs0 = Math.max(12, (s.ww || 6) * 5); c.globalCompositeOperation = "source-over"; c.direction = "rtl"; c.textAlign = "right"; c.textBaseline = "top"; c.font = "700 " + fs0 + "px Amiri, Tahoma, sans-serif"; c.fillStyle = s.color || "#111827"; c.fillText(String(s.text || ""), tp0[0], tp0[1]); return; }
     c.lineCap = "round"; c.lineJoin = "round";
     var isEr = s.tool === "eraser";
     c.globalCompositeOperation = isEr ? "destination-out" : "source-over";
@@ -869,13 +871,13 @@
   }
   function serS(s) {
     var w2 = String(s.id).charAt(0) === "W";
-    return { id: s.id, t: s.tool, c: s.color, w: w2 ? Math.round(s.ww * 10) / 10 : s.size, p: s.points.map(function (q) { return w2 ? [Math.round(q[0]), Math.round(q[1])] : [Math.round(q[0] / DOCW * 1000), Math.round(q[1] / DOCH * 1000)]; }) };
+    return { id: s.id, t: s.tool, x: s.text || undefined, c: s.color, w: w2 ? Math.round(s.ww * 10) / 10 : s.size, p: s.points.map(function (q) { return w2 ? [Math.round(q[0]), Math.round(q[1])] : [Math.round(q[0] / DOCW * 1000), Math.round(q[1] / DOCH * 1000)]; }) };
   }
   function desS(o) {
     var w2 = String(o.id || "").charAt(0) === "W";
     var t = o.t === "e" ? "eraser" : (o.t === "h" ? "high" : (o.t && o.t.length > 1 ? o.t : "pen"));
-    if (w2) return { id: o.id, tool: t, color: o.c || INK[0], size: 4, ww: o.w || 2, points: (o.p || []).map(function (q) { return [q[0], q[1]]; }) };
-    return conv({ id: o.id || ("x" + Math.random()), tool: t, color: o.c || INK[0], size: o.w || 4, points: (o.p || []).map(function (q) { return [q[0] / 1000, q[1] / 1000]; }) });
+    if (w2) return { id: o.id, tool: t, color: o.c || INK[0], size: 4, ww: o.w || 2, text: o.x || "", points: (o.p || []).map(function (q) { return [q[0], q[1]]; }) };
+    return conv({ id: o.id || ("x" + Math.random()), tool: t, color: o.c || INK[0], size: o.w || 4, text: o.x || "", points: (o.p || []).map(function (q) { return [q[0] / 1000, q[1] / 1000]; }) });
   }
   function redraw() {
     if (!ctx) return;
@@ -1045,6 +1047,7 @@
     if (K.cur && !K.drawing) { var orph = K.cur; K.cur = null; try { commitStroke(orph); } catch (e4) {} }
     if (!K.host) { dbgWhy("guest"); guestUnfollow(); PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; if (!K.guestNote) { K.guestNote = 1; toast("إنت في وضع المشاهدة — الرسم للمضيف بس"); } return; }
     if (K.tool === "hand" || e.button === 1) { dbgWhy("hand"); PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; return; }
+    if (K.tool === "text") { var tp1 = pt(e), tx1 = ""; try { tx1 = window.prompt("اكتب النص اللي عايز تضيفه", "") || ""; } catch (eT) { tx1 = ""; } tx1 = String(tx1).trim().slice(0, 300); if (tx1) { commitStroke({ id: "W" + Date.now() + Math.random().toString(36).slice(2, 6), tool: "text", color: K.color, size: K.size, ww: Math.round((K.size / V.z) * 10) / 10, points: [tp1], text: tx1, mine: true, layer: layerTag() }); } return; }
     K.drawing = true;
     K.cur = { id: "W" + Date.now() + Math.random().toString(36).slice(2, 6), tool: K.tool, color: K.color, size: K.size, ww: Math.round((K.size / V.z) * 10) / 10, points: [pt(e)], mine: true, layer: layerTag() }; K.sent = 0; K.segT = 0; K.cur.tLast = Date.now(); try { flushSeg(true); } catch (e5) {} armWatch();
     redraw();
