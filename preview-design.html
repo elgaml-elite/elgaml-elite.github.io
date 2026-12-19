@@ -271,10 +271,27 @@ body.still .anim{animation-delay:0ms!important;animation-duration:1ms!important}
 .chatbar{position:absolute;left:10px;right:10px;bottom:92px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px 10px 10px;box-shadow:0 -8px 26px rgba(37,64,140,.12);z-index:6}
 .attchip{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--blue);background:rgba(59,118,246,.10);border-radius:10px;padding:5px 9px;margin:0 2px 8px;width:fit-content}
 .chatrow{display:flex;align-items:center;gap:8px}
-.cfield{flex:1;height:42px;border-radius:14px;background:var(--soft);display:flex;align-items:center;padding:0 14px;font-size:13.5px;color:var(--ink2,#5B6478)}
+.cfield{flex:1;height:42px;border-radius:14px;background:var(--soft);border:0;outline:0;padding:0 14px;font-size:13.5px;color:var(--ink);font-family:inherit}
 .cbtn{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--ink)}
 .csbtn,.csend{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(180deg,var(--blue),#2C61E2);color:#fff;box-shadow:0 8px 18px rgba(59,118,246,.32)}
 .csend .i{width:19px;height:19px;transform:rotate(180deg)}
+
+.hi{font-size:14px;color:var(--ink2,#5B6478);margin-bottom:4px}
+.hibig{font-size:19px;font-weight:700;line-height:1.6;color:var(--ink)}
+.msg.bot .bubble.wide{white-space:pre-line}
+.src{display:block;margin-top:8px;font-size:11px;color:var(--blue);opacity:.85}
+
+/* tap feedback + dark hardening */
+.press{transform:scale(.965);filter:brightness(.97);transition:transform .09s ease,filter .09s ease}
+.item,.card,.pill,.chip,.icob,.resume,.th,.tabi,.seg,.tool,.act,.qcard,.arrow,.pagebtn,.dashed,.attchip,.cbtn,.csend{cursor:pointer;-webkit-user-select:none;user-select:none}
+.scr.dk .tabbar,.scr.room .tabbar{background:var(--card);border-color:var(--line)}
+.scr.dk .chathdr,.scr.room .chathdr{background:var(--card);border-color:var(--line)}
+.scr.dk .chatbar,.scr.room .chatbar{background:var(--card);border-color:var(--line)}
+.scr.dk .icob,.scr.room .icob{background:var(--card);border-color:var(--line);color:var(--ink)}
+.scr.dk .dashed{background:rgba(255,255,255,.04);border-color:var(--line)}
+.scr.dk .bubble{background:var(--card);border-color:var(--line)}
+.scr.dk .cfield,.scr.dk .cbtn{background:var(--soft);color:var(--ink)}
+.scr.dk .seg2,.scr.dk .segs{background:var(--soft)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/></symbol>
@@ -1007,7 +1024,7 @@ body.still .anim{animation-delay:0ms!important;animation-duration:1ms!important}
   <div class="chatbody">
    <div class="msg bot anim" style="--d:80">
     <div class="who"><b>الجمل</b><span class="mono">٢:١٠ م</span></div>
-    <div class="bubble">أهلاً إسماعيل 👋 أقدر ألخصلك صفحة من أي ملف، أو أجاوبك في مادة، أو أرشحلك محاضرة تسمعها قبل الامتحان.</div>
+    <div class="bubble"><div class="hi">مرحبا إسماعيل</div><div class="hibig">أنا الجمل، مساعدك الشخصي في كلية الحقوق</div></div>
    </div>
    <div class="msg me anim" style="--d:140">
     <div class="who"><b>إسماعيل</b><span class="mono">٢:١١ م</span></div>
@@ -1027,11 +1044,12 @@ body.still .anim{animation-delay:0ms!important;animation-duration:1ms!important}
   </div>
  </div>
  <div class="chatbar anim" style="--d:200">
-  <div class="attchip"><svg class="i" style="width:14px;height:14px"><use href="#i-pdf"/></svg><span>صفحة-من-الملخص.jpg</span><svg class="i" style="width:12px;height:12px;opacity:.5"><use href="#i-close"/></svg></div>
+  <div class="attchip" id="gochip" style="display:none"><svg class="i" style="width:14px;height:14px"><use href="#i-pdf"/></svg><span id="gofilename">صفحة-من-الملخص.jpg</span><svg class="i" style="width:12px;height:12px;opacity:.5"><use href="#i-close"/></svg></div>
   <div class="chatrow">
-   <div class="cbtn"><svg class="i"><use href="#i-plus"/></svg></div>
-   <div class="cfield">اكتب للجمل…</div>
-   <div class="csend"><svg class="i"><use href="#i-arrow-r"/></svg></div>
+   <div class="cbtn" id="gofilebtn"><svg class="i"><use href="#i-plus"/></svg></div>
+   <input type="file" id="gofile" accept="image/*,application/pdf" style="display:none">
+   <input class="cfield" id="golin" placeholder="اكتب للجمل…" autocomplete="off">
+   <div class="csend" id="gosend"><svg class="i"><use href="#i-arrow-r"/></svg></div>
   </div>
  </div>
  <nav class="tabbar anim fi" style="--d:320">
@@ -1140,6 +1158,7 @@ body.still .anim{animation-delay:0ms!important;animation-duration:1ms!important}
 </section>
 
 </div>
+<script src="https://elgaml-elite.github.io/ai-trial/elgaml-client.js"></script>
 <script>(function(){
  var q=new URLSearchParams(location.search), still=q.get('still')==='1', only=q.get('v');
  var AR='٠١٢٣٤٥٦٧٨٩';
@@ -1195,6 +1214,8 @@ body.still .anim{animation-delay:0ms!important;animation-duration:1ms!important}
    });
  });
  function toggleDark(on){
+   document.documentElement.classList.toggle('dark',!!on);
+   document.body.classList.toggle('dark',!!on);
    document.querySelectorAll('.scr:not(.room)').forEach(function(s){s.classList.toggle('dk',!!on)});
  }
  // scroll reveal
@@ -1206,6 +1227,81 @@ body.still .anim{animation-delay:0ms!important;animation-duration:1ms!important}
    document.querySelectorAll('[data-count]').forEach(function(el){el.textContent=ar(el.dataset.count)});
    document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in')});
  }
+})();
+
+/* ---- الجمل chat ---- */
+(function(){
+ var scr=document.getElementById('s15'); if(!scr) return;
+ var inp=document.getElementById('golin'), sendB=document.getElementById('gosend'),
+     body=scr.querySelector('.chatbody'), chip=document.getElementById('gochip'),
+     chipTxt=document.getElementById('gofilename'), fileIn=document.getElementById('gofile'),
+     plus=document.getElementById('gofilebtn'), attached=null;
+ var AR='٠١٢٣٤٥٦٧٨٩';
+ function ar(n){return String(n).replace(/[0-9]/g,function(d){return AR[+d]})}
+ function clock(){var d=new Date(),h=d.getHours(),m=d.getMinutes(),suf=h<12?'ص':'م';h=h%12;if(!h)h=12;return ar(h)+':'+ar(m<10?'0'+m:m)+' '+suf}
+
+ /* ===== الإعدادات: المكان الوحيد اللي بيتغير ===== */
+ var GOLAM={ endpoint:'', token:'', studentId:'esmail' };
+
+ /* ===== الدالة الوحيدة اللي بتكلم السيرفر =====
+    بتستخدم وحدة العميل الجاهزة elgaml-client.js (Elgaml.send).
+    بترجع دايمًا {ok, answer, sources, reason} — من غير exceptions. */
+ window.askGolam=function(payload){
+   if(!window.Elgaml) return Promise.resolve({ok:false,answer:null,sources:[],reason:'network'});
+   Elgaml.configure({endpoint:GOLAM.endpoint,token:GOLAM.token});
+   if(!Elgaml.ready()) return Promise.resolve({ok:false,answer:null,sources:[],reason:'server'});
+   return Elgaml.send(payload.text,{studentId:GOLAM.studentId}).catch(function(){
+     return {ok:false,answer:null,sources:[],reason:'network'};
+   });
+ };
+
+ var OFFLINE='مساعد الجمل مش متاح دلوقتي، جرّب تاني بعد شوية.';
+ function bubble(me,text,who){
+   var w=document.createElement('div'); w.className='msg '+(me?'me':'bot');
+   var h=document.createElement('div'); h.className='who';
+   h.innerHTML='<b>'+(me?'إسماعيل':'الجمل')+'</b><span class="mono">'+clock()+'</span>';
+   var b=document.createElement('div'); b.className='bubble wide'; b.textContent=text;
+   w.appendChild(h); w.appendChild(b); body.appendChild(w);
+   body.scrollTop=body.scrollHeight; return b;
+ }
+ function submit(){
+   var t=(inp.value||'').trim(); if(!t&&!attached) return;
+   bubble(true,t);
+   var files=attached?[attached]:[];
+   inp.value=''; attached=null; chip.style.display='none';
+   var b=bubble(false,'…');
+   window.askGolam({text:t,files:files}).then(function(r){
+     if(!r||!r.ok||!r.answer||r.reason==='server'||r.reason==='network'||r.reason==='quota'||r.reason==='bad_token'){
+       b.textContent=OFFLINE; return;
+     }
+     b.textContent=r.answer;
+     if(window.Elgaml&&r.sources&&r.sources.length){
+       var s=document.createElement('span'); s.className='src'; s.textContent=Elgaml.formatSources(r.sources);
+       b.appendChild(s);
+     }
+     body.scrollTop=body.scrollHeight;
+   });
+ }
+ if(sendB) sendB.addEventListener('click',submit);
+ if(inp) inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){e.preventDefault();submit();} });
+ if(plus&&fileIn) plus.addEventListener('click',function(){ fileIn.click(); });
+ if(fileIn) fileIn.addEventListener('change',function(){
+   var f=fileIn.files&&fileIn.files[0]; if(!f) return;
+   attached=f.name; chipTxt.textContent=f.name; chip.style.display='flex';
+ });
+})();
+
+/* ---- tap feedback ---- */
+(function(){
+ var SEL='.btn,.icob,.pill,.chip,.card,.item,.resume,.th,.tabi,.seg,.tool,.act,.qcard,.arrow,.pagebtn,.countpill,.dashed,.attchip,.cbtn,.csend,.bubble,.badge';
+ var last=null;
+ document.addEventListener('pointerdown',function(e){
+   var t=e.target.closest && e.target.closest(SEL); if(!t) return;
+   if(last&&last!==t) last.classList.remove('press');
+   t.classList.add('press'); last=t;
+   clearTimeout(window.__pt); window.__pt=setTimeout(function(){ if(last) last.classList.remove('press'); },170);
+ },{passive:true});
+ document.addEventListener('pointerup',function(){ setTimeout(function(){ if(last){last.classList.remove('press'); last=null;} },120); },{passive:true});
 })();
 (function(){
  var q=new URLSearchParams(location.search), clip=q.get('clip');
