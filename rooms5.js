@@ -556,7 +556,7 @@
     var s = String(raw || "").replace(/[\u0660-\u0669]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 1632); }).trim();
     var m = s.match(/[?&#]room=([A-Za-z0-9_-]{4,20})/) || s.match(/\/rooms?\/([A-Za-z0-9_-]{4,20})/) || s.match(/room[\s:=]+([A-Za-z0-9_-]{4,20})/i);
     var code = (m ? m[1] : s).replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 10);
-    if (code.length < 4) { toast("الكود مش صحيح", true); return; }
+    if (code.length < 4) { toast("الكود مش صح — اتأكد من كود الروم", true); return; }
     var k = "";
     var mk = s.match(/[?&#]k=([A-Za-z0-9]{8,64})/);
     if (mk) k = mk[1];
