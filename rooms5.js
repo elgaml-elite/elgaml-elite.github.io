@@ -2808,7 +2808,7 @@
     recPaint();
   }
   function recSave() { try { if (!REC.url) return; var a = document.createElement("a"); a.href = REC.url; a.download = REC.nm || "room.webm"; a.style.display = "none"; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500); } catch (e) {} }
-  function recToggle() { if (REC.on) recStop(); else { REC.stops = 0; recStart(); } }
+  function recToggle() { try { if (typeof lecStart === "function") { if (LEC.on) { lecStop(); return; } lecStart(); return; } } catch (e) {} if (REC.on) recStop(); else { REC.stops = 0; recStart(); } }
   function recInit() {
     recBar();
     var rh = document.querySelector("#rms-app .rms-rh");
@@ -2855,11 +2855,13 @@
     var e = lecBarEl(); if (!e) return;
     var b = $("rms-lec");
     if (b) { b.classList.toggle("on", !!LEC.on); b.title = LEC.on ? "المحاضرة بتتسجل — دوس للإنهاء" : "بدء المحاضرة والتسجيل"; }
+    var pb0 = $("rms-lecpause"); if (pb0) { pb0.style.display = LEC.on ? "flex" : "none"; pb0.classList.toggle("on", !!LEC.paused); }
+    var rb0 = $("rms-rec"); if (rb0) { rb0.classList.toggle("on", !!LEC.on); rb0.title = LEC.on ? "المحاضرة بتتسجل — دوس للإنهاء" : "تسجيل الروم"; }
     var html = "", cls = "";
     var _pct = LEC.size ? Math.min(99, Math.round(100 * (LEC.sent || 0) / Math.max(1, LEC.size))) : 0;
     if (LEC.on) {
-      cls = "rec";
-      html = '<i></i><span>\u{1F534} المحاضرة بتتسجل — ' + recFmt((Date.now() - LEC.t0) / 1000) + (LEC.size ? " · " + recSize(LEC.size) : "") + (LEC.noAud ? " · \u26A0 من غير صوت" : "") + (LEC.q.length ? " · فاضل " + LEC.q.length + " جزء" : "") + '</span>';
+      cls = LEC.paused ? "warn" : "rec";
+      html = '<i></i><span>' + (LEC.paused ? '\u23F8 موقوف مؤقتًا — ' : '\u{1F534} المحاضرة بتتسجل — ') + recFmt(lecElapsed()) + (LEC.size ? " · " + recSize(LEC.size) : "") + (LEC.noAud ? " · \u26A0 من غير صوت" : "") + (LEC.q.length ? " · فاضل " + LEC.q.length + " جزء" : "") + '</span>';
     } else if (LEC.stopping && !LEC.saved) {
       cls = "warn";
       html = '<i></i><span>بنحفظ المحاضرة وبنرفعها… ' + _pct + '%' + (LEC.pend ? " — الرفع واقف" : "") + '</span>' + (LEC.pend ? '<button type="button" id="rms-lecretry">جرّب تاني</button>' : '');
@@ -3129,6 +3131,15 @@
     });
   }
 
+  function lecElapsed() { var ms = Date.now() - (LEC.t0 || Date.now()) - (LEC.pausedTotal || 0); if (LEC.paused && LEC.pausedAt) ms -= (Date.now() - LEC.pausedAt); return Math.max(0, ms) / 1000; }
+  function lecPauseToggle() {
+    if (!LEC.on) return;
+    try {
+      if (LEC.mr && LEC.mr.state === "recording") { LEC.mr.pause(); LEC.paused = 1; LEC.pausedAt = Date.now(); toast("التسجيل اتوقف مؤقتًا — كمّل لما ترجع"); }
+      else if (LEC.mr && LEC.mr.state === "paused") { LEC.mr.resume(); if (LEC.pausedAt) LEC.pausedTotal = (LEC.pausedTotal || 0) + (Date.now() - LEC.pausedAt); LEC.pausedAt = 0; LEC.paused = 0; toast("التسجيل كمّل تاني"); }
+    } catch (e) {}
+    lecPaint();
+  }
   function lecStop(then) {
     if (!LEC.on) { if (then) then(1); return; }
     LEC.stopping = 1; LEC.doneCb = then || null;
@@ -3260,8 +3271,26 @@
       if (rec0 && rec0.parentNode) rec0.parentNode.insertBefore(b, rec0); else if (rh.querySelector(".t")) rh.insertBefore(b, rh.querySelector(".t")); else rh.appendChild(b);
       if (!K.host && lecAdm()) { b.classList.remove("rms-ho"); b.style.display = "flex"; }
     }
+    var rh2 = document.querySelector("#rms-app .rms-rh");
+    if (rh2 && !$("rms-lecpause")) {
+      var pb = document.createElement("button");
+      pb.id = "rms-lecpause"; pb.type = "button"; pb.className = "rms-ho"; pb.title = "وقف/كمّل التسجيل (بريك)";
+      pb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg>';
+      pb.style.display = "none";
+      pb.onclick = lecPauseToggle;
+      var lc0 = $("rms-lec");
+      if (lc0 && lc0.parentNode) lc0.parentNode.insertBefore(pb, lc0.nextSibling); else rh2.appendChild(pb);
+    }
     lecPaint();
     lecCheckLive();
+    /* auto-start: المضيف بيفتح الروم فالتسجيل يبدأ لوحده */
+    try {
+      if (K.host && K.code && !LEC.on && !LEC.stopping && LEC.autoRoom !== K.code) {
+        LEC.autoRoom = K.code;
+        setTimeout(function () { try { if (K.host && K.code && !LEC.on && !LEC.stopping) lecStart(); } catch (e) {} }, 1500);
+        setTimeout(function () { try { if (K.host && K.code && !LEC.on && !LEC.stopping && LEC.err) { LEC.err = ""; lecStart(); } } catch (e) {} }, 7000);
+      }
+    } catch (e) {}
     try { clearInterval(LEC.liveT); LEC.liveT = setInterval(lecCheckLive, 60000); } catch (e) {}
     setTimeout(lecRecover, 1800);
   }
@@ -3670,7 +3699,8 @@
     if (K.stream) { try { K.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {} K.stream = null; }
     clearInterval(K.beat); clearInterval(K.clock); clearInterval(K.lst); K.lst = 0;
     try { clearInterval(LEC.liveT); LEC.liveT = 0; } catch (e) {}
-    try { LEC.live = 0; LEC.liveN = ""; LEC.saved = 0; LEC.stopping = 0; } catch (e) {}
+    try { if (LEC.on) lecStop(); } catch (e) {}
+    try { LEC.live = 0; LEC.liveN = ""; } catch (e) {}
     try { if (K.pfast) { clearInterval(K.pfast); K.pfast = null; } } catch (_) {}
     try { if (K.chSlow) { clearTimeout(K.chSlow); K.chSlow = 0; } } catch (_) {}
     try { if (K.sbT) { clearTimeout(K.sbT); K.sbT = 0; } } catch (_) {}
