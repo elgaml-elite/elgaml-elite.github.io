@@ -767,6 +767,10 @@ html body #app.eg .qc .qopt.bad,html body #app.eg .qc button.row.qopt.bad{backgr
 .gpres b{color:#16794c}
 .gpk span{color:#7a6524;font-weight:700}
 
+/* light theme (lux): make the logo card text and button readable on the near-white card */
+.eg[data-th=lux] .hcard .hct,[data-th=lux] .hcard .hct{color:#1d4f45;text-shadow:0 1px 0 rgba(255,255,255,.85),0 0 1px rgba(29,79,69,.35)}
+.eg[data-th=lux] .hcard .hcn,[data-th=lux] .hcard .hcn{background:linear-gradient(180deg,#c99a2e,#8a6d2f);border-color:rgba(138,109,47,.95);color:#fff;box-shadow:0 6px 14px rgba(138,109,47,.32),inset 0 1.5px 0 rgba(255,255,255,.45)}
+
 /* light theme (lux): make the "كمّل" card follow the theme instead of staying dark */
 .eg[data-th=lux] .rs,[data-th=lux] .rs{background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 20%,rgba(255,255,255,.78)),color-mix(in srgb,var(--ac) 8%,rgba(255,255,255,.62)))!important;border:1.5px solid color-mix(in srgb,var(--ac) 55%,#fff 45%)!important;box-shadow:0 12px 28px color-mix(in srgb,var(--ac) 20%,transparent),inset 0 1.5px 0 rgba(255,255,255,.9)!important}
 .eg[data-th=lux] .rs .rt,[data-th=lux] .rs .rt{background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 42%,#fff),color-mix(in srgb,var(--ac) 16%,#fff))!important}
