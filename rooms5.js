@@ -271,7 +271,15 @@
     "#rms-pv{position:fixed;inset:0;z-index:140;background:#05060a;display:none}",
     "#rms-pv.on{display:block}",
     "#rms-pv iframe{width:100%;height:100%;border:0}",
-    "#rms-pv .x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:20px;z-index:2;cursor:pointer}"
+    "#rms-pv .x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:20px;z-index:2;cursor:pointer}",
+    "#rms-rec{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#ffdede;font:800 11px/1 inherit;cursor:pointer}",
+    "#rms-rec .d{width:9px;height:9px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 3px rgba(255,77,77,.18)}",
+    "#rms-rec.on{background:rgba(255,77,77,.18);border-color:rgba(255,77,77,.5);color:#fff}",
+    "#rms-rec .lb{font-family:inherit}",
+    ".rms-main{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}",
+    ".rms-chatcol{display:flex;flex-direction:column;min-height:0;flex:0 0 auto}",
+    ".rms-msgs{height:clamp(120px,20vh,220px)}",
+    "@media (min-width:900px){#rms-app{max-width:1080px}#rms-app .rms-main{flex-direction:row;gap:14px;align-items:stretch}#rms-app .rms-main>.rms-stage{flex:1 1 auto;min-width:0}#rms-app .rms-main>.rms-chatcol{flex:0 0 340px;justify-content:flex-start}#rms-app .rms-msgs{height:auto!important;flex:1 1 auto;min-height:180px}}"
   ].join("\n");
 
   /* ---------- api + session ---------- */
@@ -615,10 +623,10 @@
       '<div class="rms-timer"><i></i><span id="rms-clock">00:00</span></div>' +
       '<div class="rms-rostat wait" id="rms-rostat"><i></i><span>جاري الاتصال…</span></div></div>' +
       '<div class="rms-cavs" id="rms-cavs"></div>' +
-      '<div class="rms-stage"><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-fprog" id="rms-fprog"></div><div class="rms-bld" id="rms-bld"><i></i><span>بيتحمّل السبورة…</span></div><div class="rms-vnote">وضع المشاهدة — الرسم للمضيف</div></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div>' +
-      '<button type="button" class="rms-chtog" id="rms-chtog" aria-label="الشات">💬 <i>▾</i></button><div class="rms-msgs" id="rms-msgs"></div>' +
+      '<div class="rms-main"><div class="rms-stage"><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-fprog" id="rms-fprog"></div><div class="rms-bld" id="rms-bld"><i></i><span>بيتحمّل السبورة…</span></div><div class="rms-vnote">وضع المشاهدة — الرسم للمضيف</div></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div>' +
+      '<div class="rms-chatcol"><button type="button" class="rms-chtog" id="rms-chtog" aria-label="الشات">💬 الشات <i>▾</i></button><div class="rms-msgs" id="rms-msgs"></div>' +
       '<div class="rms-chatbar"><input id="rms-msg" placeholder="اكتب رسالة…" maxlength="2000"><span id="rms-mcnt" style="font-size:9px;color:#8d98a6;min-width:22px;text-align:center">0</span><button id="rms-send" type="button" aria-label="إرسال" title="إرسال">' + ic("send", 17) + "</button></div>" +
-      '<div class="rms-locknote" id="rms-locknote" style="display:none">الشات مقفول — تقدر تقرأ الرسائل القديمة</div>' +
+      '<div class="rms-locknote" id="rms-locknote" style="display:none">الشات مقفول — تقدر تقرأ الرسائل القديمة</div></div></div>' +
       '<div class="rms-strip" id="rms-strip"></div>' +
       '<div class="rms-sheet">' +
       '<button class="rms-share" id="rms-share" title="ابعت اللينك">' + ic("copy", 15) + "</button>" +
@@ -2802,7 +2810,7 @@
     recBar();
     var rh = document.querySelector("#rms-app .rms-rh");
     if (rh && !$("rms-rec")) {
-      var b = document.createElement("button"); b.id = "rms-rec"; b.type = "button"; b.innerHTML = '<span class="d"></span>'; b.onclick = recToggle;
+      var b = document.createElement("button"); b.id = "rms-rec"; b.type = "button"; b.setAttribute("aria-label","تسجيل"); b.title = "تسجيل"; b.innerHTML = '<span class="d"></span><span class="lb">تسجيل</span>'; b.onclick = recToggle;
       var t = rh.querySelector(".t"); if (t) rh.insertBefore(b, t); else rh.appendChild(b);
     }
     if (!REC.vis) {
