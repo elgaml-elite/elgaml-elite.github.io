@@ -1136,10 +1136,10 @@ if(a==="savpw"){var o=acNum(v("aco")),n1=acNum(v("acp")),n3=acNum(v("acp2"));if(
 },false);
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&document.getElementById("acg")){var b=document.querySelector("#acg [data-ac=dologin],#acg [data-ac=regnext],#acg [data-ac=regdo],#acg [data-ac=savpw]");if(b)b.click()}});
 function acStart(){if(ADMIN)return;var tk=egTokGet();try{if(sessionStorage.getItem("eg_tmp")==="1"&&!tk){AX.tmp=1}}catch(e){}
-if(tk){AX.tk=tk;AX.nm=acLS("eg_an");AX.av=+acLS("eg_av")||1;window.__EG_AUTH=1;acCss();try{chipSync()}catch(e){}
-acPost({acct:"me",tk:tk},function(j){if(j&&j.ok){if(j.token){AX.tk=j.token;acLS("eg_tk",j.token)}AX.nm=j.name;AX.av=j.avatar;acLS("eg_an",AX.nm);acLS("eg_av",String(AX.av));acChipUpd();try{var _lk2=lkKey(),_lv=_lk2&&localStorage.getItem(_lk2);if(_lv){var _cur=st();if(!_cur.last){_cur.last=JSON.parse(_lv);localStorage.setItem("eg",JSON.stringify(_cur));try{S=_cur}catch(e2){}}}}catch(e){}AX.last=acProg();return}if(j&&j.err==="blocked"){acBlocked();return}if(j&&(j.err==="auth"||j.err==="noacct")){acLS("eg_tk",null);AX.tk="";window.__EG_AUTH=1;try{chipSync()}catch(e){};acGate()}},15000);return}
+if(tk){AX.tk=tk;AX.nm=acLS("eg_an");AX.av=+acLS("eg_av")||1;window.__EG_AUTH=1;acCss();try{chipSync()}catch(e){}try{view()}catch(e){}
+acPost({acct:"me",tk:tk},function(j){if(j&&j.ok){if(j.token){AX.tk=j.token;acLS("eg_tk",j.token)}AX.nm=j.name;AX.av=j.avatar;acLS("eg_an",AX.nm);acLS("eg_av",String(AX.av));acChipUpd();try{var _lk2=lkKey(),_lv=_lk2&&localStorage.getItem(_lk2);if(_lv){var _cur=st();if(!_cur.last){_cur.last=JSON.parse(_lv);localStorage.setItem("eg",JSON.stringify(_cur));try{S=_cur}catch(e2){}}}}catch(e){}AX.last=acProg();return}if(j&&j.err==="blocked"){acBlocked();return}if(j&&(j.err==="auth"||j.err==="noacct")){acLS("eg_tk",null);AX.tk="";window.__EG_AUTH=1;try{chipSync()}catch(e){};try{view()}catch(e){};acGate()}},15000);return}
 if(AX.tmp)return;
-window.__EG_AUTH=1;try{chipSync()}catch(e){};acGate();
+window.__EG_AUTH=1;try{chipSync()}catch(e){};try{view()}catch(e){};acGate();
 acPost({acct:"count"},function(j){acCountRes(j,1)},15000)}
 function acCountRes(j,tryN){
   if(j&&j.ok){AX.down=0;AX.cf=0;return}
