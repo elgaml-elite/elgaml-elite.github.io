@@ -70,12 +70,13 @@ window.EG_DATA=[{"id":"ith_r","name":"الإثبات الإجرائي","sub":"د
       if(document.getElementById('egCntNote'))return;
       var el=[].slice.call(document.querySelectorAll('span,div')).filter(function(x){return (x.textContent||'').trim()==='إجمالي الحسابات المسجلة'})[0];
       if(!el)return;
-      var box=el.parentNode&&el.parentNode.parentNode?el.parentNode.parentNode:null;
+      var btn=document.querySelector('[data-aclist]');
+      var box=(btn&&btn.parentNode)||(el.parentNode&&el.parentNode.parentNode)||null;
       if(!box)return;
       var d=document.createElement('div'); d.id='egCntNote';
-      d.setAttribute('style','margin:8px 2px 0;font:500 11px/1.6 system-ui,-apple-system,Tahoma,sans-serif;color:#7c8b88;text-align:right;direction:rtl');
+      d.setAttribute('style','display:block;clear:both;margin:10px 2px 0;font:500 11px/1.6 system-ui,-apple-system,Tahoma,sans-serif;color:#7c8b88;text-align:right;direction:rtl');
       d.textContent=NOTE;
-      box.appendChild(d);
+      if(btn&&btn.parentNode===box){btn.insertAdjacentElement('afterend',d)}else{box.appendChild(d)}
     }catch(e){}
   }
   function putErr(){
