@@ -63,7 +63,7 @@
   var INK = ["#111827", "#1d4ed8", "#b91c1c", "#047857"];
   var INKN = { "#111827": "أسود", "#1d4ed8": "أزرق", "#b91c1c": "أحمر", "#047857": "أخضر" };
   var SIZES = [2, 4, 8, 16, 32];
-  var CAP_DEFAULT = 150;
+  var CAP_DEFAULT = 50;
 
   var DOCW = 2400, DOCH = 1800, MUA = false, HM = false, HC = false, MC = false, V = { z: 1, x: 0, y: 0, init: false }, ptrs = {}, G = null, PAN = null;
   var K = {
@@ -518,6 +518,7 @@
       if (!j || !j.ok) { if (b.__h) return; b.__h = "err"; if (!rmsCacheGet()) b.innerHTML = '<div class="rms-empty">مش قادر أجيب الرومات دلوقتي — جرّب تاني</div>'; return; }
       K.rooms = (j.rooms || []).filter(function (r) { return r && r.code && !rmsGoneHas(r.code) && ((r.c != null ? r.c : (r.cnt || 0)) > 0); });
       try { window.__rmN = (j.n != null ? j.n : K.rooms.length); } catch (e) {}
+      try { var _mx = 0; K.rooms.forEach(function (r) { if (r && +r.cap > _mx) _mx = +r.cap; }); if (_mx) { K.srvCap = _mx; capSync(); } } catch (e) {}
       var html;
       if (!K.rooms.length) html = '<div class="rms-empty">مفيش رومات مفتوحة دلوقتي — افتح واحد وابعت اللينك لصحابك</div>';
       else {
@@ -530,9 +531,11 @@
       rmsBind(b);
     });
   }
+  function capNow() { return (K.srvCap && K.srvCap > 0) ? K.srvCap : CAP_DEFAULT; }
+  function capNote() { return '<div id="rms-capnote" style="font-size:11.5px;color:#8d98a6;margin-bottom:12px">الحد الأقصى ' + capNow() + ' طالب في الروم</div>'; }
+  function capSync() { try { var el = $("rms-capnote"); if (el) el.textContent = "الحد الأقصى " + capNow() + " طالب في الروم"; } catch (e) {} }
   function newRoomSheet() {
-    openSheet('<h5>روم جديد</h5><input id="rms-nm" placeholder="اسم الروم" maxlength="40">' +
-      '<div style="font-size:11.5px;color:#8d98a6;margin-bottom:12px">الحد الأقصى 150 طالب في الروم</div>' +
+    openSheet('<h5>روم جديد</h5><input id="rms-nm" placeholder="اسم الروم" maxlength="40">' + capNote() +
       '<div class="btns"><button class="rms-pri" id="rms-ok">افتح</button></div>');
     $("rms-ok").onclick = function () {
       var n = ($("rms-nm").value || "").trim();
@@ -551,7 +554,8 @@
       api({ room: "create", tk: token(), n: n, cap: CAP_DEFAULT }).then(function (j) {
         clearInterval(iv);
         if (!j || !j.ok) { toast("مقدرتش أفتح الروم", true); b.disabled = false; b.textContent = "افتح"; return; }
-        closeSheet(); enterRoom(j.code, n, true, j.k || "", CAP_DEFAULT);
+        try { if (j.cap) K.srvCap = +j.cap; } catch (e) {}
+        closeSheet(); enterRoom(j.code, n, true, j.k || "", j.cap || capNow());
       });
     };
   }
@@ -583,7 +587,8 @@
         return;
       }
       MUA = !j.host && !!(j.mu && j.mu.all); HM = !!j.host && !!(j.mu && j.mu.all);
-      enterRoom(code, j.n || "روم", !!j.host, j.k || key || "", j.cap || CAP_DEFAULT);
+      try { if (j.cap) K.srvCap = +j.cap; } catch (e) {}
+      enterRoom(code, j.n || "روم", !!j.host, j.k || key || "", j.cap || capNow());
     });
   }
 
