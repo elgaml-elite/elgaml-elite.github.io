@@ -408,6 +408,7 @@
     var st = el("style"); st.textContent = CSS; document.head.appendChild(st);
     var root = el("div"); root.id = "rms-root";
     root.innerHTML = '<div id="rms-app"></div>';
+    root.addEventListener("click", function (ev) { try { if (ev.target === root && K.open && !K.code) closeAll(); } catch (e) {} }, false);
     document.body.appendChild(root);
     var sc = el("div"); sc.id = "rms-scrim"; sc.onclick = closeSheet; document.body.appendChild(sc);
     var sh = el("div"); sh.id = "rms-sheet"; document.body.appendChild(sh);
@@ -477,7 +478,7 @@
     K.code = null; K.strokes = []; K.chat = []; K.presence = [];
     app.innerHTML =
       '<div class="rms-hd"><div class="t"><h3>غرف المذاكرة</h3><p>صوت · سبورة · ملفات — من غير تحميل</p></div>' +
-      '<button class="rms-x" id="rms-close">' + ic("close", 18) + "</button></div>" +
+      '<button class="rms-x" id="rms-close" aria-label="اقفل" title="اقفل">' + ic("close", 18) + "</button></div>" +
       '<div class="rms-code"><input id="rms-code" placeholder="كود الروم أو اللينك" inputmode="text"><button class="rms-pri" id="rms-go">دخول</button></div>' +
       '<div class="rms-list" id="rms-rooms">' + rmsSkel() + '</div>' +
       '<div class="rms-cta"><button class="rms-pri" id="rms-new">' + ic("plus", 16) + " افتح روم جديد</button></div>";
@@ -3628,7 +3629,7 @@
     document.body.classList.remove("rms-open");
     backShow(true);
   }
-  window.addEventListener("popstate", function () { if (!K.open) { if (HS) HS = false; return; } setTimeout(roomShow, 0); });
+  window.addEventListener("popstate", function () { if (!K.open) { if (HS) HS = false; return; } if (K.code) { setTimeout(roomShow, 0); return; } HS = false; setTimeout(function () { closeAll(true); }, 0); });
   window.addEventListener("hashchange", function () { if (K.open) setTimeout(roomHide, 0); });
   function leaveRoom() {
     if (K.host) {
