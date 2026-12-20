@@ -3745,3 +3745,20 @@
 
 /* short-screen fit for the room (<=820px tall) */
 ;(function(){try{if(document.getElementById("rms-short"))return;var st=document.createElement("style");st.id="rms-short";st.textContent="\n@media (max-height:820px){\n #rms-app{padding-top:calc(env(safe-area-inset-top,0px) + 4px)!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 4px)!important}\n #rms-app .rms-cavs{padding-bottom:4px}\n #rms-app .rms-av{width:28px;height:28px;font-size:11px}\n #rms-app .rms-tile{height:50px;gap:4px;font-size:10px}\n #rms-app .rms-sheet{padding:10px 10px 8px;margin:2px 10px 6px}\n #rms-app .rms-msgs{height:clamp(90px,14vh,150px)}\n #rms-app .rms-board{min-height:120px}\n}\n@media (max-height:700px){\n #rms-app .rms-tile{height:44px}\n #rms-app .rms-msgs{height:clamp(70px,12vh,120px)}\n #rms-app .rms-board{min-height:100px}\n}\n";document.head.appendChild(st);}catch(e){}})();
+
+/* room page-lock styles */
+;(function(){try{if(document.getElementById("rms-lockcss"))return;var st=document.createElement("style");st.id="rms-lockcss";st.textContent="\nbody.rms-open{overscroll-behavior:none!important}\n#rms-root{overscroll-behavior:contain}\n";document.head.appendChild(st);}catch(e){}})();
+
+/* lock the page behind the room so it can't scroll (restores the scroll position on close) */
+;(function(){
+  var y=0, locked=false, obs=null;
+  function lock(){ if(locked) return; try{ y=window.scrollY||document.documentElement.scrollTop||0; }catch(e){ y=0; }
+    try{ document.documentElement.style.overflow="hidden"; document.body.style.overflow="hidden"; }catch(e){} locked=true; }
+  function unlock(){ if(!locked) return; try{ document.documentElement.style.overflow=""; document.body.style.overflow=""; }catch(e){} locked=false;
+    try{ window.scrollTo(0,y); }catch(e){} }
+  function sync(){ var on=false; try{ on=document.body.classList.contains("rms-open"); }catch(e){} if(on&&!locked) lock(); else if(!on&&locked) unlock(); }
+  try{ obs=new MutationObserver(sync); obs.observe(document.body,{attributes:true,attributeFilter:["class"]}); }catch(e){}
+  try{ document.addEventListener("DOMContentLoaded",sync); }catch(e){}
+  setTimeout(sync,600); setTimeout(sync,2500);
+  window.__rmsPageLock=sync;
+})();
