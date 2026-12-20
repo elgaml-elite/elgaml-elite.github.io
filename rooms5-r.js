@@ -3753,9 +3753,10 @@
 ;(function(){
   var y=0, locked=false, obs=null;
   function lock(){ if(locked) return; try{ y=window.scrollY||document.documentElement.scrollTop||0; }catch(e){ y=0; }
-    try{ document.documentElement.style.overflow="hidden"; document.body.style.overflow="hidden"; }catch(e){} locked=true; }
-  function unlock(){ if(!locked) return; try{ document.documentElement.style.overflow=""; document.body.style.overflow=""; }catch(e){} locked=false;
-    try{ window.scrollTo(0,y); }catch(e){} }
+    try{ var b=document.body; b.style.position="fixed"; b.style.top=(-y)+"px"; b.style.left="0"; b.style.right="0"; b.style.width="100%"; document.documentElement.style.overflow="hidden"; }catch(e){} locked=true; }
+  function unlock(){ if(!locked) return;
+    try{ var b=document.body; b.style.position=""; b.style.top=""; b.style.left=""; b.style.right=""; b.style.width=""; document.documentElement.style.overflow=""; }catch(e){}
+    locked=false; try{ window.scrollTo(0,y); }catch(e){} }
   function sync(){ var on=false; try{ on=document.body.classList.contains("rms-open"); }catch(e){} if(on&&!locked) lock(); else if(!on&&locked) unlock(); }
   try{ obs=new MutationObserver(sync); obs.observe(document.body,{attributes:true,attributeFilter:["class"]}); }catch(e){}
   try{ document.addEventListener("DOMContentLoaded",sync); }catch(e){}
