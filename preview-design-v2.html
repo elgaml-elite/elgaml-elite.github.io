@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s5psD9t1AfDDwHhnylSPPjraIWOOninfrfVtaipuGvo=' 'sha256-NY7+9VIgitETF2oX2v2VLkp2/KzZh5nQ4J9MJg3y6T8=' 'sha256-lPv15mCYHoRimJ7/KYKnisY+3FqjGHvxa1f6gfgUUjQ=' 'sha256-HNR7es6Eje40sonjcI5llScmjsq/sPH+OHKhUhMjacs=' 'sha256-62Bw0hynAGa+DqjDzQHkS2h9tqVQk80fbouNDYsk24o=' 'sha256-wg8XD+8SLp2zmM1UPc0sCnfbSQ8xkn8oLM46GAyrR3k=' 'sha256-Zu93bueTPzNhZeQrLEDtOVcwrIPFOTgegiELunzW4Xs=' 'sha256-cU9s30pSST080QmNIERt/2lX0fTtn5LidLnJajJagm0=' 'sha256-iJ4qpE84HTzmcqYa23rRZrr3b8c5e1qCeaw1YVl250s=' 'sha256-mAlR8IfyhxxF/d0bQJw/nb84u5NxhoFs/IMTO/AOAzw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s5psD9t1AfDDwHhnylSPPjraIWOOninfrfVtaipuGvo=' 'sha256-NY7+9VIgitETF2oX2v2VLkp2/KzZh5nQ4J9MJg3y6T8=' 'sha256-lPv15mCYHoRimJ7/KYKnisY+3FqjGHvxa1f6gfgUUjQ=' 'sha256-HNR7es6Eje40sonjcI5llScmjsq/sPH+OHKhUhMjacs=' 'sha256-62Bw0hynAGa+DqjDzQHkS2h9tqVQk80fbouNDYsk24o=' 'sha256-wg8XD+8SLp2zmM1UPc0sCnfbSQ8xkn8oLM46GAyrR3k=' 'sha256-Zu93bueTPzNhZeQrLEDtOVcwrIPFOTgegiELunzW4Xs=' 'sha256-cU9s30pSST080QmNIERt/2lX0fTtn5LidLnJajJagm0=' 'sha256-vnuGU2HfOzud3kLpi6hvLEb9PfO4w9PA5pp8/spPmPc=' 'sha256-f5kAsqqFDdFv/PY5rf5iGwUe3KJ7JSrlTFXCoTTWP7A='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" href="/favicon-32.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ELGAML ELITE — معاينة التصميم الجديد</title>
@@ -1332,7 +1332,7 @@ input,textarea,select{font-size:16px}
   </div>
   <div style="display:flex;gap:6px;margin-top:6px"><div class="kb" style="flex:1">مسافة</div><div class="kb" style="width:70px;background:var(--blue);color:#fff">إرسال</div></div>
  </div>
- <div class="chatbar" style="bottom:calc(96px + 190px)"><div class="chatrow"><div class="cbtn"><svg class="i"><use href="#i-plus"/></svg></div><input class="cfield" id="kbq" placeholder="اكتب للجمل…" autocomplete="off"><div class="csend"><svg class="i"><use href="#i-arrow-r"/></svg></div></div></div>
+ <div class="chatbar" style="bottom:calc(96px + 190px)"><div class="chatrow"><div class="cbtn"><svg class="i"><use href="#i-plus"/></svg></div><input class="cfield" id="kbq" placeholder="اكتب للجمل…" autocomplete="off" readonly inputmode="none"><div class="csend"><svg class="i"><use href="#i-arrow-r"/></svg></div></div></div>
  <nav class="tabbar" style="bottom:10px"><div class="tabi"><div class="bub"><svg class="i"><use href="#i-home"/></svg></div>الرئيسية</div><div class="tabi"><div class="bub"><svg class="i"><use href="#i-grid"/></svg></div>إضافات</div><div class="tabi on"><div class="bub"><svg class="i"><use href="#i-chat"/></svg></div>الجمل</div><div class="tabi"><div class="bub"><svg class="i"><use href="#i-mic"/></svg></div>الرومات</div><div class="tabi"><div class="bub"><svg class="i"><use href="#i-user"/></svg></div>الحساب</div></nav>
 </section>
 
@@ -2867,37 +2867,65 @@ function toastFn(msg){
     k.addEventListener('click',function(ev){
       if(ev){ ev.stopPropagation(); }
       var t=k.textContent.trim();
+      if(window.__kbGuard&&Date.now()<window.__kbGuard) return;
       if(t==='إرسال'){ send(); return; }
       inp.value=(inp.value||'')+(t==='مسافة'?' ':t);
       inp.dispatchEvent(new Event('input'));
     });
   });
-  [].slice.call(scr.querySelectorAll('.csend')).forEach(function(b){ b.addEventListener('click',function(ev){ if(ev){ ev.preventDefault(); ev.stopPropagation(); } send(); }); });
-  inp.addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });
+  [].slice.call(scr.querySelectorAll('.csend')).forEach(function(b){ b.addEventListener('click',function(ev){ if(ev){ ev.preventDefault(); ev.stopPropagation(); } if(window.__kbGuard&&Date.now()<window.__kbGuard) return; send(); }); });
+  /* الخانة readonly عشان كيبورد الموبايل ما يغطّيش كيبورد التصميم — الكتابة الحقيقية بتتكتب هنا */
+  inp.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){ e.preventDefault(); send(); return; }
+    if(e.key==='Backspace'){ e.preventDefault(); inp.value=(inp.value||'').slice(0,-1); return; }
+    if(e.key&&e.key.length===1&&!e.ctrlKey&&!e.metaKey){ e.preventDefault(); inp.value=(inp.value||'')+e.key; }
+  });
 })();
 </script>
 
 <script>
-/* ==== مدخل الشات: دوسة على خانة الكتابة في شات الجل تفتح الشاشة بالكيبورد ==== */
+/* ==== مدخل الشات: دوسة واحدة تفتح شاشة الكيبورد وتكون جاهزة للكتابة ==== */
 (function(){
+  var kb=document.getElementById('kbq');
   function show(id){
     var t=document.getElementById(id); if(!t) return;
     [].slice.call(document.querySelectorAll('.scr')).forEach(function(x){ x.classList.toggle('on',x===t); });
     var b=t.querySelector('.body'); if(b) b.scrollTop=0;
   }
+  function focusKb(){
+    if(!kb) return;
+    try{ kb.focus({preventScroll:true}); }catch(e){ try{ kb.focus(); }catch(_){} }
+  }
+  function openChat(){
+    show('s21');
+    focusKb();
+    window.__kbGuard=Date.now()+400;
+  }
+  window.__openChat=openChat;
+  /* من شات الجل: أي دوسة على شريط الكتابة (غير زرار الرفع والإرسال) تفتح الكيبورد على طول */
   var s15=document.getElementById('s15');
   if(s15){
-    var gi=document.getElementById('golin');
-    if(gi){
-      ['pointerdown','click'].forEach(function(ev){
-        gi.addEventListener(ev,function(e){
-          e.preventDefault(); show('s21');
-          var k=document.getElementById('kbq');
-          if(k) setTimeout(function(){ try{ k.focus(); }catch(_){} },180);
-        });
+    var bar=s15.querySelector('.chatbar');
+    if(bar){
+      bar.addEventListener('click',function(e){
+        var t=e.target;
+        if(t&&t.closest&&(t.closest('#gofilebtn')||t.closest('#gosend'))) return;
+        if(e.preventDefault) e.preventDefault();
+        openChat();
       });
     }
   }
+  /* من أيقونة الشات في الشريط السفلي: تفتح الكيبورد وتكون جاهزة للكتابة */
+  [].slice.call(document.querySelectorAll('.tabbar')).forEach(function(tb){
+    var t=tb.querySelectorAll('.tabi')[2];
+    if(!t) return;
+    t.addEventListener('click',function(){
+      setTimeout(function(){
+        var on=document.querySelector('.scr.on');
+        if(on&&on.id==='s21'){ focusKb(); window.__kbGuard=Date.now()+400; }
+      },80);
+    });
+  });
 })();
 </script>
 </body></html>
