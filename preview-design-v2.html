@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s5psD9t1AfDDwHhnylSPPjraIWOOninfrfVtaipuGvo=' 'sha256-NY7+9VIgitETF2oX2v2VLkp2/KzZh5nQ4J9MJg3y6T8=' 'sha256-lPv15mCYHoRimJ7/KYKnisY+3FqjGHvxa1f6gfgUUjQ=' 'sha256-HNR7es6Eje40sonjcI5llScmjsq/sPH+OHKhUhMjacs=' 'sha256-62Bw0hynAGa+DqjDzQHkS2h9tqVQk80fbouNDYsk24o=' 'sha256-wg8XD+8SLp2zmM1UPc0sCnfbSQ8xkn8oLM46GAyrR3k=' 'sha256-Zu93bueTPzNhZeQrLEDtOVcwrIPFOTgegiELunzW4Xs=' 'sha256-cU9s30pSST080QmNIERt/2lX0fTtn5LidLnJajJagm0=' 'sha256-FngeqYqt51vSg5HJnqVHroXaCrlcxVQE7GytLA2AIsY=' 'sha256-mAlR8IfyhxxF/d0bQJw/nb84u5NxhoFs/IMTO/AOAzw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s5psD9t1AfDDwHhnylSPPjraIWOOninfrfVtaipuGvo=' 'sha256-NY7+9VIgitETF2oX2v2VLkp2/KzZh5nQ4J9MJg3y6T8=' 'sha256-lPv15mCYHoRimJ7/KYKnisY+3FqjGHvxa1f6gfgUUjQ=' 'sha256-HNR7es6Eje40sonjcI5llScmjsq/sPH+OHKhUhMjacs=' 'sha256-62Bw0hynAGa+DqjDzQHkS2h9tqVQk80fbouNDYsk24o=' 'sha256-wg8XD+8SLp2zmM1UPc0sCnfbSQ8xkn8oLM46GAyrR3k=' 'sha256-Zu93bueTPzNhZeQrLEDtOVcwrIPFOTgegiELunzW4Xs=' 'sha256-cU9s30pSST080QmNIERt/2lX0fTtn5LidLnJajJagm0=' 'sha256-iJ4qpE84HTzmcqYa23rRZrr3b8c5e1qCeaw1YVl250s=' 'sha256-mAlR8IfyhxxF/d0bQJw/nb84u5NxhoFs/IMTO/AOAzw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" href="/favicon-32.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ELGAML ELITE — معاينة التصميم الجديد</title>
@@ -2857,36 +2857,22 @@ function toastFn(msg){
   function send(){
     var q=(inp.value||'').trim(); if(!q) return;
     inp.value='';
-    bubble('me',q);
-    var b=bubble('bot','');
-    b.innerHTML='<span class="thinking"><i></i><i></i><i></i></span>';
-    window.askGolam({text:q}).then(function(r){
-      if(!r||!r.ok||!r.answer){
-        b.className='bubble wide failmsg';
-        b.textContent='مساعد الجمل مش متاح دلوقتي، جرّب تاني بعد شوية.';
-        return;
-      }
-      b.textContent=r.answer;
-      if(r.sources&&r.sources.length){
-        var p=[];
-        r.sources.forEach(function(x){var t=x.book||x.title||x.subject||'';var g=x.page||x.p||'';if(t&&g)p.push(t+' — ص '+g);});
-        if(p.length&&b.textContent.indexOf('المصدر')<0){
-          var sp=document.createElement('span'); sp.className='src'; sp.textContent='المصدر: '+p.slice(0,4).join(' · ');
-          b.appendChild(sp);
-        }
-      }
-      var sc=scr.querySelector('.body'); if(sc) sc.scrollTop=sc.scrollHeight;
-    });
+    var gi=document.getElementById('golin');
+    if(gi){ gi.value=q; gi.dispatchEvent(new Event('input')); }
+    /* نرجع لشاشة الشات وهي اللي تعرض الإجابة */
+    [].slice.call(document.querySelectorAll('.scr')).forEach(function(x){ x.classList.toggle('on',x.id==='s15'); });
+    setTimeout(function(){ var gs=document.getElementById('gosend'); if(gs) gs.click(); }, 140);
   }
   [].slice.call(scr.querySelectorAll('.kb')).forEach(function(k){
-    k.addEventListener('click',function(){
+    k.addEventListener('click',function(ev){
+      if(ev){ ev.stopPropagation(); }
       var t=k.textContent.trim();
       if(t==='إرسال'){ send(); return; }
       inp.value=(inp.value||'')+(t==='مسافة'?' ':t);
       inp.dispatchEvent(new Event('input'));
     });
   });
-  [].slice.call(scr.querySelectorAll('.csend')).forEach(function(b){ b.addEventListener('click',send); });
+  [].slice.call(scr.querySelectorAll('.csend')).forEach(function(b){ b.addEventListener('click',function(ev){ if(ev){ ev.preventDefault(); ev.stopPropagation(); } send(); }); });
   inp.addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });
 })();
 </script>
