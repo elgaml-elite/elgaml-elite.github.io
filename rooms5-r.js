@@ -3156,7 +3156,7 @@
     if (!LEC.stopping || LEC.finishing || LEC.upBusy || LEC.q.length) return;
     if (!LEC.seq) { lecFail("التسجيل مطلعش أي بيانات — مفيش محاضرة اتحفظت"); return; }
     LEC.finishing = 1;
-    var fb = { lecture: "finish", tk: token(), id: LEC.id, dur: LEC.dur, n: (K.name || LEC.name || "") };
+    var fb = { lecture: "finish", tk: token(), id: LEC.id, dur: LEC.dur, n: (K.name || LEC.name || ""), title: (K.name || LEC.name || "") };
     var ak2 = lecAdm(); if (ak2) fb.at = ak2;
     api(fb).then(function (j) {
       LEC.finishing = 0;
