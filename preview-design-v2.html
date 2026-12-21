@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s5psD9t1AfDDwHhnylSPPjraIWOOninfrfVtaipuGvo=' 'sha256-NY7+9VIgitETF2oX2v2VLkp2/KzZh5nQ4J9MJg3y6T8=' 'sha256-lPv15mCYHoRimJ7/KYKnisY+3FqjGHvxa1f6gfgUUjQ=' 'sha256-BCSSBXo7q/ha6eWIlB1H6qLDvUT6yqTcmGLpGyMu3VU=' 'sha256-62Bw0hynAGa+DqjDzQHkS2h9tqVQk80fbouNDYsk24o=' 'sha256-wg8XD+8SLp2zmM1UPc0sCnfbSQ8xkn8oLM46GAyrR3k=' 'sha256-Zu93bueTPzNhZeQrLEDtOVcwrIPFOTgegiELunzW4Xs=' 'sha256-cU9s30pSST080QmNIERt/2lX0fTtn5LidLnJajJagm0=' 'sha256-FngeqYqt51vSg5HJnqVHroXaCrlcxVQE7GytLA2AIsY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s5psD9t1AfDDwHhnylSPPjraIWOOninfrfVtaipuGvo=' 'sha256-NY7+9VIgitETF2oX2v2VLkp2/KzZh5nQ4J9MJg3y6T8=' 'sha256-lPv15mCYHoRimJ7/KYKnisY+3FqjGHvxa1f6gfgUUjQ=' 'sha256-HNR7es6Eje40sonjcI5llScmjsq/sPH+OHKhUhMjacs=' 'sha256-62Bw0hynAGa+DqjDzQHkS2h9tqVQk80fbouNDYsk24o=' 'sha256-wg8XD+8SLp2zmM1UPc0sCnfbSQ8xkn8oLM46GAyrR3k=' 'sha256-Zu93bueTPzNhZeQrLEDtOVcwrIPFOTgegiELunzW4Xs=' 'sha256-cU9s30pSST080QmNIERt/2lX0fTtn5LidLnJajJagm0=' 'sha256-FngeqYqt51vSg5HJnqVHroXaCrlcxVQE7GytLA2AIsY=' 'sha256-mAlR8IfyhxxF/d0bQJw/nb84u5NxhoFs/IMTO/AOAzw='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" href="/favicon-32.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ELGAML ELITE — معاينة التصميم الجديد</title>
@@ -1857,7 +1857,7 @@ input,textarea,select{font-size:16px}
  if(only){ document.body.classList.add('onlymode'); scr.forEach(function(s){s.classList.toggle('only',s.id==='s'+only)}); }
  else { activate(document.querySelector('.scr.on')||document.getElementById('s1'),true); }
  // tab bar navigation
- var MAP=[['s1'],['s2'],['s15'],['s25'],['s4']];
+ var MAP=[['s1'],['s2'],['s21'],['s25'],['s4']];
  document.querySelectorAll('.tabbar').forEach(function(bar){
    bar.querySelectorAll('.tabi').forEach(function(t,i){
      t.addEventListener('click',function(){
@@ -2888,6 +2888,30 @@ function toastFn(msg){
   });
   [].slice.call(scr.querySelectorAll('.csend')).forEach(function(b){ b.addEventListener('click',send); });
   inp.addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });
+})();
+</script>
+
+<script>
+/* ==== مدخل الشات: دوسة على خانة الكتابة في شات الجل تفتح الشاشة بالكيبورد ==== */
+(function(){
+  function show(id){
+    var t=document.getElementById(id); if(!t) return;
+    [].slice.call(document.querySelectorAll('.scr')).forEach(function(x){ x.classList.toggle('on',x===t); });
+    var b=t.querySelector('.body'); if(b) b.scrollTop=0;
+  }
+  var s15=document.getElementById('s15');
+  if(s15){
+    var gi=document.getElementById('golin');
+    if(gi){
+      ['pointerdown','click'].forEach(function(ev){
+        gi.addEventListener(ev,function(e){
+          e.preventDefault(); show('s21');
+          var k=document.getElementById('kbq');
+          if(k) setTimeout(function(){ try{ k.focus(); }catch(_){} },180);
+        });
+      });
+    }
+  }
 })();
 </script>
 </body></html>
