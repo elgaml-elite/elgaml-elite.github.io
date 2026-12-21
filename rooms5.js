@@ -3033,7 +3033,7 @@
     if (!K.host && !lecAdm()) { toast("التسجيل للمضيف بس", true); return; }
     if (LEC.on) return;
     toast("بجهّز المحاضرة…");
-    var body = { lecture: "start", tk: token(), c: K.code };
+    var body = { lecture: "start", tk: token(), c: K.code, n: (K.name || "") };
     var ak = lecAdm(); if (ak) body.at = ak;
     api(body).then(function (j) {
       if (!j || !j.ok) {
@@ -3042,7 +3042,7 @@
         lecPaint();
         return;
       }
-      LEC.id = j.id; LEC.t0 = Date.now(); LEC.seq = 0; LEC.buf = []; LEC.bufN = 0; LEC.size = 0; LEC.sent = 0;
+      LEC.id = j.id; LEC.name = K.name || ""; LEC.t0 = Date.now(); LEC.seq = 0; LEC.buf = []; LEC.bufN = 0; LEC.size = 0; LEC.sent = 0;
       LEC.q = []; LEC.err = ""; LEC.saved = 0; LEC.yt = ""; LEC.stopping = 0; LEC.tries = 0; LEC.finishing = 0; LEC.pend = 0; LEC.recover = 0;
       lecRun();
     });
@@ -3156,7 +3156,7 @@
     if (!LEC.stopping || LEC.finishing || LEC.upBusy || LEC.q.length) return;
     if (!LEC.seq) { lecFail("التسجيل مطلعش أي بيانات — مفيش محاضرة اتحفظت"); return; }
     LEC.finishing = 1;
-    var fb = { lecture: "finish", tk: token(), id: LEC.id, dur: LEC.dur };
+    var fb = { lecture: "finish", tk: token(), id: LEC.id, dur: LEC.dur, n: (K.name || LEC.name || "") };
     var ak2 = lecAdm(); if (ak2) fb.at = ak2;
     api(fb).then(function (j) {
       LEC.finishing = 0;
