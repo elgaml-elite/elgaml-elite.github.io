@@ -63,7 +63,7 @@
   var INK = ["#111827", "#1d4ed8", "#b91c1c", "#047857"];
   var INKN = { "#111827": "أسود", "#1d4ed8": "أزرق", "#b91c1c": "أحمر", "#047857": "أخضر" };
   var SIZES = [2, 4, 8, 16, 32];
-  var CAP_DEFAULT = 50;
+  var CAP_DEFAULT = 200;
 
   var DOCW = 2400, DOCH = 1800, MUA = false, HM = false, HC = false, MC = false, V = { z: 1, x: 0, y: 0, init: false }, ptrs = {}, G = null, PAN = null;
   var K = {
