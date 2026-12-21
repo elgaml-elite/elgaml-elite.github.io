@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s5psD9t1AfDDwHhnylSPPjraIWOOninfrfVtaipuGvo=' 'sha256-NY7+9VIgitETF2oX2v2VLkp2/KzZh5nQ4J9MJg3y6T8=' 'sha256-lPv15mCYHoRimJ7/KYKnisY+3FqjGHvxa1f6gfgUUjQ=' 'sha256-QrZfBI9Zo2qYaO+GJ1NqmGnRuQhvCV54U2tB7JpLDs4=' 'sha256-62Bw0hynAGa+DqjDzQHkS2h9tqVQk80fbouNDYsk24o=' 'sha256-wg8XD+8SLp2zmM1UPc0sCnfbSQ8xkn8oLM46GAyrR3k=' 'sha256-Zu93bueTPzNhZeQrLEDtOVcwrIPFOTgegiELunzW4Xs=' 'sha256-cU9s30pSST080QmNIERt/2lX0fTtn5LidLnJajJagm0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s5psD9t1AfDDwHhnylSPPjraIWOOninfrfVtaipuGvo=' 'sha256-NY7+9VIgitETF2oX2v2VLkp2/KzZh5nQ4J9MJg3y6T8=' 'sha256-lPv15mCYHoRimJ7/KYKnisY+3FqjGHvxa1f6gfgUUjQ=' 'sha256-QrZfBI9Zo2qYaO+GJ1NqmGnRuQhvCV54U2tB7JpLDs4=' 'sha256-62Bw0hynAGa+DqjDzQHkS2h9tqVQk80fbouNDYsk24o=' 'sha256-wg8XD+8SLp2zmM1UPc0sCnfbSQ8xkn8oLM46GAyrR3k=' 'sha256-Zu93bueTPzNhZeQrLEDtOVcwrIPFOTgegiELunzW4Xs=' 'sha256-cU9s30pSST080QmNIERt/2lX0fTtn5LidLnJajJagm0=' 'sha256-FngeqYqt51vSg5HJnqVHroXaCrlcxVQE7GytLA2AIsY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" href="/favicon-32.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ELGAML ELITE — معاينة التصميم الجديد</title>
@@ -2830,6 +2830,61 @@ function toastFn(msg){
   }
   paint();
   setTimeout(paint,80);
+})();
+</script>
+
+<script>
+/* ==== s21: خانة «اكتب للجمل» + الكيبورد الشاشة تشتغل من غير أي خطوة زيادة ==== */
+(function(){
+  var scr=document.getElementById('s21'); if(!scr) return;
+  var inp=document.getElementById('kbq'); if(!inp) return;
+  var body=scr.querySelector('.chatbody');
+  function now(){var d=new Date(),h=d.getHours(),m=d.getMinutes(),suf=h<12?'ص':'م';h=h%12;if(!h)h=12;
+    var AR='٠١٢٣٤٥٦٧٨٩';function ar(n){return String(n).replace(/[0-9]/g,function(x){return AR[+x]})}
+    return ar(h)+':'+ar(m<10?'0'+m:m)+' '+suf;}
+  function bubble(who,text){
+    var w=document.createElement('div'); w.className='msg '+(who==='me'?'me':'bot');
+    var h=document.createElement('div'); h.className='who';
+    h.innerHTML='<b>'+(who==='me'?'إسماعيل':'الجمل')+'</b><span class="mono">'+now()+'</span>';
+    var b=document.createElement('div'); b.className='bubble'; b.textContent=text;
+    w.appendChild(h); w.appendChild(b); body.appendChild(w);
+    var sc=scr.querySelector('.body'); if(sc) sc.scrollTop=sc.scrollHeight;
+    return b;
+  }
+  function send(){
+    var q=(inp.value||'').trim(); if(!q) return;
+    inp.value='';
+    bubble('me',q);
+    var b=bubble('bot','');
+    b.innerHTML='<span class="thinking"><i></i><i></i><i></i></span>';
+    window.askGolam({text:q}).then(function(r){
+      if(!r||!r.ok||!r.answer){
+        b.className='bubble wide failmsg';
+        b.textContent='مساعد الجمل مش متاح دلوقتي، جرّب تاني بعد شوية.';
+        return;
+      }
+      b.textContent=r.answer;
+      if(r.sources&&r.sources.length){
+        var p=[];
+        r.sources.forEach(function(x){var t=x.book||x.title||x.subject||'';var g=x.page||x.p||'';if(t&&g)p.push(t+' — ص '+g);});
+        if(p.length&&b.textContent.indexOf('المصدر')<0){
+          var sp=document.createElement('span'); sp.className='src'; sp.textContent='المصدر: '+p.slice(0,4).join(' · ');
+          b.appendChild(sp);
+        }
+      }
+      var sc=scr.querySelector('.body'); if(sc) sc.scrollTop=sc.scrollHeight;
+    });
+  }
+  [].slice.call(scr.querySelectorAll('.kb')).forEach(function(k){
+    k.addEventListener('click',function(){
+      var t=k.textContent.trim();
+      if(t==='إرسال'){ send(); return; }
+      inp.value=(inp.value||'')+(t==='مسافة'?' ':t);
+      inp.dispatchEvent(new Event('input'));
+    });
+  });
+  [].slice.call(scr.querySelectorAll('.csend')).forEach(function(b){ b.addEventListener('click',send); });
+  inp.addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });
 })();
 </script>
 </body></html>
