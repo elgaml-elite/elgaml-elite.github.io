@@ -266,6 +266,10 @@
     ".rms-guest .rms-sheet,.rms-nopanel .rms-sheet{display:none!important}",
     ".rms-nopanel .rms-msgs{max-height:none!important}",
     ".plat-l{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}",
+    "/* v31 layout fixes */",
+    "@media(min-width:900px){#rms-app{max-width:min(1280px,96vw)!important}}",
+    "@media(max-width:899px){#rms-app{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important}.rms-stage{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important}.rms-board{flex:1 1 auto!important;height:auto!important;min-height:clamp(240px,58vh,700px)!important}.rms-msgs{flex:0 0 auto!important}.rms-grid{flex:0 0 auto!important;position:relative!important;top:auto!important;transform:none!important;margin-top:8px!important}}",
+    "@media(max-height:820px) and (max-width:899px){.rms-stage{flex:1 1 auto!important}.rms-board{min-height:clamp(210px,50vh,470px)!important}}",
     "#rms-sheet .plat-i{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:right;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#e8eef6;font:inherit;font-size:13px;padding:11px 12px;border-radius:12px;cursor:pointer}",
     "#rms-sheet .plat-i b{font-weight:800}",
     "#rms-pv{position:fixed;inset:0;z-index:140;background:#05060a;display:none}",
@@ -3306,6 +3310,14 @@
   }
 
   /* ---------- wiring ---------- */
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("#rms-chtog,.rms-chtog") : null;
+    if (!t) return;
+    try { t.onclick = null; } catch (e0) {}
+    var ap = document.getElementById("rms-app"); if (!ap) return;
+    ap.classList.toggle("chc");
+    setTimeout(function () { try { fit(); if (mode() === "file") { fileFit(); drawFile(); } else redraw(); vwTell(true); } catch (e1) {} }, 80);
+  }, true);
   function wire() {
     var ct0 = $("rms-chtog"); if (ct0 && !ct0._w) { ct0._w = 1; ct0.onclick = function () { var ap = $("rms-app"); if (!ap) return; ap.classList.toggle("chc"); setTimeout(function () { try { fit(); if (mode() === "file") { fileFit(); drawFile(); } else redraw(); vwTell(true); } catch (e) {} }, 80); }; }
     var rb0=$("rms-back"), sh0=$("rms-share"); if(rb0&&sh0&&sh0.parentNode!==rb0.parentNode){ rb0.parentNode.insertBefore(sh0, rb0); }
