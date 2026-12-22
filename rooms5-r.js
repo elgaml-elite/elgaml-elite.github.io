@@ -58,8 +58,8 @@
     });
   }
   if (window.ROOMS) return;
-  var SB_URL = "https://otljbkumceaglyqnyxig.supabase.co";
-  var SB_KEY = "sb_publishable_zzwmu_3u4diJToLISyChuA_SE2tY39k";
+  var SB_URL = "https://bzumpiccouyhkmnvthmt.supabase.co";
+  var SB_KEY = "sb_publishable_WixxD9pcCGdEdQesExxNwA_N_KOMSSl";
   var INK = ["#111827", "#1d4ed8", "#b91c1c", "#047857"];
   var INKN = { "#111827": "أسود", "#1d4ed8": "أزرق", "#b91c1c": "أحمر", "#047857": "أخضر" };
   var SIZES = [2, 4, 8, 16, 32];
@@ -1727,7 +1727,7 @@
   function sbLoad() {
     if (K.sbp) return K.sbp;
     K.sbp = import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm").then(function (m) {
-      K.sb = m.createClient(SB_URL, SB_KEY, { auth: { persistSession: false }, realtime: { params: { eventsPerSecond: 60 } } });
+      K.sb = m.createClient(SB_URL, SB_KEY, { auth: { persistSession: false }, realtime: { params: { eventsPerSecond: 20 } } });
       return K.sb;
     }).catch(function () { return null; });
     return K.sbp;
