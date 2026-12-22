@@ -284,6 +284,17 @@
     ".rms-chatcol{display:flex;flex-direction:column;min-height:0;flex:0 0 auto}",
     ".rms-msgs{height:clamp(120px,20vh,220px)}",
     "@media (min-width:900px){#rms-app{max-width:1080px}#rms-app .rms-main{flex-direction:row;gap:14px;align-items:stretch}#rms-app .rms-main>.rms-stage{flex:1 1 auto;min-width:0}#rms-app .rms-main>.rms-chatcol{flex:0 0 340px;justify-content:flex-start}#rms-app .rms-msgs{height:auto!important;flex:1 1 auto;min-height:180px}}"
+    ,"/* v32 room layout: board fills, toolbar pinned */"
+    ,"@media(max-width:899px){#rms-app{height:100dvh!important;min-height:0!important;max-height:100dvh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding-top:calc(env(safe-area-inset-top,0px) + 4px)!important}"
+    +"#rms-app .rms-main{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}"
+    +"#rms-app .rms-stage{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:0 10px 4px!important}"
+    +"#rms-app .rms-board{flex:1 1 auto!important;height:auto!important;min-height:0!important;max-height:none!important;width:100%!important}"
+    +"#rms-app .rms-chatcol{flex:0 0 auto!important}"
+    +"#rms-app .rms-msgs{flex:0 0 auto!important;height:clamp(84px,12vh,128px)!important;min-height:0!important}"
+    +"#rms-app.chc .rms-msgs,#rms-app.chc .rms-chatbar{display:none!important}"
+    +"#rms-app .rms-grid{flex:0 0 auto!important;position:relative!important;top:auto!important;transform:none!important}"
+    +"}"
+    ,"@media(min-width:900px){#rms-app .rms-board{height:100%!important;min-height:0!important}}"
   ].join("\n");
 
   /* ---------- api + session ---------- */
