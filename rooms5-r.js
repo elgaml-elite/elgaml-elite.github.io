@@ -597,10 +597,38 @@
       MUA = !j.host && !!(j.mu && j.mu.all); HM = !!j.host && !!(j.mu && j.mu.all);
       try { if (j.cap) K.srvCap = +j.cap; } catch (e) {}
       enterRoom(code, j.n || "روم", !!j.host, j.k || key || "", j.cap || capNow());
+      try { if (j.mem && j.mem.length) { var _pp = []; j.mem.forEach(function (m) { if (m && m.k) _pp.push({ id: m.k, name: m.n || "طالب", av: m.a || 0, host: !!m.h, mic: 0 }); }); if (_pp.length) { K.presence = _pp; K.presT = Date.now(); renderPresence(); peopleRefresh(); } } } catch (eP) {}
+      try { beat(); } catch (eB) {}
+      try { wbSync(); } catch (eW) {}
     });
   }
 
   /* ---------- room ---------- */
+  function wbSync() {
+    if (!K.code) return;
+    api({ room: "wb", tk: token(), c: K.code, op: "list" }).then(function (j) {
+      if (!j || !j.ok) return;
+      var arr = j.s || [], have = {}, add = 0;
+      (K.strokes || []).forEach(function (x) { if (x && x.id) have[x.id] = 1; });
+      arr.forEach(function (x) { if (!x || !x.points) return; var st = conv(x); if (!st.id) st.id = "s" + Math.random().toString(36).slice(2); if (!have[st.id]) { K.strokes.push(st); have[st.id] = 1; add++; } });
+      if (add) { try { K.strokes.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); }); } catch (e0) {} redraw(); bldHide(); }
+    }).catch(function () {});
+  }
+  function wbSend(s) {
+    if (!K.code || !s) return;
+    K.wbq = K.wbq || [];
+    K.wbq.push(s);
+    if (K.wbT) return;
+    K.wbT = setTimeout(function () { K.wbT = 0; wbFlush(); }, 900);
+  }
+  function wbFlush() {
+    var q = K.wbq || []; K.wbq = [];
+    if (!q.length || !K.code) return;
+    var code0 = K.code;
+    api({ room: "wb", tk: token(), c: code0, op: "push", s: q }).then(function (j) {
+      if (!j || !j.ok) { K.wbq = q.concat(K.wbq || []); }
+    }).catch(function () { K.wbq = q.concat(K.wbq || []); });
+  }
   function enterRoom(code, name, host, key, cap) {
     mount();
     K.code = code; seenAdd(code); K.name = name; K.host = !!host; K.key = key || ""; K.cap = cap || CAP_DEFAULT;
@@ -916,7 +944,7 @@
     P.doc.getPage(i).then(function (page) {
       var base = page.getViewport({ scale: 1 });
       var vp = page.getViewport({ scale: w / base.width });
-      return page.render({ canvasContext: oc.getContext("2d"), canvas: oc, viewport: vp }).promise;
+      return pdfSafe(oc, page, vp);
     }).then(function () { oc.__ok = 1; oc.__err = ""; if (mode() === "file") drawFile(); }).catch(function (e) {
       oc.__err = String((e && e.message) || e || "err").slice(0, 90);
       try { toast("مشكلة في عرض الصفحة: " + oc.__err, true); } catch (x) {}
@@ -1083,7 +1111,7 @@
     redraw();
     if ((s.layer || "b") === "b") save(s);
     bldHide();
-    try { if (K.ch) K.ch.send({ type: "broadcast", event: "stroke", payload: s }); } catch (e2) {}
+    try { if (K.ch) K.ch.send({ type: "broadcast", event: "stroke", payload: s }); } catch (e2) {}     try { wbSend(s); } catch (e3) {}
   }
   function up(e) {
     DBG.up++;
@@ -1271,6 +1299,17 @@
     if (pp) pp.textContent = lab;
     var nv = $("rms-fnav"); if (nv) nv.classList.toggle("on", mode() === "file" && !!(P.pages));
   }
+  function pdfSafe(cv, page, vp) {
+    try { var prev = cv.__rt; if (prev) { try { prev.cancel(); } catch (e1) {} } } catch (e2) {}
+    var t = page.render({ canvasContext: cv.getContext("2d"), canvas: cv, viewport: vp });
+    cv.__rt = t;
+    return t.promise.then(function () { if (cv.__rt === t) cv.__rt = null; }).catch(function (e) {
+      if (cv.__rt === t) cv.__rt = null;
+      var nm = String((e && (e.name || e.message)) || e);
+      if (/cancel/i.test(nm)) return;
+      throw e;
+    });
+  }
   function pdfRender() {
     var P = pdfState(); if (!P.doc) return;
     var pg = Math.max(1, Math.min(P.pages || 1, P.pg));
@@ -1281,7 +1320,7 @@
       oc.width = w; oc.height = h;
       var octx = oc.getContext("2d");
       var vp = page.getViewport({ scale: w / base.width });
-      return page.render({ canvasContext: octx, canvas: oc, viewport: vp }).promise.then(function () {
+      return pdfSafe(oc, page, vp).then(function () {
         P.oc = oc; P.w = 1200; P.h = 1200 * h / w;
         if (!P.pend) { try { fProg(false); } catch (e) {} }
         pdfLabel(); drawFile();
@@ -3456,8 +3495,7 @@
     var t0 = Date.now();
     return api({ room: "count", tk: token() }).then(function (j) { return (j && j.ok) ? (Date.now() - t0) : null; }).catch(function () { return null; });
   }
-  function dgPoll() {
-    if (K.dgIv) return;
+  function dgPoll() { if (!K.host) return; if (K.dgIv) return;
     K.dgIv = setInterval(function () {
       var rows = document.querySelectorAll("[data-dg]");
       if (!rows.length) { clearInterval(K.dgIv); K.dgIv = null; return; }
