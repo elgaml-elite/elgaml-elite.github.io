@@ -58,14 +58,14 @@
     });
   }
   if (window.ROOMS) return;
-  var SB_URL = "https://bzumpiccouyhkmnvthmt.supabase.co";
-  var SB_KEY = "sb_publishable_WixxD9pcCGdEdQesExxNwA_N_KOMSSl";
+  var SB_URL = "https://otljbkumceaglyqnyxig.supabase.co";
+  var SB_KEY = "sb_publishable_zzwmu_3u4diJToLISyChuA_SE2tY39k";
   var INK = ["#111827", "#1d4ed8", "#b91c1c", "#047857"];
   var INKN = { "#111827": "أسود", "#1d4ed8": "أزرق", "#b91c1c": "أحمر", "#047857": "أخضر" };
   var SIZES = [2, 4, 8, 16, 32];
-  var CAP_DEFAULT = 200;
+  var CAP_DEFAULT = 150;
 
-  var DOCW = 2400, DOCH = 1800, MUA = false, HM = false, HC = false, MC = false, V = { z: 1, x: 0, y: 0, init: false }, ptrs = {}, G = null, PAN = null;
+  var DOCW = 2400, DOCH = 1800, MUA = false, HM = false, V = { z: 1, x: 0, y: 0, init: false }, ptrs = {}, G = null, PAN = null;
   var K = {
     open: false, mounted: false, code: null, name: "", key: "", host: false, cap: CAP_DEFAULT,
     rooms: [], chat: [], strokes: [], presence: [],
@@ -97,9 +97,7 @@
     send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
     copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>',
-    lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
-    unlock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 7.6-1.7"/>'
+    plus: '<path d="M12 5v14M5 12h14"/>'
   };
   function ic(id, n) { n = n || 18; return '<svg viewBox="0 0 24 24" width="' + n + '" height="' + n + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (SPR[id] || "") + "</svg>"; }
 
@@ -189,15 +187,9 @@
     ".rms-mode button{position:relative}",
     ".rms-mode button::after{content:\"\";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px}",
     ".rms-chtog{position:relative}",
-    ".rms-chtog::after{content:\"\";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;min-width:44px;height:44px}",    "#rms-app.chc .rms-msgs,#rms-app.chc .rms-chatbar,#rms-app.chc .rms-locknote{display:none!important}#rms-app.chc .rms-chtog i{transform:rotate(180deg)}",
+    ".rms-chtog::after{content:\"\";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;min-width:44px;height:44px}",    "#rms-app.chc .rms-msgs,#rms-app.chc .rms-chatbar{display:none!important}#rms-app.chc .rms-chtog i{transform:rotate(180deg)}",
     ".rms-chatbar{display:flex;align-items:center;gap:8px;padding:0 16px 8px}",
     ".rms-chatbar input{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;color:#eef2f7;font-size:12px;font-family:inherit;outline:none}",
-    ".rms-bub.failed{background:rgba(224,96,127,.14);border:1px solid rgba(224,96,127,.45)}",
-    ".rms-fail{display:block;margin-top:3px;font-size:10.5px;font-weight:800;color:#ffb4b4;cursor:pointer;font-style:normal}",
-    ".rms-locknote{flex:0 0 auto;margin:0 14px 8px;padding:8px 10px;border-radius:12px;background:rgba(224,96,127,.12);border:1px solid rgba(224,96,127,.32);color:#ffc9d5;font-size:11.5px;font-weight:700;text-align:center}",
-    "#rms-chatlock.on{color:#ffc9d5;border-color:rgba(224,96,127,.45);background:rgba(224,96,127,.18)}",
-    ".rms-chatbar input:disabled{color:#8d98a6;background:rgba(255,255,255,.03);border-style:dashed;cursor:not-allowed}",
-    ".rms-chatbar button:disabled{opacity:.35;cursor:not-allowed}",
     ".rms-chatbar button{width:42px;height:42px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;cursor:pointer}",
     ".rms-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;row-gap:6px;padding:0 16px 6px;overflow-x:visible;scrollbar-width:none}",
     ".rms-strip::-webkit-scrollbar{display:none}",
@@ -229,7 +221,6 @@
     "#rms-toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);z-index:120;opacity:0;transition:.2s;padding:10px 14px;border-radius:12px;font-size:12px;font-weight:700;color:#0a0a0c;background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 60%,#9aa6b4);box-shadow:0 16px 30px -16px rgba(0,0,0,.9);pointer-events:none;max-width:88vw;text-align:center}",
     "#rms-toast.on{opacity:1;transform:translate(-50%,0)}",
     "#rms-toast.bad{background:linear-gradient(180deg,#ff9db5,#e0607f)}",
-    "@media (max-width:820px){",
     "#rms-root{overflow:hidden!important;height:100dvh!important;max-height:100dvh!important}",
     "#rms-root.on{display:flex!important;flex-direction:column}",
     "#rms-app{width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;padding:calc(env(safe-area-inset-top,0px) + 8px) 0 calc(env(safe-area-inset-bottom,0px) + 6px)!important;overflow:hidden}",
@@ -240,7 +231,6 @@
     "#rms-hgone button{border:0;border-radius:10px;padding:7px 11px;font:inherit;font-size:12px;font-weight:800;background:linear-gradient(150deg,#fff,#c6d0db 30%,#eef5fb 58%,#9aa6b4);color:#0a0a0c;cursor:pointer;flex:0 0 auto}",
     ".rms-msgs{flex:0 0 auto!important;height:clamp(96px,15.5vh,150px)!important;max-height:none!important;min-height:0!important;margin:0 12px;padding:6px 4px 4px;border-top:1px solid rgba(255,255,255,.08);border-radius:14px 14px 0 0}",
     "@media (max-height:820px){.rms-stage{flex:0 0 auto!important}.rms-board{min-height:clamp(300px,44vh,430px)!important}#rms-app{overflow-y:auto!important;-webkit-overflow-scrolling:touch}.rms-msgs{height:clamp(76px,11vh,120px)!important}.rms-rh{gap:6px!important;padding:0 12px 4px!important}.rms-rh p{display:none!important}.rms-rh h4{font-size:14px!important}.rms-rh .rms-x,.rms-rh #rms-share{width:32px!important;height:32px!important}}",
-    "}",
     "#rms-toast{top:calc(env(safe-area-inset-top,0px) + 104px)!important;bottom:auto!important;padding:7px 12px;border-radius:10px;font-size:11.5px;transform:translate(-50%,-8px)!important}",
     "#rms-toast.on{transform:translate(-50%,0)!important}",
     "#rms-toast.bad{background:#2a1218!important;border:1px solid rgba(224,96,127,.45);color:#ffc9d5}",
@@ -254,47 +244,22 @@
     ".rms-fab{position:absolute!important;right:12px!important;bottom:12px!important;top:auto!important;left:auto!important;width:68px!important;height:68px!important;background:linear-gradient(160deg,#ff5a6e,#e01934)!important;color:#fff!important;border:2px solid rgba(255,255,255,.28)!important;box-shadow:0 18px 34px -14px rgba(224,25,52,.85)!important;z-index:5!important}",
     ".rms-fab.off{background:linear-gradient(160deg,#2a2f39,#14171d)!important;color:#8d98a6!important;border-color:rgba(255,255,255,.14)!important;box-shadow:0 14px 28px -16px #000!important}",
     ".rms-fab svg{width:27px!important;height:27px!important}",
-    "@media (max-width:820px){",
     ".rms-rh #rms-share{position:static!important;top:auto!important;left:auto!important;width:36px!important;height:36px!important;margin:0!important;flex:0 0 auto}",
     ".rms-strip{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;max-width:100%;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain}",
     ".rms-strip::-webkit-scrollbar,.rms-grid::-webkit-scrollbar{display:none}",
     ".rms-strip>*{flex:0 0 auto!important}",
     ".rms-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:9px!important;overflow:visible!important;max-width:100%!important;min-width:0!important}@media (max-width:420px){.rms-grid{grid-template-columns:repeat(3,1fr)!important;gap:7px!important}.rms-tile{min-width:0!important}}",
     ".rms-tile{width:78px!important}",
-    "}",
     ".rms-ho{display:none!important}.rms-ishost .rms-ho{display:flex!important}",
     ".rms-guest .rms-sheet,.rms-nopanel .rms-sheet{display:none!important}",
     ".rms-nopanel .rms-msgs{max-height:none!important}",
     ".plat-l{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}",
-    "/* v31 layout fixes */",
-    "@media(min-width:900px){#rms-app{max-width:min(1280px,96vw)!important}}",
-    "@media(max-width:899px){#rms-app{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important}.rms-stage{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important}.rms-board{flex:1 1 auto!important;height:auto!important;min-height:clamp(240px,58vh,700px)!important}.rms-msgs{flex:0 0 auto!important}.rms-grid{flex:0 0 auto!important;position:relative!important;top:auto!important;transform:none!important;margin-top:8px!important}}",
-    "@media(max-height:820px) and (max-width:899px){.rms-stage{flex:1 1 auto!important}.rms-board{min-height:clamp(210px,50vh,470px)!important}}",
     "#rms-sheet .plat-i{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:right;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#e8eef6;font:inherit;font-size:13px;padding:11px 12px;border-radius:12px;cursor:pointer}",
     "#rms-sheet .plat-i b{font-weight:800}",
     "#rms-pv{position:fixed;inset:0;z-index:140;background:#05060a;display:none}",
     "#rms-pv.on{display:block}",
     "#rms-pv iframe{width:100%;height:100%;border:0}",
-    "#rms-pv .x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:20px;z-index:2;cursor:pointer}",
-    "#rms-rec{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#ffdede;font:800 11px/1 inherit;cursor:pointer}",
-    "#rms-rec .d{width:9px;height:9px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 3px rgba(255,77,77,.18)}",
-    "#rms-rec.on{background:rgba(255,77,77,.18);border-color:rgba(255,77,77,.5);color:#fff}",
-    "#rms-rec .lb{font-family:inherit}",
-    ".rms-main{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}",
-    ".rms-chatcol{display:flex;flex-direction:column;min-height:0;flex:0 0 auto}",
-    ".rms-msgs{height:clamp(120px,20vh,220px)}",
-    "@media (min-width:900px){#rms-app{max-width:1080px}#rms-app .rms-main{flex-direction:row;gap:14px;align-items:stretch}#rms-app .rms-main>.rms-stage{flex:1 1 auto;min-width:0}#rms-app .rms-main>.rms-chatcol{flex:0 0 340px;justify-content:flex-start}#rms-app .rms-msgs{height:auto!important;flex:1 1 auto;min-height:180px}}"
-    ,"/* v32 room layout: board fills, toolbar pinned */"
-    ,"@media(max-width:899px){#rms-app{height:100dvh!important;min-height:0!important;max-height:100dvh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding-top:calc(env(safe-area-inset-top,0px) + 4px)!important}"
-    +"#rms-app .rms-main{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}"
-    +"#rms-app .rms-stage{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:0 10px 4px!important}"
-    +"#rms-app .rms-board{flex:1 1 auto!important;height:auto!important;min-height:0!important;max-height:none!important;width:100%!important}"
-    +"#rms-app .rms-chatcol{flex:0 0 auto!important;padding:0!important;margin:0!important}#rms-app .rms-chatbar{padding:2px 10px 2px!important;margin:0!important}#rms-app .rms-strip{margin:2px 0!important;padding:2px 8px!important}"
-    +"#rms-app .rms-msgs{flex:0 0 auto!important;height:clamp(56px,7.5vh,88px)!important;min-height:0!important;margin:0 10px!important;padding:2px 4px!important}"
-    +"#rms-app.chc .rms-msgs,#rms-app.chc .rms-chatbar{display:none!important}"
-    +"#rms-app .rms-grid{flex:0 0 auto!important;position:relative!important;top:auto!important;transform:none!important}"
-    +"}"
-    ,"@media(min-width:900px){#rms-app .rms-board{height:100%!important;min-height:0!important}}"
+    "#rms-pv .x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:20px;z-index:2;cursor:pointer}"
   ].join("\n");
 
   /* ---------- api + session ---------- */
@@ -416,16 +381,12 @@
     var s = $("rms-sheet"), sc = $("rms-scrim");
     if (!s) return;
     s.innerHTML = html; s.classList.add("on"); sc.classList.add("on");
-    if (K.open && !K.code && !K.sh) { try { history.pushState({ rmsSheet: 1 }, "", location.href); K.sh = 1; } catch (e) {} }
   }
-  function closeSheet(fromPop) {
+  function closeSheet() {
     K.peopleOpen = 0;
     var s = $("rms-sheet"), sc = $("rms-scrim");
-    var pop = !!(K.sh && fromPop !== true);
-    K.sh = 0;
     if (s) { s.classList.remove("on"); s.innerHTML = ""; }
     if (sc) sc.classList.remove("on");
-    if (pop) { K.shLock = Date.now(); try { history.back(); } catch (e) {} }
   }
 
   /* ---------- mount ---------- */
@@ -435,7 +396,6 @@
     var st = el("style"); st.textContent = CSS; document.head.appendChild(st);
     var root = el("div"); root.id = "rms-root";
     root.innerHTML = '<div id="rms-app"></div>';
-    root.addEventListener("click", function (ev) { try { if (ev.target === root && K.open && !K.code) closeAll(); } catch (e) {} }, false);
     document.body.appendChild(root);
     var sc = el("div"); sc.id = "rms-scrim"; sc.onclick = closeSheet; document.body.appendChild(sc);
     var sh = el("div"); sh.id = "rms-sheet"; document.body.appendChild(sh);
@@ -505,7 +465,7 @@
     K.code = null; K.strokes = []; K.chat = []; K.presence = [];
     app.innerHTML =
       '<div class="rms-hd"><div class="t"><h3>غرف المذاكرة</h3><p>صوت · سبورة · ملفات — من غير تحميل</p></div>' +
-      '<button class="rms-x" id="rms-close" aria-label="اقفل" title="اقفل">' + ic("close", 18) + "</button></div>" +
+      '<button class="rms-x" id="rms-close">' + ic("close", 18) + "</button></div>" +
       '<div class="rms-code"><input id="rms-code" placeholder="كود الروم أو اللينك" inputmode="text"><button class="rms-pri" id="rms-go">دخول</button></div>' +
       '<div class="rms-list" id="rms-rooms">' + rmsSkel() + '</div>' +
       '<div class="rms-cta"><button class="rms-pri" id="rms-new">' + ic("plus", 16) + " افتح روم جديد</button></div>";
@@ -541,7 +501,6 @@
       if (!j || !j.ok) { if (b.__h) return; b.__h = "err"; if (!rmsCacheGet()) b.innerHTML = '<div class="rms-empty">مش قادر أجيب الرومات دلوقتي — جرّب تاني</div>'; return; }
       K.rooms = (j.rooms || []).filter(function (r) { return r && r.code && !rmsGoneHas(r.code) && ((r.c != null ? r.c : (r.cnt || 0)) > 0); });
       try { window.__rmN = (j.n != null ? j.n : K.rooms.length); } catch (e) {}
-      try { var _mx = 0; K.rooms.forEach(function (r) { if (r && +r.cap > _mx) _mx = +r.cap; }); if (_mx) { K.srvCap = _mx; capSync(); } } catch (e) {}
       var html;
       if (!K.rooms.length) html = '<div class="rms-empty">مفيش رومات مفتوحة دلوقتي — افتح واحد وابعت اللينك لصحابك</div>';
       else {
@@ -554,11 +513,9 @@
       rmsBind(b);
     });
   }
-  function capNow() { return (K.srvCap && K.srvCap > 0) ? K.srvCap : CAP_DEFAULT; }
-  function capNote() { return '<div id="rms-capnote" style="font-size:11.5px;color:#8d98a6;margin-bottom:12px">الحد الأقصى ' + capNow() + ' طالب في الروم</div>'; }
-  function capSync() { try { var el = $("rms-capnote"); if (el) el.textContent = "الحد الأقصى " + capNow() + " طالب في الروم"; } catch (e) {} }
   function newRoomSheet() {
-    openSheet('<h5>روم جديد</h5><input id="rms-nm" placeholder="اسم الروم" maxlength="40">' + capNote() +
+    openSheet('<h5>روم جديد</h5><input id="rms-nm" placeholder="اسم الروم" maxlength="40">' +
+      '<div style="font-size:11.5px;color:#8d98a6;margin-bottom:12px">الحد الأقصى 150 طالب في الروم</div>' +
       '<div class="btns"><button class="rms-pri" id="rms-ok">افتح</button></div>');
     $("rms-ok").onclick = function () {
       var n = ($("rms-nm").value || "").trim();
@@ -577,8 +534,7 @@
       api({ room: "create", tk: token(), n: n, cap: CAP_DEFAULT }).then(function (j) {
         clearInterval(iv);
         if (!j || !j.ok) { toast("مقدرتش أفتح الروم", true); b.disabled = false; b.textContent = "افتح"; return; }
-        try { if (j.cap) K.srvCap = +j.cap; } catch (e) {}
-        closeSheet(); enterRoom(j.code, n, true, j.k || "", j.cap || capNow());
+        closeSheet(); enterRoom(j.code, n, true, j.k || "", CAP_DEFAULT);
       });
     };
   }
@@ -587,7 +543,7 @@
     var s = String(raw || "").replace(/[\u0660-\u0669]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 1632); }).trim();
     var m = s.match(/[?&#]room=([A-Za-z0-9_-]{4,20})/) || s.match(/\/rooms?\/([A-Za-z0-9_-]{4,20})/) || s.match(/room[\s:=]+([A-Za-z0-9_-]{4,20})/i);
     var code = (m ? m[1] : s).replace(/[^a-z0-9]/gi, "").toLowerCase().slice(0, 10);
-    if (code.length < 4) { toast("الكود مش صح — اتأكد من كود الروم", true); return; }
+    if (code.length < 4) { toast("الكود مش صحيح", true); return; }
     var k = "";
     var mk = s.match(/[?&#]k=([A-Za-z0-9]{8,64})/);
     if (mk) k = mk[1];
@@ -599,8 +555,6 @@
     toast("بدخل الروم…");
     api({ room: "join", tk: token(), c: code, k: key || "" }).then(function (j) {
       if (!j || !j.ok) {
-        var trans = !j || j.error === "busy" || j.error === "net" || j.error === "lock";
-        if (trans && !K.jretry) { K.jretry = 1; setTimeout(function () { K.jretry = 0; join(code, key); }, 1300); return; }
         if (j && j.error === "key") toast("الروم ده بالدعوة — اطلب لينك الدعوة", true);
         else if (j && j.error === "gone") { rmsForget(code); toast(seenHas(code) || K.fromLink ? "الروم ده اتقفل — اطلب لينك جديد" : "الكود مش صح — اتأكد من كود الروم", true); }
         else if (j && j.error === "throttle") toast("جربت أكواد غلط كتير — استنى شوية وجرب تاني", true);
@@ -610,40 +564,11 @@
         return;
       }
       MUA = !j.host && !!(j.mu && j.mu.all); HM = !!j.host && !!(j.mu && j.mu.all);
-      try { if (j.cap) K.srvCap = +j.cap; } catch (e) {}
-      enterRoom(code, j.n || "روم", !!j.host, j.k || key || "", j.cap || capNow());
-      try { if (j.mem && j.mem.length) { var _pp = []; j.mem.forEach(function (m) { if (m && m.k) _pp.push({ id: m.k, name: m.n || "طالب", av: m.a || 0, host: !!m.h, mic: 0 }); }); if (_pp.length) { K.presence = _pp; K.presT = Date.now(); renderPresence(); peopleRefresh(); } } } catch (eP) {}
-      try { beat(); } catch (eB) {}
-      try { wbSync(); } catch (eW) {}
+      enterRoom(code, j.n || "روم", !!j.host, j.k || key || "", j.cap || CAP_DEFAULT);
     });
   }
 
   /* ---------- room ---------- */
-  function wbSync() {
-    if (!K.code) return;
-    api({ room: "wb", tk: token(), c: K.code, op: "list" }).then(function (j) {
-      if (!j || !j.ok) return;
-      var arr = j.s || [], have = {}, add = 0;
-      (K.strokes || []).forEach(function (x) { if (x && x.id) have[x.id] = 1; });
-      arr.forEach(function (x) { if (!x || !x.points) return; var st = conv(x); if (!st.id) st.id = "s" + Math.random().toString(36).slice(2); if (!have[st.id]) { K.strokes.push(st); have[st.id] = 1; add++; } });
-      if (add) { try { K.strokes.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); }); } catch (e0) {} redraw(); bldHide(); }
-    }).catch(function () {});
-  }
-  function wbSend(s) {
-    if (!K.code || !s) return;
-    K.wbq = K.wbq || [];
-    K.wbq.push(s);
-    if (K.wbT) return;
-    K.wbT = setTimeout(function () { K.wbT = 0; wbFlush(); }, 900);
-  }
-  function wbFlush() {
-    var q = K.wbq || []; K.wbq = [];
-    if (!q.length || !K.code) return;
-    var code0 = K.code;
-    api({ room: "wb", tk: token(), c: code0, op: "push", s: q }).then(function (j) {
-      if (!j || !j.ok) { K.wbq = q.concat(K.wbq || []); }
-    }).catch(function () { K.wbq = q.concat(K.wbq || []); });
-  }
   function enterRoom(code, name, host, key, cap) {
     mount();
     K.code = code; seenAdd(code); K.name = name; K.host = !!host; K.key = key || ""; K.cap = cap || CAP_DEFAULT;
@@ -659,17 +584,15 @@
       '<button class="rms-x" id="rms-follow" title="متابعة عرض صاحب الروم">👁</button>' +
       '<button class="rms-x rms-micbtn" id="rms-mic" title="المايك">' + ic("mic", 17) + "</button>" +
       '<button class="rms-x rms-ho" id="rms-muteall" title="كتم الكل">' + ic("micoff", 17) + "</button>" +
-      '<button class="rms-x rms-ho" id="rms-chatlock" title="قفل شات الطلبة">' + ic("lock", 17) + "</button>" +
       '<button class="rms-x rms-ho" id="rms-ptoggle" title="لوحة التحكم"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
       '<div class="t"><h4>' + esc(name) + (host ? ' <span class="rms-host">HOST</span>' : "") + "</h4>" +
       "<p>روم صوتي · " + (cap || CAP_DEFAULT) + " حد أقصى<span class=\"rms-me\" id=\"rms-me\"></span></p></div>" +
       '<div class="rms-timer"><i></i><span id="rms-clock">00:00</span></div>' +
       '<div class="rms-rostat wait" id="rms-rostat"><i></i><span>جاري الاتصال…</span></div></div>' +
       '<div class="rms-cavs" id="rms-cavs"></div>' +
-      '<div class="rms-main"><div class="rms-stage"><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-fprog" id="rms-fprog"></div><div class="rms-bld" id="rms-bld"><i></i><span>بيتحمّل السبورة…</span></div><div class="rms-vnote">وضع المشاهدة — الرسم للمضيف</div></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div>' +
-      '<div class="rms-chatcol"><button type="button" class="rms-chtog" id="rms-chtog" aria-label="الشات">💬 الشات <i>▾</i></button><div class="rms-msgs" id="rms-msgs"></div>' +
+      '<div class="rms-stage"><div class="rms-mode" id="rms-mode"><button type="button" data-mode="board" class="on">سبورة</button><button type="button" data-mode="file">الملف</button></div><div class="rms-board" id="rms-board"><canvas id="rms-filecv"></canvas><canvas id="rms-cv"></canvas><div class="rms-fprog" id="rms-fprog"></div><div class="rms-bld" id="rms-bld"><i></i><span>بيتحمّل السبورة…</span></div><div class="rms-vnote">وضع المشاهدة — الرسم للمضيف</div></div><div class="rms-fnav" id="rms-fnav"><button id="rms-pprev" title="السابق">‹</button><span id="rms-ppg"></span><button id="rms-pnext" title="التالي">›</button><button id="rms-pcls" title="قفل الملف">×</button></div></div>' +
+      '<button type="button" class="rms-chtog" id="rms-chtog" aria-label="الشات">💬 <i>▾</i></button><div class="rms-msgs" id="rms-msgs"></div>' +
       '<div class="rms-chatbar"><input id="rms-msg" placeholder="اكتب رسالة…" maxlength="2000"><span id="rms-mcnt" style="font-size:9px;color:#8d98a6;min-width:22px;text-align:center">0</span><button id="rms-send" type="button" aria-label="إرسال" title="إرسال">' + ic("send", 17) + "</button></div>" +
-      '<div class="rms-locknote" id="rms-locknote" style="display:none">الشات مقفول — تقدر تقرأ الرسائل القديمة</div></div></div>' +
       '<div class="rms-strip" id="rms-strip"></div>' +
       '<div class="rms-sheet">' +
       '<button class="rms-share" id="rms-share" title="ابعت اللينك">' + ic("copy", 15) + "</button>" +
@@ -685,7 +608,6 @@
     document.body.classList.add("rms-open");
     K.open = true; K.ent = Date.now(); pushH();
     applyRole();
-    chatLockInit();
     try { who(); } catch (e) {}
     wire();
     audWatch();
@@ -750,7 +672,7 @@
       }
       (j.msgs || []).forEach(function (m) {
         var pm = chatParse(m.t, m.n || "", m.ts || Date.now(), m.i);
-        pm.h = 1; var pk = chatKey(pm);
+        var pk = chatKey(pm);
         var hit = null;
         K.chat.some(function (x) { if (chatKey(x) === pk) { hit = x; return true; } return false; });
         if (hit) { hit.i = pm.i; if (pm.ts) hit.ts = pm.ts; }
@@ -792,7 +714,6 @@
       '<button data-tool="pen" class="' + (K.tool === "pen" ? "on" : "") + '">' + ic("pen", 16) + "</button>" +
       '<button data-tool="high" class="' + (K.tool === "high" ? "on" : "") + '">' + ic("board", 16) + "</button>" +
       '<button data-tool="eraser" class="' + (K.tool === "eraser" ? "on" : "") + '">' + ic("eraser", 16) + "</button>" +
-      '<button data-tool="text" class="' + (K.tool === "text" ? "on" : "") + '" title="نص" aria-label="نص" style="font-weight:800;font-size:13px;font-family:Amiri,Tahoma,serif">T</button>' +
       '<button data-tool="hand" class="' + (K.tool === "hand" ? "on" : "") + '" title="تحريك"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>' +
       '<button id="rms-zin" title="تكبير">+</button><button id="rms-zout" title="تصغير">−</button><button id="rms-zfit" title="رجوع للمنتصف">◎</button>' +
       '<span class="div"></span>';
@@ -847,7 +768,7 @@
     redraw();
   }
   function fitZ() { var P = pdfState(), fc = $("rms-filecv"); if (!P.doc || !P.pw || !fc) return 1; var d = window.devicePixelRatio || 1, cw = fc.width / d, ch = fc.height / d; if (!(cw > 0 && ch > 0)) return 1; return Math.max(0.05, Math.min(cw / P.pw, ch / (P.ph || 842))); }
-  function clampView() { var lo = mode() === "file" ? fitZ() : 0.02; var hi = mode() === "file" ? fitZ() * 3 : 6; V.z = Math.max(lo, Math.min(hi, V.z)); clampPan(); }
+  function clampView() { var lo = mode() === "file" ? fitZ() : 0.02; V.z = Math.max(lo, Math.min(6, V.z)); clampPan(); }
   function fileFit() {
     var P = pdfState(), fc = $("rms-filecv"); if (!P.doc || !P.pw || !fc) return;
     var d = window.devicePixelRatio || 1, cssW = fc.width / d, cssH = fc.height / d;
@@ -890,7 +811,6 @@
     return [ Math.round((((e.clientX - r.left) - V.x) / V.z) * 10) / 10, Math.round((((e.clientY - r.top) - V.y) / V.z) * 10) / 10 ];
   }
   function line(c, s) {
-    if (s.tool === "text") { var tp0 = (s.points && s.points[0]) || [0, 0]; var fs0 = Math.max(12, (s.ww || 6) * 5); c.globalCompositeOperation = "source-over"; c.direction = "rtl"; c.textAlign = "right"; c.textBaseline = "top"; c.font = "700 " + fs0 + "px Amiri, Tahoma, sans-serif"; c.fillStyle = s.color || "#111827"; c.fillText(String(s.text || ""), tp0[0], tp0[1]); return; }
     c.lineCap = "round"; c.lineJoin = "round";
     var isEr = s.tool === "eraser";
     c.globalCompositeOperation = isEr ? "destination-out" : "source-over";
@@ -914,13 +834,13 @@
   }
   function serS(s) {
     var w2 = String(s.id).charAt(0) === "W";
-    return { id: s.id, t: s.tool, x: s.text || undefined, c: s.color, w: w2 ? Math.round(s.ww * 10) / 10 : s.size, p: s.points.map(function (q) { return w2 ? [Math.round(q[0]), Math.round(q[1])] : [Math.round(q[0] / DOCW * 1000), Math.round(q[1] / DOCH * 1000)]; }) };
+    return { id: s.id, t: s.tool, c: s.color, w: w2 ? Math.round(s.ww * 10) / 10 : s.size, p: s.points.map(function (q) { return w2 ? [Math.round(q[0]), Math.round(q[1])] : [Math.round(q[0] / DOCW * 1000), Math.round(q[1] / DOCH * 1000)]; }) };
   }
   function desS(o) {
     var w2 = String(o.id || "").charAt(0) === "W";
     var t = o.t === "e" ? "eraser" : (o.t === "h" ? "high" : (o.t && o.t.length > 1 ? o.t : "pen"));
-    if (w2) return { id: o.id, tool: t, color: o.c || INK[0], size: 4, ww: o.w || 2, text: o.x || "", points: (o.p || []).map(function (q) { return [q[0], q[1]]; }) };
-    return conv({ id: o.id || ("x" + Math.random()), tool: t, color: o.c || INK[0], size: o.w || 4, text: o.x || "", points: (o.p || []).map(function (q) { return [q[0] / 1000, q[1] / 1000]; }) });
+    if (w2) return { id: o.id, tool: t, color: o.c || INK[0], size: 4, ww: o.w || 2, points: (o.p || []).map(function (q) { return [q[0], q[1]]; }) };
+    return conv({ id: o.id || ("x" + Math.random()), tool: t, color: o.c || INK[0], size: o.w || 4, points: (o.p || []).map(function (q) { return [q[0] / 1000, q[1] / 1000]; }) });
   }
   function redraw() {
     if (!ctx) return;
@@ -959,7 +879,7 @@
     P.doc.getPage(i).then(function (page) {
       var base = page.getViewport({ scale: 1 });
       var vp = page.getViewport({ scale: w / base.width });
-      return pdfSafe(oc, page, vp);
+      return page.render({ canvasContext: oc.getContext("2d"), canvas: oc, viewport: vp }).promise;
     }).then(function () { oc.__ok = 1; oc.__err = ""; if (mode() === "file") drawFile(); }).catch(function (e) {
       oc.__err = String((e && e.message) || e || "err").slice(0, 90);
       try { toast("مشكلة في عرض الصفحة: " + oc.__err, true); } catch (x) {}
@@ -1051,9 +971,7 @@
     }
     redraw();
   }
-  function guestUnfollow() { try { if (K.host || !K.follow) return; K.follow = 0; try { localStorage.setItem("eg_rms_follow", "0"); } catch (e) {} var fb = $("rms-follow"); if (fb) { fb.classList.add("off"); fb.title = "المتابعة مقفولة — دوس تتابع عرض صاحب الروم"; fb.style.opacity = ".45"; } toast("وقفت المتابعة عشان تكبّر وتحرّك براحتك"); } catch (e) {} }
   function zoomAt(cx, cy, nz) {
-    guestUnfollow();
     var r = cv.getBoundingClientRect(); var px = cx - r.left, py = cy - r.top;
     var dx = (px - V.x) / V.z, dy = (py - V.y) / V.z;
     V.z = Math.max(0.05, Math.min(6, nz)); V.x = px - dx * V.z; V.y = py - dy * V.z; clampView(); redraw(); vwTell();
@@ -1088,9 +1006,8 @@
       var t2 = two(); G = { d: t2.d, x: t2.x, y: t2.y, z: V.z, vx: V.x, vy: V.y }; PAN = null; redraw(); return;
     }
     if (K.cur && !K.drawing) { var orph = K.cur; K.cur = null; try { commitStroke(orph); } catch (e4) {} }
-    if (!K.host) { dbgWhy("guest"); guestUnfollow(); PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; if (!K.guestNote) { K.guestNote = 1; toast("إنت في وضع المشاهدة — الرسم للمضيف بس"); } return; }
+    if (!K.host) { dbgWhy("guest"); PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; if (!K.guestNote) { K.guestNote = 1; toast("إنت في وضع المشاهدة — الرسم للمضيف بس"); } return; }
     if (K.tool === "hand" || e.button === 1) { dbgWhy("hand"); PAN = { x: e.clientX, y: e.clientY, vx: V.x, vy: V.y }; return; }
-    if (K.tool === "text") { var tp1 = pt(e), tx1 = ""; try { tx1 = window.prompt("اكتب النص اللي عايز تضيفه", "") || ""; } catch (eT) { tx1 = ""; } tx1 = String(tx1).trim().slice(0, 300); if (tx1) { commitStroke({ id: "W" + Date.now() + Math.random().toString(36).slice(2, 6), tool: "text", color: K.color, size: K.size, ww: Math.round((K.size / V.z) * 10) / 10, points: [tp1], text: tx1, mine: true, layer: layerTag() }); } return; }
     K.drawing = true;
     K.cur = { id: "W" + Date.now() + Math.random().toString(36).slice(2, 6), tool: K.tool, color: K.color, size: K.size, ww: Math.round((K.size / V.z) * 10) / 10, points: [pt(e)], mine: true, layer: layerTag() }; K.sent = 0; K.segT = 0; K.cur.tLast = Date.now(); try { flushSeg(true); } catch (e5) {} armWatch();
     redraw();
@@ -1126,7 +1043,7 @@
     redraw();
     if ((s.layer || "b") === "b") save(s);
     bldHide();
-    try { if (K.ch) K.ch.send({ type: "broadcast", event: "stroke", payload: s }); } catch (e2) {}     try { wbSend(s); } catch (e3) {}
+    try { if (K.ch) K.ch.send({ type: "broadcast", event: "stroke", payload: s }); } catch (e2) {}
   }
   function up(e) {
     DBG.up++;
@@ -1143,7 +1060,7 @@
   function flushSeg(force) {
     if (!K.cur || !K.ch) return;
     var now = Date.now();
-    if (!force && now - K.segT < 35) return;
+    if (!force && now - K.segT < 100) return;
     var n = K.cur.points.length; if (n <= K.sent) return;
     K.segT = now;
     var from = Math.max(0, K.sent - 1);
@@ -1314,17 +1231,6 @@
     if (pp) pp.textContent = lab;
     var nv = $("rms-fnav"); if (nv) nv.classList.toggle("on", mode() === "file" && !!(P.pages));
   }
-  function pdfSafe(cv, page, vp) {
-    try { var prev = cv.__rt; if (prev) { try { prev.cancel(); } catch (e1) {} } } catch (e2) {}
-    var t = page.render({ canvasContext: cv.getContext("2d"), canvas: cv, viewport: vp });
-    cv.__rt = t;
-    return t.promise.then(function () { if (cv.__rt === t) cv.__rt = null; }).catch(function (e) {
-      if (cv.__rt === t) cv.__rt = null;
-      var nm = String((e && (e.name || e.message)) || e);
-      if (/cancel/i.test(nm)) return;
-      throw e;
-    });
-  }
   function pdfRender() {
     var P = pdfState(); if (!P.doc) return;
     var pg = Math.max(1, Math.min(P.pages || 1, P.pg));
@@ -1335,7 +1241,7 @@
       oc.width = w; oc.height = h;
       var octx = oc.getContext("2d");
       var vp = page.getViewport({ scale: w / base.width });
-      return pdfSafe(oc, page, vp).then(function () {
+      return page.render({ canvasContext: octx, canvas: oc, viewport: vp }).promise.then(function () {
         P.oc = oc; P.w = 1200; P.h = 1200 * h / w;
         if (!P.pend) { try { fProg(false); } catch (e) {} }
         pdfLabel(); drawFile();
@@ -1558,9 +1464,8 @@
     var atBot = !box.__r || box.scrollHeight - box.scrollTop - box.clientHeight < 48;
     var st0 = box.scrollTop;
     box.innerHTML = chatSorted().slice(-200).map(function (m) {
-      return '<div class="rms-bub' + (m.uid && m.uid === K.uid ? " mine" : "") + (m.fail ? " failed" : "") + '"><span class="rms-cav">' + avImg(m.av, m.name) + '</span><span class="nc">' + esc(m.name) + "</span>" + esc(m.text) + (m.fail ? '<i class="rms-fail" data-sid="' + (m.sid || "") + '">مش متسجلة — دوس تاني</i>' : "") + "</div>";
+      return '<div class="rms-bub' + (m.uid && m.uid === K.uid ? " mine" : "") + '"><span class="rms-cav">' + avImg(m.av, m.name) + '</span><span class="nc">' + esc(m.name) + "</span>" + esc(m.text) + "</div>";
     }).join("");
-    if (!box.__fw) { box.__fw = 1; box.addEventListener("click", function (e) { var el = e.target && e.target.closest ? e.target.closest(".rms-fail") : null; if (!el) return; var sid = el.getAttribute("data-sid"); var mm = K.chat.filter(function (x) { return String(x.sid) === String(sid); })[0]; if (!mm || !mm.__b) return; mm.fail = 0; renderChat(); msTry(mm.__b, 0, mm); }); }
     box.__r = 1;
     box.scrollTop = atBot ? box.scrollHeight : st0;
   }
@@ -1589,31 +1494,6 @@
     try { localStorage.setItem("eg_csq", String(v)); } catch (e) {}
     return v;
   }
-  function adminChatLock() { try { var c = (window.EG_CFG || {}).chat; if (!c) { var l = JSON.parse(localStorage.getItem("eg_live") || "{}"); c = ((l || {}).cfg || {}).chat; } return !!(c && +c.lock); } catch (e) { return false; } }
-  function chatLocked() { try { if (window.ADMIN || K.host) return false; if (MC) return true; return adminChatLock(); } catch (e) { return false; } }
-  function applyChatLock() {
-    var i = $("rms-msg"), s = $("rms-send"), n = $("rms-locknote");
-    var lk = chatLocked(), room = !!(MC && !adminChatLock());
-    if (i) { i.disabled = lk; i.placeholder = lk ? (room ? "الشات مقفول من صاحب الروم" : "الشات مقفول من الإدارة") : "اكتب رسالة…"; }
-    if (s) s.disabled = lk;
-    if (n) { n.textContent = room ? "الشات مقفول من صاحب الروم — تقدر تقرأ الرسائل" : "الشات مقفول من الإدارة — تقدر تقرأ الرسائل القديمة"; n.style.display = lk ? "" : "none"; }
-  }
-  function setRoomChatLock(on) {
-    on = !!on; if (MC === on) return;
-    MC = on; applyChatLock();
-    if (on) { try { toast("صاحب الروم قفل الشات — مش هتقدر تكتب دلوقتي"); } catch (e) {} }
-  }
-  function paintChatLockBtn() {
-    var b = $("rms-chatlock"); if (!b) return;
-    b.classList.toggle("on", !!HC);
-    b.title = HC ? "فتح شات الطلبة" : "قفل شات الطلبة";
-    b.innerHTML = ic(HC ? "lock" : "unlock", 17);
-  }
-  function chatLockInit() {
-    MC = false; HC = false;
-    if (K.host && K.code) { try { HC = localStorage.getItem("eg_rms_cl_" + K.code) === "1"; } catch (e) {} }
-    applyChatLock(); paintChatLockBtn();
-  }
   function chatKey(m) {
     if (!m) return "";
     if (m.g) return "g:" + m.g + ":" + (+(m.q || 1));
@@ -1641,7 +1521,6 @@
       });
       u.i = i0; u.ts = t0; u.sq = s0;
     });
-    units = units.filter(function (u) { var n0 = +(u.list[0] && u.list[0].n || 1); if (!(n0 > 1)) return true; var fromHist = u.list.some(function (m) { return m.h; }); if (!fromHist) return true; var have = {}; u.list.forEach(function (m) { have[+(m.q || 1)] = 1; }); for (var q0 = 1; q0 <= n0; q0++) { if (!have[q0]) return false; } return true; });
     units.sort(function (a, b) {
       if (a.i && b.i) { if (a.i !== b.i) return a.i - b.i; }
       else if (a.i && !b.i) return -1;
@@ -1663,27 +1542,15 @@
     out.forEach(function (u) { u.list.forEach(function (m) { res.push(m); }); });
     return res;
   }
-  var MSID = 0;
-  function msSend(body, m) { msTry(body, 0, m); }
-  function msTry(body, n, m) {
-    api(body).then(function (j) {
-      if (j && j.ok) { if (m && m.fail) { m.fail = 0; renderChat(); } return; }
-      var again = (j && (j.error === "busy" || j.error === "net")) && n < 3;
-      if (again) { setTimeout(function () { msTry(body, n + 1, m); }, 350 * (n + 1)); return; }
-      if (m) { m.fail = 1; m.__b = body; renderChat(); }
-      toast("الرسالة مااتسجلتش في الأرشيف — دوس عليها تاني", true);
-    });
-  }
   function sendChat() {
     var i = $("rms-msg"); if (!i) return;
-    var t = (i.value || "").trim(); if (!t) return; if (chatLocked()) { var _rm = !!(MC && !adminChatLock()); toast(_rm ? "الشات مقفول من صاحب الروم — مش هتقدر تكتب دلوقتي" : "الشات مقفول من الإدارة — مش هتقدر تكتب دلوقتي", true); return; }
+    var t = (i.value || "").trim(); if (!t) return;
     var parts = chatParts(t), ts0 = Date.now(), gid = chatGroup(), sq0 = chatSq();
     parts.forEach(function (p, ix) {
       var m = { uid: K.uid, name: K.me, av: K.av, text: p, ts: ts0 + ix, g: gid, q: ix + 1, n: parts.length, sq: sq0 + ix };
       K.chat.push(m);
       if (K.ch) { try { K.ch.send({ type: "broadcast", event: "chat", payload: m }); } catch (e) {} }
-      m.sid = ++MSID; m.__b = { room: "ms", tk: token(), c: K.code, t: "[[" + gid + ":" + (ix + 1) + "/" + parts.length + ":" + (sq0 + ix) + "]]" + p, n: K.me };
-      msSend(m.__b, m);
+      api({ room: "ms", tk: token(), c: K.code, t: "[[" + gid + ":" + (ix + 1) + "/" + parts.length + ":" + (sq0 + ix) + "]]" + p, n: K.me });
     });
     renderChat(); i.value = "";
   }
@@ -1701,35 +1568,9 @@
     });
     return out;
   }
-  function livePresence() {
-    var now = Date.now();
-    if (!K.ghost) K.ghost = {};
-    Object.keys(K.ghost).forEach(function (g) { if (!(K.ghost[g] > now)) delete K.ghost[g]; });
-    var raw = (K.presence || []).filter(function (p) { return p && p.id && !K.ghost[p.id]; });
-    var byName = {}, out = [];
-    raw.forEach(function (p) {
-      var nm = String(p.name || "").trim();
-      if (!nm) { out.push(p); return; }
-      var cur = byName[nm];
-      if (!cur) { byName[nm] = p; out.push(p); return; }
-      var ca = +cur.at || 0, pa = +p.at || 0;
-      var newer = pa >= ca ? p : cur, older = pa >= ca ? cur : p;
-      if (now - (+newer.at || 0) < 20000) {
-        byName[nm] = newer;
-        K.ghost[older.id] = now + 120000;
-        var io = out.indexOf(older), inw = out.indexOf(newer);
-        if (io >= 0 && inw >= 0) out.splice(io, 1);
-        else if (io >= 0) out[io] = newer;
-        else if (inw < 0) out.push(newer);
-        return;
-      }
-      out.push(p);
-    });
-    return out;
-  }
   function renderPresence() {
     var box = $("rms-cavs"); if (!box) return;
-    var list = K.presence.length ? livePresence() : [{ id: K.uid, name: K.me, mic: K.micOn, ms: micState() }];
+    var list = K.presence.length ? K.presence : [{ id: K.uid, name: K.me, mic: K.micOn, ms: micState() }];
     var sig = list.length + "|" + list.slice(0, 12).map(function (p) { return (p.id || "") + ":" + micMs(p) + ":" + (p.av || 0) + ":" + (p.name || ""); }).join(",");
     if (sig === K.presSig) return;
     K.presSig = sig;
@@ -1742,7 +1583,7 @@
   function sbLoad() {
     if (K.sbp) return K.sbp;
     K.sbp = import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm").then(function (m) {
-      K.sb = m.createClient(SB_URL, SB_KEY, { auth: { persistSession: false }, realtime: { params: { eventsPerSecond: 20 } } });
+      K.sb = m.createClient(SB_URL, SB_KEY, { auth: { persistSession: false }, realtime: { params: { eventsPerSecond: 60 } } });
       return K.sb;
     }).catch(function () { return null; });
     return K.sbp;
@@ -1801,13 +1642,13 @@
     if (K.rtryT) { clearTimeout(K.rtryT); K.rtryT = 0; }
     connChip(false);
     track(); setTimeout(track, 1200); setTimeout(track, 4000);
-    if (!K.ptrack) K.ptrack = setInterval(function () { track(); }, 20000);
+    if (!K.ptrack) K.ptrack = setInterval(function () { track(); }, 45000);
     if (K.pfast) { clearInterval(K.pfast); K.pfast = null; }
     var _pn = 0;
     K.pfast = setInterval(function () {
       if (!K.open || !K.ch) { clearInterval(K.pfast); K.pfast = null; return; }
       _pn++; track();
-      if (_pn >= 6) { clearInterval(K.pfast); K.pfast = null; }
+      if (_pn >= 1) { clearInterval(K.pfast); K.pfast = null; }
     }, 10000);
     if (!K.rxIv) K.rxIv = setInterval(rxSample, 2000);
     rxSample();
@@ -1896,12 +1737,6 @@
         if (K.stream) K.stream.getAudioTracks().forEach(function (t) { t.enabled = false; });
         paintMic(); track(); toast("المضيف كتم الكل");
       });
-      ch.on("broadcast", { event: "chatlock" }, function (m) {
-        if (K.host) return;
-        var p = m && m.payload; if (!p) return;
-        if (p.c && p.c !== K.code) return;
-        setRoomChatLock(!!p.on);
-      });
       ch.on("broadcast", { event: "pv" }, function (m) {
         if (!m || !m.payload) return;
         if (m.payload.cl) { platPreviewClose(false); return; }
@@ -1922,7 +1757,7 @@
         Object.keys(st).forEach(function (k) {
           (st[k] || []).forEach(function (p) {
             var id = p.uid || k;
-            seen[id] = { id: id, name: p.name || "", av: p.av || 0, mic: p.mic !== false, ms: (p.ms != null ? Number(p.ms) : (p.mic === false ? 1 : 2)), host: !!p.host, cl: p.cl ? 1 : 0, v: p.v || "", ct: p.ct || "?", rx: p.rx || "none", at: p.at || 0 };
+            seen[id] = { id: id, name: p.name || "", av: p.av || 0, mic: p.mic !== false, ms: (p.ms != null ? Number(p.ms) : (p.mic === false ? 1 : 2)), host: !!p.host, v: p.v || "", ct: p.ct || "?", rx: p.rx || "none", at: p.at || 0 };
           });
         });
         var _now = Date.now(), _ids = Object.keys(seen);
@@ -1932,7 +1767,6 @@
         } else if (!(K.presence && K.presence.length && (_now - (K.presT || 0) < 6000))) {
           K.presence = [];
         }
-        if (!K.host) { var _hcl = 0, _hseen = 0; _ids.forEach(function (k5) { var p5 = seen[k5]; if (p5 && p5.host) { _hseen = 1; if (p5.cl) _hcl = 1; } }); if (_hseen) setRoomChatLock(!!_hcl); }
         renderPresence(); syncPeers(); peopleRefresh();
         if (K.host) vwTell(true);
       });
@@ -1958,10 +1792,28 @@
     }).catch(function () { return null; });
   }
   function track() {
-    if (K.ch && K.ch.track) K.ch.track({ uid: K.uid, name: K.me, av: K.av, mic: micState() === 2, ms: micState(), host: K.host, cl: HC ? 1 : 0, v: VER, at: Date.now(), ct: connType(), rx: K.rx || "none" });
+    if (K.ch && K.ch.track) K.ch.track({ uid: K.uid, name: K.me, av: K.av, mic: micState() === 2, ms: micState(), host: K.host, v: VER, at: Date.now(), ct: connType(), rx: K.rx || "none" });
   }
 
   /* ---------- voice ---------- */
+  function egAudioSdp(pc) {
+    try {
+      var d = pc.localDescription; if (!d || !d.sdp) return;
+      var sdp = d.sdp;
+      var m = sdp.match(/a=rtpmap:(\d+) opus\/48000\/2/);
+      if (m) {
+        var pt = m[1];
+        var prm = "stereo=0;sprop-stereo=0;useinbandfec=1;usedtx=1;maxaveragebitrate=20000";
+        var re = new RegExp("a=fmtp:" + pt + "[^\\r\\n]*");
+        if (re.test(sdp)) sdp = sdp.replace(re, "a=fmtp:" + pt + " " + prm);
+        else sdp = sdp.replace(new RegExp("(a=rtpmap:" + pt + " opus/48000/2[^\\r\\n]*)"), "$1\r\na=fmtp:" + pt + " " + prm);
+      }
+      if (sdp.indexOf("b=AS:") < 0) sdp = sdp.replace(/(m=audio [^\r\n]*\r\n)/, "$1b=AS:24\r\n");
+      if (sdp === d.sdp) return;
+      return pc.setLocalDescription({ type: d.type, sdp: sdp });
+    } catch (e) {}
+  }
+
   function startVoice() {
     /* student = receive only: never touch the microphone */
     if (!K.host) { K.ro = true; K.micOn = false; K.micAvail = false; K.stDone = true; K.stream = null; K.streamP = null; paintMic(); track(); paintRo(); return; }
@@ -2298,6 +2150,7 @@
     };
     if (initiator) {
       pc.createOffer().then(function (o) { return pc.setLocalDescription(o); })
+        .then(function () { return egAudioSdp(pc); })
         .then(function () { sig(remote, "offer", { sdp: pc.localDescription }); }).catch(function () {});
     }
     return pc;
@@ -2415,6 +2268,7 @@
           K.ice[from] = [];
           return q.createAnswer();
         }).then(function (a) { return q.setLocalDescription(a); })
+          .then(function () { return egAudioSdp(q); })
           .then(function () { sig(from, "answer", { sdp: q.localDescription }); });
       }).catch(function () {});
     } else if (p.kind === "answer" && pc) {
@@ -2718,9 +2572,9 @@
   function recBuild(ms) {
     var L = recMimeList(), MR = window.MediaRecorder;
     for (var i = 0; i < L.length; i++) {
-      try { var o = { videoBitsPerSecond: 900000, audioBitsPerSecond: 128000, mimeType: L[i] }; var m = new MR(ms, o); return { mr: m, mt: m.mimeType || L[i] }; } catch (e) {}
+      try { var o = { videoBitsPerSecond: 250000, audioBitsPerSecond: 24000, mimeType: L[i] }; var m = new MR(ms, o); return { mr: m, mt: m.mimeType || L[i] }; } catch (e) {}
     }
-    try { var m2 = new MR(ms, { videoBitsPerSecond: 900000, audioBitsPerSecond: 128000 }); return { mr: m2, mt: m2.mimeType || "" }; } catch (e) {}
+    try { var m2 = new MR(ms, { videoBitsPerSecond: 250000, audioBitsPerSecond: 24000 }); return { mr: m2, mt: m2.mimeType || "" }; } catch (e) {}
     return null;
   }
   function recStart() {
@@ -2790,7 +2644,7 @@
       }, 1000);
       if (!micT) setTimeout(function () { if (REC.on) toast("التسجيل شغال من غير صوت — المايك مش متاح", true); }, 1400);
       else { try { var st9 = micT.getSettings ? micT.getSettings() : null; if (st9) { var off = []; if (st9.echoCancellation === false) off.push("إلغاء الصدى"); if (off.length) setTimeout(function () { if (REC.on) toast("المايك مش شغال فيه: " + off.join(" و ") + " — استعمل سماعات", true); }, 1400); } } catch (e) {} }
-      recDraw(); REC.iv = setInterval(recDraw, 66);
+      recDraw(); REC.iv = setInterval(recDraw, 125);
       recSend(1); REC.ping = setInterval(function () {
         recSend(1);
         if (REC.on && REC.got && Date.now() - REC.lastT > 12000 && !REC.starve) { REC.starve = 1; toast("التسجيل مش بياخد بيانات — أوقف وابدأ من جديد", true); }
@@ -2867,7 +2721,7 @@
     recBar();
     var rh = document.querySelector("#rms-app .rms-rh");
     if (rh && !$("rms-rec")) {
-      var b = document.createElement("button"); b.id = "rms-rec"; b.type = "button"; b.setAttribute("aria-label","تسجيل"); b.title = "تسجيل"; b.innerHTML = '<span class="d"></span><span class="lb">تسجيل</span>'; b.onclick = recToggle;
+      var b = document.createElement("button"); b.id = "rms-rec"; b.type = "button"; b.innerHTML = '<span class="d"></span>'; b.onclick = recToggle;
       var t = rh.querySelector(".t"); if (t) rh.insertBefore(b, t); else rh.appendChild(b);
     }
     if (!REC.vis) {
@@ -3087,7 +2941,7 @@
     if (!K.host && !lecAdm()) { toast("التسجيل للمضيف بس", true); return; }
     if (LEC.on) return;
     toast("بجهّز المحاضرة…");
-    var body = { lecture: "start", tk: token(), c: K.code, n: (K.name || "") };
+    var body = { lecture: "start", tk: token(), c: K.code };
     var ak = lecAdm(); if (ak) body.at = ak;
     api(body).then(function (j) {
       if (!j || !j.ok) {
@@ -3096,7 +2950,7 @@
         lecPaint();
         return;
       }
-      LEC.id = j.id; LEC.name = K.name || ""; LEC.t0 = Date.now(); LEC.seq = 0; LEC.buf = []; LEC.bufN = 0; LEC.size = 0; LEC.sent = 0;
+      LEC.id = j.id; LEC.t0 = Date.now(); LEC.seq = 0; LEC.buf = []; LEC.bufN = 0; LEC.size = 0; LEC.sent = 0;
       LEC.q = []; LEC.err = ""; LEC.saved = 0; LEC.yt = ""; LEC.stopping = 0; LEC.tries = 0; LEC.finishing = 0; LEC.pend = 0; LEC.recover = 0;
       lecRun();
     });
@@ -3210,7 +3064,7 @@
     if (!LEC.stopping || LEC.finishing || LEC.upBusy || LEC.q.length) return;
     if (!LEC.seq) { lecFail("التسجيل مطلعش أي بيانات — مفيش محاضرة اتحفظت"); return; }
     LEC.finishing = 1;
-    var fb = { lecture: "finish", tk: token(), id: LEC.id, dur: LEC.dur, n: (K.name || LEC.name || ""), title: (K.name || LEC.name || "") };
+    var fb = { lecture: "finish", tk: token(), id: LEC.id, dur: LEC.dur };
     var ak2 = lecAdm(); if (ak2) fb.at = ak2;
     api(fb).then(function (j) {
       LEC.finishing = 0;
@@ -3321,14 +3175,6 @@
   }
 
   /* ---------- wiring ---------- */
-  document.addEventListener("click", function (e) {
-    var t = e.target && e.target.closest ? e.target.closest("#rms-chtog,.rms-chtog") : null;
-    if (!t) return;
-    try { t.onclick = null; } catch (e0) {}
-    var ap = document.getElementById("rms-app"); if (!ap) return;
-    ap.classList.toggle("chc");
-    setTimeout(function () { try { fit(); if (mode() === "file") { fileFit(); drawFile(); } else redraw(); vwTell(true); } catch (e1) {} }, 80);
-  }, true);
   function wire() {
     var ct0 = $("rms-chtog"); if (ct0 && !ct0._w) { ct0._w = 1; ct0.onclick = function () { var ap = $("rms-app"); if (!ap) return; ap.classList.toggle("chc"); setTimeout(function () { try { fit(); if (mode() === "file") { fileFit(); drawFile(); } else redraw(); vwTell(true); } catch (e) {} }, 80); }; }
     var rb0=$("rms-back"), sh0=$("rms-share"); if(rb0&&sh0&&sh0.parentNode!==rb0.parentNode){ rb0.parentNode.insertBefore(sh0, rb0); }
@@ -3372,7 +3218,7 @@
     var pzo=$("rms-pdfzo"); if(pzo) pzo.onclick=function(){ var P=pdfState(); P.scale=Math.max(.25,(P.scale||1)/1.25); pdfRender(); };
     var ix=$("rms-imgx"); if(ix) ix.onclick=function(){ hideImg(K.host?true:false); };
     mkInit(); recInit();
-    $("rms-back").onclick = leaveRoom;
+    $("rms-back").onclick = closeAll;
         var endB = $("rms-end");
     if (endB) {
       var endBusy = 0;
@@ -3423,13 +3269,12 @@
     if (mcEl && mcN) { var mcUpd = function () { mcN.textContent = String(mcEl.value.length); mcN.style.color = mcEl.value.length > 1800 ? "#f87171" : "#8d98a6"; }; mcEl.addEventListener("input", mcUpd); mcUpd(); }
     $("rms-mic").onclick = toggleMic;
     var ma = $("rms-muteall"); if (ma) ma.onclick = function () { if (!K.host) return; HM = !HM; api({ room: "mute", tk: token(), c: K.code, u: "all", on: HM ? 1 : 0 }); if (K.ch) K.ch.send({ type: "broadcast", event: "muteall", payload: { by: K.uid, on: HM ? 1 : 0 } }); ma.classList.toggle("on", HM); toast(HM ? "اتكتم الكل" : "اتفتحت المايكات"); };
-    var cl9 = $("rms-chatlock"); if (cl9) cl9.onclick = function () { if (!K.host) return; HC = !HC; try { if (K.code) localStorage.setItem("eg_rms_cl_" + K.code, HC ? "1" : "0"); } catch (e) {} paintChatLockBtn(); if (K.ch) { try { K.ch.send({ type: "broadcast", event: "chatlock", payload: { by: K.uid, c: K.code, on: HC ? 1 : 0 } }); } catch (e) {} } try { track(); } catch (e) {} toast(HC ? "قفلت شات الطلبة — مش هيكتبوا" : "فتحت شات الطلبة — يقدروا يكتبوا"); };
     var pt9 = $("rms-ptoggle"); if (pt9) pt9.onclick = function () { if (!K.host) return; $("rms-root").classList.toggle("rms-nopanel"); };
     $("rms-share").onclick = share;
     Array.prototype.forEach.call(document.querySelectorAll(".rms-tile"), function (b) {
       b.onclick = function () {
         var a = b.getAttribute("data-act");
-        if (a === "leave") { leaveRoom(); return; }
+        if (a === "leave") { closeAll(); return; }
         if (a === "people") { peopleSheet(); return; }
         if (a === "chat") { var i = $("rms-msg"); if (i) i.focus(); return; }
         if (a === "pen" || a === "eraser") { K.tool = a; }
@@ -3518,7 +3363,8 @@
     var t0 = Date.now();
     return api({ room: "count", tk: token() }).then(function (j) { return (j && j.ok) ? (Date.now() - t0) : null; }).catch(function () { return null; });
   }
-  function dgPoll() { if (!K.host) return; if (K.dgIv) return;
+  function dgPoll() {
+    if (K.dgIv) return;
     K.dgIv = setInterval(function () {
       var rows = document.querySelectorAll("[data-dg]");
       if (!rows.length) { clearInterval(K.dgIv); K.dgIv = null; return; }
@@ -3530,7 +3376,7 @@
           var tx2 = dgHtml(dgQ(K.srvMs == null ? null : K.srvMs), (K.srvMs ? ("سيرفر " + K.srvMs + "ms") : "…"), esc(heardTxt(id, null)));
           K.dgTxt = K.dgTxt || {}; K.dgTxt[id] = tx2;
           el.innerHTML = tx2;
-          if (!K.srvMsT || Date.now() - K.srvMsT > 4000) { K.srvMsT = Date.now(); srvPing().then(function (v) { if (v != null) K.srvMs = v; }); }
+          if (!K.srvMsT || Date.now() - K.srvMsT > 15000) { K.srvMsT = Date.now(); srvPing().then(function (v) { if (v != null) K.srvMs = v; }); }
           return;
         }
         pc.getStats().then(function (rep2) {
@@ -3710,21 +3556,13 @@
     document.body.classList.remove("rms-open");
     backShow(true);
   }
-  window.addEventListener("popstate", function () { if (!K.open) { if (HS) HS = false; return; } if (K.shLock && Date.now() - K.shLock < 700) { K.shLock = 0; K.sh = 0; return; } var sh = $("rms-sheet"); if (sh && sh.classList.contains("on")) { closeSheet(true); return; } if (K.code) { setTimeout(roomShow, 0); return; } HS = false; setTimeout(function () { closeAll(true); }, 0); });
+  window.addEventListener("popstate", function () { if (!K.open) { if (HS) HS = false; return; } setTimeout(roomShow, 0); });
   window.addEventListener("hashchange", function () { if (K.open) setTimeout(roomHide, 0); });
-  function leaveRoom() {
-    if (K.host) {
-      askOk("انت صاحب الروم — لو خرجت الصلاحية هتفضل معاك والروم هيفضل مفتوح للطلاب. تأكد إنك عايز تخرج؟", function () { closeAll(); });
-      return;
-    }
-    closeAll();
-  }
   function closeAll(fromPop) {
     backShow(false);
-    K.sh = 0; K.shLock = 0;
     try { if (REC.on) { REC.autosave = 1; recStop(); } } catch (_) {}
     if (HS && fromPop !== true) { HS = false; try { history.back(); } catch (_) {} }
-    try { if (K.code && !K.host) api({ room: "leave", tk: token(), c: K.code }); } catch (_) {}
+    try { if (K.code) api({ room: "leave", tk: token(), c: K.code }); } catch (_) {}
     try { if (K.ch && K.sb) K.sb.removeChannel(K.ch); } catch (_) {}
     K.ch = null;
     Object.keys(K.pcs).forEach(function (k) { try { K.pcs[k].close(); } catch (_) {} delete K.pcs[k]; });
@@ -3736,7 +3574,6 @@
     try { if (K.chSlow) { clearTimeout(K.chSlow); K.chSlow = 0; } } catch (_) {}
     try { if (K.sbT) { clearTimeout(K.sbT); K.sbT = 0; } } catch (_) {}
     try { if (K.wk) { K.wk.terminate(); K.wk = null; } } catch (e) {}
-    try { if (K.host && K.code) localStorage.removeItem("eg_rms_cl_" + K.code); } catch (e) {}
     K.code = null; K.chat = []; K.strokes = []; K.presence = []; K.drawing = false; K.cur = null;
     closeSheet();
     K.open = false; K.ent = 0;
@@ -3802,25 +3639,4 @@
       if (tries > 25) clearInterval(t);
     }, 1200);
   }
-})();
-
-/* short-screen fit for the room (<=820px tall) */
-;(function(){try{if(document.getElementById("rms-short"))return;var st=document.createElement("style");st.id="rms-short";st.textContent="\n@media (max-height:820px){\n #rms-app{padding-top:calc(env(safe-area-inset-top,0px) + 4px)!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 4px)!important}\n #rms-app .rms-cavs{padding-bottom:4px}\n #rms-app .rms-av{width:28px;height:28px;font-size:11px}\n #rms-app .rms-tile{height:50px;gap:4px;font-size:10px}\n #rms-app .rms-sheet{padding:10px 10px 8px;margin:2px 10px 6px}\n #rms-app .rms-msgs{height:clamp(90px,14vh,150px)}\n #rms-app .rms-board{min-height:120px}\n}\n@media (max-height:700px){\n #rms-app .rms-tile{height:44px}\n #rms-app .rms-msgs{height:clamp(70px,12vh,120px)}\n #rms-app .rms-board{min-height:100px}\n}\n";document.head.appendChild(st);}catch(e){}})();
-
-/* room page-lock styles */
-;(function(){try{if(document.getElementById("rms-lockcss"))return;var st=document.createElement("style");st.id="rms-lockcss";st.textContent="\nbody.rms-open{overscroll-behavior:none!important}\n#rms-root{overscroll-behavior:contain}\n";document.head.appendChild(st);}catch(e){}})();
-
-/* lock the page behind the room so it can't scroll (restores the scroll position on close) */
-;(function(){
-  var y=0, locked=false, obs=null;
-  function lock(){ if(locked) return; try{ y=window.scrollY||document.documentElement.scrollTop||0; }catch(e){ y=0; }
-    try{ var b=document.body; b.style.position="fixed"; b.style.top=(-y)+"px"; b.style.left="0"; b.style.right="0"; b.style.width="100%"; document.documentElement.style.overflow="hidden"; }catch(e){} locked=true; }
-  function unlock(){ if(!locked) return;
-    try{ var b=document.body; b.style.position=""; b.style.top=""; b.style.left=""; b.style.right=""; b.style.width=""; document.documentElement.style.overflow=""; }catch(e){}
-    locked=false; try{ window.scrollTo(0,y); }catch(e){} }
-  function sync(){ var on=false; try{ on=document.body.classList.contains("rms-open"); }catch(e){} if(on&&!locked) lock(); else if(!on&&locked) unlock(); }
-  try{ obs=new MutationObserver(sync); obs.observe(document.body,{attributes:true,attributeFilter:["class"]}); }catch(e){}
-  try{ document.addEventListener("DOMContentLoaded",sync); }catch(e){}
-  setTimeout(sync,600); setTimeout(sync,2500);
-  window.__rmsPageLock=sync;
 })();
