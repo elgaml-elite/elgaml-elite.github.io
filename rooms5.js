@@ -1969,12 +1969,14 @@
       var m = sdp.match(/a=rtpmap:(\d+) opus\/48000\/2/);
       if (m) {
         var pt = m[1];
-        var prm = "stereo=0;sprop-stereo=0;useinbandfec=1;usedtx=1;maxaveragebitrate=20000";
+        var _n = (K.presence || []).length;
+        var _br = _n > 30 ? 16000 : 20000;
+        var prm = "stereo=0;sprop-stereo=0;useinbandfec=1;usedtx=1;maxaveragebitrate=" + _br;
         var re = new RegExp("a=fmtp:" + pt + "[^\\r\\n]*");
         if (re.test(sdp)) sdp = sdp.replace(re, "a=fmtp:" + pt + " " + prm);
         else sdp = sdp.replace(new RegExp("(a=rtpmap:" + pt + " opus/48000/2[^\\r\\n]*)"), "$1\r\na=fmtp:" + pt + " " + prm);
       }
-      if (sdp.indexOf("b=AS:") < 0) sdp = sdp.replace(/(m=audio [^\r\n]*\r\n)/, "$1b=AS:24\r\n");
+      if (sdp.indexOf("b=AS:") < 0) sdp = sdp.replace(/(m=audio [^\r\n]*\r\n)/, "$1b=AS:" + ((K.presence || []).length > 30 ? 20 : 24) + "\r\n");
       if (sdp === d.sdp) return;
       return pc.setLocalDescription({ type: d.type, sdp: sdp });
     } catch (e) {}
@@ -2165,7 +2167,8 @@
             avDead(p.id, pc2);
             return;
           }
-          if (K.pcs[p.id] || !(K.uid < p.id)) return;
+          if (K.pcs[p.id] || !wantPeer(p.id)) return;
+          if (!K.host && !(K.uid < p.id)) return;
           if (!K.stDone && K.streamP) return;
           var n = K.rt[p.id] || 0, gap = Math.min(4000 * Math.pow(2, n), 60000);
           if (!K.rtT[p.id] || nowT - K.rtT[p.id] >= gap) { K.rtT[p.id] = nowT; K.rt[p.id] = n + 1; peer(p.id, true); }
@@ -2214,11 +2217,25 @@
       }
     }, 4000);
   }
+  function hostIdOf() {
+    var hid = "";
+    (K.presence || []).forEach(function (p) { if (p && p.id && (p.h || p.host)) hid = p.id; });
+    return hid;
+  }
+  function wantPeer(id) {
+    if (!id || id === K.uid) return false;
+    if (K.host) return true;
+    var _hid = hostIdOf();
+    if (!_hid) return true;
+    return id === _hid;
+  }
   function syncPeers() {
     if (AVX && !K.iceReady) return;
-    K.presence.forEach(function (p) {
-      if (!p || !p.id || p.id === K.uid || K.pcs[p.id] || !(K.uid < p.id)) return;
+    (K.presence || []).forEach(function (p) {
+      if (!p || !p.id || p.id === K.uid || K.pcs[p.id]) return;
+      if (!wantPeer(p.id)) return;
       if (!K.stDone && K.streamP) return;
+      if (!K.host && !(K.uid < p.id)) return;
       peer(p.id, true);
     });
   }
@@ -2361,7 +2378,8 @@
       if (!AVX || !K.open) return;
       (K.presence || []).forEach(function (p) {
         if (!p || !p.id || p.id === K.uid || K.pcs[p.id]) return;
-        if (K.uid < p.id) { try { peer(p.id, true); } catch (_) {} }
+        if (!wantPeer(p.id)) return;
+        if (K.host || K.uid < p.id) { try { peer(p.id, true); } catch (_) {} }
       });
     }, 900);
   }
@@ -2422,7 +2440,7 @@
     if (p.kind === "rb") {
       if (!AVX) return;
       avKill(from);
-      if (K.uid < from) setTimeout(function () { if (AVX && K.open && !K.pcs[from]) { try { peer(from, true); } catch (_) {} } }, 500);
+      if (wantPeer(from) && (K.host || K.uid < from)) setTimeout(function () { if (AVX && K.open && !K.pcs[from]) { try { peer(from, true); } catch (_) {} } }, 500);
       return;
     }
     if (p.kind === "offer") {
