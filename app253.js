@@ -284,21 +284,40 @@ function penKillDoc(){try{if(PEN.doc&&PEN.doc.destroy){PEN.doc.destroy().catch(f
   return window.pdfjsLib.getDocument({range:T,rangeChunkSize:65536,disableAutoFetch:true,standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"}).promise.then(function(dd){PEN.doc=dd;return dd});
 })}
 window.__penDoc=penDoc;
-function penPrFetch(id,pr){
-  return penSizeP(id).then(function(j){
-    if(!j||!j.ok)throw new Error((j&&j.err)||"net");
-    var size=j.size,CH=3145728,out=new Uint8Array(size),got=0,next=0,total=Math.ceil(size/CH);
+function penPrFetch0(id,fire){
+  var CH=3145728;
+  return fetch(API+"?pr="+encodeURIComponent(id)+"&from=0&to="+(CH-1)+"&d="+did()).then(function(x){return x.json()}).then(function(k){
+    if(!k||!k.ok)throw new Error((k&&k.err)||"net");
+    var size=Number(k.size)||0,u0=penB64(k.b64),got=u0.length;
+    fire(got,size);
+    if(!(size>got)){
+      var b0=new Uint8Array(u0.length);b0.set(u0);return b0.buffer;
+    }
+    var out=new Uint8Array(size);out.set(u0,0);
+    var next=1,total=Math.ceil(size/CH);
     var worker=function(){
       var i2=next++;if(i2>=total)return Promise.resolve();
       var a=i2*CH,b=Math.min(size-1,a+CH-1);
-      return fetch(API+"?pr="+encodeURIComponent(id)+"&from="+a+"&to="+b+"&d="+did()).then(function(x){return x.json()}).then(function(k){
-        if(!k||!k.ok)throw new Error((k&&k.err)||"net");
-        var u=penB64(k.b64);out.set(u,a);got+=u.length;pr(got,size);return worker();
+      return fetch(API+"?pr="+encodeURIComponent(id)+"&from="+a+"&to="+b+"&d="+did()).then(function(x){return x.json()}).then(function(k2){
+        if(!k2||!k2.ok)throw new Error((k2&&k2.err)||"net");
+        var u=penB64(k2.b64);out.set(u,a);got+=u.length;fire(got,size);return worker();
       });
     };
-    var ws=[];for(var t=0;t<3;t++)ws.push(worker());
+    var ws=[];for(var t=0;t<4;t++)ws.push(worker());
     return Promise.all(ws).then(function(){return out.buffer});
   });
+}
+function penPrFetch(id,pr){
+  PEN.prL=PEN.prL||{};
+  if(pr){(PEN.prL[id]=PEN.prL[id]||[]).push(pr)}
+  var fire=function(g,t){var a=(PEN.prL&&PEN.prL[id])||[];for(var i=0;i<a.length;i++){try{a[i](g,t)}catch(e){}}};
+  PEN.prP=PEN.prP||{};
+  if(PEN.prP[id])return PEN.prP[id];
+  var p=penPrFetch0(id,fire);
+  PEN.prP[id]=p;
+  var done=function(){try{delete PEN.prP[id]}catch(e){}try{delete (PEN.prL||{})[id]}catch(e){}};
+  p.then(done,done);
+  return p;
 }
 function penBytes(id,cb,er){
   var vv=(PEN.ver&&PEN.ver[id])||"",fr=!!PEN.fresh;
