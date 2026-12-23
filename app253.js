@@ -72,7 +72,7 @@ function ad2(x){return String(x).replace(/[٠-٩]/g,function(c){return c.charCod
 function mkItems(files,lec,keep){var o=files.map(function(f){var t=f.name.replace(/\.(pdf|docx?|pptx?|mp4|mp3|m4a)$/i,"").trim();var it={t:t,u:f.url,live:1,fid:f.id,added:f.added||0,z:(f.size||0)};if(lec){var m=ad2(f.name).match(/م\s*(\d+)/);if(m){it.n=+m[1];if(!keep)it.t="محاضرة "+it.n}}return it});if(lec)o.sort(function(a,b){return (a.n||999)-(b.n||999)||(a.t<b.t?-1:1)});else o.sort(function(a,b){return a.t<b.t?-1:1});return o}
 function applyLive(j,base){if(!j||!j.roots)return;window.__egReady=1;egRootsSet(j);window.__egLiveStatus='live';try{egStalePill_(0)}catch(e){}penSync(j);window.EG_EXTRA=window.EG_EXTRA||{};window.EG_SRC=window.EG_SRC||{};["vid","top"].forEach(function(k){var r=j.roots[k];if(!r||r.error)return;var o=[];if(k==="vid"){(r.files||[]).forEach(function(f){o.push({t:f.name,u:f.url,g:"",live:1,fid:f.id,added:f.added||f.modified||0,k:"vid"})})}else{flat(r,"",o,k)}o.sort(function(a,b){return b.added-a.added});if(base){S.seen=S.seen||{};o.forEach(function(x){S.seen[x.fid]=1})}window.EG_EXTRA[k]=o;window.EG_SRC[k]=[]});
 var A=j.roots.all,live2=[];if(A&&!A.error){var bn=nodeById(A,BOOKF),used={};SUBJ.forEach(function(s){var ln=s.folder?nodeById(A,s.folder.split("/").pop()):null;if(ln){var lf=ln.files||[];if(s.flt){var fr=new RegExp(s.flt);lf=lf.filter(function(f){return fr.test(nrm(f.name))})}s.lec=mkItems(lf,1,!!s.flt);live2=live2.concat(s.lec)}
-var sn=SUMF[s.id]?nodeById(A,SUMF[s.id]):null;if(sn){s.sum=mkItems(sn.files||[]);live2=live2.concat(s.sum)}
+var sn=SUMF[s.id]?nodeById(A,SUMF[s.id]):null;if(sn){var __sm=mkItems(sn.files||[]),__ss={};__sm.forEach(function(x){__ss[HK(x)]=1});(s.sum||[]).forEach(function(x){if(!__ss[HK(x)]){__ss[HK(x)]=1;__sm.push(x)}});s.sum=__sm;live2=live2.concat(s.sum)}
 if(bn&&BKX[s.id]){var bf=(bn.files||[]).filter(function(f){var n=nrm(f.name);return BKX[s.id].every(function(r){return r.test(n)})});bf.forEach(function(f){used[f.id]=1});s.book=mkItems(bf);live2=live2.concat(s.book)}});
 if(bn){var rest=(bn.files||[]).filter(function(f){return !used[f.id]});var ex=mkItems(rest);ex.forEach(function(x){x.g="عام"});window.EG_EXTRA.book=ex;live2=live2.concat(ex)}}
 var mapped={};Object.keys(SUMF).forEach(function(k2){mapped[SUMF[k2]]=1});SUBJ.forEach(function(s){if(s.folder)mapped[String(s.folder).split("/").pop()]=1});var found={},rootsOk=1;[["sum","1GtSGGBNRK4kE62PxR3320dJwcGTvSLdb",0],["lec","1TyvDeoj39jZjDPxcS0_mPL5s7jdwWr9d",1],["book",BOOKF,0]].forEach(function(rk){var rn=nodeById(A,rk[1]);if(!rn){rootsOk=0;return}(rn.folders||[]).forEach(function(fn){if(mapped[fn.id])return;mapped[fn.id]=1;found[fn.id]=1;var id="af_"+fn.id,s=SUBJ.filter(function(z){return z.id===id})[0];if(!s){s={id:id,name:String(fn.name||"").trim()||"\u0645\u0627\u062f\u0629",sub:"",icon:"doc",auto:1,lec:[],sum:[],book:[],vid:[]};SUBJ.push(s)}s[rk[0]]=mkItems(fn.files||[],rk[2]);live2=live2.concat(s[rk[0]])})});if(rootsOk)for(var ai=SUBJ.length-1;ai>=0;ai--){var sa=SUBJ[ai];if(sa.auto&&!found[sa.id.slice(3)])SUBJ.splice(ai,1)}
@@ -194,7 +194,7 @@ function penSbUrl(id,fresh){PEN.sbP=PEN.sbP||{};if(!fresh&&PEN.sbP[id])return PE
     go();
   });
 });if(!fresh){PEN.sbP[id]=_p;_p.then(function(){if(PEN.sbP[id]===_p)delete PEN.sbP[id]},function(){if(PEN.sbP[id]===_p)delete PEN.sbP[id]})}return _p}
-function penWarm(id){try{if(!id||!window.indexedDB)return;penWarm.s=penWarm.s||{};if(penWarm.s[id])return;penWarm.s[id]=1;penSbUrl(id).then(function(r){if(!r||!r.ok)return;if(Number(r.size||0)>26214400)return;var vv=String((PEN.ver&&PEN.ver[id])||"");penGet("pdf",id,function(hit){if(hit&&hit.buf&&(!vv||String(hit.v||"")===vv))return;penSbFetch(id,function(){}).then(function(buf){try{penTx("pdf","readwrite",function(tx){var os=tx.objectStore("pdf");var q=os.getAll();q.onsuccess=function(){var arr=q.result||[];arr.sort(function(x,y){return y.ts-x.ts});arr.slice(8).forEach(function(o){os.delete(o.id)});os.put({id:id,buf:buf,ts:Date.now(),v:vv})}})}catch(e){}},function(){})})},function(){})}catch(e){}}
+function penWarm(id){try{if(!id||!window.indexedDB)return;penWarm.s=penWarm.s||{};if(penWarm.s[id])return;penWarm.s[id]=1;penSbUrl(id).then(function(r){if(!r||!r.ok)return;if(Number(r.size||0)>26214400)return;var vv=String((PEN.ver&&PEN.ver[id])||"");penGet("pdf",id,function(hit){if(hit&&hit.buf&&(!vv||String(hit.v||"")===vv))return;penPrFetch(id,function(){}).then(function(buf){try{penTx("pdf","readwrite",function(tx){var os=tx.objectStore("pdf");var q=os.getAll();q.onsuccess=function(){var arr=q.result||[];arr.sort(function(x,y){return y.ts-x.ts});arr.slice(8).forEach(function(o){os.delete(o.id)});os.put({id:id,buf:buf,ts:Date.now(),v:vv})}})}catch(e){}},function(){})})},function(){})}catch(e){}}
 function penWarmList(){try{var as=document.querySelectorAll("a[data-open]"),n=0;for(var i=0;i<as.length&&n<3;i++){var id=as[i].getAttribute("data-open");if(id){penWarm(id);n++}}}catch(e){}}
 window.__penWarm=penWarm;
 function penSbmWarm(){try{
@@ -268,7 +268,7 @@ function penSbFetch(id,pr,fresh){return penSbUrl(id,fresh).then(function(sb){
   var tot=Number(sb.size)||0;pr(0,tot);
   return penParts(sb.u,tot,pr).then(function(ab){return ab},function(){return Promise.reject({stale:sb.c?1:0})});
 })}
-function penKillDoc(){try{if(PEN.doc&&PEN.doc.destroy){PEN.doc.destroy().catch(function(){})}}catch(e){}PEN.doc=null;try{if(PEN.rgT&&PEN.rgT.abort)PEN.rgT.abort()}catch(e){}PEN.rgT=null}function penDoc(id){penKillDoc();PEN.sbSeen={};return penSbUrl(id).then(function(sb){
+function penKillDoc(){try{if(PEN.doc&&PEN.doc.destroy){PEN.doc.destroy().catch(function(){})}}catch(e){}PEN.doc=null;try{if(PEN.rgT&&PEN.rgT.abort)PEN.rgT.abort()}catch(e){}PEN.rgT=null}function penDoc(id){penKillDoc();PEN.sbSeen={};if(!PEN.mirrorFirst)return Promise.reject(0);return penSbUrl(id).then(function(sb){
   if(!sb||!sb.ok||!sb.u||!sb.size||Number(sb.size)>1572864||Number(sb.size)<=1048576)return Promise.reject(0);
   var T=new window.pdfjsLib.PDFDataRangeTransport(sb.size,null,false,null),ctl=[];PEN.rgT=T;
   T.requestDataRange=function(b,e){
@@ -283,11 +283,29 @@ function penKillDoc(){try{if(PEN.doc&&PEN.doc.destroy){PEN.doc.destroy().catch(f
   return window.pdfjsLib.getDocument({range:T,rangeChunkSize:65536,disableAutoFetch:true,standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"}).promise.then(function(dd){PEN.doc=dd;return dd});
 })}
 window.__penDoc=penDoc;
+function penPrFetch(id,pr){
+  return penSizeP(id).then(function(j){
+    if(!j||!j.ok)throw new Error((j&&j.err)||"net");
+    var size=j.size,CH=3145728,out=new Uint8Array(size),got=0,next=0,total=Math.ceil(size/CH);
+    var worker=function(){
+      var i2=next++;if(i2>=total)return Promise.resolve();
+      var a=i2*CH,b=Math.min(size-1,a+CH-1);
+      return fetch(API+"?pr="+encodeURIComponent(id)+"&from="+a+"&to="+b+"&d="+did()).then(function(x){return x.json()}).then(function(k){
+        if(!k||!k.ok)throw new Error((k&&k.err)||"net");
+        var u=penB64(k.b64);out.set(u,a);got+=u.length;pr(got,size);return worker();
+      });
+    };
+    var ws=[];for(var t=0;t<3;t++)ws.push(worker());
+    return Promise.all(ws).then(function(){return out.buffer});
+  });
+}
 function penBytes(id,cb,er){
   var vv=(PEN.ver&&PEN.ver[id])||"",fr=!!PEN.fresh;
   penGet("pdf",id,function(r){
     if(!fr&&r&&r.buf&&(!vv||String(r.v||"")===vv)){cb(r.buf);return}
     var pr=PEN.prog||function(){};
+    var __sv=function(buf){penTx("pdf","readwrite",function(tx){var os=tx.objectStore("pdf");var q=os.getAll();q.onsuccess=function(){var arr=q.result||[];arr.sort(function(x,y){return y.ts-x.ts});arr.slice(8).forEach(function(o){os.delete(o.id)});os.put({id:id,buf:buf,ts:Date.now(),v:vv})}});cb(buf)};
+    penPrFetch(id,pr).then(__sv).catch(function(){
     (fr?penSbFetch(id,pr,1):penSbFetch(id,pr)).catch(function(e){
       if(e&&e.stale){penSbDrop(id);return penSbFetch(id,pr,1)}
       return Promise.reject(e);
@@ -312,6 +330,7 @@ function penBytes(id,cb,er){
         cb(out.buffer);
       });
     }).catch(function(){if(r&&r.buf){cb(r.buf);return}er("net")});
+    });
     });
   });
 }
