@@ -215,7 +215,7 @@ function penKillDoc(){try{if(PEN.doc&&PEN.doc.destroy){PEN.doc.destroy().catch(f
       var size=Number(k.size)||0;
       if(!(size>1572864))return rej(0);
       var u0=penB64(k.b64);
-      var T=new window.pdfjsLib.PDFDataRangeTransport(size,u0,false);
+      PEN.rgHave=u0?u0.byteLength:0;var T=new window.pdfjsLib.PDFDataRangeTransport(size,u0,false);
       var ctl=[],busy={};
       T.requestDataRange=function(b,e){
         var cc=null;try{cc=new AbortController()}catch(x){}
@@ -224,7 +224,7 @@ function penKillDoc(){try{if(PEN.doc&&PEN.doc.destroy){PEN.doc.destroy().catch(f
           fetch(API+"?pr="+encodeURIComponent(id)+"&from="+b+"&to="+(e-1)+"&d="+did(),cc?{signal:cc.signal}:undefined).then(function(r){return r.json()}).then(function(k2){
             if(!k2||!k2.ok)throw 0;
             var u=penB64(k2.b64);
-            try{PEN.prog&&PEN.prog(Math.min(b+u.length,size),size)}catch(x){}
+            try{var en=b+u.length;if(b<=(PEN.rgHave||0))PEN.rgHave=Math.max(PEN.rgHave||0,en);PEN.prog&&PEN.prog(PEN.rgHave||en,size)}catch(x){}
             T.onDataRange(b,u);
           }).catch(function(){
             if(tries>1)return setTimeout(function(){go(tries-1)},800);
@@ -235,7 +235,7 @@ function penKillDoc(){try{if(PEN.doc&&PEN.doc.destroy){PEN.doc.destroy().catch(f
         go(2);
       };
       T.abort=function(){ctl.forEach(function(c){try{c.abort()}catch(x){}})};
-      window.pdfjsLib.getDocument({range:T,rangeChunkSize:524288,disableAutoFetch:true,standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"}).promise.then(function(dd){PEN.doc=dd;res(dd)},function(){rej(0)});
+      window.pdfjsLib.getDocument({range:T,rangeChunkSize:8388608,disableAutoFetch:true,standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"}).promise.then(function(dd){PEN.doc=dd;res(dd)},function(){rej(0)});
     }).catch(function(){rej(0)});
   });
 }
