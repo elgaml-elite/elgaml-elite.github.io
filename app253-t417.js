@@ -235,7 +235,7 @@ function penKillDoc(){try{if(PEN.doc&&PEN.doc.destroy){PEN.doc.destroy().catch(f
         go(2);
       };
       T.abort=function(){ctl.forEach(function(c){try{c.abort()}catch(x){}})};
-      window.pdfjsLib.getDocument({range:T,rangeChunkSize:65536,disableAutoFetch:true,standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"}).promise.then(function(dd){PEN.doc=dd;res(dd)},function(){rej(0)});
+      window.pdfjsLib.getDocument({range:T,rangeChunkSize:524288,disableAutoFetch:true,standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"}).promise.then(function(dd){PEN.doc=dd;res(dd)},function(){rej(0)});
     }).catch(function(){rej(0)});
   });
 }
