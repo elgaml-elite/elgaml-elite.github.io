@@ -1,0 +1,118 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>منصة الجمل | ١٠٠ تصميم</title>
+<link rel="preconnect" href="https://elgaml-elite.github.io" crossorigin>
+<link rel="stylesheet" href="https://elgaml-elite.github.io/fonts.css?v=98">
+<style>
+:root{--kufi:'Noto Kufi Arabic',Tahoma,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1210;color:#e9f1ee;font-family:var(--kufi)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:20px;margin:6px 0 4px}
+.sub{font-size:12.5px;color:#93a8a3;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.card{background:#101a17;border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;transition:.18s;cursor:pointer}
+.card:hover{transform:translateY(-3px);border-color:rgba(240,198,77,.45)}
+.card .shot{height:210px;position:relative;overflow:hidden}
+.card .cap{padding:8px 10px;font-size:11.5px;display:flex;justify-content:space-between;align-items:center;color:#cfdcd8}
+.card .cap b{font-size:11px;color:#f0c64d}
+/* ===== design shell ===== */
+.d{--bg:#0f4a44;--fg:#f3f7f5;--acc:#f0c64d;--acc2:#c99a2e;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.12);--rad:18px;--nav:rgba(8,26,24,.9);
+ position:relative;width:100%;height:100%;min-height:100%;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;overflow:hidden;font-family:var(--kufi)}
+.d .hero{position:relative;padding:16px 14px 14px;overflow:hidden}
+.d .brand{display:flex;align-items:center;gap:9px}
+.d .brand img{width:34px;height:34px;border-radius:10px;object-fit:cover;background:#fff2}
+.d .brand .nm{font-weight:900;font-size:15px;line-height:1.1}
+.d .brand .nm small{display:block;font-size:8.5px;letter-spacing:.26em;color:var(--acc);font-weight:800}
+.d .photo{margin-top:12px;height:96px;border-radius:var(--rad);position:relative;overflow:hidden;
+ background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(0,0,0,.35)),radial-gradient(120% 90% at 20% 10%,var(--acc2),transparent 60%),linear-gradient(200deg,var(--bg),#0006)}
+.d .photo span{position:absolute;inset:auto 10px 8px auto;font-size:9.5px;background:#0007;padding:3px 7px;border-radius:8px}
+.d .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px 6px}
+.d .tile{background:var(--card);border:1px solid var(--line);border-radius:calc(var(--rad) - 6px);padding:9px 8px;text-align:center}
+.d .tile b{display:block;font-size:15px;color:var(--acc)}
+.d .tile i{font-style:normal;font-size:9px;color:#c9d8d3;opacity:.85}
+.d .sec{padding:6px 14px 4px;font-size:11.5px;color:var(--acc);font-weight:800;letter-spacing:.2px}
+.d .row{display:flex;gap:8px;padding:0 14px 8px;overflow:hidden}
+.d .chip{flex:0 0 auto;font-size:10px;padding:5px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.d .nav{margin-top:auto;display:flex;justify-content:space-around;align-items:center;padding:7px 4px calc(7px + env(safe-area-inset-bottom));background:var(--nav);border-top:1px solid var(--line)}
+.d .nav div{font-size:8.5px;text-align:center;color:#b9c9c4;flex:1}
+.d .nav div.on{color:var(--acc);font-weight:800}
+.d .nav div s{display:block;font-size:15px;text-decoration:none;margin-bottom:1px}
+/* family tweaks */
+.f1 .photo{height:130px;border-radius:0 0 var(--rad) var(--rad)}
+.f2 .hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 26px,rgba(255,255,255,.05) 26px 28px)}
+.f3 .brand{flex-direction:column;text-align:center;gap:6px}
+.f3 .photo{height:110px}
+.f4 .photo{height:78px;border-radius:10px}
+.f4 .tile{border-radius:6px}
+.f5{background-image:linear-gradient(120deg,rgba(255,255,255,.06),transparent 40%),radial-gradient(80% 40% at 80% 0%,rgba(255,255,255,.12),transparent)}
+.f6 .nav{background:transparent;border-top:0}
+.f6 .tile{backdrop-filter:blur(6px)}
+.f7 .sec{border-bottom:1px solid var(--line);padding-bottom:3px;margin:0 14px 6px}
+.f8 .photo{filter:saturate(.9)}
+.f8 .tile{background:linear-gradient(160deg,var(--card),transparent)}
+.f9 .brand .nm{font-size:17px;letter-spacing:-.2px}
+.f9 .photo{height:104px;transform:skewY(-1.4deg);margin-top:14px}
+.f10 .tiles{grid-template-columns:repeat(2,1fr)}
+.f10 .tile{padding:12px 10px;text-align:start}
+/* detail view */
+.full{position:fixed;inset:0;background:#050a09;z-index:50;display:none}
+.full.on{display:block}
+.full .frame{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px}
+.full .phone{width:min(430px,100%);height:min(860px,100%);border-radius:26px;overflow:hidden;box-shadow:0 30px 80px #000a;border:1px solid #ffffff22}
+.full .bar{position:absolute;top:0;inset-inline:0;display:flex;gap:8px;justify-content:center;padding:8px;background:#0008;z-index:2}
+.full .bar button{background:#1b2a26;color:#e9f1ee;border:1px solid #ffffff22;border-radius:10px;padding:7px 12px;font:inherit;font-size:12px;cursor:pointer}
+</style></head><body>
+<div class="wrap">
+  <h1>١٠٠ تصميم لمنصة الجمل</h1>
+  <div class="sub">اضغط أي تصميم يفتح بالحجم الكامل. الرقم فوق كل تصميم. (صور الكلية والمواد الحقيقية هتتحط بعد ما تختار الاتجاه.)</div>
+  <div class="grid" id="grid"></div>
+</div>
+<div class="full" id="full"><div class="bar"><button id="pv">‹ السابق</button><span id="lbl" style="font-size:12px;align-self:center"></span><button id="nx">التالي ›</button><button id="cls">إغلاق</button></div><div class="frame"><div class="phone" id="phone"></div></div></div>
+<script>
+var LOGO="https://elgaml-elite.github.io/icon-512.png";
+var FAM=[
+ {n:"درع",c:"f1"},{n:"محكمة",c:"f2"},{n:"ميزان",c:"f3"},{n:"ملف",c:"f4"},{n:"رخام",c:"f5"},
+ {n:"ليل",c:"f6"},{n:"صحيفة",c:"f7"},{n:"زجاج",c:"f8"},{n:"خط",c:"f9"},{n:"أكاديمي",c:"f10"}];
+var PAL=[
+ {n:"تركواز وذهبي",bg:"#0f4a44",fg:"#f3f7f5",acc:"#f0c64d",acc2:"#1d6b60",card:"rgba(255,255,255,.07)",nav:"rgba(6,30,28,.92)"},
+ {n:"كحلي وفضي",bg:"#101c33",fg:"#eef2f8",acc:"#c9d4e6",acc2:"#1b3358",card:"rgba(255,255,255,.06)",nav:"rgba(8,16,30,.92)"},
+ {n:"نبيتي وكريمي",bg:"#4a1220",fg:"#fbf3e6",acc:"#e8cfa8",acc2:"#6d1c2e",card:"rgba(255,255,255,.07)",nav:"rgba(40,8,16,.92)"},
+ {n:"أسود وذهبي",bg:"#0d0d0d",fg:"#f6f2e8",acc:"#d8b45a",acc2:"#2a2419",card:"rgba(255,255,255,.05)",nav:"rgba(0,0,0,.92)"},
+ {n:"أخضر وعاجي",bg:"#153226",fg:"#f2f6ee",acc:"#dfe8c9",acc2:"#26523c",card:"rgba(255,255,255,.06)",nav:"rgba(10,26,20,.92)"},
+ {n:"بنفسجي وذهبي",bg:"#221436",fg:"#f4eefc",acc:"#e2c07a",acc2:"#3b2560",card:"rgba(255,255,255,.07)",nav:"rgba(16,8,28,.92)"},
+ {n:"رمادي ونحاسي",bg:"#20272b",fg:"#eef1f2",acc:"#d0854e",acc2:"#39454b",card:"rgba(255,255,255,.06)",nav:"rgba(12,16,18,.92)"},
+ {n:"نيلي وكهرماني",bg:"#141a3a",fg:"#f1f0fb",acc:"#f2b23c",acc2:"#28306a",card:"rgba(255,255,255,.07)",nav:"rgba(10,12,30,.92)"},
+ {n:"فحمي وزمردي",bg:"#161b1a",fg:"#eef4f1",acc:"#57c9a2",acc2:"#22302c",card:"rgba(255,255,255,.05)",nav:"rgba(8,12,11,.92)"},
+ {n:"رملي وحبري",bg:"#efe7d6",fg:"#2b2a25",acc:"#8a5a2b",acc2:"#d8c9ad",card:"rgba(0,0,0,.05)",nav:"rgba(240,234,220,.95)"}];
+var NAV=["رئيسية","مواد","رومات","ترتيبك","تسجيل","إعدادات"];
+var ICO=["⌂","▦","◎","★","⏱","⚙"];
+function design(fi,pi,small){
+  var f=FAM[fi],p=PAL[pi];
+  var style="--bg:"+p.bg+";--fg:"+p.fg+";--acc:"+p.acc+";--acc2:"+p.acc2+";--card:"+p.card+";--nav:"+p.nav;
+  var nav=NAV.map(function(n,i){return '<div'+(i===0?' class="on"':'')+'><s>'+ICO[i]+'</s>'+n+'</div>'}).join("");
+  var tiles=[["١٢٤","ملف مفتوح"],["٨٦٪","نسبة إنجازك"],["ذهبي","مستواك"]].map(function(t){return '<div class="tile"><b>'+t[0]+'</b><i>'+t[1]+'</i></div>'}).join("");
+  var chips=["محاضرات","ملخصات","كتب","الملغي","فيديوهات"].map(function(c){return '<div class="chip">'+c+'</div>'}).join("");
+  return '<div class="d '+f.c+'" style="'+style+'">'+
+    '<div class="hero"><div class="brand"><img src="'+LOGO+'" alt=""><div class="nm">منصة الجمل<small>ELGAML ELITE</small></div></div>'+
+    '<div class="photo"><span>صورة كلية الحقوق</span></div></div>'+
+    '<div class="tiles">'+tiles+'</div>'+
+    '<div class="sec">المواد</div><div class="row">'+chips+'</div>'+
+    '<div class="nav">'+nav+'</div></div>';
+}
+var total=100;
+function label(i){var fi=Math.floor((i-1)/10),pi=(i-1)%10;return '#'+i+' · '+FAM[fi].n+' · '+PAL[pi].n}
+var g=document.getElementById('grid');
+var html='';
+for(var i=1;i<=total;i++){html+='<div class="card" data-i="'+i+'"><div class="shot">'+design(Math.floor((i-1)/10),(i-1)%10,1)+'</div><div class="cap"><span>'+FAM[Math.floor((i-1)/10)].n+'</span><b>#'+i+'</b></div></div>'}
+g.innerHTML=html;
+var cur=1,full=document.getElementById('full'),phone=document.getElementById('phone'),lbl=document.getElementById('lbl');
+function show(i){cur=Math.max(1,Math.min(total,i));phone.innerHTML=design(Math.floor((cur-1)/10),(cur-1)%10);lbl.textContent=label(cur);full.classList.add('on')}
+g.addEventListener('click',function(e){var c=e.target.closest('.card');if(!c)return;show(+c.getAttribute('data-i'))});
+document.getElementById('cls').onclick=function(){full.classList.remove('on')};
+document.getElementById('pv').onclick=function(){show(cur-1)};
+document.getElementById('nx').onclick=function(){show(cur+1)};
+document.addEventListener('keydown',function(e){if(!full.classList.contains('on'))return;if(e.key==='Escape')full.classList.remove('on');if(e.key==='ArrowLeft')show(cur+1);if(e.key==='ArrowRight')show(cur-1)});
+var q=+(location.hash.replace('#',''))||0;if(q)show(q);
+</script></body></html>
