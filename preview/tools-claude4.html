@@ -1,0 +1,150 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1a18"><title>الجمل ELITE — المنصة الجديدة</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--teal:#0b1a18;--gold:#e9cf8b;--card:rgba(255,255,255,.045);--line:rgba(233,207,139,.18);--mut:rgba(244,239,226,.62)}
+body{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",sans-serif;background:var(--teal);color:#f4efe2;min-height:100vh;padding-bottom:96px}
+main{max-width:520px;margin:auto;padding:0 14px 20px}
+header{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:rgba(11,26,24,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.brand{font-size:19px;font-weight:900;color:var(--gold);letter-spacing:.5px;line-height:1.1}
+.brand small{display:block;color:var(--mut);font-size:11px;font-weight:600;letter-spacing:0}
+.acc{width:40px;height:40px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;color:var(--teal);background:linear-gradient(135deg,var(--gold),#b9944a);font-weight:900;font-size:17px;cursor:pointer;flex:none}
+.banner{position:relative;margin-top:14px;border-radius:22px;overflow:hidden;height:190px;border:1px solid var(--line)}
+.banner img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.62) saturate(.9)}
+.banner .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,26,24,.15),rgba(11,26,24,.92));display:flex;flex-direction:column;justify-content:flex-end;padding:16px}
+.banner .ov b{font-size:24px;color:var(--gold);letter-spacing:1px}
+.banner .ov span{font-size:13px;color:#fff;opacity:.9;margin-top:2px}
+h2{font-size:17px;color:var(--gold);margin:22px 0 12px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+h2 a{font-size:12px;color:var(--mut);text-decoration:none;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;position:relative}
+.card .ph{position:relative;height:104px}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.card .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,26,24,.05),rgba(11,26,24,.85))}
+.card .bd{padding:10px 12px 12px}
+.card h3{font-size:14px;margin-bottom:4px}
+.card .meta{font-size:11.5px;color:var(--mut)}
+.stars{color:var(--gold);font-size:11px;letter-spacing:1.5px;margin-top:5px}
+.lock{position:absolute;top:8px;left:8px;z-index:2;display:flex;align-items:center;gap:4px;background:rgba(11,26,24,.78);border:1px solid var(--gold);border-radius:999px;padding:3px 8px;font-size:10px;color:var(--gold);font-weight:700}
+.lock svg{width:12px;height:12px}
+.card.locked .ph img{filter:grayscale(.55) brightness(.55)}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.row .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(233,207,139,.12);color:var(--gold);flex:none}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-size:14px}
+.row .tx small{color:var(--mut);font-size:11.5px}
+.row .go{color:var(--gold);font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}
+.empty{text-align:center;color:var(--mut);font-size:13px;padding:26px 10px;border:1px dashed var(--line);border-radius:18px}
+.podium{display:flex;align-items:flex-end;gap:8px;margin:6px 0 18px}
+.pc{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 6px 12px;position:relative}
+.pc .med{position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:20px}
+.pc.first{padding-top:26px;border-color:var(--gold);box-shadow:0 0 26px rgba(233,207,139,.18)}
+.av{width:52px;height:52px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-weight:900;font-size:19px;color:#0b1a18;background:linear-gradient(135deg,var(--gold),#a9853f)}
+.pc.first .av{width:64px;height:64px;font-size:23px}
+.pc b{display:block;font-size:13px}
+.pc small{color:var(--gold);font-size:11.5px}
+.list{list-style:none}
+.list li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line)}
+.list .n{width:22px;color:var(--gold);font-weight:800;font-size:12.5px}
+.list .av{width:32px;height:32px;font-size:13px;margin:0}
+.list .nm{flex:1;font-size:13.5px}
+.list .pt{color:var(--gold);font-weight:700;font-size:12.5px}
+.me{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border:1px dashed var(--gold);border-radius:16px;color:var(--gold);font-weight:800;font-size:13.5px}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.tile b{display:block;font-size:20px;color:var(--gold)}
+.tile small{font-size:10.5px;color:var(--mut)}
+.bar{height:9px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:88%;border-radius:999px;background:linear-gradient(90deg,#8a6d2f,var(--gold))}
+.dev{display:block;text-align:center;margin-top:14px;font-size:12px;color:var(--gold);text-decoration:none;opacity:.92}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:rgba(11,26,24,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:8px 4px}
+nav button{background:none;border:0;color:#f4efe2;opacity:.55;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;padding:5px 2px;border-radius:12px;cursor:pointer}
+nav button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--gold);opacity:1;font-weight:800}
+section{display:none}section.on{display:block;animation:up .35s ease both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style></head><body>
+<header><div class="brand">الجمل ELITE<small>كلية الحقوق — جامعة القاهرة</small></div><div class="acc">إ</div></header>
+<main>
+<section id="s-home" class="on">
+  <div class="banner"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Beverley_Guildhall_Courtroom.jpg/960px-Beverley_Guildhall_Courtroom.jpg" alt="قاعة محكمة"><div class="ov"><b>الجمل ELITE</b><span>كلية الحقوق — جامعة القاهرة</span></div></div>
+  <h2>موادك <a href="#">عرض الكل ←</a></h2>
+  <div class="grid">
+    <div class="card"><div class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Prison_Bars_Jail_Cell.jpg/960px-Prison_Bars_Jail_Cell.jpg" alt="قانون العقوبات"></div><div class="bd"><h3>قانون العقوبات</h3><div class="meta">١٢ محاضرة</div><div class="stars">★★★★★</div></div></div>
+    <div class="card"><div class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/1794_Samuel_Dunn_Wall_Map_of_the_World_in_Hemispheres_-_Geographicus_-_World2-dunn-1794.jpg/960px-1794_Samuel_Dunn_Wall_Map_of_the_World_in_Hemispheres_-_Geographicus_-_World2-dunn-1794.jpg" alt="القانون الدولي العام"></div><div class="bd"><h3>القانون الدولي العام</h3><div class="meta">٩ محاضرات</div><div class="stars">★★★★☆</div></div></div>
+    <div class="card"><div class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Magnifying_glass2.jpg/960px-Magnifying_glass2.jpg" alt="الإثبات الإجرائي"></div><div class="bd"><h3>الإثبات الإجرائي</h3><div class="meta">٨ محاضرات</div><div class="stars">★★★☆☆</div></div></div>
+    <div class="card locked"><div class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Kairouani_Calligraphy_Quran_of_the_nurse.jpg/960px-Kairouani_Calligraphy_Quran_of_the_nurse.jpg" alt="الشريعة"></div><div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>تم الانتهاء</div><div class="bd"><h3>الشريعة الإسلامية</h3><div class="meta">١٠ محاضرات</div><div class="stars">★★★★★</div></div></div>
+  </div>
+  <h2>ترتيبك <a href="#" data-tab="rank">Top 15 ←</a></h2>
+  <div class="me">أنت — المركز ٢٣ · ٤٨٠ نقطة</div>
+</section>
+
+<section id="s-subjects">
+  <h2>كل المواد</h2>
+  <div class="grid">
+    <div class="card"><div class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Beverley_Guildhall_Courtroom.jpg/960px-Beverley_Guildhall_Courtroom.jpg" alt="المدني"></div><div class="bd"><h3>القانون المدني</h3><div class="meta">١٤ محاضرة</div><div class="stars">★★★★☆</div></div></div>
+    <div class="card"><div class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Books_on_Shelf_at_the_Ghalib_Chamber_Law_Library_2.jpg/960px-Books_on_Shelf_at_the_Ghalib_Chamber_Law_Library_2.jpg" alt="الإداري"></div><div class="bd"><h3>القانون الإداري</h3><div class="meta">١١ محاضرة</div><div class="stars">★★★★☆</div></div></div>
+    <div class="card"><div class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Courtroom_European_Court_of_Human_Rights_02.JPG/960px-Courtroom_European_Court_of_Human_Rights_02.JPG" alt="الاقتصاد"></div><div class="bd"><h3>الاقتصاد</h3><div class="meta">٧ محاضرات</div><div class="stars">★★★★★</div></div></div>
+    <div class="card"><div class="ph"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Books_on_Shelf_at_the_Ghalib_Chamber_Law_Library_2.jpg/960px-Books_on_Shelf_at_the_Ghalib_Chamber_Law_Library_2.jpg" alt="ريادة الأعمال"></div><div class="bd"><h3>ريادة الأعمال</h3><div class="meta">٦ محاضرات</div><div class="stars">★★★☆☆</div></div></div>
+  </div>
+</section>
+
+<section id="s-rooms">
+  <h2>رومات</h2>
+  <div class="row"><div class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M4 8V6a2 2 0 0 1 2-2h2M20 8V6a2 2 0 0 0-2-2h-2M4 16v2a2 2 0 0 0 2 2h2M20 16v2a2 2 0 0 1-2 2h-2"/></svg></div><div class="tx"><b>الرومات المفتوحة دلوقتي</b><small>مفيش روم شغال حاليًا — الدخول بلينك الروم بس</small></div></div>
+  <h2>تسجيل الرومات</h2>
+  <div class="row"><div class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="9,7 17,12 9,17"/><rect x="3" y="4" width="18" height="16" rx="3"/></svg></div><div class="tx"><b>مراجعة العقوبات — المحاضرة ١٢</b><small>٢٤ ديسمبر ٢٠٢٦ · ١:٤٨ دقيقة</small></div><a class="go" href="#">تشغيل</a></div>
+  <div class="row"><div class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="9,7 17,12 9,17"/><rect x="3" y="4" width="18" height="16" rx="3"/></svg></div><div class="tx"><b>القانون الدولي — أسئلة الامتحان</b><small>٢١ ديسمبر ٢٠٢٦ · ٢:٠٥ دقيقة</small></div><a class="go" href="#">تشغيل</a></div>
+  <div class="row"><div class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="9,7 17,12 9,17"/><rect x="3" y="4" width="18" height="16" rx="3"/></svg></div><div class="tx"><b>الإثبات الإجرائي — مراجعة سريعة</b><small>١٨ ديسمبر ٢٠٢٦ · ٥٦ دقيقة</small></div><a class="go" href="#">تشغيل</a></div>
+</section>
+
+<section id="s-rank">
+  <h2>ترتيبك</h2>
+  <div class="podium">
+    <div class="pc"><div class="med">🥈</div><div class="av">م</div><b>محمود ع.</b><small>٩٤٠</small></div>
+    <div class="pc first"><div class="med">🥇</div><div class="av">ن</div><b>نور هـ.</b><small>١١٨٠</small></div>
+    <div class="pc"><div class="med">🥉</div><div class="av">ك</div><b>كريم س.</b><small>٨٧٥</small></div>
+  </div>
+  <ul class="list">
+    <li><span class="n">٤</span><span class="av">س</span><span class="nm">سلمى م.</span><span class="pt">٨١٠</span></li>
+    <li><span class="n">٥</span><span class="av">أ</span><span class="nm">أحمد س.</span><span class="pt">٧٩٠</span></li>
+    <li><span class="n">٦</span><span class="av">ي</span><span class="nm">يوسف ع.</span><span class="pt">٧٦٥</span></li>
+    <li><span class="n">٧</span><span class="av">ه</span><span class="nm">هبة ر.</span><span class="pt">٧٢٠</span></li>
+    <li><span class="n">٨</span><span class="av">ع</span><span class="nm">عمر ف.</span><span class="pt">٦٩٠</span></li>
+    <li><span class="n">٩</span><span class="av">د</span><span class="nm">دعاء ك.</span><span class="pt">٦٤٠</span></li>
+    <li><span class="n">١٠</span><span class="av">ط</span><span class="nm">طارق ن.</span><span class="pt">٦١٠</span></li>
+    <li><span class="n">١١</span><span class="av">ر</span><span class="nm">رنا أ.</span><span class="pt">٥٨٠</span></li>
+    <li><span class="n">١٢</span><span class="av">م</span><span class="nm">مصطفى ج.</span><span class="pt">٥٥٥</span></li>
+    <li><span class="n">١٣</span><span class="av">ش</span><span class="nm">شيماء ب.</span><span class="pt">٥٢٠</span></li>
+    <li><span class="n">١٤</span><span class="av">ح</span><span class="nm">حسن ل.</span><span class="pt">٥٠٥</span></li>
+    <li><span class="n">١٥</span><span class="av">آ</span><span class="nm">آية م.</span><span class="pt">٤٩٠</span></li>
+  </ul>
+  <div class="me">أنت — المركز ٢٣ · ٤٨٠ نقطة</div>
+</section>
+
+<section id="s-account">
+  <h2>حسابي</h2>
+  <div class="row"><div class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><div class="tx"><b>إسماعيل الجمل</b><small>الفرقة الثالثة — كلية الحقوق</small></div></div>
+  <h2>رحلة التميّز</h2>
+  <div class="row" style="display:block"><div class="tx"><b>٧ من ٨ مواد</b><small>باقي مادة واحدة وتكمّل الرحلة</small></div><div class="bar"><i></i></div></div>
+  <div class="tiles">
+    <div class="tile"><b>١٤٢</b><small>ساعة مذاكرة</small></div>
+    <div class="tile"><b>٣٦</b><small>محاضرة</small></div>
+    <div class="tile"><b>٢٨</b><small>يوم متواصل</small></div>
+  </div>
+  <h2>الحساب</h2>
+  <div class="row"><div class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><div class="tx"><b>تسجيل الدخول</b><small>رقم الموبايل + كلمة سر ٦ أرقام</small></div></div>
+  <a class="dev" href="https://wa.me/201115461165" target="_blank" rel="noopener">لو عندك مشكلة في التسجيل تواصل مع المطور</a>
+</section>
+</main>
+<nav>
+  <button class="on" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>رئيسية</button>
+  <button data-tab="subjects"><svg viewBox="0 0 24 24"><path d="M12 6.5S9 4.5 4 5v13c5-.5 8 1.5 8 1.5s3-2 8-1.5V5c-5-.5-8 1.5-8 1.5z"/><path d="M12 6.5V19.5"/></svg>مواد</button>
+  <button data-tab="rooms"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M4 8V6a2 2 0 0 1 2-2h2M20 8V6a2 2 0 0 0-2-2h-2M4 16v2a2 2 0 0 0 2 2h2M20 16v2a2 2 0 0 1-2 2h-2"/></svg>رومات</button>
+  <button data-tab="rank"><svg viewBox="0 0 24 24"><path d="M8 4h8v4a4 4 0 0 1-8 0z"/><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3"/><path d="M12 12v4M9 20h6M10 20v-2h4v2"/></svg>ترتيبك</button>
+  <button data-tab="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.4-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg>إعدادات</button>
+</nav>
+<script>
+const btns=[...document.querySelectorAll("nav button")];
+function go(t){document.querySelectorAll("section").forEach(s=>s.classList.remove("on"));const el=document.getElementById("s-"+t);if(el)el.classList.add("on");btns.forEach(b=>b.classList.toggle("on",b.dataset.tab===t));window.scrollTo({top:0,behavior:"smooth"});}
+btns.forEach(b=>b.onclick=()=>go(b.dataset.tab));
+document.querySelectorAll("[data-tab]").forEach(a=>{if(a.tagName==="A")a.onclick=e=>{e.preventDefault();go(a.dataset.tab)}});
+</script></body></html>
