@@ -227,7 +227,7 @@ function penPrFetch0(id,fire){
         try{PEN.rtyUntil=Date.now()+90000;PEN.lastProg=Date.now()}catch(e){}
         try{if(ctl)ctl.abort()}catch(e){}
         mk().then(function(k){if(done)return;done=true;res(k)},function(e){if(done)return;done=true;rej(e)});
-      },8000);
+      },22000);
       p1.then(function(k){if(done)return;done=true;clearTimeout(t);res(k)},function(e){if(done)return;done=true;clearTimeout(t);rej(e)});
     });
   };
