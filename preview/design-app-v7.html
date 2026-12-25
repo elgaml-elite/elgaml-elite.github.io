@@ -1,0 +1,755 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a1733"><title>الجمل ELITE — معاينة المنصة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+ --navy:#0a1733; --navy2:#0d1e40; --navy3:#122347; --card:#101f3d;
+ --gold:#e8c477; --gold2:#f5dfa6; --gold3:#c9a24f;
+ --line:rgba(232,196,119,.22); --mut:rgba(226,233,247,.62); --txt:#eef3ff;
+}
+body{font-family:"Tajawal","Segoe UI",Tahoma,sans-serif;background:#050b19;color:var(--txt);
+ background-image:radial-gradient(900px 500px at 50% -10%,rgba(232,196,119,.10),transparent 70%);
+ display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:430px;min-height:100vh;background:linear-gradient(180deg,#0a1733,#081227 60%,#071022);
+ position:relative;overflow:hidden;padding-bottom:92px;box-shadow:0 0 60px rgba(0,0,0,.6)}
+/* ============ HEADER ============ */
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:6px;padding:10px 12px 9px;
+ background:rgba(10,23,51,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ border-bottom:1px solid rgba(232,196,119,.16)}
+.hside{display:flex;align-items:center;gap:7px;flex:1}
+.hside.end{justify-content:flex-end}
+.brand{flex:0 0 auto;text-align:center;line-height:1;padding:0 2px}
+.brand .row1{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.brand svg.scale{width:30px;height:30px;flex:none;filter:drop-shadow(0 0 8px rgba(232,196,119,.45))}
+.brand .en{font-size:15.5px;font-weight:900;letter-spacing:1.6px;color:var(--gold2);direction:ltr;
+ background:linear-gradient(180deg,#fff3d0,#e8c477 55%,#b98f3c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.brand .sl{display:block;margin-top:3px;font-size:8.5px;letter-spacing:1.5px;color:rgba(232,196,119,.85);direction:ltr;font-weight:700}
+.bell{position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+ background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);cursor:pointer;flex:none}
+.bell svg{width:17px;height:17px;stroke:#dfe8fb;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bell b{position:absolute;top:-3px;left:-3px;min-width:16px;height:16px;border-radius:99px;background:#e0392b;color:#fff;
+ font-size:9.5px;font-weight:800;display:grid;place-items:center;padding:0 4px;box-shadow:0 2px 6px rgba(224,57,43,.55)}
+.tog{display:flex;align-items:center;gap:0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);
+ border-radius:99px;padding:3px;cursor:pointer;flex:none}
+.tog span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;transition:.25s}
+.tog span.on{background:linear-gradient(180deg,#f6d99a,#d9ab52);box-shadow:0 2px 8px rgba(217,171,82,.5)}
+.tog svg{width:13px;height:13px;stroke:#c9d4ea;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tog span.on svg{stroke:#3a2a08;fill:none}
+.me{display:flex;align-items:center;gap:6px;cursor:pointer}
+.me .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:9.5px;letter-spacing:-.2px;color:#3a2a08;
+ background:linear-gradient(140deg,#f7e3b3,#e0b969 55%,#b98f3c);border:1.6px solid rgba(255,240,200,.9);
+ box-shadow:0 0 0 3px rgba(232,196,119,.14);flex:none}
+.me .nm{display:none}
+.me svg{width:12px;height:12px;stroke:var(--gold);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* ============ BANNER ============ */
+.banner{position:relative;height:264px;overflow:hidden}
+.banner{background:#0b1836 url(banner2.jpg) center/cover no-repeat}
+.brandhero{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding-bottom:18px;text-align:center}
+.brandhero .ar{font-size:46px;font-weight:900;line-height:1.05;letter-spacing:.5px;
+ background:linear-gradient(180deg,#fff8e2,#f2d190 42%,#c99b41 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+ filter:drop-shadow(0 3px 10px rgba(0,0,0,.85)) drop-shadow(0 0 3px rgba(0,0,0,.55))}
+.brandhero .en{margin-top:2px;font-size:16px;font-weight:800;color:#f6f2e6;letter-spacing:.4px;
+ text-shadow:0 2px 10px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.7)}
+.dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:3}
+.dots i{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.45);transition:.3s}
+.dots i.on{width:16px;background:var(--gold)}
+.banner .arc{position:absolute;bottom:-1px;left:0;right:0;height:30px;z-index:2}
+.banner .arc path{fill:none;stroke:rgba(232,196,119,.5);stroke-width:1.3}
+/* ============ STATS ============ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:12px 12px 0;margin-top:-14px;position:relative;z-index:4}
+.st{background:linear-gradient(180deg,#132449,#0d1c3c);border:1px solid var(--line);border-radius:14px;
+ padding:9px 4px 10px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.st svg{width:19px;height:19px;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:5px}
+.st small{display:block;font-size:9px;color:var(--mut);font-weight:600;line-height:1.25;margin-bottom:4px}
+.st b{display:block;font-size:15px;font-weight:900;color:#fff;line-height:1.1}
+.st b em{font-style:normal;font-size:11px;color:var(--gold2);font-weight:800}
+/* ============ SECTIONS ============ */
+.sec{display:flex;align-items:center;justify-content:space-between;padding:20px 14px 10px}
+.sec h2{font-size:16.5px;font-weight:900;color:#fff;display:flex;align-items:center;gap:8px}
+.sec h2::before{content:"";width:3px;height:17px;border-radius:99px;background:linear-gradient(180deg,var(--gold2),var(--gold3))}
+.sec a{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--gold2);text-decoration:none;
+ border:1px solid var(--line);border-radius:99px;padding:5px 10px;background:rgba(232,196,119,.06)}
+.sec a svg{width:9px;height:9px;stroke:var(--gold);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* subject */
+.subj{margin:0 14px;display:grid;grid-template-columns:1fr 1fr;border-radius:18px;overflow:hidden;
+ background:linear-gradient(110deg,#1a3a72,#16305f 45%,#0f2148);border:1px solid rgba(232,196,119,.28);
+ box-shadow:0 10px 26px rgba(0,0,0,.42);position:relative}
+.subj .info{padding:12px 12px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;justify-content:center}
+.badge{align-self:flex-start;background:linear-gradient(180deg,#f7dfa8,#dfb667);color:#33240a;font-size:10px;font-weight:900;
+ padding:3px 9px;border-radius:99px}
+.subj h3{font-size:16px;font-weight:900;color:#fff;line-height:1.2}
+.subj .dr{font-size:11.5px;color:rgba(226,233,247,.78)}
+.subj .go{margin-top:3px;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#f7dfa8,#dfb667);
+ color:#33240a;font-weight:900;font-size:11.5px;padding:7px 12px;border-radius:99px;text-decoration:none;
+ box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.subj .go svg{width:10px;height:10px;fill:#33240a}
+.subj .pic{position:relative;min-height:126px;overflow:hidden}
+.subj .pic img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;filter:brightness(.8)}
+.subj .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,33,72,.9),transparent 45%)}
+.subj .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;
+ background:rgba(6,14,30,.62);border:1.4px solid rgba(255,255,255,.65);display:grid;place-items:center;z-index:2;backdrop-filter:blur(3px)}
+.subj .play svg{width:12px;height:12px;fill:#fff;margin-left:2px}
+.subj .prog{position:absolute;bottom:0;left:0;right:0;padding:7px 10px;z-index:2;background:linear-gradient(180deg,transparent,rgba(6,14,30,.85))}
+.subj .prog .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.subj .prog .bar i{display:block;height:100%;width:75%;border-radius:99px;background:linear-gradient(90deg,#c9a24f,#f5dfa6)}
+.subj .prog small{display:block;font-size:10px;font-weight:800;color:#fff;margin-bottom:4px}
+/* categories */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
+.cat{position:relative;height:124px;border-radius:16px;overflow:hidden;border:1px solid rgba(232,196,119,.24);
+ box-shadow:0 8px 20px rgba(0,0,0,.4);text-decoration:none;display:block}
+.cat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.62) saturate(1.05);transition:transform .5s}
+.cat::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,14,30,.25),rgba(6,14,30,.86))}
+.cat .ic{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;z-index:2;
+ background:rgba(9,19,40,.72);border:1px solid rgba(232,196,119,.6)}
+.cat .ic svg{width:14px;height:14px;stroke:var(--gold2);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cat .chev{position:absolute;bottom:9px;left:9px;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;z-index:2;
+ background:rgba(232,196,119,.16);border:1px solid rgba(232,196,119,.5)}
+.cat .chev svg{width:9px;height:9px;stroke:var(--gold2);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cat .tx{position:absolute;bottom:8px;right:10px;left:34px;z-index:2;text-align:right}
+.cat .tx b{display:block;font-size:13px;font-weight:900;color:#fff;line-height:1.2}
+.cat .tx small{display:block;font-size:9.5px;color:rgba(226,233,247,.75);margin-top:2px}
+/* goal */
+.goal{margin:18px 14px 6px;position:relative;display:flex;align-items:center;gap:10px;padding:12px 12px;border-radius:16px;
+ background:linear-gradient(105deg,#f2d79a,#e0b969 48%,#cba049);border:1px solid rgba(255,247,220,.7);
+ box-shadow:0 10px 26px rgba(201,160,73,.28)}
+.goal .cup{width:52px;height:52px;flex:none;border-radius:12px;display:grid;place-items:center;
+ background:radial-gradient(circle at 50% 35%,#12305f,#081b3a);border:1px solid rgba(255,240,200,.35);overflow:hidden}
+.goal .cup img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.goal .tx{flex:1;min-width:0}
+.goal b{display:block;font-size:15px;font-weight:900;color:#2c1f06;line-height:1.2}
+.goal small{display:block;font-size:10.5px;color:#4a3610;font-weight:600;margin-top:2px}
+.goal a{flex:none;display:inline-flex;align-items:center;gap:5px;background:#0b1a38;color:var(--gold2);text-decoration:none;
+ font-size:11px;font-weight:800;padding:8px 11px;border-radius:99px;border:1px solid rgba(11,26,56,.6)}
+.goal a svg{width:9px;height:9px;stroke:var(--gold2);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.foot{text-align:center;font-size:10.5px;color:rgba(226,233,247,.4);padding:14px 0 6px}
+/* nav */
+nav{position:fixed;bottom:0;left:0;right:0;z-index:40;max-width:430px;margin:0 auto;display:flex;justify-content:space-around;
+ background:rgba(8,19,40,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+ border-top:1px solid rgba(232,196,119,.2);padding:7px 4px 9px}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:rgba(226,233,247,.55);
+ font-size:9.5px;font-weight:700;position:relative;padding-top:3px}
+nav a svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{color:var(--gold2)}
+nav a.on::after{content:"";position:absolute;top:-7px;width:22px;height:2.5px;border-radius:99px;background:linear-gradient(90deg,var(--gold2),var(--gold3))}
+nav a.on svg{filter:drop-shadow(0 0 7px rgba(232,196,119,.5))}
+/* motion */
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.app>*{animation:up .5s ease both}
+header{animation-delay:.02s}.banner{animation-delay:.06s}.stats{animation-delay:.12s}
+.sec{animation-delay:.16s}.subj{animation-delay:.2s}.cats{animation-delay:.24s}.goal{animation-delay:.3s}
+.st,.cat,.subj,.cta{transition:transform .18s ease,box-shadow .18s ease}
+.st:active,.cat:active,.subj:active{transform:scale(.98)}
+/* ============ screens & app chrome ============ */
+.hide{display:none!important}
+.scr{display:none}
+.scr.on{display:block;animation:up .32s ease both}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:11px 14px;
+ background:rgba(10,23,51,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(232,196,119,.16)}
+.top .bk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);
+ border:1px solid rgba(255,255,255,.08);cursor:pointer;flex:none}
+.top .bk svg{width:14px;height:14px;stroke:var(--gold2);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.top h2{font-size:15px;font-weight:900;flex:1;text-align:center}
+.top .sp{width:32px;flex:none}
+/* search */
+.srch{display:flex;align-items:center;gap:8px;margin:12px 14px;padding:10px 14px;border-radius:14px;background:#101f3d;border:1px solid var(--line)}
+.srch svg{width:15px;height:15px;stroke:var(--gold);fill:none;stroke-width:2}
+.srch input{flex:1;background:none;border:0;outline:0;color:var(--txt);font-family:inherit;font-size:12.5px}
+.srch input::placeholder{color:rgba(226,233,247,.45)}
+/* subject rows */
+.srow{display:flex;align-items:center;gap:11px;margin:0 14px 10px;padding:11px;border-radius:16px;
+ background:linear-gradient(180deg,#12233f,#0d1c38);border:1px solid var(--line);cursor:pointer}
+.srow .th{width:52px;height:52px;border-radius:12px;overflow:hidden;flex:none}
+.srow .th img{width:100%;height:100%;object-fit:cover}
+.srow .in{flex:1;min-width:0}
+.srow b{display:block;font-size:13px;font-weight:800}
+.srow small{display:block;font-size:10px;color:var(--mut);margin:2px 0 6px}
+.srow .bar{height:5px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.srow .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c9a24f,#f5dfa6)}
+.srow .pc{font-size:10px;font-weight:800;color:var(--gold2);min-width:28px;text-align:left}
+/* hero */
+.hero{margin:0 14px;padding:14px;border-radius:18px;background:linear-gradient(120deg,#1a3a72,#0f2148);border:1px solid rgba(232,196,119,.3)}
+.hero b{font-size:18px;font-weight:900;color:#fff;display:block}
+.hero small{font-size:11px;color:rgba(226,233,247,.8);display:block;margin-top:3px}
+.hero .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:12px;overflow:hidden}
+.hero .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c9a24f,#f5dfa6)}
+.hero .st2{display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:rgba(226,233,247,.7)}
+/* tabs */
+.tabs{display:flex;gap:6px;padding:12px 14px 8px}
+.tabs a{flex:1;text-align:center;font-size:11.5px;font-weight:800;padding:8px 0;border-radius:11px;color:rgba(226,233,247,.6);
+ background:rgba(255,255,255,.045);border:1px solid transparent;text-decoration:none;cursor:pointer}
+.tabs a.on{color:#2c1f06;background:linear-gradient(180deg,#f7dfa8,#dfb667)}
+/* file rows */
+.frow{display:flex;align-items:center;gap:10px;margin:0 14px 9px;padding:11px 12px;border-radius:14px;background:#101f3d;border:1px solid var(--line)}
+.frow .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(232,196,119,.12);flex:none}
+.frow .ic svg{width:16px;height:16px;stroke:var(--gold2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.frow .in{flex:1;min-width:0}
+.frow b{display:block;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow small{font-size:10px;color:var(--mut)}
+.frow .op{font-size:10px;font-weight:800;color:var(--gold2);border:1px solid var(--line);border-radius:99px;padding:5px 10px;text-decoration:none;flex:none;cursor:pointer}
+/* video cards */
+.vcard{margin:0 14px 11px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#101f3d;cursor:pointer}
+.vcard .th{position:relative;height:128px}
+.vcard .th img{width:100%;height:100%;object-fit:cover;filter:brightness(.78)}
+.vcard .th .pl{position:absolute;inset:0;display:grid;place-items:center}
+.vcard .th .pl span{width:38px;height:38px;border-radius:50%;background:rgba(6,14,30,.6);border:1.5px solid rgba(255,255,255,.7);display:grid;place-items:center}
+.vcard .th .pl svg{width:13px;height:13px;fill:#fff;margin-left:2px}
+.vcard .th .du{position:absolute;bottom:7px;left:8px;background:rgba(6,14,30,.8);color:#fff;font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:6px}
+.vcard .bd{padding:9px 12px 11px}
+.vcard b{display:block;font-size:12.5px;font-weight:800}
+.vcard small{font-size:10px;color:var(--mut)}
+/* rooms */
+.room{display:flex;align-items:center;gap:11px;margin:0 14px 10px;padding:12px;border-radius:16px;
+ background:linear-gradient(180deg,#12233f,#0d1c38);border:1px solid var(--line)}
+.room .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(232,196,119,.12);flex:none}
+.room .ic svg{width:18px;height:18px;stroke:var(--gold2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.room .in{flex:1;min-width:0}
+.room b{display:block;font-size:12.5px;font-weight:800}
+.room small{font-size:10px;color:var(--mut);display:block;margin-top:2px}
+.room .live{font-size:9px;font-weight:800;color:#7fe0a8;display:flex;align-items:center;gap:4px}
+.room .live i{width:6px;height:6px;border-radius:50%;background:#35d07f;box-shadow:0 0 8px #35d07f}
+.room .jn{font-size:10.5px;font-weight:800;color:#33240a;background:linear-gradient(180deg,#f7dfa8,#dfb667);padding:6px 12px;border-radius:99px;text-decoration:none;flex:none;cursor:pointer}
+/* exam */
+.exam{margin:0 14px 10px;padding:13px;border-radius:16px;background:linear-gradient(180deg,#12233f,#0d1c38);border:1px solid var(--line)}
+.exam b{display:block;font-size:13px;font-weight:800}
+.exam .meta{display:flex;gap:12px;margin:7px 0 10px;font-size:10px;color:var(--mut)}
+.exam .meta span{display:flex;align-items:center;gap:4px}
+.exam .meta svg{width:11px;height:11px;stroke:var(--gold);fill:none;stroke-width:2}
+.exam .go{display:inline-block;font-size:11px;font-weight:900;color:#33240a;background:linear-gradient(180deg,#f7dfa8,#dfb667);padding:7px 16px;border-radius:99px;text-decoration:none;cursor:pointer}
+/* quiz */
+.qwrap{padding:16px 14px}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mut);margin-bottom:12px}
+.qhead .tm{color:var(--gold2);font-weight:800}
+.qcard{padding:16px;border-radius:18px;background:linear-gradient(180deg,#12233f,#0d1c38);border:1px solid var(--line)}
+.qcard b{display:block;font-size:14px;font-weight:800;line-height:1.55;margin-bottom:14px}
+.opt{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.09);
+ background:rgba(255,255,255,.03);margin-bottom:9px;font-size:12px;cursor:pointer}
+.opt .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:800;background:rgba(232,196,119,.14);color:var(--gold2);flex:none}
+.opt.sel{border-color:var(--gold);background:rgba(232,196,119,.1)}
+/* profile */
+.prof{margin:14px;padding:16px;border-radius:20px;text-align:center;background:linear-gradient(160deg,#1a3a72,#0f2148);border:1px solid rgba(232,196,119,.3)}
+.prof .av{width:72px;height:72px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font-size:15px;font-weight:900;color:#3a2a08;
+ background:linear-gradient(140deg,#f7e3b3,#e0b969 55%,#b98f3c);border:2px solid rgba(255,240,200,.9);box-shadow:0 0 0 5px rgba(232,196,119,.14)}
+.prof b{display:block;font-size:16px;font-weight:900}
+.prof small{font-size:10.5px;color:rgba(226,233,247,.75)}
+.prof .lv{display:inline-block;margin-top:8px;font-size:10px;font-weight:800;color:#33240a;background:linear-gradient(180deg,#f7dfa8,#dfb667);padding:4px 12px;border-radius:99px}
+.set{margin:0 14px 9px;display:flex;align-items:center;gap:10px;padding:12px 13px;border-radius:14px;background:#101f3d;border:1px solid var(--line);text-decoration:none;color:inherit;cursor:pointer}
+.set .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(232,196,119,.1);flex:none}
+.set .ic svg{width:15px;height:15px;stroke:var(--gold2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.set span{flex:1;font-size:12px;font-weight:700}
+.set .ch{width:11px;height:11px;stroke:rgba(226,233,247,.45);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.set.danger span{color:#ff8b7a}
+/* podium + rank */
+.podium{display:flex;align-items:flex-end;gap:8px;margin:14px 14px 18px}
+.pc{flex:1;text-align:center;background:#101f3d;border:1px solid var(--line);border-radius:16px;padding:14px 6px 12px;position:relative}
+.pc .med{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:19px}
+.pc.first{padding-top:26px;border-color:var(--gold);box-shadow:0 0 26px rgba(232,196,119,.18)}
+.pc .av{width:46px;height:46px;border-radius:50%;margin:0 auto 7px;display:grid;place-items:center;font-size:13px;font-weight:900;color:#3a2a08;background:linear-gradient(140deg,#f7e3b3,#e0b969 55%,#b98f3c)}
+.pc.first .av{width:56px;height:56px;font-size:15px}
+.pc b{display:block;font-size:11.5px;font-weight:800}
+.pc small{font-size:10px;color:var(--gold2);font-weight:700}
+.rk{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(232,196,119,.12)}
+.rk .n{width:18px;font-size:11px;font-weight:800;color:var(--gold2)}
+.rk .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;color:#3a2a08;background:linear-gradient(140deg,#f7e3b3,#e0b969)}
+.rk .nm{flex:1;font-size:12px;font-weight:700}
+.rk .pt{font-size:11px;font-weight:800;color:var(--gold2)}
+/* auth */
+.auth{padding:26px 18px 20px;text-align:center}
+.auth .big{width:74px;height:74px;margin:6px auto 12px;filter:drop-shadow(0 0 14px rgba(232,196,119,.4))}
+.auth h1{font-size:21px;font-weight:900;color:#fff;margin-bottom:4px}
+.auth p{font-size:11.5px;color:var(--mut);margin-bottom:20px}
+.fld{text-align:right;margin-bottom:11px}
+.fld label{display:block;font-size:10.5px;font-weight:700;color:rgba(226,233,247,.7);margin-bottom:6px}
+.fld input,.fld select{width:100%;padding:12px 14px;border-radius:13px;background:#101f3d;border:1px solid var(--line);color:var(--txt);font-family:inherit;font-size:12.5px;outline:none}
+.fld input:focus{border-color:var(--gold)}
+.btn{display:block;width:100%;margin-top:6px;padding:13px;border-radius:99px;border:1px solid rgba(255,245,215,.55);
+ background:linear-gradient(180deg,#f7dfa8,#e2b969 55%,#c79a3f);color:#33240a;font-family:inherit;font-size:13.5px;font-weight:900;
+ box-shadow:0 8px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7);cursor:pointer}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--gold2);box-shadow:none;font-weight:800}
+.auth .lnk{display:inline-block;margin-top:14px;font-size:11.5px;color:var(--gold2);font-weight:700;text-decoration:none;cursor:pointer}
+.auth .dev{margin-top:16px;font-size:11px;color:rgba(226,233,247,.6)}
+.auth .dev a{color:var(--gold2);font-weight:700;text-decoration:none}
+.avs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 22px}
+.avs .a{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:900;color:#3a2a08;
+ background:linear-gradient(140deg,#f7e3b3,#e0b969 55%,#b98f3c);border:2px solid transparent;cursor:pointer}
+.avs .a.on{border-color:#fff;box-shadow:0 0 0 3px rgba(232,196,119,.4)}
+/* reader */
+.reader{background:#0a1224;padding-bottom:76px}
+.reader .pg{margin:14px;background:#f7f4ec;border-radius:10px;padding:22px 18px;color:#22303f;min-height:400px;
+ box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:11.5px;line-height:2}
+.reader .pg h3{font-size:13.5px;color:#0d2140;margin-bottom:10px;font-weight:900}
+.reader .pg p{margin-bottom:9px}
+.rbar{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;
+ padding:10px 16px;background:rgba(8,19,40,.97);border-top:1px solid rgba(232,196,119,.2);z-index:40}
+.rbar a,.rbar span{font-size:10.5px;font-weight:800;color:var(--gold2);text-decoration:none;display:flex;align-items:center;gap:5px;cursor:pointer}
+.rbar svg{width:13px;height:13px;stroke:var(--gold2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rbar .mid{color:rgba(226,233,247,.7);font-weight:700}
+/* ============ v2 additions ============ */
+nav a{font-size:9px;gap:2px}
+nav a svg{width:18px;height:18px}
+/* cancel box */
+.cancel{margin:0 14px 12px;padding:11px 13px;border-radius:14px;border:1px dashed rgba(255,139,122,.5);background:rgba(255,139,122,.07)}
+.cancel .hd{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:900;color:#ff9c8c;margin-bottom:6px}
+.cancel .hd svg{width:13px;height:13px;stroke:#ff9c8c;fill:none;stroke-width:2.2;stroke-linecap:round}
+.cancel li{list-style:none;font-size:10.5px;color:rgba(226,233,247,.72);padding:3px 0;display:flex;justify-content:space-between}
+.cancel li span{color:rgba(255,156,140,.85);font-weight:700}
+/* tools */
+.tools{display:grid;grid-template-columns:1fr;gap:10px;padding:0 14px}
+.tool{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:linear-gradient(180deg,#12233f,#0d1c38);border:1px solid var(--line);cursor:pointer;text-decoration:none;color:inherit}
+.tool .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(232,196,119,.12);flex:none}
+.tool .ic svg{width:19px;height:19px;stroke:var(--gold2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool .in{flex:1}
+.tool b{display:block;font-size:13px;font-weight:800}
+.tool small{font-size:10px;color:var(--mut)}
+.tool .ch{width:11px;height:11px;stroke:rgba(226,233,247,.45);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* qr */
+.qrs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 14px 12px}
+.qr{background:#fff;border-radius:16px;padding:10px 10px 8px;text-align:center;border:1px solid rgba(232,196,119,.5)}
+.qr img{width:100%;display:block;border-radius:8px}
+.qr span{display:block;margin-top:6px;font-size:10px;font-weight:800;color:#0d1b33}
+/* chats */
+.chat{display:flex;align-items:center;gap:11px;padding:11px 14px;border-bottom:1px solid rgba(232,196,119,.12);cursor:pointer}
+.chat img{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#1b2b4d}
+.chat .in{flex:1;min-width:0}
+.chat b{display:block;font-size:12.5px;font-weight:800}
+.chat small{display:block;font-size:10.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat .tm{font-size:9.5px;color:var(--mut)}
+.chat .un{width:18px;height:18px;border-radius:50%;background:linear-gradient(180deg,#f7dfa8,#dfb667);color:#33240a;font-size:10px;font-weight:900;display:grid;place-items:center}
+/* honor */
+.honor{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(232,196,119,.12)}
+.honor img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#1b2b4d}
+.honor .n{width:20px;font-size:12px;font-weight:900;color:var(--gold2)}
+.honor .nm{flex:1;font-size:12.5px;font-weight:700}
+.honor .pt{font-size:11.5px;font-weight:800;color:var(--gold2)}
+/* header chats button */
+.chatbtn{position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);cursor:pointer;flex:none}
+.chatbtn svg{width:17px;height:17px;stroke:#dfe8fb;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.chatbtn b{position:absolute;top:-3px;left:-3px;min-width:16px;height:16px;border-radius:99px;background:#e0392b;color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+/* realistic scale */
+.scale3d{width:34px;height:34px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.55))}
+/* ============ LIGHT THEME ============ */
+body.light{background:#e9edf5;color:#0d1b33}
+body.light .app{background:linear-gradient(180deg,#f8fafd,#eef2f9)}
+body.light header,body.light .top{background:rgba(248,250,253,.96);border-bottom-color:rgba(180,140,60,.35)}
+body.light .brand .en{background:linear-gradient(180deg,#c99b41,#8a6519);-webkit-background-clip:text;background-clip:text}
+body.light .brand .sl{color:#8a6519}
+body.light .bell,body.light .tog,body.light .chatbtn{background:#fff;border-color:rgba(180,140,60,.35)}
+body.light .bell svg,body.light .chatbtn svg{stroke:#0d1b33}
+body.light .tog svg{stroke:#4a5a75}
+body.light .st,body.light .srow,body.light .frow,body.light .exam,body.light .room,body.light .set,body.light .vcard,body.light .tool,body.light .pc{background:#fff;border-color:rgba(180,140,60,.32);box-shadow:0 3px 12px rgba(20,40,80,.06)}
+body.light .st b,body.light .srow b,body.light .frow b,body.light .exam b,body.light .room b,body.light .set span,body.light .vcard b,body.light .tool b,body.light .pc b,body.light .sec h2{color:#0d1b33}
+body.light .st small,body.light .srow small,body.light .frow small,body.light .vcard small,body.light .tool small,body.light .exam .meta,body.light .chat small{color:rgba(13,27,51,.6)}
+body.light .srch,body.light .fld input,body.light .fld select{background:#fff;border-color:rgba(180,140,60,.35);color:#0d1b33}
+body.light .srch input{color:#0d1b33}
+body.light .srch input::placeholder,body.light .fld input::placeholder{color:rgba(13,27,51,.4)}
+body.light .prof{background:linear-gradient(160deg,#fff,#f2f6fc);border-color:rgba(180,140,60,.4)}
+body.light .prof b{color:#0d1b33}
+body.light .prof small{color:rgba(13,27,51,.65)}
+body.light .qcard,body.light .hero{background:linear-gradient(160deg,#fff,#eef4fd);border-color:rgba(180,140,60,.35)}
+body.light .qcard b,body.light .hero b{color:#0d1b33}
+body.light .opt{background:#fff;border-color:rgba(13,27,51,.12);color:#0d1b33}
+body.light .opt.sel{border-color:#b98a2e;background:rgba(232,196,119,.18)}
+body.light .tabs a{background:#fff;color:rgba(13,27,51,.6);border-color:rgba(180,140,60,.25)}
+body.light .tabs a.on{color:#3a2a08}
+body.light .sec a{background:#fff;color:#8a6519;border-color:rgba(180,140,60,.4)}
+body.light .cancel{background:rgba(255,90,70,.06);border-color:rgba(220,80,60,.4)}
+body.light .cancel li{color:rgba(13,27,51,.7)}
+body.light .chat,body.light .honor{border-bottom-color:rgba(180,140,60,.2)}
+body.light .chat b,body.light .honor .nm{color:#0d1b33}
+body.light .foot{color:rgba(13,27,51,.4)}
+body.light nav{background:rgba(255,255,255,.97);border-top-color:rgba(180,140,60,.3)}
+body.light nav a{color:rgba(13,27,51,.5)}
+body.light nav a.on{color:#8a6519}
+body.light .top h2{color:#0d1b33}
+body.light .top .bk{background:#fff;border-color:rgba(180,140,60,.35)}
+body.light .reader{background:#e9edf5}
+body.light .rbar{background:rgba(255,255,255,.97)}
+body.light .rbar .mid{color:rgba(13,27,51,.6)}
+body.light .auth h1{color:#0d1b33}
+body.light .auth p,body.light .auth .dev{color:rgba(13,27,51,.6)}
+body.light .btn.ghost{color:#8a6519;border-color:rgba(180,140,60,.4)}
+.avs .a{padding:0;overflow:hidden}
+.avs .a img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.prof .av{object-fit:cover;padding:0}
+.pc .av{object-fit:cover}
+.me .av{width:44px;height:44px;font-size:8.5px;line-height:1;letter-spacing:-.3px}
+body.light .st b em,body.light .srow .pc,body.light .pc small,body.light .frow .op,body.light .hero .st2,body.light .prof .lv,body.light .exam .go,body.light .sec a{color:#8a6519}
+body.light .st svg,body.light .srow .bar i{stroke:#b98a2e}
+body.light .cat .tx b{color:#fff}
+body.light .vcard b{color:#0d1b33}
+body.light nav a{color:rgba(13,27,51,.55)}
+body.light nav a.on{color:#8a6519}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 14px 0}
+.quick a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:13px;background:rgba(232,196,119,.09);border:1px solid var(--line);color:var(--gold2);font-size:11.5px;font-weight:800;text-decoration:none;cursor:pointer}
+.quick svg{width:16px;height:16px;stroke:var(--gold2);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body.light .quick a{background:#fff;color:#8a6519;border-color:rgba(180,140,60,.35)}
+.me .av{object-fit:cover;padding:0;background:none}
+.brandhero .en-word{font-size:44px;letter-spacing:2px;direction:ltr;font-family:"Tajawal","Segoe UI",sans-serif}
+nav a{font-size:8.2px;gap:2px}
+nav a svg{width:17px;height:17px}
+.gchat{padding:4px 14px 130px}
+.msg{display:flex;gap:9px;margin-bottom:12px}
+.msg>img{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none;background:#1b2b4d}
+.msg .bd{flex:1;min-width:0}
+.msg .who{display:flex;gap:6px;align-items:center;font-size:10px;color:var(--mut);margin-bottom:3px}
+.msg .who b{font-size:11px;color:var(--gold2);font-weight:800}
+.msg p{font-size:11.5px;line-height:1.65;background:#101f3d;border:1px solid var(--line);border-radius:13px;padding:8px 11px}
+.quote{border-right:3px solid var(--gold);background:rgba(232,196,119,.08);border-radius:9px;padding:6px 10px;font-size:10px;color:var(--mut);margin-bottom:5px;line-height:1.5}
+.quote b{color:var(--gold2);display:block;font-size:10px;margin-bottom:1px}
+.ginput{position:fixed;bottom:56px;left:0;right:0;max-width:430px;margin:0 auto;display:flex;gap:8px;padding:8px 12px;
+ background:rgba(8,19,40,.98);border-top:1px solid rgba(232,196,119,.2);z-index:38}
+.ginput input{flex:1;background:#101f3d;border:1px solid var(--line);border-radius:99px;padding:9px 14px;color:var(--txt);font-family:inherit;font-size:11.5px;outline:none}
+.ginput button{background:linear-gradient(180deg,#f7dfa8,#dfb667);border:0;border-radius:99px;padding:0 16px;font-family:inherit;font-weight:900;font-size:11.5px;color:#33240a}
+body.light .msg p,body.light .ginput input{background:#fff;color:#0d1b33;border-color:rgba(180,140,60,.3)}
+body.light .quote{background:rgba(232,196,119,.16)}
+body.light .ginput{background:rgba(255,255,255,.98)}
+.pcbox{width:58px;flex:none;display:flex;flex-direction:column;gap:4px;padding:5px 7px;border-radius:10px;background:rgba(232,196,119,.1);border:1px solid rgba(232,196,119,.3)}
+.pcbox b{font-size:10px;font-weight:900;color:var(--gold2);text-align:center;line-height:1}
+.pcbox .bar{height:4px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+.pcbox .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c9a24f,#f5dfa6)}
+body.light .pcbox{background:#fff;border-color:rgba(180,140,60,.35)}
+body.light .pcbox b{color:#8a6519}
+.scale3d{width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(232,196,119,.6);
+ box-shadow:0 2px 8px rgba(0,0,0,.55),0 0 10px rgba(232,196,119,.18)}
+.brandhero .en-sub{font-size:12.5px;letter-spacing:1.6px;direction:ltr;font-weight:800}
+body.light .scale3d{border-color:rgba(140,105,35,.7)}
+
+</style></head><body>
+<div class="app">
+
+<header id="hdr">
+  <div class="hside end">
+    <div class="me" data-go="account"><img class="av" src="https://elgaml-elite.github.io/assets/avatars/128/av01_128.png" alt="صورتك">
+      <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+  </div>
+  <div class="brand">
+    <div class="row1">
+      <img class="scale3d" src="scale-real.png" alt="ميزان العدالة">
+      <span class="en">ELGAML ELITE</span>
+    </div>
+    <span class="sl">Study · Practice · Excel</span>
+  </div>
+  <div class="hside">
+    <div class="tog" id="themeBtn">
+      <span><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg></span>
+      <span class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg></span>
+    </div>
+    <div class="chatbtn" data-go="chats"><b>2</b><svg viewBox="0 0 24 24"><path d="M21 11.5a8 8 0 0 1-8 8H8l-5 3 1.4-4.2A8 8 0 1 1 21 11.5z"/></svg></div>
+  </div>
+</header>
+
+<section class="scr on" id="login">
+  <div class="auth">
+    <svg class="big" viewBox="0 0 64 64"><g>
+      <defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset=".5" stop-color="#e6c079"/><stop offset="1" stop-color="#a8761f"/></linearGradient></defs>
+      <rect x="29.4" y="12" width="5.2" height="42" rx="2.6" fill="url(#lg1)"/>
+      <path d="M20 54h24l-3 5H23z" fill="url(#lg1)"/><rect x="8" y="14.4" width="48" height="4.4" rx="2.2" fill="url(#lg1)"/>
+      <circle cx="32" cy="9" r="4.6" fill="url(#lg1)"/>
+      <path d="M9.4 18.8 4.2 29h10.4z" fill="url(#lg1)"/><path d="M54.6 18.8 49.4 29h10.4z" fill="url(#lg1)"/>
+      <path d="M3.6 29h11.6a5.8 5.8 0 0 1-11.6 0z" fill="url(#lg1)"/><path d="M48.8 29h11.6a5.8 5.8 0 0 1-11.6 0z" fill="url(#lg1)"/>
+    </g></svg>
+    <h1>الجمل إيليت</h1>
+    <p>سجّل دخولك وكمّل رحلتك القانونية</p>
+    <div class="fld"><label>رقم الموبايل</label><input type="tel" value="01xxxxxxxxx" dir="ltr"></div>
+    <div class="fld"><label>كود الدخول</label><input type="password" value="••••••" dir="ltr"></div>
+    <button class="btn" data-go="home">دخول</button>
+    <button class="btn ghost" style="margin-top:10px" data-go="register">إنشاء حساب جديد</button>
+    <a class="lnk">نسيت الكود؟</a>
+    <div class="dev">لو عندك مشكلة في التسجيل <a href="https://wa.me/201115461165" target="_blank" rel="noopener">تواصل مع المطور</a></div>
+  </div>
+</section>
+
+<section class="scr" id="register">
+  <div class="top"><div class="bk" data-go="login"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>إنشاء حساب</h2><div class="sp"></div></div>
+  <div class="auth" style="padding-top:18px">
+    <p style="margin-bottom:16px">املأ بياناتك وابدأ من أول يوم</p>
+    <div class="fld"><label>الاسم بالكامل</label><input type="text" placeholder="اسمك زي الكارنيه"></div>
+    <div class="fld"><label>رقم الموبايل</label><input type="tel" placeholder="01xxxxxxxxx" dir="ltr"></div>
+    <div class="fld"><label>الفرقة / القسم</label><select><option>الفرقة الثانية</option><option>الفرقة الثالثة</option><option>الفرقة الرابعة</option><option>الدراسات العليا</option></select></div>
+    <div class="fld"><label>كود الدخول (اللي تختاره)</label><input type="password" placeholder="••••••" dir="ltr"></div>
+    <button class="btn" data-go="avatar">تسجيل ومتابعة</button>
+    <div class="dev">لو عندك مشكلة في التسجيل <a href="https://wa.me/201115461165" target="_blank" rel="noopener">تواصل مع المطور</a></div>
+  </div>
+</section>
+
+<section class="scr" id="avatar">
+  <div class="top"><div class="bk" data-go="register"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>اختار صورتك</h2><div class="sp"></div></div>
+  <div class="auth" style="padding-top:14px">
+    <p>الصورة بتظهر لزمايلك في لوحة الشرف والمحادثات</p>
+    <div class="avs" id="avGrid"></div>
+    <button class="btn" data-go="home">تم</button>
+  </div>
+</section>
+<section class="scr" id="home">
+  <div class="banner">
+    <div class="brandhero"><span class="ar">الجمل</span><span class="en en-sub">ELGAML ELITE</span></div>
+    <svg class="arc" viewBox="0 0 430 40" preserveAspectRatio="none"><path d="M0 30 Q215 -6 430 30"/></svg>
+    <div class="dots"><i class="on"></i><i></i><i></i></div>
+  </div>
+  <div class="stats">
+    <div class="st" data-go="account"><svg viewBox="0 0 24 24"><path d="M3 9l9-4 9 4-9 4z"/><path d="M7 11.5V16c0 1.6 2.2 3 5 3s5-1.4 5-3v-4.5"/></svg><small>مستواك الحالي</small><b><em>متتميّز ★</em></b></div>
+    <div class="st"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><small>متوسط درجاتك</small><b>92<em>%</em></b></div>
+    <div class="st" data-go="exams"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 3.2h6v3H9z"/><path d="M9 13l2 2 4-4"/></svg><small>الاختبارات المكتملة</small><b>12</b></div>
+    <div class="st" data-go="subjects"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 17.5h15"/><path d="M8 7h7"/></svg><small>المواد المسجلة</small><b>6</b></div>
+  </div>
+  <div class="quick">
+    <a data-go="honor"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 0 1-12 0z"/><path d="M6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3"/></svg>لوحة الشرف</a>
+    <a data-go="rooms"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.4-4.2A8 8 0 1 1 21 12z"/></svg>الرومات</a>
+  </div>
+  <div class="sec"><h2>أحدث المواد الدراسية</h2><a data-go="subjects">عرض الكل <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a></div>
+  <article class="subj" data-go="subject">
+    <div class="info"><span class="badge">جديد</span><h3>القانون الدستوري</h3><span class="dr">د. أحمد شوقي</span>
+      <a class="go"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg> متابعة التعلم</a></div>
+    <div class="pic">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/3D_illustration_image_of_a_gavel_-_auction_hammer_-_free_to_use_in_your_projects_01.jpg/960px-3D_illustration_image_of_a_gavel_-_auction_hammer_-_free_to_use_in_your_projects_01.jpg" alt="مطرقة">
+      <span class="play"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></span>
+      <div class="prog"><small>75%</small><div class="bar"><i></i></div></div>
+    </div>
+  </article>
+  <div class="sec"><h2>أقسام المنصة الرئيسية</h2></div>
+  <div class="cats">
+    <a class="cat" data-go="subjects"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Books_on_Shelf_at_the_Ghalib_Chamber_Law_Library_2.jpg/960px-Books_on_Shelf_at_the_Ghalib_Chamber_Law_Library_2.jpg" alt=""><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H11v16H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M20 6.5A2.5 2.5 0 0 0 17.5 4H13v16h4.5A2.5 2.5 0 0 0 20 17.5z"/></svg></span><span class="tx"><b>المذكرات والمراجع</b><small>مكتبة قانونية متكاملة</small></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span></a>
+    <a class="cat" data-go="videos"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Watching_Campaign_Videos_%282726050322%29.jpg/960px-Watching_Campaign_Videos_%282726050322%29.jpg" alt=""><span class="ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="13" rx="2.5"/><path d="M10 9l5 3-5 3z"/></svg></span><span class="tx"><b>مكتبة الشروحات</b><small>فيديوهات شرح احترافية</small></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span></a>
+    <a class="cat" data-go="rooms"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/People_seated_at_table_participating_in_group_discussion_during_meeting.jpg/960px-People_seated_at_table_participating_in_group_discussion_during_meeting.jpg" alt=""><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16.5 5.6a3.2 3.2 0 0 1 0 6"/><path d="M18 14.6c2 .7 3.4 2.5 3.4 5.4"/></svg></span><span class="tx"><b>الرومات والمناقشات</b><small>تعلّم وناقش مع زملائك</small></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span></a>
+    <a class="cat" data-go="exams"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Aula_de_ex%C3%A1menes_Caminos.jpg/960px-Aula_de_ex%C3%A1menes_Caminos.jpg" alt=""><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 3.2h6v3H9z"/><path d="M9 13l2 2 4-4"/></svg></span><span class="tx"><b>الامتحانات</b><small>اختبارات وتقييم مستواك</small></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span></a>
+  </div>
+  <div class="foot">إعداد الجمل</div>
+</section>
+
+<section class="scr" id="subjects">
+  <div class="sec" style="padding-top:16px"><h2>المواد الدراسية</h2><a data-go="honor">لوحة الشرف <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a></div>
+  <div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input placeholder="ابحث عن مادة أو دكتور..."></div>
+  <div class="srow" data-go="subject"><div class="th"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/3D_illustration_image_of_a_gavel_-_auction_hammer_-_free_to_use_in_your_projects_01.jpg/960px-3D_illustration_image_of_a_gavel_-_auction_hammer_-_free_to_use_in_your_projects_01.jpg" alt=""></div><div class="in"><b>القانون الدستوري</b><small>د. أحمد شوقي · ٨ محاضرات</small></div><div class="pcbox"><b>75%</b><div class="bar"><i style="width:75%"></i></div></div></div>
+  <div class="srow" data-go="subject"><div class="th"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Prison_Bars_Jail_Cell.jpg/960px-Prison_Bars_Jail_Cell.jpg" alt=""></div><div class="in"><b>عقوبات — م٢</b><small>د. محمود السيد · ١٢ محاضرة</small></div><div class="pcbox"><b>48%</b><div class="bar"><i style="width:48%"></i></div></div></div>
+  <div class="srow" data-go="subject"><div class="th"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/1794_Samuel_Dunn_Wall_Map_of_the_World_in_Hemispheres_-_Geographicus_-_World2-dunn-1794.jpg/960px-1794_Samuel_Dunn_Wall_Map_of_the_World_in_Hemispheres_-_Geographicus_-_World2-dunn-1794.jpg" alt=""></div><div class="in"><b>القانون الدولي العام</b><small>د. هالة منصور · ٩ محاضرات</small></div><div class="pcbox"><b>30%</b><div class="bar"><i style="width:30%"></i></div></div></div>
+  <div class="srow" data-go="subject"><div class="th"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Magnifying_glass2.jpg/960px-Magnifying_glass2.jpg" alt=""></div><div class="in"><b>الإثبات الإجرائي — م١</b><small>د. طارق عبد الله · ٧ محاضرات</small></div><div class="pcbox"><b>88%</b><div class="bar"><i style="width:88%"></i></div></div></div>
+  <div class="srow" data-go="subject"><div class="th"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Kairouani_Calligraphy_Quran_of_the_nurse.jpg/960px-Kairouani_Calligraphy_Quran_of_the_nurse.jpg" alt=""></div><div class="in"><b>الشريعة الإسلامية — ج١</b><small>د. عمر فتحي · ٥ محاضرات</small></div><div class="pcbox"><b>62%</b><div class="bar"><i style="width:62%"></i></div></div></div>
+  <div class="foot">إعداد الجمل</div>
+</section>
+<section class="scr" id="subject">
+  <div class="top"><div class="bk" data-go="subjects"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>القانون الدستوري</h2><div class="sp"></div></div>
+  <div style="padding-top:14px">
+    <div class="hero"><b>القانون الدستوري</b><small>د. أحمد شوقي · الفرقة الثانية</small>
+      <div class="bar"><i></i></div>
+      <div class="st2"><span>اتقدمت ٧٥٪</span><span>٦ من ٨ محاضرات</span></div>
+    </div>
+    <div class="cancel">
+      <div class="hd"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg> الملغي</div>
+      <li>محاضرة ٥ — الرقابة السياسية <span>ملغية</span></li>
+      <li>محاضرة ٩ — تعديل الدستور <span>ملغية</span></li>
+    </div>
+    <div class="tabs"><a class="on" data-sub="lec">محاضرات</a><a data-sub="bk">كتب</a><a data-sub="sum">ملخصات</a><a data-sub="mlz">ملازم</a><a data-sub="vid">فيديوهات</a></div>
+    <div id="sub-lec">
+      <div class="frow"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div><div class="in"><b>محاضرة ١ — النشأة والتطور</b><small>PDF · ٢.٣ ميجا · ٢٤ صفحة</small></div><a class="op" data-go="reader">فتح</a></div>
+      <div class="frow"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div><div class="in"><b>محاضرة ٢ — مصادر الدستور</b><small>PDF · ١.٨ ميجا · ١٩ صفحة</small></div><a class="op" data-go="reader">فتح</a></div>
+      <div class="frow"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div><div class="in"><b>محاضرة ٣ — سمو الدستور</b><small>PDF · ١.٢ ميجا · ١٦ صفحة</small></div><a class="op" data-go="reader">فتح</a></div>
+      <div class="frow"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div><div class="in"><b>محاضرة ٤ — الحقوق والحريات</b><small>PDF · ٩٠٠ كيلو · ١٢ صفحة</small></div><a class="op" data-go="reader">فتح</a></div>
+      <div class="frow"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div><div class="in"><b>محاضرة ٦ — المحكمة الدستورية</b><small>PDF · ١.٥ ميجا · ٢١ صفحة</small></div><a class="op" data-go="reader">فتح</a></div>
+    </div>
+    <div id="sub-bk" class="hide">
+      <div class="frow"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 17.5h15"/></svg></div><div class="in"><b>كتاب القانون الدستوري — كامل</b><small>PDF · ٨.٢ ميجا · ٣١٢ صفحة</small></div><a class="op" data-go="reader">فتح</a></div>
+      <div class="frow"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 17.5h15"/></svg></div><div class="in"><b>ملخص الكتاب في ٢٠ صفحة</b><small>PDF · ١.١ ميجا · ٢٠ صفحة</small></div><a class="op" data-go="reader">فتح</a></div>
+    </div>
+    <div id="sub-mlz" class="hide">
+      <div class="frow"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 17.5h15"/></svg></div><div class="in"><b>ملزمة القانون الدستوري — الترم الأول</b><small>PDF · ٣.٤ ميجا · ٦٤ صفحة</small></div><a class="op" data-go="reader">فتح</a></div>
+      <div class="frow"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 17.5h15"/></svg></div><div class="in"><b>ملزمة الأسئلة المتوقعة</b><small>PDF · ١.٢ ميجا · ٢٢ صفحة</small></div><a class="op" data-go="reader">فتح</a></div>
+    </div>
+    <div id="sub-vid" class="hide">
+      <div class="vcard"><div class="th"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Watching_Campaign_Videos_%282726050322%29.jpg/960px-Watching_Campaign_Videos_%282726050322%29.jpg" alt=""><span class="pl"><span><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></span></span><span class="du">٢٤:١٨</span></div><div class="bd"><b>شرح محاضرة ١ — النشأة والتطور</b><small>د. أحمد شوقي</small></div></div>
+      <div class="vcard"><div class="th"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Books_on_Shelf_at_the_Ghalib_Chamber_Law_Library_2.jpg/960px-Books_on_Shelf_at_the_Ghalib_Chamber_Law_Library_2.jpg" alt=""><span class="pl"><span><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></span></span><span class="du">١٩:٤٠</span></div><div class="bd"><b>شرح محاضرة ٢ — المصادر</b><small>د. أحمد شوقي</small></div></div>
+    </div>
+    <div id="sub-sum" class="hide">
+      <div class="frow"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/><path d="M8 13h7M8 17h5"/></svg></div><div class="in"><b>ملخص المحاضرات ١–٤</b><small>PDF · ٦٤٠ كيلو · ٨ صفحات</small></div><a class="op" data-go="reader">فتح</a></div>
+      <div class="frow"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/><path d="M8 13h7M8 17h5"/></svg></div><div class="in"><b>ملخص الرقابة على دستورية القوانين</b><small>PDF · ٩٠٠ كيلو · ١٢ صفحة</small></div><a class="op" data-go="reader">فتح</a></div>
+    </div>
+    <div class="foot">إعداد الجمل</div>
+  </div>
+</section>
+
+<section class="scr reader" id="reader">
+  <div class="top"><div class="bk" data-go="subject"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>محاضرة ١ — النشأة والتطور</h2><div class="sp"></div></div>
+  <div class="pg">
+    <h3>محاضرة ١ — النشأة والتطور</h3>
+    <p>الدستور هو الوثيقة الأساسية التي تنظّم شكل الدولة ونظام الحكم فيها، ويحدد الحقوق والحريات العامة للأفراد، ويوزّع السلطات بين مؤسسات الدولة.</p>
+    <p>ونشأت فكرة الدستور المكتوب في نهاية القرن الثامن عشر، مع الدستور الأمريكي عام ١٧٨٧، ثم انتقلت إلى أوروبا بعد الثورة الفرنسية.</p>
+    <p>ويقوم الدستور على مبدأ سمو القواعد الدستورية على ما عداها من قواعد قانونية، وهو ما يترتب عليه ضرورة وجود رقابة على دستورية القوانين.</p>
+    <p>وتتعدد صور هذه الرقابة بين رقابة سياسية يمارسها مجلس دستوري، ورقابة قضائية يمارسها القضاء العادي أو قضاء متخصص.</p>
+  </div>
+  <div class="rbar">
+    <a data-go="subject"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg> رجوع</a>
+    <span class="mid">صفحة ١ من ٢٤</span>
+    <a href="https://drive.google.com/" target="_blank" rel="noopener">درايف <svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+  </div>
+</section>
+
+<section class="scr" id="videos">
+  <div class="top"><div class="bk" data-go="tools"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>تسجيل المحاضرات</h2><div class="sp"></div></div>
+  <div class="vcard"><div class="th"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Watching_Campaign_Videos_%282726050322%29.jpg/960px-Watching_Campaign_Videos_%282726050322%29.jpg" alt=""><span class="pl"><span><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></span></span><span class="du">٢٤:١٨</span></div><div class="bd"><b>شرح الرقابة على دستورية القوانين</b><small>القانون الدستوري · د. أحمد شوقي</small></div></div>
+  <div class="vcard"><div class="th"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Books_on_Shelf_at_the_Ghalib_Chamber_Law_Library_2.jpg/960px-Books_on_Shelf_at_the_Ghalib_Chamber_Law_Library_2.jpg" alt=""><span class="pl"><span><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></span></span><span class="du">٣١:٠٥</span></div><div class="bd"><b>مراجعة ليلة الامتحان — عقوبات م٢</b><small>عقوبات · د. محمود السيد</small></div></div>
+  <div class="vcard"><div class="th"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Aula_de_ex%C3%A1menes_Caminos.jpg/960px-Aula_de_ex%C3%A1menes_Caminos.jpg" alt=""><span class="pl"><span><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></span></span><span class="du">١٨:٤٢</span></div><div class="bd"><b>أساسيات الإثبات الإجرائي</b><small>إثبات إجرائي · د. طارق عبد الله</small></div></div>
+  <div class="foot">إعداد الجمل</div>
+</section>
+<section class="scr" id="rooms">
+  <div class="sec" style="padding-top:16px"><h2>الرومات والمناقشات</h2><a data-go="reca">تسجيل الرومات <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a></div>
+  <div class="room"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.4-4.2A8 8 0 1 1 21 12z"/></svg></div><div class="in"><b>روم القانون الدستوري</b><small>٢٤ طالب</small><div class="live"><i></i> ٧ متصلين</div></div><a class="jn">انضم</a></div>
+  <div class="room"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.4-4.2A8 8 0 1 1 21 12z"/></svg></div><div class="in"><b>روم عقوبات م٢</b><small>٣١ طالب</small><div class="live"><i></i> ١٢ متصلين</div></div><a class="jn">انضم</a></div>
+  <div class="room"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.4-4.2A8 8 0 1 1 21 12z"/></svg></div><div class="in"><b>روم القانون الدولي</b><small>١٨ طالب</small><div class="live"><i></i> ٣ متصلين</div></div><a class="jn">انضم</a></div>
+  <div class="room"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.4-4.2A8 8 0 1 1 21 12z"/></svg></div><div class="in"><b>روم الإثبات الإجرائي</b><small>١٤ طالب</small><div class="live"><i></i> متصل واحد</div></div><a class="jn">انضم</a></div>
+  <div class="foot">إعداد الجمل</div>
+</section>
+
+<section class="scr" id="reca">
+  <div class="top"><div class="bk" data-go="tools"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>تسجيل الرومات</h2><div class="sp"></div></div>
+  <div style="padding-top:12px">
+    <div class="vcard"><div class="th"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/People_seated_at_table_participating_in_group_discussion_during_meeting.jpg/960px-People_seated_at_table_participating_in_group_discussion_during_meeting.jpg" alt=""><span class="pl"><span><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></span></span><span class="du">٥٢:١٠</span></div><div class="bd"><b>تسجيل روم القانون الدستوري — ٢٣ ديسمبر</b><small>مراجعة باب الرقابة الدستورية</small></div></div>
+    <div class="vcard"><div class="th"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/People_seated_at_table_participating_in_group_discussion_during_meeting.jpg/960px-People_seated_at_table_participating_in_group_discussion_during_meeting.jpg" alt=""><span class="pl"><span><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></span></span><span class="du">٤١:٣٥</span></div><div class="bd"><b>تسجيل روم عقوبات م٢ — ٢٠ ديسمبر</b><small>أسئلة الطلبة في القصد الجنائي</small></div></div>
+    <div class="foot">إعداد الجمل</div>
+  </div>
+</section>
+
+<section class="scr" id="chats">
+  <div class="sec" style="padding-top:14px"><h2>شات الطلبة العام</h2><a>٢٤ طالب</a></div>
+  <div class="gchat">
+    <div class="msg"><img src="https://elgaml-elite.github.io/assets/avatars/128/av03_128.png" alt=""><div class="bd"><div class="who"><b>أحمد سامي</b><span>١٠:٤٢</span></div><p>هتلاقي المحاضرة الرابعة في الملفات، نزلتها امبارح</p></div></div>
+    <div class="msg"><img src="https://elgaml-elite.github.io/assets/avatars/128/av07_128.png" alt=""><div class="bd"><div class="who"><b>مريم حسن</b><span>١٠:٤٥</span></div>
+      <div class="quote"><b>أحمد سامي</b> هتلاقي المحاضرة الرابعة في الملفات، نزلتها امبارح</div>
+      <p>شكرًا يا أحمد، نزلتها فعلًا 🙏</p></div></div>
+    <div class="msg"><img src="https://elgaml-elite.github.io/assets/avatars/128/av11_128.png" alt=""><div class="bd"><div class="who"><b>سلمى فؤاد</b><span>١٠:٥١</span></div><p>حد عنده ملخص الرقابة على دستورية القوانين؟</p></div></div>
+    <div class="msg"><img src="https://elgaml-elite.github.io/assets/avatars/128/av16_128.png" alt=""><div class="bd"><div class="who"><b>كريم منصور</b><span>١٠:٥٣</span></div>
+      <div class="quote"><b>سلمى فؤاد</b> حد عنده ملخص الرقابة على دستورية القوانين؟</div>
+      <p>موجود في تاب الملخصات جوه المادة</p></div></div>
+    <div class="msg"><img src="https://elgaml-elite.github.io/assets/avatars/128/av01_128.png" alt=""><div class="bd"><div class="who"><b>إسماعيل الجمل</b><span>١٠:٥٥</span></div><p>أي حد عنده سؤال في المحاضرة الجديدة يكتبه هنا 👌</p></div></div>
+    <div class="msg"><img src="https://elgaml-elite.github.io/assets/avatars/128/av05_128.png" alt=""><div class="bd"><div class="who"><b>نور عادل</b><span>١٠:٥٨</span></div>
+      <div class="quote"><b>إسماعيل الجمل</b> أي حد عنده سؤال في المحاضرة الجديدة يكتبه هنا</div>
+      <p>سؤال في تعريف الرقابة السياسية لو سمحت</p></div></div>
+  </div>
+  <div class="ginput"><input placeholder="اكتب رسالتك للطلبة..."><button>إرسال</button></div>
+</section>
+
+<section class="scr" id="exams">
+  <div class="top"><div class="bk" data-go="tools"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>الامتحانات</h2><div class="sp"></div></div>
+  <div class="exam"><b>اختبار شامل — القانون الدستوري</b><div class="meta"><span>٢٠ دقيقة</span><span>٢٠ سؤال</span></div><a class="go" data-go="quiz">ابدأ الاختبار</a></div>
+  <div class="exam"><b>اختبار قصير — عقوبات م٢</b><div class="meta"><span>١٠ دقايق</span><span>١٠ أسئلة</span></div><a class="go" data-go="quiz">ابدأ الاختبار</a></div>
+  <div class="exam"><b>امتحان تجريبي — دولي عام</b><div class="meta"><span>٣٠ دقيقة</span><span>٣٠ سؤال</span></div><a class="go" data-go="quiz">ابدأ الاختبار</a></div>
+  <div class="sec"><h2>نتايجك</h2></div>
+  <div class="frow"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></div><div class="in"><b>اختبار دستوري — الأسبوع اللي فات</b><small>١٧ من ٢٠ · ٨٥٪</small></div><a class="op" data-go="honor">لوحة الشرف</a></div>
+  <div class="foot">إعداد الجمل</div>
+</section>
+
+<section class="scr" id="quiz">
+  <div class="top"><div class="bk" data-go="exams"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>اختبار دستوري</h2><div class="sp"></div></div>
+  <div class="qwrap">
+    <div class="qhead"><span>سؤال ٣ من ٢٠</span><span class="tm">١٤:٥٩ متبقي</span></div>
+    <div class="qcard">
+      <b>مبدأ سمو الدستور يعني إن القواعد الدستورية أعلى من:</b>
+      <div class="opt sel"><span class="n">أ</span> القوانين العادية واللوائح</div>
+      <div class="opt"><span class="n">ب</span> المعاهدات الدولية فقط</div>
+      <div class="opt"><span class="n">ج</span> أحكام القضاء الإداري</div>
+      <div class="opt"><span class="n">د</span> لوائح الجامعات</div>
+    </div>
+    <button class="btn" style="margin-top:16px" data-go="exams">السؤال التالي</button>
+  </div>
+</section>
+
+<section class="scr" id="tools">
+  <div class="sec" style="padding-top:16px"><h2>الأدوات</h2></div>
+  <div class="tools">
+    
+    <a class="tool" data-go="reca"><span class="ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 11l6-3.2v8.4l-6-3.2z"/></svg></span><div class="in"><b>تسجيل الرومات</b><small>الرومات المسجلة</small></div><svg class="ch" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+    <a class="tool" data-go="exams"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M9 15l2 2 4-4"/></svg></span><div class="in"><b>الامتحانات</b><small>اختبارات وتقييم مستواك</small></div><svg class="ch" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+    <a class="tool" data-go="honor"><span class="ic"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 0 1-12 0z"/><path d="M6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3"/></svg></span><div class="in"><b>لوحة الشرف</b><small>ترتيب الطلبة بالنقاط</small></div><svg class="ch" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+    <a class="tool"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/><path d="M8 13h7M8 17h5"/></svg></span><div class="in"><b>التقرير الأسبوعي</b><small>متابعة تقدّمك في كل مادة</small></div><svg class="ch" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+    <a class="tool"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="M8 14h3M13 14h3M8 18h3"/></svg></span><div class="in"><b>الجداول</b><small>جدول المحاضرات والامتحانات</small></div><svg class="ch" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+    <a class="tool"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 11h2M12 11h2M16 11h.01M8 15h2M12 15h2M16 15h.01"/></svg></span><div class="in"><b>حساب النتيجة</b><small>احسب تقديرك و GPA</small></div><svg class="ch" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+  </div>
+  <div class="foot">إعداد الجمل</div>
+</section>
+<section class="scr" id="account">
+  <div class="prof"><img class="av" id="meAv" src="https://elgaml-elite.github.io/assets/avatars/128/av01_128.png" alt=""><b>إسماعيل الجمل</b><small>الفرقة الثانية · كلية الحقوق</small><div class="lv">متتميّز ★ · ١٢٤٠ نقطة</div></div>
+  <div class="stats" style="margin-top:0">
+    <div class="st"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><small>متوسطك</small><b>92<em>%</em></b></div>
+    <div class="st"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 13l2 2 4-4"/></svg><small>اختباراتك</small><b>12</b></div>
+    <div class="st"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/></svg><small>موادك</small><b>6</b></div>
+    <div class="st" data-go="honor"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 0 1-12 0z"/><path d="M6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3"/></svg><small>ترتيبك</small><b>4</b></div>
+  </div>
+  <div class="sec"><h2>الإعدادات</h2></div>
+  <a class="set" data-go="avatar"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c0-3.7 3.1-6 7-6s7 2.3 7 6"/></svg></span><span>تغيير الصورة</span><svg class="ch" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+  <a class="set" id="themeRow"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg></span><span>الوضع الليلي</span><svg class="ch" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+  <a class="set"><span class="ic"><svg viewBox="0 0 24 24"><path d="M18 15V10a6 6 0 1 0-12 0v5l-1.6 2.4h15.2z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><span>الإشعارات</span><svg class="ch" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+  <a class="set" href="https://wa.me/201115461165" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.4-4.2A8 8 0 1 1 21 12z"/></svg></span><span>تواصل مع المطور</span><svg class="ch" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+  <a class="set danger" data-go="login"><span class="ic"><svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg></span><span>تسجيل خروج</span><svg class="ch" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></a>
+  <div class="sec"><h2>شارك المنصة</h2></div>
+  <div class="qrs">
+    <div class="qr"><img src="qr-platform.png" alt="QR المنصة"><span>منصة الجمل المجانية</span></div>
+    <div class="qr"><img src="qr-group.png" alt="QR الجروب"><span>جروب الجمل واتساب</span></div>
+  </div>
+  <div class="foot">إعداد الجمل · نسخة المعاينة</div>
+</section>
+
+<section class="scr" id="honor">
+  <div class="top"><div class="bk" data-go="tools"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><h2>لوحة الشرف</h2><div class="sp"></div></div>
+  <div class="podium">
+    <div class="pc"><div class="med">🥈</div><img class="av" src="https://elgaml-elite.github.io/assets/avatars/128/av07_128.png" alt=""><b>مريم حسن</b><small>١١٨٠</small></div>
+    <div class="pc first"><div class="med">🥇</div><img class="av" src="https://elgaml-elite.github.io/assets/avatars/128/av03_128.png" alt=""><b>أحمد سامي</b><small>١٣٤٠</small></div>
+    <div class="pc"><div class="med">🥉</div><img class="av" src="https://elgaml-elite.github.io/assets/avatars/128/av11_128.png" alt=""><b>سلمى فؤاد</b><small>١١٥٥</small></div>
+  </div>
+  <div class="honor"><span class="n">4</span><img src="https://elgaml-elite.github.io/assets/avatars/128/av01_128.png" alt=""><span class="nm">إسماعيل الجمل</span><span class="pt">١٢٤٠</span></div>
+  <div class="honor"><span class="n">5</span><img src="https://elgaml-elite.github.io/assets/avatars/128/av16_128.png" alt=""><span class="nm">كريم منصور</span><span class="pt">١١٠٢</span></div>
+  <div class="honor"><span class="n">6</span><img src="https://elgaml-elite.github.io/assets/avatars/128/av05_128.png" alt=""><span class="nm">نور عادل</span><span class="pt">١٠٩٠</span></div>
+  <div class="honor"><span class="n">7</span><img src="https://elgaml-elite.github.io/assets/avatars/128/av09_128.png" alt=""><span class="nm">حسن عبد الرحمن</span><span class="pt">١٠٤٤</span></div>
+  <div class="honor"><span class="n">8</span><img src="https://elgaml-elite.github.io/assets/avatars/128/av13_128.png" alt=""><span class="nm">عمر خالد</span><span class="pt">٩٨٧</span></div>
+  <div class="foot">إعداد الجمل</div>
+</section>
+
+<nav id="nav">
+  <a class="on" data-go="home"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg>الرئيسية</a>
+  <a data-go="subjects"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg>المواد</a>
+  <a data-go="rooms"><svg viewBox="0 0 24 24"><path d="M17 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="9.5" cy="7" r="3.5"/><path d="M22 20v-1a4 4 0 0 0-3-3.8"/></svg>الرومات</a>
+  <a data-go="chats"><svg viewBox="0 0 24 24"><path d="M21 11.5a8 8 0 0 1-8 8H8l-5 3 1.4-4.2A8 8 0 1 1 21 11.5z"/></svg>المحادثات</a>
+  <a data-go="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>الإعدادات</a>
+  <a data-go="tools"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>الأدوات</a>
+</nav>
+
+<script>
+var MAIN=['home','subjects','rooms','chats','account','tools'];
+function go(id){
+  var s=document.querySelectorAll('.scr');for(var i=0;i<s.length;i++)s[i].classList.toggle('on',s[i].id===id);
+  var m=MAIN.indexOf(id)>-1;
+  document.getElementById('hdr').classList.toggle('hide',!m);
+  document.getElementById('nav').classList.toggle('hide',!m);
+  document.querySelectorAll('#nav a').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-go')===id)});
+  window.scrollTo(0,0);
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+}
+function theme(on){
+  document.body.classList.toggle('light',!!on);
+  document.querySelectorAll('.tog span').forEach(function(x,i){x.classList.toggle('on', on ? i===1 : i===1)});
+  try{localStorage.setItem('elg_theme',on?'light':'dark')}catch(e){}
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-go]'); if(t){e.preventDefault();go(t.getAttribute('data-go'));return;}
+  if(e.target.closest('#themeBtn')||e.target.closest('#themeRow')){theme(!document.body.classList.contains('light'));return;}
+  var sb=e.target.closest('[data-sub]'); if(sb){
+    var k=sb.getAttribute('data-sub');
+    document.querySelectorAll('[data-sub]').forEach(function(a){a.classList.toggle('on',a===sb)});
+    ['lec','bk','sum','mlz','vid','exm'].forEach(function(x){document.getElementById('sub-'+x).classList.toggle('hide',x!==k)});
+    return;
+  }
+  var p=e.target.closest('.opt'); if(p){p.parentNode.querySelectorAll('.opt').forEach(function(o){o.classList.remove('sel')});p.classList.add('sel');}
+  var a=e.target.closest('#avGrid .a'); if(a){a.parentNode.querySelectorAll('.a').forEach(function(o){o.classList.remove('on')});a.classList.add('on');}
+});
+// avatars
+(function(){
+  var g=document.getElementById('avGrid'),html='';
+  for(var i=1;i<=16;i++){var n=(i<10?'0':'')+i;
+    html+='<div class="a'+(i===1?' on':'')+'" data-av="'+n+'"><img src="https://elgaml-elite.github.io/assets/avatars/128/av'+n+'_128.png" alt=""></div>';}
+  g.innerHTML=html;
+})();
+try{if(localStorage.getItem('elg_theme')==='light')theme(true)}catch(e){}
+var h=location.hash.replace('#','');if(h&&document.getElementById(h))go(h);
+</script>
+</div>
+
+</body></html>
