@@ -314,6 +314,28 @@ html[data-theme="light"] .banner .dots i.on{background:var(--ac)}
 </style>
 </head>
 <body>
+<style>
+#egIntro{position:fixed;inset:0;z-index:99999;background:#F2ECDB;display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .35s ease}
+#egIntro.off{opacity:0;pointer-events:none}
+#egIntro video{width:100%;height:100%;object-fit:contain;display:block;background:#F2ECDB}
+</style>
+<div id="egIntro"><video id="egIntroV" src="intro.mp4" preload="none" muted playsinline webkit-playsinline disablepictureinpicture></video></div>
+<script>
+(function(){
+  var K='egIntroSeen', ov=document.getElementById('egIntro');
+  if(!ov) return;
+  var seen=false; try{ seen=sessionStorage.getItem(K)==='1'; }catch(e){}
+  if(seen){ if(ov.parentNode) ov.parentNode.removeChild(ov); return; }
+  try{ sessionStorage.setItem(K,'1'); }catch(e){}
+  var v=document.getElementById('egIntroV');
+  if(v){ v.muted=true; v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline',''); try{ var p=v.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){} }
+  setTimeout(function(){
+    ov.className='off';
+    setTimeout(function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }, 400);
+  },3500);
+})();
+</script>
+
 
 
 <div class="app">
