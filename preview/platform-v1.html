@@ -1105,9 +1105,7 @@ setTimeout(fix,400);setTimeout(fix,1200);setTimeout(fix,2400);
 
 <script>
 (function(){
-var PL={3:{f:'../plate-gold.png',box:[0,8,730,168],w:600,iw:0.55,cy:0.506,fs:56,col:'#FFE9B4'},
-        4:{f:'../plate-diamond.png',box:[0,96,640,248],w:480,iw:0.88,cy:0.512,fs:56,col:'#FFF1CB'},
-        5:{f:'../plate-legendary.png',box:[0,4,624,186],w:520,iw:0.85,cy:0.462,fs:50,col:'#FFD978'}};
+var PL={3:'plate-gold',4:'plate-diamond',5:'plate-legendary'};
 function lv(){return parseInt(localStorage.getItem('pv_level')||'3',10)}
 function av(){try{var v=localStorage.getItem('pv_avatar');if(v)return v}catch(e){}var i=document.querySelector('.pav img')||document.querySelector('.av img');return i?i.src:''}
 function build(){var L=lv(),a=av();if(!a)return;document.querySelectorAll('#s-chats .bubble.me').forEach(function(el){if(el.querySelector('.chdr'))return;var h=document.createElement('div');h.className='chdr';var FR={2:'frame-silver.png',3:'frame-gold.webp',4:'frame-diamond.webp',5:'frame-legendary.webp'};var wr=document.createElement('span');wr.className='chavw';var im=document.createElement('img');im.className='chav';im.setAttribute('src',a);wr.appendChild(im);if(FR[L]){var fri=document.createElement('img');fri.className='chfr';fri.setAttribute('src','../'+FR[L]);wr.appendChild(fri)}var nm=document.createElement('div');nm.className='chnm';if(PL[L]){var pi=document.createElement('img');pi.setAttribute('src','../'+PL[L]+'.png');nm.appendChild(pi)}var sp=document.createElement('span');sp.textContent='إسماعيل أحمد';nm.appendChild(sp);h.appendChild(wr);h.appendChild(nm);el.insertBefore(h,el.firstChild)})}
@@ -1131,9 +1129,9 @@ var FR={2:{w:440,h:438,hole:[39,41,396,375],f:'../frame-silver.png'},
         3:{w:480,h:462,hole:[86,83,393,378],f:'../frame-gold.webp'},
         4:{w:480,h:467,hole:[86,84,393,382],f:'../frame-diamond.webp'},
         5:{w:480,h:474,hole:[100,118,380,404],f:'../frame-legendary.webp'}};
-var PL={3:{f:'../plate-gold.png',box:[0,8,730,168],iw:0.70,cy:0.48,fs:60,col:'#FFE9B4'},
-        4:{f:'../plate-diamond.png',box:[0,96,640,248],iw:0.90,cy:0.455,fs:56,col:'#FFF1CB'},
-        5:{f:'../plate-legendary.png',box:[0,4,624,186],iw:0.80,cy:0.55,fs:50,col:'#FFD978'}};
+var PL={3:{f:'../plate-gold.png',box:[0,8,730,168],w:600,iw:0.55,cy:0.506,fs:56,col:'#FFE9B4'},
+        4:{f:'../plate-diamond.png',box:[0,96,640,248],w:480,iw:0.88,cy:0.512,fs:56,col:'#FFF1CB'},
+        5:{f:'../plate-legendary.png',box:[0,4,624,186],w:520,iw:0.85,cy:0.462,fs:50,col:'#FFD978'}};
 var COL={1:['#cd7f32','#e9b07a'],2:['#c9d4e2','#eaf1fb'],3:['#e8c477','#f6e3ae'],4:['#9fd8ff','#d8f2ff'],5:['#c79bff','#ffd978']};
 var NM={1:'البرونزي',2:'الفضي',3:'الذهبي',4:'الماسي',5:'الأسطوري'};
 var RG={1:'٠–١٠٠ نقطة',2:'١٠١–٢٠٠ نقطة',3:'٢٠١–٣٥٠ نقطة',4:'٣٥١–٥٠٠ نقطة',5:'٥٠٠+ نقطة'};
