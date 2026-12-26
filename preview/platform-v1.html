@@ -1570,5 +1570,247 @@ build();
  paint();
 })();
 </script>
+
+<style id="pvr-css">
+#s-room .board{position:relative}
+#prCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:2;border-radius:22px}
+#prTxts{position:absolute;inset:0;z-index:3;pointer-events:none}
+.pr-txt{position:absolute;pointer-events:auto;background:#fffdf3;border:1px solid #e6e2cf;border-radius:10px;padding:5px 9px;font-size:13.5px;color:#25303f;max-width:62%;cursor:move;box-shadow:0 4px 10px rgba(0,0,0,.09);line-height:1.6}
+.pr-txt.hl{background:#fff3b8;border-color:#ecd97a}
+#prPdf{position:absolute;inset:0;z-index:4;display:none;background:#fff;border-radius:22px;overflow:hidden}
+#prPdf .pdoc{width:100%;height:100%;border:0;display:block;object-fit:contain;background:#fff}
+#prPdfCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:5}
+#prPdf .pclose{position:absolute;top:8px;left:8px;z-index:7;width:30px;height:30px;border-radius:10px;background:rgba(20,26,40,.72);color:#fff;display:grid;place-items:center;cursor:pointer;font-size:16px}
+.pr-opts{display:none;gap:8px;align-items:center;margin-top:8px;padding:8px 10px;border-radius:14px;background:var(--card2);border:1px solid var(--line);flex-wrap:wrap}
+.pr-opts.on{display:flex}
+.pr-sw{width:26px;height:26px;border-radius:9px;border:2px solid transparent;cursor:pointer}
+.pr-sw.on{border-color:#e8c479}
+.pr-sz{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;cursor:pointer;background:var(--card);border:1px solid var(--line)}
+.pr-sz.on{border-color:#e8c479;background:rgba(232,196,119,.18)}
+.pr-sz i{display:block;background:currentColor;border-radius:50%}
+.pr-chat{position:absolute;inset:0;z-index:9;background:var(--bg);display:none;flex-direction:column;border-radius:22px}
+.pr-chat.on{display:flex}
+.pr-chat .pch{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px}
+.pr-chat .pcm{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.pr-chat .pcm .pm{max-width:82%;padding:8px 11px;border-radius:13px;background:var(--card2);font-size:13px;line-height:1.7}
+.pr-chat .pcm .pm.me{align-self:flex-start;background:rgba(232,196,119,.16);border:1px solid rgba(232,196,119,.4)}
+.pr-chat .pcm .pm b{display:block;font-size:11px;color:var(--dim);margin-bottom:2px}
+.pr-chat .pcb{display:flex;gap:8px;padding:9px 10px;border-top:1px solid var(--line)}
+.pr-chat .pcb input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--txt);font-family:inherit;font-size:13.5px}
+.pr-chat .pcb button{border:0;border-radius:12px;padding:0 16px;background:linear-gradient(160deg,#e8c479,#c9a24f);color:#241d0d;font-weight:800;font-family:inherit;cursor:pointer}
+.pr-rec{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 12px;border-radius:14px;background:rgba(239,74,90,.12);border:1px solid rgba(239,74,90,.35);font-size:12.5px}
+.pr-rec button{border:0;border-radius:10px;padding:6px 12px;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;background:rgba(255,255,255,.14);color:var(--txt)}
+.pr-rec .dot{width:9px;height:9px;border-radius:50%;background:#ef4a5a;animation:pvblink 1.2s infinite}
+@keyframes pvblink{50%{opacity:.25}}
+.pr-sheet{position:fixed;inset:0;z-index:80;background:rgba(8,10,18,.62);display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.pr-sheet.on{display:flex}
+.pr-sheet .pbox{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 16px 22px;margin-bottom:0}
+.pr-sheet h4{margin:0 0 10px;font-size:15px}
+.pr-sheet .prow{display:flex;gap:8px;flex-wrap:wrap}
+.pr-sheet .prow button,.pr-sheet .prow label{flex:1;min-width:130px;text-align:center;padding:12px;border-radius:13px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
+</style>
+
+<script id="pvr-js">
+(function(){
+ var R=document.getElementById('s-room'); if(!R||R.__pvr) return; R.__pvr=1;
+ var board=R.querySelector('.board'); if(!board) return;
+ board.innerHTML='<canvas id="prCv"></canvas><div id="prTxts"></div><div id="prPdf"><div class="pclose" id="prPdfX">&#10005;</div></div>';
+
+ // ---------- state ----------
+ var S={tool:'pen',color:'#1d2b45',size:3,hl:'#ffe066',strokes:[],redo:[],pdfStrokes:[]};
+ var cv=document.getElementById('prCv'), ctx=cv.getContext('2d');
+ var pdfBox=document.getElementById('prPdf'), pdfCv=null, pctx=null;
+ var dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));
+
+ function fit(){
+   var w=board.clientWidth||320, h=board.clientHeight||300;
+   cv.width=w*dpr; cv.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+   draw(ctx,S.strokes,w,h,'#fbfbf7');
+   if(pdfCv){ var pw=pdfBox.clientWidth||320, ph=pdfBox.clientHeight||300; pdfCv.width=pw*dpr; pdfCv.height=ph*dpr; pctx.setTransform(dpr,0,0,dpr,0,0); draw(pctx,S.pdfStrokes,pw,ph,null); }
+ }
+ function draw(c,list,w,h,bg){
+   c.clearRect(0,0,w,h); if(bg){c.fillStyle=bg;c.fillRect(0,0,w,h);}
+   for(var i=0;i<list.length;i++){ var s=list[i]; c.save();
+     c.globalCompositeOperation = s.t==='er' ? 'destination-out' : 'source-over';
+     c.strokeStyle=s.c; c.lineWidth=s.t==='er'?s.w*3:s.w; c.lineCap='round'; c.lineJoin='round';
+     if(s.t==='hl'){ c.globalAlpha=.34; c.lineWidth=s.w*4.5; }
+     c.beginPath();
+     if(s.p.length===1){ c.arc(s.p[0].x,s.p[0].y,c.lineWidth/2,0,6.283); c.fillStyle=s.c; c.fill(); }
+     else { c.moveTo(s.p[0].x,s.p[0].y); for(var k=1;k<s.p.length;k++) c.lineTo(s.p[k].x,s.p[k].y); c.stroke(); }
+     c.restore();
+   }
+ }
+ function pt(e,el){ var r=el.getBoundingClientRect(); var t=e.touches&&e.touches[0]?e.touches[0]:e; return {x:t.clientX-r.left,y:t.clientY-r.top}; }
+ function hook(canvas,getCtx,list,redraw){
+   var cur=null;
+   canvas.addEventListener('pointerdown',function(e){
+     if(S.tool==='text'){ return; }
+     canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);
+     cur={t:S.tool==='hl'?'hl':(S.tool==='er'?'er':'pen'),c:S.tool==='er'?'#000':(S.tool==='hl'?S.hl:S.color),w:S.size,p:[pt(e,canvas)]};
+     list.push(cur); redraw();
+   });
+   canvas.addEventListener('pointermove',function(e){
+     if(!cur) return; var p=pt(e,canvas); cur.p.push(p); redraw();
+   });
+   canvas.addEventListener('pointerup',function(){ cur=null; });
+   canvas.addEventListener('pointercancel',function(){ cur=null; });
+   canvas.addEventListener('pointerleave',function(){ cur=null; });
+ }
+ hook(cv,function(){return ctx;},S.strokes,function(){draw(ctx,S.strokes,board.clientWidth,board.clientHeight,'#fbfbf7');});
+
+ // ---------- toolbar ----------
+ var tools=R.querySelector('.rtools');
+ var TIP={pen:'قلم',hl:'هايلايت',er:'ممحاة',txt:'تكست',pdf:'فتح PDF',undo:'تراجع',clear:'مسح الكل',save:'حفظ صورة'};
+ var order=['pen','hl','er','txt','pdf','undo','clear','save'];
+ if(tools){ var btns=tools.querySelectorAll('.rtool');
+   for(var i=0;i<btns.length && i<order.length;i++){
+     btns[i].setAttribute('data-tool',order[i]); btns[i].setAttribute('title',TIP[order[i]]); btns[i].style.cursor='pointer';
+     if(i===0) btns[i].classList.add('on'); else btns[i].classList.remove('on');
+   }
+ }
+ var opts=document.createElement('div'); opts.className='pr-opts'; opts.id='prOpts';
+ var COLORS=['#1d2b45','#c0392b','#1f7a4d','#2b5fb5','#8e44ad','#e8a33d'];
+ var SIZES=[2,3,5,8];
+ var html='';
+ for(var ci=0;ci<COLORS.length;ci++) html+='<div class="pr-sw'+(ci===0?' on':'')+'" data-c="'+COLORS[ci]+'" style="background:'+COLORS[ci]+'"></div>';
+ html+='<div style="width:1px;height:22px;background:var(--line);margin:0 2px"></div>';
+ for(var si=0;si<SIZES.length;si++) html+='<div class="pr-sz'+(si===1?' on':'')+'" data-s="'+SIZES[si]+'"><i style="width:'+(SIZES[si]+2)+'px;height:'+(SIZES[si]+2)+'px"></i></div>';
+ opts.innerHTML=html;
+ if(tools && tools.parentNode) tools.parentNode.insertBefore(opts, tools.nextSibling);
+ function toast(msg){ var t=document.createElement('div');
+   t.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:90;background:rgba(18,22,34,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:12.5px;font-family:inherit;max-width:86%;text-align:center';
+   t.textContent=msg; document.body.appendChild(t); setTimeout(function(){t.remove();},2400);
+ }
+ function setTool(name){
+   S.tool=name;
+   if(tools){ var bs=tools.querySelectorAll('.rtool'); for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-tool')===name); }
+   opts.classList.toggle('on', name==='pen'||name==='hl'||name==='er');
+   if(name==='undo'){ if(S.pdfStrokes.length && pdfBox.style.display==='block'){S.pdfStrokes.pop(); fit();} else if(S.strokes.length){S.strokes.pop(); fit();} S.tool='pen'; setTool('pen'); }
+   if(name==='clear'){ if(pdfBox.style.display==='block'){S.pdfStrokes=[];} else {S.strokes=[];} fit(); toast('اتمسح — وبيتمسح عند كل الطلبة'); setTool('pen'); }
+   if(name==='pdf'){ openPdfSheet(); setTool('pen'); }
+   if(name==='save'){ try{ var a=document.createElement('a'); a.download='board.png'; a.href=cv.toDataURL('image/png'); a.click(); toast('اتحفظت صورة البورد'); }catch(e){ toast('مش قادر أحفظ هنا'); } setTool('pen'); }
+   if(name==='txt'){ toast('دوس على أي مكان في البورد عشان تكتب'); }
+ }
+ if(tools){ tools.addEventListener('click',function(e){
+   var b=e.target.closest('.rtool'); if(!b) return; setTool(b.getAttribute('data-tool'));
+ }); }
+ opts.addEventListener('click',function(e){
+   var sw=e.target.closest('.pr-sw'); if(sw){ S.color=sw.getAttribute('data-c'); var all=opts.querySelectorAll('.pr-sw'); for(var i=0;i<all.length;i++) all[i].classList.toggle('on',all[i]===sw); return; }
+   var sz=e.target.closest('.pr-sz'); if(sz){ S.size=Number(sz.getAttribute('data-s')); var al2=opts.querySelectorAll('.pr-sz'); for(var j=0;j<al2.length;j++) al2[j].classList.toggle('on',al2[j]===sz); }
+ });
+
+ // ---------- text tool ----------
+ var txtLayer=document.getElementById('prTxts');
+ board.addEventListener('pointerdown',function(e){
+   if(S.tool!=='text') return;
+   var r=board.getBoundingClientRect(); var x=e.clientX-r.left, y=e.clientY-r.top;
+   var d=document.createElement('div'); d.className='pr-txt'; d.style.left=Math.max(4,x-40)+'px'; d.style.top=Math.max(4,y-12)+'px';
+   var inp=document.createElement('input'); inp.style.cssText='border:0;background:transparent;outline:0;font-family:inherit;font-size:13.5px;color:#25303f;width:120px';
+   d.appendChild(inp); txtLayer.appendChild(d); inp.focus();
+   inp.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); var v=inp.value.trim(); if(!v){d.remove();} else { d.textContent=v; d.style.cursor='move'; dragify(d); } S.tool='pen'; setTool('pen'); toast('ظهرت عند كل الطلبة'); } });
+   inp.addEventListener('blur',function(){ if(inp.value.trim()){ d.textContent=inp.value.trim(); dragify(d);} else d.remove(); });
+   e.preventDefault(); e.stopPropagation();
+ },true);
+ function dragify(d){
+   d.addEventListener('pointerdown',function(ev){ if(d.querySelector('input')) return;
+     ev.stopPropagation(); var sx=ev.clientX, sy=ev.clientY, ox=parseFloat(d.style.left)||0, oy=parseFloat(d.style.top)||0;
+     function mv(e2){ d.style.left=(ox+e2.clientX-sx)+'px'; d.style.top=(oy+e2.clientY-sy)+'px'; }
+     function up(){ document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); }
+     document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up);
+   });
+ }
+
+ // ---------- PDF / files ----------
+ var sheet=document.createElement('div'); sheet.className='pr-sheet';
+ sheet.innerHTML='<div class="pbox"><h4>افتح ملف على البورد</h4><div class="prow"><label>من جهازك<input id="prFile" type="file" accept="application/pdf,image/*" style="display:none"></label><button data-plat="1">ملفات المنصة</button></div><div style="font-size:11.5px;color:var(--dim);margin-top:10px;line-height:1.8">الملف بيظهر لكل الطلبة، والقلم والهايلايت بيشتغلوا فوقه.</div></div>';
+ document.body.appendChild(sheet);
+ sheet.addEventListener('click',function(e){ if(e.target===sheet) sheet.classList.remove('on'); });
+ function openPdfSheet(){ sheet.classList.add('on'); }
+ sheet.querySelector('[data-plat]').addEventListener('click',function(){
+   sheet.classList.remove('on');
+   var pick=document.createElement('div'); pick.className='pr-sheet on';
+   pick.innerHTML='<div class="pbox"><h4>ملفات المنصة</h4><div class="prow" style="flex-direction:column"><button data-f="1">اقتصاد — محاضرة ٩.pdf</button><button data-f="2">قانون مدني — المادة ١٤٧.pdf</button><button data-f="3">شريعة — ملخص ٣.pdf</button></div></div>';
+   document.body.appendChild(pick);
+   pick.addEventListener('click',function(ev){ if(ev.target===pick){pick.remove();return;} var b=ev.target.closest('[data-f]'); if(!b) return;
+     pick.remove(); showPdf(null,b.textContent); });
+ });
+ sheet.querySelector('#prFile').addEventListener('change',function(ev){
+   var f=ev.target.files&&ev.target.files[0]; if(!f) return; sheet.classList.remove('on');
+   showPdf(URL.createObjectURL(f), f.name);
+ });
+ function showPdf(url,name){
+   pdfBox.style.display='block';
+   var old=pdfBox.querySelector('.pdoc'); if(old) old.remove();
+   var el;
+   if(url && /^image\//.test('')&&false){}
+   if(url && /(\.png|\.jpg|\.jpeg|\.webp)$/i.test(name||'')){ el=document.createElement('img'); el.src=url; }
+   else { el=document.createElement('iframe'); el.src=url||''; }
+   el.className='pdoc'; pdfBox.appendChild(el);
+   if(!pdfCv){ pdfCv=document.createElement('canvas'); pdfCv.id='prPdfCv'; pdfBox.appendChild(pdfCv); pctx=pdfCv.getContext('2d');
+     hook(pdfCv,function(){return pctx;},S.pdfStrokes,function(){draw(pctx,S.pdfStrokes,pdfBox.clientWidth,pdfBox.clientHeight,null);});
+   }
+   fit(); toast('الملف اتفتح عند كل الطلبة');
+ }
+ document.getElementById('prPdfX').addEventListener('click',function(){ pdfBox.style.display='none'; S.pdfStrokes=[]; });
+
+ // ---------- chat inside room ----------
+ var chat=document.createElement('div'); chat.className='pr-chat';
+ chat.innerHTML='<div class="pch"><span>شات الروم</span><span style="flex:1"></span><span class="pclose" id="prChX" style="position:static;background:transparent;color:var(--dim)">&#10005;</span></div><div class="pcm" id="prChM"><div class="pm"><b>سلمى</b>ممكن نعيد جزء السبب في العقد؟</div><div class="pm"><b>محمود</b>البورد واقف عندي ثانية بس رجع</div></div><div class="pcb"><input id="prChI" placeholder="اكتب في الشات..."><button id="prChS">إرسال</button></div>';
+ board.parentNode.insertBefore(chat, board.nextSibling);
+ chat.style.position='relative'; chat.style.height=board.clientHeight?Math.max(260,board.clientHeight)+'px':'320px'; chat.style.marginTop='10px';
+ document.getElementById('prChX').addEventListener('click',function(){ chat.classList.remove('on'); });
+ function send(){
+   var i=document.getElementById('prChI'); var v=(i.value||'').trim(); if(!v) return; i.value='';
+   var m=document.createElement('div'); m.className='pm me'; m.innerHTML='<b>أنت</b>'; m.appendChild(document.createTextNode(v));
+   var box=document.getElementById('prChM'); box.appendChild(m); box.scrollTop=box.scrollHeight;
+ }
+ document.getElementById('prChS').addEventListener('click',send);
+ document.getElementById('prChI').addEventListener('keydown',function(e){ if(e.key==='Enter') send(); });
+
+ // ---------- action buttons ----------
+ var racts=R.querySelectorAll('.racts .ract');
+ for(var ai=0;ai<racts.length;ai++){
+   var b=racts[ai]; b.style.cursor='pointer';
+   if(ai===1){ b.setAttribute('title','شات الروم'); b.addEventListener('click',function(){ chat.classList.add('on'); setTimeout(function(){var i=document.getElementById('prChI'); if(i) i.focus();},60); }); }
+   if(ai===2){ b.setAttribute('title','كود/لينك الروم'); b.addEventListener('click',function(){ toast('كود الروم: ELG-9K2F · اللينك اتنسخ'); try{navigator.clipboard.writeText('https://elgaml-elite.github.io/#/room/ELG-9K2F');}catch(e){} }); }
+   if(ai===3){ b.setAttribute('title','المايك للأدمن بس'); b.addEventListener('click',function(){ toast('المايك للأدمن بس — الطلبة مفيش حد عنده مايك'); }); }
+ }
+
+ // ---------- record bar (admin) ----------
+ var rec=document.createElement('div'); rec.className='pr-rec';
+ rec.innerHTML='<span class="dot"></span><span id="prRecT" style="font-variant-numeric:tabular-nums">00:00</span><span style="flex:1;color:var(--dim)">تسجيل الروم</span><button id="prRecP">بدء</button><button id="prRecS" style="display:none">إيقاف</button>';
+ var actWrap=R.querySelector('.racts'); if(actWrap&&actWrap.parentNode) actWrap.parentNode.insertBefore(rec, actWrap.nextSibling);
+ var recT=0,recI=null,recOn=0,recPaused=0;
+ function fmt(n){ var m=Math.floor(n/60), s=n%60; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
+ document.getElementById('prRecP').addEventListener('click',function(){
+   var p=this;
+   if(!recOn){ recOn=1; recT=0; p.textContent='إيقاف مؤقت'; p.setAttribute('data-st','1');
+     document.getElementById('prRecS').style.display='';
+     recI=setInterval(function(){ if(!recPaused){ recT++; document.getElementById('prRecT').textContent=fmt(recT);} },1000);
+     toast('بدأ التسجيل — هيظهر في الريكورد بصوت الأدمن والشات');
+     return; }
+   if(p.getAttribute('data-st')==='1'){ recPaused=1; p.textContent='استكمال'; p.setAttribute('data-st','2'); toast('التسجيل متوقف مؤقتًا'); }
+   else { recPaused=0; p.textContent='إيقاف مؤقت'; p.setAttribute('data-st','1'); toast('كمّل التسجيل'); }
+ });
+ document.getElementById('prRecS').addEventListener('click',function(){
+   clearInterval(recI); recOn=0; recPaused=0; this.style.display='none';
+   var p=document.getElementById('prRecP'); p.textContent='بدء'; p.setAttribute('data-st','');
+   var s2=document.createElement('div'); s2.className='pr-sheet on';
+   s2.innerHTML='<div class="pbox"><h4>خلص التسجيل ('+fmt(recT)+') — تحب ترفعه على المنصة؟</h4><div class="prow"><button data-up="1">ارفع على المنصة ويوتيوب</button><button data-up="0">لاحقًا</button></div><div style="font-size:11.5px;color:var(--dim);margin-top:10px;line-height:1.8">لو رفعت: يترفع باسم «'+ (document.querySelector('#s-room > div:nth-child(3)')?document.querySelector('#s-room > div:nth-child(3)').textContent.trim():'الروم') +'» بنفس الاسم بالظبط، والصوت والصورة بجودة عالية، ومحادثات الطلبة تظهر جوه الريكورد.</div></div>';
+   document.body.appendChild(s2);
+   s2.addEventListener('click',function(ev){ var b=ev.target.closest('[data-up]'); if(!b){ if(ev.target===s2) s2.remove(); return; }
+     var up=b.getAttribute('data-up')==='1'; s2.remove(); toast(up?'بيترفع دلوقتي على يوتيوب والمنصة...':'اتحفظ عندك، تقدر ترفعه بعدين'); });
+ });
+
+ // ---------- cap + participants ----------
+ var capLine=R.querySelectorAll('div');
+ for(var qi=0;qi<capLine.length;qi++){ var el=capLine[qi]; if(el.children.length===0 && /بيشوفوا/.test(el.textContent||'') && el.textContent.length<20){ el.textContent='١٢٠ / ١٥٠'; el.setAttribute('title','سقف الروم ١٥٠ طالب'); } }
+
+ fit(); window.addEventListener('resize',fit);
+ var ro=window.ResizeObserver?new ResizeObserver(function(){fit();}):null; if(ro) ro.observe(board);
+ setTimeout(fit,400);
+})();
+</script>
+
 </body>
 </html>
