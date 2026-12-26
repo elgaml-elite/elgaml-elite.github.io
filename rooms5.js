@@ -1035,7 +1035,7 @@
     };
     if (force) { clearTimeout(VWT); send(); return; }
     if (VWT) return;
-    VWT = setTimeout(send, 140);
+    VWT = setTimeout(send, 60);
   }
   function vwApply(p) {
     if (!p || !cv) return;
@@ -1325,12 +1325,27 @@
       throw e;
     });
   }
-  function pdfRender() {
+  function pdfPre(pg) {
+  try { if (!(navigator.deviceMemory >= 4)) return; } catch (e) { return; }
+  var P = pdfState(); if (!P || !P.doc || !P.pages) return;
+  if (pg >= P.pages) return;
+  if (P.pre) { try { P.pre.c.width = 0; P.pre.c.height = 0; } catch (e) {} P.pre = null; }
+  var np = pg + 1, W = P.rw || 1200;
+  P.doc.getPage(np).then(function (page) {
+    var base = page.getViewport({ scale: 1 });
+    var h = Math.max(1, Math.round(W * base.height / base.width));
+    var oc = document.createElement("canvas"); oc.width = W; oc.height = h;
+    var vp = page.getViewport({ scale: W / base.width });
+    return pdfSafe(oc, page, vp).then(function () { if (P.pg !== pg) { try { oc.width = 0; } catch (e) {} return; } P.pre = { pg: np, c: oc, w: W, h: h }; });
+  }).catch(function () {});
+}
+function pdfRender() {
     var P = pdfState(); if (!P.doc) return;
     var pg = Math.max(1, Math.min(P.pages || 1, P.pg));
+    if (P.pre && P.pre.pg === pg) { var _pc = P.pre; P.pre = null; P.oc = _pc.c; P.w = 1200; P.h = 1200 * _pc.h / _pc.w; try { pdfLabel(); drawFile(); } catch (e) {} try { pdfPre(pg); } catch (e) {} return; }
     P.doc.getPage(pg).then(function (page) {
       var base = page.getViewport({ scale: 1 });
-      var w = 1600, h = Math.max(1, Math.round(w * base.height / base.width));
+      var _fc = document.getElementById("rms-filecv");var _d = Math.min(3, window.devicePixelRatio || 1);var _cw = (_fc && _fc.clientWidth) ? _fc.clientWidth : (window.innerWidth || 390);var w = Math.max(720, Math.min(1600, Math.round(_cw * _d))), h = Math.max(1, Math.round(w * base.height / base.width));P.rw = w;
       var oc = document.createElement("canvas");
       oc.width = w; oc.height = h;
       var octx = oc.getContext("2d");
@@ -1339,6 +1354,7 @@
         P.oc = oc; P.w = 1200; P.h = 1200 * h / w;
         if (!P.pend) { try { fProg(false); } catch (e) {} }
         pdfLabel(); drawFile();
+        try { pdfPre(pg); } catch (e) {}
       });
     }).catch(function (err) { var m = String((err && err.message) || err); if (K.pdf !== P || /cancel|destroy/i.test(m)) { try { fProg(false); } catch (e) {} return; } try { toast("مشكلة في عرض الصفحة: " + m, true); } catch (e) {} });
   }
@@ -1763,6 +1779,7 @@
     if (!K.open || !K.code) return;
     K.connUp = false;
     connChip(true);
+    try { if (!K.fbIv) { var _fb = 0; K.fbIv = setInterval(function () { try { if (!K.open || K.ch || _fb > 40) { clearInterval(K.fbIv); K.fbIv = null; return; } _fb++; stateSync(); } catch (e) {} }, 4000); } } catch (e) {}
     if (K.rtryT) return;
     var n = K.rtry || 0;
     var wait = Math.min(3000, 1000 * Math.pow(2, n));

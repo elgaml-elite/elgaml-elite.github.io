@@ -914,13 +914,13 @@
   }
   function serS(s) {
     var w2 = String(s.id).charAt(0) === "W";
-    return { id: s.id, t: s.tool, x: s.text || undefined, c: s.color, w: w2 ? Math.round(s.ww * 10) / 10 : s.size, p: s.points.map(function (q) { return w2 ? [Math.round(q[0]), Math.round(q[1])] : [Math.round(q[0] / DOCW * 1000), Math.round(q[1] / DOCH * 1000)]; }) };
+    return { id: s.id, t: s.tool, x: s.text || undefined, c: s.color, w: w2 ? Math.round(s.ww * 10) / 10 : s.size, points: s.points.map(function (q) { return w2 ? [Math.round(q[0]), Math.round(q[1])] : [Math.round(q[0] / DOCW * 1000), Math.round(q[1] / DOCH * 1000)]; }) };
   }
   function desS(o) {
     var w2 = String(o.id || "").charAt(0) === "W";
     var t = o.t === "e" ? "eraser" : (o.t === "h" ? "high" : (o.t && o.t.length > 1 ? o.t : "pen"));
-    if (w2) return { id: o.id, tool: t, color: o.c || INK[0], size: 4, ww: o.w || 2, text: o.x || "", points: (o.p || []).map(function (q) { return [q[0], q[1]]; }) };
-    return conv({ id: o.id || ("x" + Math.random()), tool: t, color: o.c || INK[0], size: o.w || 4, text: o.x || "", points: (o.p || []).map(function (q) { return [q[0] / 1000, q[1] / 1000]; }) });
+    if (w2) return { id: o.id, tool: t, color: o.c || INK[0], size: 4, ww: o.w || 2, text: o.x || "", points: (o.points || o.p || []).map(function (q) { return [q[0], q[1]]; }) };
+    return conv({ id: o.id || ("x" + Math.random()), tool: t, color: o.c || INK[0], size: o.w || 4, text: o.x || "", points: (o.points || o.p || []).map(function (q) { return [q[0] / 1000, q[1] / 1000]; }) });
   }
   function redraw() {
     if (!ctx) return;
@@ -1505,7 +1505,7 @@
   var BLD = { t: 0, g: 0 };
   function bldShow(){ var b = $("rms-bld"); if (!b) return; b.style.display = "flex"; clearTimeout(BLD.t); BLD.t = setTimeout(bldHide, 120000); clearTimeout(BLD.g); BLD.g = setTimeout(bldHide, 8000); }
   function bldHide(){ var b = $("rms-bld"); if (!b) return; clearTimeout(BLD.t); clearTimeout(BLD.g); b.style.display = "none"; }
-  function loadSrv(){ if(!K.code||!token()){ bldHide(); return Promise.resolve(0); } return api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "g" }).then(function (j) { if (j && j.ok && j.s && j.s.length) { var have = {}; K.strokes.forEach(function (s) { have[s.id] = 1; }); j.s.forEach(function (o) { if (have[o.id]) return; if (!o.p || o.p.length < 2) return; K.strokes.push(desS(o)); }); boardWrite(); redraw(); } if (j && j.ok) bldHide(); return 1; }, function () { bldHide(); return 0; }); }
+  function loadSrv(){ if(!K.code||!token()){ bldHide(); return Promise.resolve(0); } return api({ room: "mk", tk: token(), c: K.code, k: K.key || "", f: K.code, p: 1, op: "g" }).then(function (j) { if (j && j.ok && j.s && j.s.length) { var have = {}; K.strokes.forEach(function (s) { have[s.id] = 1; }); j.s.forEach(function (o) { if (have[o.id]) return; if (!(o.points || o.p) || (o.points || o.p).length < 2) return; K.strokes.push(desS(o)); }); boardWrite(); redraw(); } if (j && j.ok) bldHide(); return 1; }, function () { bldHide(); return 0; }); }
   function loadStrokes(quiet) {
     if (!K.code) return;
     var had = false;
@@ -1970,7 +1970,7 @@
       if (m) {
         var pt = m[1];
         var _n = (K.presence || []).length;
-        var _br = _n > 30 ? 16000 : 20000;
+        var _br = _n > 30 ? 16000 : 24000;
         var prm = "stereo=0;sprop-stereo=0;useinbandfec=1;usedtx=1;maxaveragebitrate=" + _br;
         var re = new RegExp("a=fmtp:" + pt + "[^\\r\\n]*");
         if (re.test(sdp)) sdp = sdp.replace(re, "a=fmtp:" + pt + " " + prm);
