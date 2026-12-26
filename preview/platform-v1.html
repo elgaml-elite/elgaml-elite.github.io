@@ -194,7 +194,7 @@ html[data-theme="light"] .sub.locked:after{background:rgba(240,244,252,.45)}
 /* misc */
 .h2{font-size:15px;font-weight:900;margin:16px 0 10px;display:flex;align-items:center;gap:8px}
 .h2 small{margin-inline-start:auto;font-size:11px;color:var(--ac2);font-weight:700}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--dim)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--dim)}
 .chip.on{background:var(--ac);border-color:transparent;color:#fff}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
 .chips::-webkit-scrollbar{display:none}
@@ -365,7 +365,7 @@ html[data-theme="light"] .banner .dots i.on{background:var(--ac)}
 .lvb{height:100%;border-radius:99px;position:relative;overflow:hidden;transition:width .5s ease}
 .lvb i{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);transform:translateX(-100%);animation:lvbShine 2.6s ease-in-out infinite}
 @keyframes lvbShine{0%{transform:translateX(-100%)}60%,100%{transform:translateX(160%)}}
-.lvcap{font-size:11px;font-weight:700;color:#7a7690;margin-top:6px}
+.lvcap{font-size:11px;font-weight:700;color:#7a7690;margin-top:6px;line-height:1.6}.lvcap b{font-size:11.5px;font-weight:800}
 
 html[data-theme="dark"] #lvshow{background:#0a1020}
 html[data-theme="dark"] .lrow{background:#121a2e;box-shadow:0 6px 20px rgba(0,0,0,.4)}
@@ -1045,10 +1045,10 @@ function svgRow(lvl,size){
 function lvl(){var v=parseInt(localStorage.getItem('pv_level')||'3',10);return (v>=1&&v<=5)?v:3;}
   
 function pvBar(n){var T=[0,250,500,1000,1500,99999],p=1240,i=n-1,lo=T[i],hi=T[i+1],L=LV[i];
- var cur=lvl();var done=(n<cur);var pct=done?100:Math.max(6,Math.min(100,Math.round((p-lo)/(hi-lo)*100)));
+ var cur=lvl();var done=(n<cur);var top=(n===cur&&n>=5);var pct=(done||top)?100:Math.max(6,Math.min(100,Math.round((p-lo)/(hi-lo)*100)));
  return '<div class="lvbw"><div class="lvb" style="width:'+pct+'%;background:linear-gradient(90deg,'+L.c2+','+L.c1+' 55%,'+L.cl+')"><i></i></div></div>'
  +'<div class="lvcap"><b>'+L.n+'</b> · '+({1:'٠–١٠٠ نقطة',2:'١٠١–٢٠٠ نقطة',3:'٢٠١–٣٥٠ نقطة',4:'٣٥١–٥٠٠ نقطة',5:'٥٠٠+ نقطة'}[n]||'')+'</div>'
- +'<div class="lvcap">مكمل '+pct+'٪ من المستوى</div>';}
+ +'<div class="lvcap">'+(top?'أعلى مستوى — كمّل تجميع نقاط':'مكمل '+pct+'٪ من المستوى')+'</div>';}
 
 function pvPlate(n){var L=LV[n-1],name='إسماعيل أحمد',cur=lvl();
  var gid='pl'+n;
@@ -1188,7 +1188,7 @@ var NM={1:'البرونزي',2:'الفضي',3:'الذهبي',4:'الماسي',5:
 var RG={1:'٠–١٠٠ نقطة',2:'١٠١–٢٠٠ نقطة',3:'٢٠١–٣٥٠ نقطة',4:'٣٥١–٥٠٠ نقطة',5:'٥٠٠+ نقطة'};
 var TH={1:[0,100],2:[101,200],3:[201,350],4:[351,500],5:[501,99999]};
 var W=720,H=1280,CX=360,CY=440,PHOTO=300,DUR=6.0;
-var BY=700,LABY=660,IDTOP=726,MAXH=174,LVY=930,C1=1000,C2=1072,C3=1140;
+var BY=756,LABY=732,IDTOP=776,MAXH=174,LVY=966,C1=1030,C2=1092,C3=1150;
 var NAME='إسماعيل أحمد';
 var cache={},box=null,cv=null,ctx=null,playing=false;
 
@@ -1512,6 +1512,44 @@ build();
      rec.start();b.classList.add('rec');
    }).catch(function(){b.title='محتاج إذن المايك'});
  });
+})();
+</script>
+<script id="pv-fixes">
+(function(){
+ function ar(x){return String(x).replace(/[0-9]/g,function(d){return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[+d]})}
+ var sc=document.getElementById('s-result');
+ if(sc){
+  var btn=sc.querySelector('button.btn'),ins=sc.querySelectorAll('input'),out=sc.querySelector('.gld');
+  var sub=out?out.nextElementSibling:null;
+  if(btn&&ins.length>=3&&out){
+   btn.addEventListener('click',function(e){
+    e.preventDefault();
+    var y=parseFloat(ins[0].value)||0,ex=parseFloat(ins[1].value)||0,mx=parseFloat(ins[2].value)||0;
+    var max=30+mx;if(max<=0)max=100;
+    var pct=Math.max(0,Math.min(100,Math.round((y+ex)/max*100)));
+    var g=pct>=85?'\u0627\u0645\u062a\u064a\u0627\u0632':pct>=75?'\u062c\u064a\u062f \u062c\u062f\u064b\u0627':pct>=65?'\u062c\u064a\u062f':pct>=50?'\u0645\u0642\u0628\u0648\u0644':'\u0631\u0627\u0633\u0628';
+    out.textContent=g;
+    if(sub)sub.textContent=ar(pct)+' \u0645\u0646 \u0661\u0660\u0660';
+   });
+  }
+ }
+ var qz=document.getElementById('s-quiz');
+ if(qz){
+  var box=qz.querySelectorAll('.glass')[1];
+  if(box){
+   var rows=[].slice.call(box.querySelectorAll('.row'));
+   rows.forEach(function(r,i){
+    r.style.cursor='pointer';
+    r.addEventListener('click',function(){
+     if(box.getAttribute('data-done'))return;
+     box.setAttribute('data-done','1');
+     rows[0].style.borderColor='#2ec27e';rows[0].style.background='rgba(46,194,126,.16)';
+     if(i!==0){r.style.borderColor='#ef4a5a';r.style.background='rgba(239,74,90,.14)';}
+     var bar=qz.querySelector('.bar i');if(bar)bar.style.width='20%';
+    });
+   });
+  }
+ }
 })();
 </script>
 </body>
