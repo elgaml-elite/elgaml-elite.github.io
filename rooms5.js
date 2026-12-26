@@ -295,7 +295,8 @@
     +"#rms-app .rms-grid{flex:0 0 auto!important;position:relative!important;top:auto!important;transform:none!important}"
     +"}"
     ,"@media(min-width:900px){#rms-app .rms-stage{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}#rms-app .rms-board{height:auto!important;min-height:280px!important;max-height:100%!important;flex:1 1 auto!important}}",
-    "#rms-app .rms-strip{position:relative!important;z-index:60!important}"
+    "#rms-app .rms-strip{position:relative!important;z-index:60!important}",
+    "@media(max-width:520px){#rms-app .rms-strip{flex-wrap:wrap!important;overflow:visible!important;max-width:100%!important;padding:2px 8px 4px!important;gap:5px!important;row-gap:5px!important}#rms-app .rms-strip>*{flex:0 0 auto!important}#rms-app .rms-strip button{width:36px!important;height:36px!important}#rms-app .rms-strip .sw{width:30px!important;height:30px!important}#rms-app .rms-strip .div{height:26px!important}}"
   ].join("\n");
 
   /* ---------- api + session ---------- */
@@ -3451,6 +3452,7 @@ function pdfRender() {
           setTimeout(function () { doClose(attempt + 1); }, 1200);
         };
         api({ room: "close", tk: token(), c: cd }).then(function (j) {
+          if (j && j.error === "gone") { try { rmsForget(cd); } catch (e) {} finishClose(); return; }
           if (!(j && j.ok)) { retry(); return; }
           api({ room: "join", tk: token(), c: cd, k: "" }).then(function (v) {
             if (v && v.ok) { retry(); return; }
