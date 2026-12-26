@@ -953,7 +953,7 @@ function pvSilver(){var g='';
  return g}
 var PVFR={"1": {"n": "bronze", "w": 433, "h": 440, "hole": [85, 107, 340, 347]}, "2": {"n": "silver", "w": 440, "h": 438, "hole": [39, 41, 396, 375]}, "3": {"n": "gold", "w": 440, "h": 440, "hole": [113, 120, 327, 318]}, "4": {"n": "diamond", "w": 438, "h": 440, "hole": [85, 104, 349, 359]}, "5": {"n": "legendary", "w": 440, "h": 419, "hole": [92, 96, 349, 350]}};
 function svgFor(lvl,size){
-  if(lvl===1) return '';
+  return '';
   var F=PVFR[String(lvl)]; if(!F) return '';
   var hw=F.hole[2]-F.hole[0], hh=F.hole[3]-F.hole[1];
   var k=size/Math.min(hw,hh);
@@ -1023,7 +1023,7 @@ function paint(){
       if(!box||!box.classList||!box.classList.contains('avlvl')){box=document.createElement('span');box.className='avlvl';el.parentNode.insertBefore(box,el);box.appendChild(el);}
       box.querySelectorAll('svg.fr,img.pvf,span.pvfw').forEach(function(o){o.remove()});
       var sz=Math.round(el.getBoundingClientRect().width)||44;
-      var ov=(box.closest&&box.closest('.pcard'))?pvOver(n,sz):0;
+      var ov=0;
       box.style.margin=ov?ov+'px':'';
       box.insertAdjacentHTML('afterbegin', svgFor(n, sz));
     });
