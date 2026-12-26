@@ -296,7 +296,7 @@
     +"}"
     ,"@media(min-width:900px){#rms-app .rms-stage{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}#rms-app .rms-board{height:auto!important;min-height:280px!important;max-height:100%!important;flex:1 1 auto!important}}",
     "#rms-app .rms-strip{position:relative!important;z-index:60!important}",
-    "@media(max-width:520px){#rms-app .rms-strip{flex-wrap:wrap!important;overflow:visible!important;max-width:100%!important;padding:2px 8px 4px!important;gap:5px!important;row-gap:5px!important}#rms-app .rms-strip>*{flex:0 0 auto!important}#rms-app .rms-strip button{width:36px!important;height:36px!important}#rms-app .rms-strip .sw{width:30px!important;height:30px!important}#rms-app .rms-strip .div{height:26px!important}}"
+    "@media(max-width:520px){#rms-app .rms-strip{flex-wrap:wrap!important;overflow:visible!important;max-width:100%!important;padding:2px 8px 4px!important;gap:5px!important;row-gap:5px!important}#rms-app .rms-strip>*{flex:0 0 auto!important}#rms-app .rms-strip button{width:36px!important;height:36px!important}#rms-app .rms-strip .sw{width:30px!important;height:30px!important}#rms-app .rms-strip .div{height:26px!important}#rms-app .rms-msgs{height:clamp(36px,5.5vh,60px)!important}#rms-mode{margin:0 auto 4px 0!important}#rms-app .rms-strip .czi{display:none!important}#rms-app .rms-strip.czo .czi{display:inline-flex!important}}"
   ].join("\n");
 
   /* ---------- api + session ---------- */
@@ -797,17 +797,17 @@
       '<button data-tool="text" class="' + (K.tool === "text" ? "on" : "") + '" title="نص" aria-label="نص" style="font-weight:800;font-size:13px;font-family:Amiri,Tahoma,serif">T</button>' +
       '<button data-tool="hand" class="' + (K.tool === "hand" ? "on" : "") + '" title="تحريك"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>' +
       '<button id="rms-zin" title="تكبير">+</button><button id="rms-zout" title="تصغير">−</button><button id="rms-zfit" title="رجوع للمنتصف">◎</button>' +
-      '<span class="div"></span>';
+      '<button id="rms-cztog" type="button" title="الألوان والحجم" aria-label="الألوان والحجم" style="font-size:13px">◐</button><span class="div czi"></span>';
     INK.forEach(function (c) {
-      html += '<span class="sw' + (K.color === c ? " on" : "") + '" data-color="' + c + '" role="button" tabindex="0" aria-label="لون ' + (INKN[c] || "") + '" title="لون ' + (INKN[c] || "") + '" style="background:' + c + '"></span>';
+      html += '<span class="sw czi' + (K.color === c ? " on" : "") + '" data-color="' + c + '" role="button" tabindex="0" aria-label="لون ' + (INKN[c] || "") + '" title="لون ' + (INKN[c] || "") + '" style="background:' + c + '"></span>';
     });
-    html += '<span class="div"></span>';
+    html += '<span class="div czi"></span>';
     SIZES.forEach(function (z) {
-      html += '<button data-size="' + z + '" class="' + (K.size === z ? "on" : "") + '" style="font-size:' + Math.min(30, 8 + z * 2) + 'px">•</button>';
+      html += '<button data-size="' + z + '" class="czi ' + (K.size === z ? "on" : "") + '" style="font-size:' + Math.min(30, 8 + z * 2) + 'px">•</button>';
     });
 
     s.innerHTML = html;
-    var zi = $("rms-zin"), zo = $("rms-zout"), zf = $("rms-zfit"), pb = $("rms-pdfbtn");
+    var zi = $("rms-zin"), zo = $("rms-zout"), zf = $("rms-zfit"), pb = $("rms-pdfbtn"); var ct = $("rms-cztog"); if (ct) ct.onclick = function () { s.classList.toggle("czo"); };
     if (pb) pb.onclick = function (e) { e.preventDefault(); pdfPick(); };
     function cen() { var r = cv.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
     if (zi) zi.onclick = function () { var c = cen(); zoomAt(c[0], c[1], V.z * 1.3); };
