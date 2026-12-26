@@ -1437,8 +1437,8 @@ function build(){
     var cell=document.getElementById(p[1]);if(!cell)return;
     var st=S[p[0]],L=lvl(st[1]);
     cell.innerHTML='';cell.style.position='relative';cell.style.overflow='visible';
-    var a=avatarEl(L,st[2],52);
-    a.style.position='absolute';a.style.left='50%';a.style.top='50%';a.style.transform='translate(-50%,-50%)';
+    var a=avatarEl(L,st[2],44);
+    a.style.position='absolute';a.style.left='50%';a.style.top='40%';a.style.transform='translate(-50%,-50%)';
     cell.appendChild(a);
     var nm=cell.parentNode.querySelector('.nm');if(nm)nm.textContent=st[0];
     var pt=cell.parentNode.querySelector('.pt');if(pt)pt.textContent=String(st[1]);
