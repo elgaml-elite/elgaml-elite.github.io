@@ -637,6 +637,28 @@ html[data-theme="dark"] .lrb{background:rgba(255,255,255,.14)}
   </div>
   <div class="setrow" id="avRow" role="button" tabindex="0" style="cursor:pointer">صورة البروفايل <span class="v" style="color:var(--ac)">تغيير من جهازك</span></div>
   <input type="file" id="avFile" accept="image/*" style="display:none">
+
+<style>
+.avg{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-top:2px}
+.avg button{position:relative;padding:0;border:2px solid var(--line);background:transparent;border-radius:50%;aspect-ratio:1;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.avg button img{width:100%;height:100%;object-fit:cover;display:block}
+.avg button.on{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 32%,transparent);transform:scale(1.05)}
+.avg button.on::after{content:"\2713";position:absolute;left:0;right:0;bottom:0;background:var(--ac);color:#fff;font-size:9px;font-weight:900;line-height:13px;text-align:center}
+.avup{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;border:1.5px dashed color-mix(in srgb,var(--ac) 45%,transparent);border-radius:14px;padding:11px;font-size:12.5px;font-weight:800;color:var(--ac);cursor:pointer;transition:.15s}
+.avup:hover{background:color-mix(in srgb,var(--ac) 8%,transparent)}
+</style>
+<div class="glass" style="padding:14px;margin-bottom:12px">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px">
+    <div style="font-size:13.5px;font-weight:900">صور البروفايل</div>
+    <div style="font-size:11px;color:color-mix(in srgb,var(--txt) 58%,transparent)">اختار صورة أو ارفع واحدة</div>
+  </div>
+  <div class="avg" id="avGallery"></div>
+  <div class="avup" id="avUpRow" role="button" tabindex="0">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/></svg>
+    ارفع صورة من جهازك
+  </div>
+</div>
+
   <div class="setrow">الاسم <span class="v">إسماعيل أحمد</span></div>
   <div class="setrow">كلمة المرور <span class="v">تغيير</span></div>
   <div class="h2">لون المنصة</div>
@@ -1269,5 +1291,45 @@ function play(from,to,done){
 window.LVUP={play:play};
 })();
 </script>
+
+<script>
+(function(){
+  var gal=document.getElementById('avGallery');if(!gal)return;
+  var BASE='../assets/avatars/128/';
+  function cur(){try{return localStorage.getItem('pv_avatar')||''}catch(e){return ''}}
+  function mark(){
+    var c=cur();
+    gal.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-src')===c)});
+  }
+  function apply(src){
+    try{localStorage.setItem('pv_avatar',src)}catch(e){}
+    document.querySelectorAll('.av img,.pav img').forEach(function(im){im.src=src});
+    document.querySelectorAll('.pvd').forEach(function(el){if(el.tagName==='IMG')el.setAttribute('src',src)});
+    document.querySelectorAll('.chdr img').forEach(function(im){im.src=src});
+    try{window.dispatchEvent(new Event('scroll'))}catch(e){}
+    mark();
+  }
+  for(var i=1;i<=24;i++){
+    var n=(i<10?'0':'')+i;
+    var src=BASE+'av'+n+'_128.png';
+    var b=document.createElement('button');
+    b.type='button';b.setAttribute('data-src',src);b.title='صورة '+i;
+    var im=document.createElement('img');
+    im.src=src;im.alt='';im.loading='lazy';
+    im.onerror=function(){var p=this.parentNode;if(p)p.style.display='none'};
+    b.appendChild(im);
+    b.addEventListener('click',function(){apply(this.getAttribute('data-src'))});
+    gal.appendChild(b);
+  }
+  var up=document.getElementById('avUpRow'), file=document.getElementById('avFile');
+  if(up&&file){
+    up.addEventListener('click',function(){file.click()});
+    up.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click()}});
+    file.addEventListener('change',function(){setTimeout(mark,700)});
+  }
+  mark();
+})();
+</script>
+
 </body>
 </html>
