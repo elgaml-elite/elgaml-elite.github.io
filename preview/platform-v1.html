@@ -635,7 +635,7 @@ html[data-theme="dark"] .lrb{background:rgba(255,255,255,.14)}
   </div>
     <div class="pp"><b>1240</b><span>نقطة</span></div>
   </div>
-  <div class="setrow" id="avRow" role="button" tabindex="0" style="cursor:pointer">صورة البروفايل <span class="v" style="color:var(--ac)">تغيير من جهازك</span></div>
+  <div class="setrow" id="avRow" role="button" tabindex="0" style="cursor:pointer">صورة البروفايل <span class="v" style="color:var(--ac)">تغيير</span></div>
   <input type="file" id="avFile" accept="image/*" style="display:none">
 
 <style>
@@ -647,7 +647,7 @@ html[data-theme="dark"] .lrb{background:rgba(255,255,255,.14)}
 .avup{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;border:1.5px dashed color-mix(in srgb,var(--ac) 45%,transparent);border-radius:14px;padding:11px;font-size:12.5px;font-weight:800;color:var(--ac);cursor:pointer;transition:.15s}
 .avup:hover{background:color-mix(in srgb,var(--ac) 8%,transparent)}
 </style>
-<div class="glass" style="padding:14px;margin-bottom:12px">
+<div id="avBack" style="position:fixed;inset:0;z-index:99995;display:none;align-items:flex-end;justify-content:center;background:rgba(4,9,26,.62);backdrop-filter:blur(7px)"><div class="glass" style="width:100%;max-width:440px;margin:0;padding:16px 16px 22px;border-radius:24px 24px 0 0;animation:avup .22s ease-out">
   <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px">
     <div style="font-size:13.5px;font-weight:900">صور البروفايل</div>
     <div style="font-size:11px;color:color-mix(in srgb,var(--txt) 58%,transparent)">اختار صورة أو ارفع واحدة</div>
@@ -657,7 +657,8 @@ html[data-theme="dark"] .lrb{background:rgba(255,255,255,.14)}
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/></svg>
     ارفع صورة من جهازك
   </div>
-</div>
+  <div class="avcan" id="avCancel" role="button" tabindex="0">إلغاء</div>
+</div></div>
 
   <div class="setrow">الاسم <span class="v">إسماعيل أحمد</span></div>
   <div class="setrow">كلمة المرور <span class="v">تغيير</span></div>
@@ -1346,6 +1347,15 @@ window.LVUP={play:play};
     up.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click()}});
     file.addEventListener('change',function(){setTimeout(mark,700)});
   }
+  var back=document.getElementById("avBack"),row=document.getElementById("avRow");
+  function openSheet(){if(back)back.style.display="flex"}
+  function closeSheet(){if(back)back.style.display="none"}
+  if(row){var cl=row.cloneNode(true);row.parentNode.replaceChild(cl,row);cl.addEventListener("click",openSheet);cl.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openSheet()}})}
+  if(back)back.addEventListener("click",function(e){if(e.target===back)closeSheet()});
+  var cn=document.getElementById("avCancel");if(cn)cn.addEventListener("click",closeSheet);
+  var _ap=apply;apply=function(src){_ap(src);closeSheet()};
+  var up2=document.getElementById("avUpRow");if(up2)up2.addEventListener("click",function(){setTimeout(function(){if(back)back.style.display="none"},700)});
+  var st2=document.createElement("style");st2.textContent=".avcan{margin-top:10px;text-align:center;padding:12px;border-radius:14px;font-size:13px;font-weight:800;color:color-mix(in srgb,var(--txt) 70%,transparent);border:1px solid var(--line);cursor:pointer}@keyframes avup{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}";document.head.appendChild(st2);
   mark();
 })();
 </script>
