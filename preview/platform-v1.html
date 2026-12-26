@@ -1027,12 +1027,20 @@ function pvImgPlate(n,iw){
    +'<img src="../'+P.f+'.png" alt="" style="width:100%;height:auto;display:block">'
    +'<span style="position:absolute;left:7%;right:7%;top:'+P.cy+'%;transform:translateY(-50%);text-align:center;font-weight:800;font-size:'+P.fs+'px;color:'+P.c+';text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.3px;max-width:100%">إسماعيل أحمد</span></div>';
 }
+function pvPts(){
+ var rows=[['ملف مكتمل','٣ نقاط'],['إجابة صح','٥ نقاط'],['اختبار مكتمل','٣٠ نقطة'],['روم حضرتها','٥٠ نقطة']];
+ var r='';
+ for(var i=0;i<rows.length;i++){
+  r+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px'+(i<rows.length-1?';border-bottom:1px dashed var(--line)':'')+'"><span style="font-size:12.5px;color:var(--dim)">'+rows[i][0]+'</span><b class="gld" style="font-size:13.5px;font-weight:900;white-space:nowrap">'+rows[i][1]+'</b></div>';
+ }
+ return '<div class="h2" style="margin-top:18px">طريقة حساب النقاط</div><div class="glass" style="padding:4px 14px">'+r+'</div><div style="margin-top:8px;font-size:11px;line-height:1.85;color:var(--dim2)">النقاط بتتسجل لوحدها أول ما تخلّص الملف أو الاختبار أو تحضر الروم.</div>';
+}
 function pvShow(){var w=document.getElementById('lvshow');if(!w)return;var h='';
  var FS={1:84,2:84,3:84,4:84,5:84}, PW={3:132,4:132,5:132};
  for(var n=1;n<=5;n++){var L=LV[n-1];
   var top=(n>=3)?pvImgPlate(n,PW[n]):'<div class="lrnm" style="color:'+(n===1?'#B87333':'#8C8C94')+'">إسماعيل أحمد</div>';
   h+='<div class="lrow"><div class="lrf">'+svgRow(n,FS[n])+'</div><div class="lrp"><div class="lrt">'+top+'</div><div class="lrb">'+pvBar(n)+'</div></div></div>';}
- w.innerHTML=h;}
+ w.innerHTML=h+pvPts();}
 function pvOver(lvl,size){var F=PVFR[String(lvl)]; if(!F) return 0; var hw=F.hole[2]-F.hole[0], hh=F.hole[3]-F.hole[1]; var k=size/Math.min(hw,hh); return Math.round((Math.max(F.w*k,F.h*k)-size)/2);}
 function paint(){
     var n=lvl();
