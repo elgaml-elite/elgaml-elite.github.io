@@ -1,4 +1,4 @@
 {
-  "elite": { "code": 3, "name": "1.2", "url": "https://drive.usercontent.google.com/download?id=1g16K8d2gYayhqp-4e9H5yc2cMGZ4qPu-&export=download&confirm=t", "notes": "" },
-  "admin": { "code": 3, "name": "1.2", "url": "https://drive.usercontent.google.com/download?id=1QOLdtSZ32utf4F13M3EZOol9wZa_hzNu&export=download&confirm=t", "notes": "" }
+  "elite": { "code": 4, "name": "1.3", "url": "https://elgaml-elite.github.io/apk/ELGAML-Elite-1.3.apk", "notes": "" },
+  "admin": { "code": 4, "name": "1.3", "url": "https://elgaml-elite.github.io/apk/ELGAML-Admin-1.3.apk", "notes": "" }
 }
