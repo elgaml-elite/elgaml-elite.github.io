@@ -1105,7 +1105,9 @@ setTimeout(fix,400);setTimeout(fix,1200);setTimeout(fix,2400);
 
 <script>
 (function(){
-var PL={3:'plate-gold',4:'plate-diamond',5:'plate-legendary'};
+var PL={3:{f:'../plate-gold.png',box:[0,8,730,168],w:600,iw:0.55,cy:0.506,fs:56,col:'#FFE9B4'},
+        4:{f:'../plate-diamond.png',box:[0,96,640,248],w:480,iw:0.88,cy:0.512,fs:56,col:'#FFF1CB'},
+        5:{f:'../plate-legendary.png',box:[0,4,624,186],w:520,iw:0.85,cy:0.462,fs:50,col:'#FFD978'}};
 function lv(){return parseInt(localStorage.getItem('pv_level')||'3',10)}
 function av(){try{var v=localStorage.getItem('pv_avatar');if(v)return v}catch(e){}var i=document.querySelector('.pav img')||document.querySelector('.av img');return i?i.src:''}
 function build(){var L=lv(),a=av();if(!a)return;document.querySelectorAll('#s-chats .bubble.me').forEach(function(el){if(el.querySelector('.chdr'))return;var h=document.createElement('div');h.className='chdr';var FR={2:'frame-silver.png',3:'frame-gold.webp',4:'frame-diamond.webp',5:'frame-legendary.webp'};var wr=document.createElement('span');wr.className='chavw';var im=document.createElement('img');im.className='chav';im.setAttribute('src',a);wr.appendChild(im);if(FR[L]){var fri=document.createElement('img');fri.className='chfr';fri.setAttribute('src','../'+FR[L]);wr.appendChild(fri)}var nm=document.createElement('div');nm.className='chnm';if(PL[L]){var pi=document.createElement('img');pi.setAttribute('src','../'+PL[L]+'.png');nm.appendChild(pi)}var sp=document.createElement('span');sp.textContent='إسماعيل أحمد';nm.appendChild(sp);h.appendChild(wr);h.appendChild(nm);el.insertBefore(h,el.firstChild)})}
@@ -1182,7 +1184,7 @@ function plate(level,cx,top,a){
   var P=PL[level];if(!P)return 0;
   var im=img(P.f);if(!(im.complete&&im.naturalWidth))return 0;
   var bx=P.box[0],by2=P.box[1],bw=P.box[2],bh=P.box[3];
-  var w=520,h=w*bh/bw;
+  var w=P.w||520,h=w*bh/bw;
   if(h>MAXH){h=MAXH;w=h*bw/bh;}
   ctx.globalAlpha=a;
   ctx.drawImage(im,bx,by2,bw,bh,cx-w/2,top,w,h);
@@ -1208,7 +1210,7 @@ function identity(level,a){
   if(!h){
     ctx.save();ctx.globalAlpha=a;ctx.fillStyle=COL[level][1];
     ctx.font='800 44px Tajawal,Tahoma,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillText(NAME,CX,IDTOP+64);ctx.restore();
+    ctx.fillText(NAME,CX,LVY-60);ctx.restore();
   }
   levelLine(level,CX,LVY,a);
 }
