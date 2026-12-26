@@ -698,7 +698,12 @@ html[data-theme="light"] .hrow{background:rgba(16,12,40,.03)}
 .hpl span{position:relative;font-weight:800;white-space:nowrap}
 .hpt{font-size:13px;font-weight:900;color:var(--gold);flex:0 0 auto}
 </style>
-<div class="hlist" id="hlist"></div>
+<div class="podium">
+    <div class="pod"><div class="md">2</div><div class="ph" id="p2"></div><div class="nm">أحمد سامي</div><div class="pt">1240</div><div class="base"></div></div>
+    <div class="pod first"><div class="md">1</div><div class="ph" id="p1"></div><div class="nm">إسماعيل الجمل</div><div class="pt">1400</div><div class="base"></div></div>
+    <div class="pod"><div class="md">3</div><div class="ph" id="p3"></div><div class="nm">سلمى فؤاد</div><div class="pt">1180</div><div class="base"></div></div>
+  </div>
+  <div class="hlist" id="hlist"></div>
 </section>
 
 <!-- ============ QUIZ ============ -->
@@ -1374,11 +1379,11 @@ var PLB={3:{f:'../plate-gold.png',iw:730,ih:177,box:[0,8,730,168],col:'#FFE9B4',
          4:{f:'../plate-diamond.png',iw:640,ih:494,box:[0,96,640,248],col:'#FFF1CB',iwf:0.88},
          5:{f:'../plate-legendary.png',iw:624,ih:190,box:[0,4,624,186],col:'#FFD978',iwf:0.78}};
 var AV='../assets/avatars/128/',SAV=40;
-function lvl(p){return p>500?5:p>350?4:p>200?3:p>100?2:1}
 var mc=document.createElement("canvas").getContext("2d");
-function frameEl(level){
+function lvl(p){return p>500?5:p>350?4:p>200?3:p>100?2:1}
+function frameEl(level,S){
   var F=FRB[level];if(!F)return null;
-  var k=SAV/Math.min(F.hole[2]-F.hole[0],F.hole[3]-F.hole[1]);
+  var k=S/Math.min(F.hole[2]-F.hole[0],F.hole[3]-F.hole[1]);
   var im=document.createElement('img');im.className='fr2';im.src=F.f;
   im.style.width=Math.round(F.w*k)+'px';im.style.height=Math.round(F.h*k)+'px';
   return im;
@@ -1401,27 +1406,42 @@ function plateEl(level,name){
   d.appendChild(im);d.appendChild(sp);
   return d;
 }
+function avatarEl(level,idx,S){
+  var w=document.createElement('div');w.className='hav';
+  var box=Math.round(S*1.75);w.style.width=box+'px';w.style.height=box+'px';
+  var ph=document.createElement('div');ph.className='ph2';ph.style.width=S+'px';ph.style.height=S+'px';
+  if(level===1)ph.style.boxShadow='0 0 0 2px #e8c477';
+  var im=document.createElement('img');im.src=AV+'av'+((idx<10?'0':'')+idx)+'_128.png';im.alt='';
+  ph.appendChild(im);w.appendChild(ph);
+  var fr=frameEl(level,S);if(fr)w.appendChild(fr);
+  return w;
+}
+function row(i,st){
+  var L=lvl(st[1]);
+  var r=document.createElement('div');r.className='hrow'+(i<3?' top':'');
+  var k=document.createElement('div');k.className='hrk'+(i===0?' m1':i===1?' m2':i===2?' m3':'');
+  k.textContent=String(i+1);r.appendChild(k);
+  r.appendChild(avatarEl(L,st[2],40));
+  var nb=document.createElement('div');nb.className='hnm';
+  var pl=plateEl(L,st[0]);
+  if(pl)nb.appendChild(pl);else{var b=document.createElement('b');b.textContent=st[0];nb.appendChild(b)}
+  r.appendChild(nb);
+  var pt=document.createElement('div');pt.className='hpt';pt.textContent=String(st[1]);r.appendChild(pt);
+  return r;
+}
 function build(){
   var host=document.getElementById('hlist');if(!host)return;
   host.innerHTML='';
-  S.forEach(function(st,i){
-    var L=lvl(st[1]);
-    var r=document.createElement('div');r.className='hrow'+(i<3?' top':'');
-    var k=document.createElement('div');k.className='hrk'+(i===0?' m1':i===1?' m2':i===2?' m3':'');
-    k.textContent=String(i+1);r.appendChild(k);
-    var w=document.createElement('div');w.className='hav';
-    var ph=document.createElement('div');ph.className='ph2';
-    if(L===1)ph.style.boxShadow='0 0 0 2px #e8c477';
-    var im=document.createElement('img');im.src=AV+'av'+((st[2]<10?'0':'')+st[2])+'_128.png';im.alt='';
-    ph.appendChild(im);w.appendChild(ph);
-    var fr=frameEl(L);if(fr)w.appendChild(fr);
-    r.appendChild(w);
-    var nb=document.createElement('div');nb.className='hnm';
-    var pl=plateEl(L,st[0]);
-    if(pl)nb.appendChild(pl);else{var b=document.createElement('b');b.textContent=st[0];nb.appendChild(b)}
-    r.appendChild(nb);
-    var pt=document.createElement('div');pt.className='hpt';pt.textContent=String(st[1]);r.appendChild(pt);
-    host.appendChild(r);
+  S.slice(3).forEach(function(st,i){host.appendChild(row(i+3,st))});
+  [[0,'p1'],[1,'p2'],[2,'p3']].forEach(function(p){
+    var cell=document.getElementById(p[1]);if(!cell)return;
+    var st=S[p[0]],L=lvl(st[1]);
+    cell.innerHTML='';cell.style.position='relative';cell.style.overflow='visible';
+    var a=avatarEl(L,st[2],52);
+    a.style.position='absolute';a.style.left='50%';a.style.top='50%';a.style.transform='translate(-50%,-50%)';
+    cell.appendChild(a);
+    var nm=cell.parentNode.querySelector('.nm');if(nm)nm.textContent=st[0];
+    var pt=cell.parentNode.querySelector('.pt');if(pt)pt.textContent=String(st[1]);
   });
 }
 build();
