@@ -1552,5 +1552,23 @@ build();
  }
 })();
 </script>
+<script id="pv-reader-nav">
+(function(){
+ var sc=document.getElementById('s-reader');if(!sc)return;
+ var btns=sc.querySelectorAll('button');if(btns.length<2)return;
+ var prev=btns[0],next=btns[1],pg=12,TOT=60;
+ var lab=sc.querySelector('.foot span'),bar=sc.querySelector('.bar i');
+ function ar(x){return String(x).replace(/[0-9]/g,function(d){return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[+d]})}
+ function paint(){
+  if(lab)lab.textContent='\u0635 '+ar(pg)+' \u0645\u0646 '+ar(TOT);
+  if(bar)bar.style.width=Math.round(pg/TOT*100)+'%';
+  prev.disabled=pg<=1;next.disabled=pg>=TOT;
+  prev.style.opacity=pg<=1?'.45':'1';next.style.opacity=pg>=TOT?'.45':'1';
+ }
+ prev.addEventListener('click',function(e){e.preventDefault();if(pg>1){pg--;paint()}});
+ next.addEventListener('click',function(e){e.preventDefault();if(pg<TOT){pg++;paint()}});
+ paint();
+})();
+</script>
 </body>
 </html>
