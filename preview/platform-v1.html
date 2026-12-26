@@ -1360,11 +1360,12 @@ var FRB={2:{f:'../frame-silver.png',w:440,h:438,hole:[39,41,396,375]},
          3:{f:'../frame-gold.webp',w:480,h:462,hole:[86,83,393,378]},
          4:{f:'../frame-diamond.webp',w:480,h:467,hole:[86,84,393,382]},
          5:{f:'../frame-legendary.webp',w:480,h:474,hole:[100,118,380,404]}};
-var PLB={3:{f:'../plate-gold.png',iw:730,ih:177,box:[0,8,730,168],col:'#FFE9B4'},
-         4:{f:'../plate-diamond.png',iw:640,ih:494,box:[0,96,640,248],col:'#FFF1CB'},
-         5:{f:'../plate-legendary.png',iw:624,ih:190,box:[0,4,624,186],col:'#FFD978'}};
+var PLB={3:{f:'../plate-gold.png',iw:730,ih:177,box:[0,8,730,168],col:'#FFE9B4',iwf:0.80},
+         4:{f:'../plate-diamond.png',iw:640,ih:494,box:[0,96,640,248],col:'#FFF1CB',iwf:0.88},
+         5:{f:'../plate-legendary.png',iw:624,ih:190,box:[0,4,624,186],col:'#FFD978',iwf:0.78}};
 var AV='../assets/avatars/128/',SAV=40;
 function lvl(p){return p>500?5:p>350?4:p>200?3:p>100?2:1}
+var mc=document.createElement("canvas").getContext("2d");
 function frameEl(level){
   var F=FRB[level];if(!F)return null;
   var k=SAV/Math.min(F.hole[2]-F.hole[0],F.hole[3]-F.hole[1]);
@@ -1374,14 +1375,19 @@ function frameEl(level){
 }
 function plateEl(level,name){
   var P=PLB[level];if(!P)return null;
-  var Ht=34,s=Ht/P.box[3];
+  var Ht=36,s=Ht/P.box[3];
+  var W=Math.round(P.box[2]*s);
   var d=document.createElement('div');d.className='hpl';
-  d.style.width=Math.round(P.box[2]*s)+'px';d.style.height=Ht+'px';
+  d.style.width=W+'px';d.style.height=Ht+'px';
   var im=document.createElement('img');im.src=P.f;
   im.style.width=Math.round(P.iw*s)+'px';im.style.height=Math.round(P.ih*s)+'px';
   im.style.top=Math.round(-P.box[1]*s)+'px';
-  var sp=document.createElement('span');sp.textContent=name;
-  sp.style.color=P.col;sp.style.fontSize='12px';sp.style.textShadow='0 1px 2px rgba(0,0,0,.55)';
+  var sp=document.createElement('span');sp.textContent=name;sp.style.color=P.col;
+  var fs=13,maxw=W*(P.iwf||0.82);
+  mc.font='800 '+fs+'px Tajawal,Tahoma,sans-serif';
+  var tw=mc.measureText(name).width;
+  if(tw>maxw){fs=Math.max(8,Math.floor(fs*maxw/tw));}
+  sp.style.fontSize=fs+'px';sp.style.textShadow='0 1px 2px rgba(0,0,0,.55)';
   d.appendChild(im);d.appendChild(sp);
   return d;
 }
