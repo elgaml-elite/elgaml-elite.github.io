@@ -789,7 +789,7 @@
 
     var html = '<span class="div"></span><button id="rms-undo" aria-label="تراجع" title="تراجع">' + ic("undo", 15) + "</button>" +
       '<button id="rms-clearall" type="button" aria-label="مسح الكل" title="مسح الكل" style="font-size:11px;font-weight:800;color:#ff8a8a">مسح الكل</button>' +
-      '<button id="rms-pdfbtn" type="button" aria-label="إرسال ملف PDF" title="إرسال ملف PDF" style="font-size:11px;font-weight:800">PDF</button>' +
+      '<button id="rms-pdfbtn2" type="button" aria-label="إرسال ملف PDF" title="إرسال ملف PDF" style="font-size:11px;font-weight:800">PDF</button>' +
       '<span class="div"></span>' +
       '<button data-tool="pen" class="' + (K.tool === "pen" ? "on" : "") + '">' + ic("pen", 16) + "</button>" +
       '<button data-tool="high" class="' + (K.tool === "high" ? "on" : "") + '">' + ic("board", 16) + "</button>" +
@@ -807,7 +807,7 @@
     });
 
     s.innerHTML = html;
-    var zi = $("rms-zin"), zo = $("rms-zout"), zf = $("rms-zfit"), pb = $("rms-pdfbtn"); var ct = $("rms-cztog"); if (ct) ct.onclick = function () { s.classList.toggle("czo"); };
+    var zi = $("rms-zin"), zo = $("rms-zout"), zf = $("rms-zfit"), pb = $("rms-pdfbtn2"); var ct = $("rms-cztog"); if (ct) ct.onclick = function () { s.classList.toggle("czo"); };
     if (pb) pb.onclick = function (e) { e.preventDefault(); pdfPick(); };
     function cen() { var r = cv.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
     if (zi) zi.onclick = function () { var c = cen(); zoomAt(c[0], c[1], V.z * 1.3); };
