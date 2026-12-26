@@ -1010,6 +1010,7 @@ function pvShow(){var w=document.getElementById('lvshow');if(!w)return;var h='';
   var top=(n>=3)?pvImgPlate(n,PW[n]):'<div class="lrnm" style="color:'+(n===1?'#B87333':'#8C8C94')+'">إسماعيل أحمد</div>';
   h+='<div class="lrow"><div class="lrf">'+svgRow(n,FS[n])+'</div><div class="lrp"><div class="lrt">'+top+'</div><div class="lrb">'+pvBar(n)+'</div></div></div>';}
  w.innerHTML=h;}
+function pvOver(lvl,size){var F=PVFR[String(lvl)]; if(!F) return 0; var hw=F.hole[2]-F.hole[0], hh=F.hole[3]-F.hole[1]; var k=size/Math.min(hw,hh); return Math.round((Math.max(F.w*k,F.h*k)-size)/2);}
 function paint(){
     var n=lvl();
     document.querySelectorAll('.av,.pav').forEach(function(el){
@@ -1017,6 +1018,8 @@ function paint(){
       if(!box||!box.classList||!box.classList.contains('avlvl')){box=document.createElement('span');box.className='avlvl';el.parentNode.insertBefore(box,el);box.appendChild(el);}
       box.querySelectorAll('svg.fr,img.pvf,span.pvfw').forEach(function(o){o.remove()});
       var sz=Math.round(el.getBoundingClientRect().width)||44;
+      var ov=(box.closest&&box.closest('.pcard'))?pvOver(n,sz):0;
+      box.style.margin=ov?ov+'px':'';
       box.insertAdjacentHTML('afterbegin', svgFor(n, sz));
     });
     document.querySelectorAll('.lvpick button').forEach(function(b){b.classList.toggle('on', +b.dataset.lv===n);});
