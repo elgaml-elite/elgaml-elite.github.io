@@ -456,7 +456,7 @@ html[data-theme="dark"] .lrb{background:rgba(255,255,255,.14)}
   <div class="h2">آخر حاجة فتحتها <small data-go="subjects">عرض الكل ‹</small></div>
   <div class="glass lastcard">
     <div class="lrow">
-      <div class="lthumb gs" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#E9B44C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M4 7h16"/><path d="M12 4.6 4.6 7"/><path d="M6.6 7 4 12h5.2z"/><path d="M17.4 7 14.8 12H20z"/></svg></div>
+      <div class="lthumb gs" aria-hidden="true"><img src="last-thumb.jpg" alt=""></div>
       <div class="lmeta">
         <span class="badge">صفحة ١٢ من ١٢</span>
         <b>محاضرة 1 - النشأة والتطور</b>
@@ -697,11 +697,11 @@ html[data-theme="light"] .hrow{background:rgba(16,12,40,.03)}
 .hpl img{position:absolute;left:0;top:0}
 .hpl span{position:relative;font-weight:800;white-space:nowrap}
 .hpt{font-size:13px;font-weight:900;color:var(--gold);flex:0 0 auto}
-</style>
+.pod .ph,.pod.first .ph{background:transparent!important;border:0!important;box-shadow:none!important}.pod .md.md1{background:linear-gradient(160deg,#FFE9A8,#C9942B);color:#20180a}.pod .md.md2{background:linear-gradient(160deg,#F4F8FF,#97A5B9);color:#1b2230}.pod .md.md3{background:linear-gradient(160deg,#F0B27A,#8C5A2B);color:#2a1708}.pod .ph .crn{position:absolute;left:50%;top:0;transform:translate(-50%,-58%);z-index:6;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));line-height:0}.lthumb img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}</style>
 <div class="podium">
-    <div class="pod"><div class="md">2</div><div class="ph" id="p2"></div><div class="nm">أحمد سامي</div><div class="pt">1240</div><div class="base"></div></div>
-    <div class="pod first"><div class="md">1</div><div class="ph" id="p1"></div><div class="nm">إسماعيل الجمل</div><div class="pt">1400</div><div class="base"></div></div>
-    <div class="pod"><div class="md">3</div><div class="ph" id="p3"></div><div class="nm">سلمى فؤاد</div><div class="pt">1180</div><div class="base"></div></div>
+    <div class="pod"><div class="md md2">2</div><div class="ph" id="p2"></div><div class="nm">أحمد سامي</div><div class="pt">1240</div><div class="base"></div></div>
+    <div class="pod first"><div class="md md1">1</div><div class="ph" id="p1"></div><div class="nm">إسماعيل الجمل</div><div class="pt">1400</div><div class="base"></div></div>
+    <div class="pod"><div class="md md3">3</div><div class="ph" id="p3"></div><div class="nm">سلمى فؤاد</div><div class="pt">1180</div><div class="base"></div></div>
   </div>
   <div class="hlist" id="hlist"></div>
 </section>
@@ -1123,6 +1123,7 @@ setTimeout(fix,400);setTimeout(fix,1200);setTimeout(fix,2400);
 var PL={3:'plate-gold',4:'plate-diamond',5:'plate-legendary'};
 function lv(){return parseInt(localStorage.getItem('pv_level')||'3',10)}
 function av(){try{var v=localStorage.getItem('pv_avatar');if(v)return v}catch(e){}var i=document.querySelector('.pav img')||document.querySelector('.av img');return i?i.src:''}
+var CROWNX=1;
 function build(){var L=lv(),a=av();if(!a)return;document.querySelectorAll('#s-chats .bubble.me').forEach(function(el){if(el.querySelector('.chdr'))return;var h=document.createElement('div');h.className='chdr';var FR={2:'frame-silver.png',3:'frame-gold.webp',4:'frame-diamond.webp',5:'frame-legendary.webp'};var wr=document.createElement('span');wr.className='chavw';var im=document.createElement('img');im.className='chav';im.setAttribute('src',a);wr.appendChild(im);if(FR[L]){var fri=document.createElement('img');fri.className='chfr';fri.setAttribute('src','../'+FR[L]);wr.appendChild(fri)}var nm=document.createElement('div');nm.className='chnm';if(PL[L]){var pi=document.createElement('img');pi.setAttribute('src','../'+PL[L]+'.png');nm.appendChild(pi)}var sp=document.createElement('span');sp.textContent='إسماعيل أحمد';nm.appendChild(sp);h.appendChild(wr);h.appendChild(nm);el.insertBefore(h,el.firstChild)})}
 var st=document.createElement('style');st.textContent='#s-chats .bubble.me{position:relative}#s-chats .chdr{display:flex;align-items:center;gap:8px;margin-bottom:7px}#s-chats .chavw{position:relative;width:64px;height:64px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}#s-chats .chav{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #d9a53a}#s-chats .chfr{position:absolute;left:0;top:0;width:64px;height:64px;pointer-events:none}#s-chats .chnm{position:relative;display:inline-flex;align-items:center;max-width:190px}#s-chats .chnm>img{height:32px;width:auto;max-width:100%}#s-chats .chnm>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 11px Cairo,Tahoma,sans-serif;color:#FFF7E2;text-shadow:0 1px 2px rgba(0,0,0,.6);padding:0 10px}#s-chats .chnm>span:only-child{position:static;color:#6b6880;font-weight:800;font-size:13px;padding:0}';
 document.head.appendChild(st);
@@ -1390,7 +1391,7 @@ function frameEl(level,S){
 }
 function plateEl(level,name){
   var P=PLB[level];if(!P)return null;
-  var Ht=44,s=Ht/P.box[3];
+  var Ht=34,s=Ht/P.box[3];
   var W=Math.round(P.box[2]*s);
   var d=document.createElement('div');d.className='hpl';
   d.style.width=W+'px';d.style.height=Ht+'px';
@@ -1398,7 +1399,7 @@ function plateEl(level,name){
   im.style.width=Math.round(P.iw*s)+'px';im.style.height=Math.round(P.ih*s)+'px';
   im.style.top=Math.round(-P.box[1]*s)+'px';
   var sp=document.createElement('span');sp.textContent=name;sp.style.color=P.col;
-  var fs=14,maxw=W*(P.iwf||0.82);
+  var fs=12,maxw=W*(P.iwf||0.82);
   mc.font='800 '+fs+'px Tajawal,Tahoma,sans-serif';
   var tw=mc.measureText(name).width;
   if(tw>maxw){fs=Math.max(8,Math.floor(fs*maxw/tw));}
@@ -1429,17 +1430,18 @@ function row(i,st){
   var pt=document.createElement('div');pt.className='hpt';pt.textContent=String(st[1]);r.appendChild(pt);
   return r;
 }
+var CROWNX=1;
 function build(){
   var host=document.getElementById('hlist');if(!host)return;
   host.innerHTML='';
-  S.slice(3).forEach(function(st,i){host.appendChild(row(i+3,st))});
+  S.slice(3,15).forEach(function(st,i){host.appendChild(row(i+3,st))});
   [[0,'p1'],[1,'p2'],[2,'p3']].forEach(function(p){
     var cell=document.getElementById(p[1]);if(!cell)return;
     var st=S[p[0]],L=lvl(st[1]);
     cell.innerHTML='';cell.style.position='relative';cell.style.overflow='visible';
-    var a=avatarEl(L,st[2],44);
+    var a=avatarEl(L,st[2],p[0]===0?50:44);
     a.style.position='absolute';a.style.left='50%';a.style.top='40%';a.style.transform='translate(-50%,-50%)';
-    cell.appendChild(a);
+    cell.appendChild(a);if(p[0]===0){var cr=document.createElement("div");cr.className="crn";cr.innerHTML=CROWN;cell.appendChild(cr);}
     var nm=cell.parentNode.querySelector('.nm');if(nm)nm.textContent=st[0];
     var pt=cell.parentNode.querySelector('.pt');if(pt)pt.textContent=String(st[1]);
   });
