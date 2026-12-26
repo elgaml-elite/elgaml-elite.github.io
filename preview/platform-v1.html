@@ -86,7 +86,7 @@ html[data-theme="light"] body:before{opacity:.55}
 
 .head{display:flex;align-items:center;gap:10px;margin:2px 0 14px}
 .head .brand{font-weight:900;font-size:22px;letter-spacing:.5px}
-.head .sub{font-size:11px;color:var(--dim);margin-top:2px}
+.head .sub{font-size:11.5px;color:color-mix(in srgb,var(--txt) 68%, transparent);margin-top:3px}
 .head .av{width:42px;height:42px;border-radius:50%;background:linear-gradient(160deg,var(--gold),#b8862f);display:grid;place-items:center;color:#1a1206;font-weight:900;font-size:16px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
 .head .sp{margin-inline-start:auto;display:flex;gap:8px}
 
@@ -215,6 +215,14 @@ html[data-theme="light"] .banner .lg{color:#0a1c3c}
 .livepill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:5px 12px;border-radius:99px;background:rgba(239,74,90,.18);color:#ff8791}
 .pct{unicode-bidi:isolate;direction:ltr;display:inline-block}
 .gld{color:var(--gold)}
+.paper{background:#fbfbf7;border-radius:20px;border:1px solid #e7e7de;box-shadow:0 16px 34px rgba(0,0,0,.20);padding:20px 18px;color:#25303f;font-size:14.5px;line-height:1.95}
+.paper h4{font-size:16px;margin:0 0 10px;color:#1c2531}
+.paper p{margin:0 0 12px}
+.paper .hl{background:#fdf1c9;box-shadow:0 0 0 3px #fdf1c9;border-radius:4px}
+.paper .note{padding:10px 12px;border-radius:12px;background:#eef4ff;border:1px solid #d8e4fb;font-size:13px;line-height:1.8;margin:4px 0 10px}
+.paper .foot{display:flex;gap:6px;align-items:center;margin-top:12px}
+.paper .foot span{font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;background:#eef2f8;color:#5b6b80}
+.paper .foot .ok{background:#e3f7ec;color:#1c7d4e}
 html[data-theme="light"] .gld{color:#9c6f16}
 .icob{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line);color:var(--txt);flex:0 0 auto}
 .bdg{font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;background:var(--card2);border:1px solid var(--line);color:var(--dim)}
@@ -338,13 +346,13 @@ html[data-theme="light"] .gld{color:#9c6f16}
 <section class="screen" id="s-reader">
   <div class="head"><div><div class="brand">الإثبات</div><div class="sub">محاضرة 1 · PDF · 60 صفحة</div></div></div>
   <div class="chips"><span class="chip on">قراءة</span><span class="chip">سبورة</span><span class="chip">ملاحظات</span><span class="chip">بحث</span></div>
-  <div class="reader glass">
-    <div style="text-align:center">
-      <div style="font-size:13px;color:var(--dim)">صفحة المحاضرة</div>
-      <div style="font-size:40px;font-weight:900;color:var(--ac2);margin:8px 0">12</div>
-      <div style="font-size:12px;color:var(--dim2)">اسحب لليسار أو استخدم الأزرار</div>
-    </div>
-    <div class="pg">12 من 60</div>
+  <div class="paper">
+    <h4>الفصل السادس — المعاينة</h4>
+    <p>المعاينة هي انتقال الخصم أو من ينوب عنه إلى محل النزاع لملاحظته بنفسه، بغرض إثبات حالة الأشياء أو الأماكن المتنازع عليها.</p>
+    <p><span class="hl">ولا تصلح المعاينة لإثبات واقعة مادية إلا إذا كانت جائزة قانونًا</span>، ويجب أن يثبت في المحضر ما لاحظه الخصم من حالة المكان وصفاته.</p>
+    <p>ويجوز للمحكمة أن تندب خبيرًا لمعاونتها في تقدير ما يعجز عن إدراكه بذاته، على أن يقدم تقريره مسببًا.</p>
+    <div class="note"><b style="color:#2f6fe0">ملاحظة د. رضوى:</b> المعاينة والخبرة هما أكثر سؤالين بيجوا في الامتحان.</div>
+    <div class="foot"><span>ص ١٢ من ٦٠</span><span class="ok">محفوظ</span></div>
   </div>
   <div style="display:flex;gap:10px;margin-top:12px">
     <button class="btn ghost sm">‹ السابق</button>
@@ -527,7 +535,8 @@ html[data-theme="light"] .gld{color:#9c6f16}
     <div class="kv" style="border:0">نقاط الأسبوع <b>+180</b></div>
   </div>
   <div class="h2">أيام الأسبوع</div>
-  <div class="glass" style="padding:14px;display:flex;align-items:flex-end;gap:8px;height:120px">
+  <div class="glass" style="padding:14px 12px 10px">
+   <div style="display:flex;align-items:flex-end;gap:8px;height:104px">
     <div style="flex:1;background:color-mix(in srgb,var(--ac) 30%, transparent);height:40%;border-radius:8px"></div>
     <div style="flex:1;background:color-mix(in srgb,var(--ac) 45%, transparent);height:65%;border-radius:8px"></div>
     <div style="flex:1;background:color-mix(in srgb,var(--ac) 60%, transparent);height:50%;border-radius:8px"></div>
@@ -536,15 +545,17 @@ html[data-theme="light"] .gld{color:#9c6f16}
     <div style="flex:1;background:color-mix(in srgb,var(--ac) 55%, transparent);height:72%;border-radius:8px"></div>
     <div style="flex:1;background:color-mix(in srgb,var(--ac) 25%, transparent);height:20%;border-radius:8px"></div>
   </div>
+   <div style="display:flex;gap:8px;margin-top:8px"><div style="flex:1;text-align:center;font-size:10px;color:var(--dim)">سبت</div><div style="flex:1;text-align:center;font-size:10px;color:var(--dim)">حد</div><div style="flex:1;text-align:center;font-size:10px;color:var(--dim)">اثنين</div><div style="flex:1;text-align:center;font-size:10px;color:var(--dim)">ثلاثاء</div><div style="flex:1;text-align:center;font-size:10px;color:var(--dim)">أربع</div><div style="flex:1;text-align:center;font-size:10px;color:var(--dim)">خميس</div><div style="flex:1;text-align:center;font-size:10px;color:var(--dim)">جمعة</div></div>
+  </div>
 </section>
 
 <!-- ============ RESULT ============ -->
 <section class="screen" id="s-result">
   <div class="head"><div><div class="brand">حساب النتيجة</div><div class="sub">قدّر درجاتك</div></div></div>
   <div class="glass" style="padding:16px">
-    <div class="field"><input placeholder="درجة أعمال السنة" value="30"></div>
-    <div class="field"><input placeholder="درجة الامتحان" value="45"></div>
-    <div class="field"><input placeholder="من إجمالي" value="70"></div>
+    <div class="field"><span style="font-size:13px;color:var(--dim);flex:0 0 auto">أعمال السنة</span><input value="30" style="text-align:left;font-weight:800"></div>
+    <div class="field"><span style="font-size:13px;color:var(--dim);flex:0 0 auto">درجة الامتحان</span><input value="45" style="text-align:left;font-weight:800"></div>
+    <div class="field"><span style="font-size:13px;color:var(--dim);flex:0 0 auto">من إجمالي</span><input value="70" style="text-align:left;font-weight:800"></div>
     <button class="btn" style="margin-top:6px">احسب</button>
   </div>
   <div class="glass" style="padding:16px;margin-top:12px;text-align:center">
