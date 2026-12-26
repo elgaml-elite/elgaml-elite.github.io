@@ -964,7 +964,7 @@ function svgFor(lvl,size){
 function svgRow(lvl,size){
   var F=PVFR[String(lvl)]; if(!F) return '';
   var hw0=F.hole[2]-F.hole[0], hh0=F.hole[3]-F.hole[1];
-  var k=size/Math.min(hw0,hh0);
+  var k=size/Math.max(F.w,F.h);
   var W=Math.round(F.w*k), H=Math.round(F.h*k);
   var dx=Math.round(F.hole[0]*k), dy=Math.round(F.hole[1]*k);
   var dw=Math.round(hw0*k), dh=Math.round(hh0*k);
@@ -1005,7 +1005,7 @@ function pvImgPlate(n,iw){
    +'<span style="position:absolute;left:7%;right:7%;top:'+P.cy+'%;transform:translateY(-50%);text-align:center;font-weight:800;font-size:clamp(10px,'+P.fs+'px,3.1vw);color:'+P.c+';text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.3px;max-width:100%">إسماعيل أحمد</span></div>';
 }
 function pvShow(){var w=document.getElementById('lvshow');if(!w)return;var h='';
- var FS={1:66,2:64,3:74,4:78,5:74}, PW={3:176,4:186,5:186};
+ var FS={1:84,2:84,3:84,4:84,5:84}, PW={3:176,4:186,5:186};
  for(var n=1;n<=5;n++){var L=LV[n-1];
   var top=(n>=3)?pvImgPlate(n,PW[n]):'<div class="lrnm" style="color:'+(n===1?'#B87333':'#8C8C94')+'">إسماعيل أحمد</div>';
   h+='<div class="lrow"><div class="lrf">'+svgRow(n,FS[n])+'</div><div class="lrp"><div class="lrt">'+top+'</div><div class="lrb">'+pvBar(n)+'</div></div></div>';}
