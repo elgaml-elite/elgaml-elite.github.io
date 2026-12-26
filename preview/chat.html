@@ -74,7 +74,7 @@ footer{padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:rgba
   <button class="btn" id="go">دخول</button>
 </div></div>
 <script>
-var API="https://script.google.com/macros/s/AKfycbxxmit8MQ63XBi6OCrdaPsTYz0_Lb23-O7OtYeWmppD/dev";
+var API="https://script.google.com/macros/s/AKfycbzK780QoHNiCasYWz8FxGFCCDXD5Rn4dmaT6r5h0z7rSa2U96nBaOckXaKRYKQUPv_fQw/exec";
 var LS="egchat_name",UID="egchat_uid";
 var me=localStorage.getItem(LS)||"";
 var uid=localStorage.getItem(UID)||"";
@@ -84,9 +84,8 @@ function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function hhmm(ts){var d=new Date(ts);return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
 function toast(t){var e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove("on")},2600)}
-function api(body){
-  var t=setTimeout(function(){},0);
-  return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(function(r){return r.json()});
+function api(qs){
+  return fetch(API+"?"+qs,{cache:"no-store",redirect:"follow"}).then(function(r){return r.json()});
 }
 function setState(ok){$("st").className="dot"+(ok?"":" off")}
 function render(){
@@ -107,7 +106,7 @@ function render(){
   if(atBottom)box.scrollTop=box.scrollHeight;
 }
 function pull(cb){
-  return api({op:"list",since:lastTs,lim:200}).then(function(j){
+  return api("cht=list&since="+encodeURIComponent(lastTs)+"&lim=200").then(function(j){
     setState(!!(j&&j.ok));
     if(j&&j.ok&&j.msgs&&j.msgs.length){
       var fresh=j.msgs.filter(function(m){return m.ts>lastTs});
@@ -125,7 +124,7 @@ function pull(cb){
 function sendText(){
   var t=$("inp").value.trim(); if(!t||busy)return;
   busy=true; $("inp").value=""; hideMentions();
-  api({op:"send",name:me,uid:uid,kind:"text",txt:t}).then(function(j){busy=false;if(j&&j.ok)pull()}).catch(function(){busy=false;toast("مش قادر أبعت دلوقتي")});
+  api("cht=send&name="+encodeURIComponent(me)+"&uid="+encodeURIComponent(uid)+"&kind=text&txt="+encodeURIComponent(t)).then(function(j){busy=false;if(j&&j.ok)pull()}).catch(function(){busy=false;toast("مش قادر أبعت دلوقتي")});
 }
 function hideMentions(){$("mnp").style.display="none";$("mnp").innerHTML=""}
 function showMentions(q){
@@ -151,7 +150,7 @@ function sendVoice(){
   var fr=new FileReader();
   fr.onload=function(){
     var b64=String(fr.result).split(",")[1];
-    busy=true;api({op:"send",name:me,uid:uid,kind:"voice",b64:b64,mime:b.type}).then(function(j){busy=false;if(j&&j.ok)pull();else toast("الصوت كبير أو مش اتبعت")}).catch(function(){busy=false;toast("مش قادر أبعت الصوت")});
+    busy=true;api("cht=send&name="+encodeURIComponent(me)+"&uid="+encodeURIComponent(uid)+"&kind=voice&b64="+encodeURIComponent(b64)+"&mime="+encodeURIComponent(b.type)).then(function(j){busy=false;if(j&&j.ok)pull();else toast("الصوت كبير أو مش اتبعت")}).catch(function(){busy=false;toast("مش قادر أبعت الصوت")});
   };
   fr.readAsDataURL(b);
 }
@@ -161,7 +160,7 @@ document.addEventListener("click",function(e){
   var id=b.getAttribute("data-id"),ts=b.getAttribute("data-ts");
   if(cache[ts]){var a=cache[ts];if(a.paused){a.play();b.textContent="⏸"}else{a.pause();b.textContent="▶"}return}
   b.textContent="…";
-  api({op:"audio",id:id}).then(function(j){
+  api("cht=audio&id="+encodeURIComponent(id)).then(function(j){
     if(!j||!j.ok||!j.b64){b.textContent="▶";toast("الصوت مش متاح");return}
     var bin=atob(j.b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     var a=new Audio(URL.createObjectURL(new Blob([u],{type:j.mime||"audio/webm"})));
