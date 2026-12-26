@@ -331,6 +331,15 @@ html[data-theme="light"] .banner .dots i.on{background:var(--ac)}
 .lvpick button.on{border-color:var(--ac);color:var(--txt);background:color-mix(in srgb,var(--ac) 14%, transparent)}
 .lvpick .dot{width:26px;height:26px;border-radius:50%}
 .head{overflow:visible;padding-top:16px}
+
+.lrow{flex-wrap:nowrap!important;overflow:visible!important;gap:10px!important;align-items:center!important;padding:9px 11px!important}
+.lrf{padding-right:0!important;flex:0 0 auto!important}
+.lrp{flex:1 1 auto!important;min-width:0!important;overflow:visible!important;order:1!important}
+.lrt{min-width:0;display:flex;align-items:center;justify-content:flex-start}
+.lrnm{font:800 15px/1 Cairo,Tahoma,sans-serif;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrb{margin-top:6px!important}
+.piw{max-width:100%!important}
+@media(max-width:520px){.lrp{flex:1 1 auto!important;order:1!important}.lrn{display:none!important}}
 </style>
 </head>
 <body>
@@ -957,15 +966,11 @@ function svgRow(lvl,size){
   var hw0=F.hole[2]-F.hole[0], hh0=F.hole[3]-F.hole[1];
   var k=size/Math.min(hw0,hh0);
   var W=Math.round(F.w*k), H=Math.round(F.h*k);
-  var CAP={1:100,2:84,3:120,4:112,5:106};
-  var D=Math.min(Math.round(CAP[lvl]||Math.max(W,H)),Math.max(W,H));
-  var cx=(F.hole[0]+F.hole[2])/2*k, cy=(F.hole[1]+F.hole[3])/2*k;
-  var L=Math.round(D/2-cx), T=Math.round(D/2-cy);
-  var dx=Math.round(F.hole[0]*k+L), dy=Math.round(F.hole[1]*k+T);
+  var dx=Math.round(F.hole[0]*k), dy=Math.round(F.hole[1]*k);
   var dw=Math.round(hw0*k), dh=Math.round(hh0*k);
-  return '<span class="pvfw" style="position:relative;display:inline-block;width:'+D+'px;height:'+D+'px;flex:0 0 auto;overflow:hidden;border-radius:50%">'
+  return '<span class="pvfw" style="position:relative;display:inline-block;width:'+W+'px;height:'+H+'px;flex:0 0 auto">'
    +'<i class="pvd" style="position:absolute;left:'+dx+'px;top:'+dy+'px;width:'+dw+'px;height:'+dh+'px;border-radius:50%;background:linear-gradient(135deg,#1b2450,#6d4bd8);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:'+Math.round(dw*0.42)+'px;z-index:0">\u0625</i>'
-   +'<img class="fr pvf lv'+lvl+'" alt="" src="../frame-'+F.n+'.png" style="position:absolute;left:'+L+'px;top:'+T+'px;width:'+W+'px;height:'+H+'px;pointer-events:none;max-width:none;z-index:1"></span>';
+   +'<img class="fr pvf lv'+lvl+'" alt="" src="../frame-'+F.n+'.png" style="position:absolute;left:0;top:0;width:'+W+'px;height:'+H+'px;pointer-events:none;max-width:none;z-index:1"></span>';
 }
 function lvl(){var v=parseInt(localStorage.getItem('pv_level')||'3',10);return (v>=1&&v<=5)?v:3;}
   
@@ -1000,8 +1005,10 @@ function pvImgPlate(n,iw){
    +'<span style="position:absolute;left:7%;right:7%;top:'+P.cy+'%;transform:translateY(-50%);text-align:center;font-weight:800;font-size:clamp(10px,'+P.fs+'px,3.1vw);color:'+P.c+';text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.3px;max-width:100%">إسماعيل أحمد</span></div>';
 }
 function pvShow(){var w=document.getElementById('lvshow');if(!w)return;var h='';
+ var FS={1:66,2:64,3:74,4:78,5:74}, PW={3:176,4:186,5:186};
  for(var n=1;n<=5;n++){var L=LV[n-1];
-  h+='<div class="lrow"><div class="lrf">'+svgRow(n,64)+'</div><div class="lrp">'+(n>=3?pvImgPlate(n,n===4?214:252):'')+'<div class="lrb">'+pvBar(n)+'</div></div><div class="lrn">'+L.n+'</div></div>';}
+  var top=(n>=3)?pvImgPlate(n,PW[n]):'<div class="lrnm" style="color:'+(n===1?'#B87333':'#8C8C94')+'">إسماعيل أحمد</div>';
+  h+='<div class="lrow"><div class="lrf">'+svgRow(n,FS[n])+'</div><div class="lrp"><div class="lrt">'+top+'</div><div class="lrb">'+pvBar(n)+'</div></div></div>';}
  w.innerHTML=h;}
 function paint(){
     var n=lvl();
