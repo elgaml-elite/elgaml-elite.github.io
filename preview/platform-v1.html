@@ -1103,13 +1103,13 @@ document.addEventListener('click',function(){setTimeout(build,150)},true);
 </script>
 <script id="lvup-anim">
 (function(){
-var FR={2:{w:440,h:438,hole:[39,41,396,375],f:'frame-silver.png'},
-        3:{w:480,h:462,hole:[86,83,393,378],f:'frame-gold.webp'},
-        4:{w:480,h:467,hole:[86,84,393,382],f:'frame-diamond.webp'},
-        5:{w:480,h:474,hole:[100,118,380,404],f:'frame-legendary.webp'}};
-var PL={3:{f:'plate-gold.png',cy:52.5,fs:62,col:'#F7E2AC'},
-        4:{f:'plate-diamond.png',cy:45.1,fs:58,col:'#F8E6B8'},
-        5:{f:'plate-legendary.png',cy:55.0,fs:50,col:'#FFD978'}};
+var FR={2:{w:440,h:438,hole:[39,41,396,375],f:'../frame-silver.png'},
+        3:{w:480,h:462,hole:[86,83,393,378],f:'../frame-gold.webp'},
+        4:{w:480,h:467,hole:[86,84,393,382],f:'../frame-diamond.webp'},
+        5:{w:480,h:474,hole:[100,118,380,404],f:'../frame-legendary.webp'}};
+var PL={3:{f:'../plate-gold.png',cy:52.5,fs:62,col:'#F7E2AC'},
+        4:{f:'../plate-diamond.png',cy:45.1,fs:58,col:'#F8E6B8'},
+        5:{f:'../plate-legendary.png',cy:55.0,fs:50,col:'#FFD978'}};
 var COL={1:['#cd7f32','#e9b07a'],2:['#c9d4e2','#eaf1fb'],3:['#e8c477','#f6e3ae'],4:['#9fd8ff','#d8f2ff'],5:['#c79bff','#ffd978']};
 var NM={1:'البرونزي',2:'الفضي',3:'الذهبي',4:'الماسي',5:'الأسطوري'};
 var RG={1:'٠–١٠٠ نقطة',2:'١٠١–٢٠٠ نقطة',3:'٢٠١–٣٥٠ نقطة',4:'٣٥١–٥٠٠ نقطة',5:'٥٠٠+ نقطة'};
@@ -1148,7 +1148,7 @@ function profile(level,hole,cx,cy,a){
     var k=hole/Math.min(F.hole[2]-F.hole[0],F.hole[3]-F.hole[1]);
     var fw=F.w*k,fh=F.h*k;
     var hx=(F.hole[0]+F.hole[2])/2*k,hy=(F.hole[1]+F.hole[3])/2*k;
-    ctx.globalAlpha=a;ctx.drawImage(img(F.f),cx-hx,cy-hy,fw,fh);ctx.globalAlpha=1;
+    ctx.globalAlpha=a;(function(fi){if(fi.complete&&fi.naturalWidth)ctx.drawImage(fi,cx-hx,cy-hy,fw,fh)})(img(F.f));ctx.globalAlpha=1;
   }else{
     ctx.save();ctx.globalAlpha=a;ctx.strokeStyle='#e8c477';ctx.lineWidth=Math.max(3,hole*0.018);
     ctx.beginPath();ctx.arc(cx,cy,r,0,6.2832);ctx.stroke();ctx.restore();
@@ -1157,7 +1157,7 @@ function profile(level,hole,cx,cy,a){
 
 function plate(level,cx,cy,a){
   var P=PL[level];if(!P)return 0;
-  var im=img(P.f),w=520,h=w*(im.height||190)/(im.width||624);
+  var im=img(P.f);if(!(im.complete&&im.naturalWidth))return 0;var w=520,h=w*(im.height||190)/(im.width||624);
   ctx.globalAlpha=a;ctx.drawImage(im,cx-w/2,cy-h/2,w,h);
   ctx.fillStyle=P.col;ctx.font='800 '+Math.round(P.fs)+'px Tajawal,Tahoma,sans-serif';
   ctx.textAlign='center';ctx.textBaseline='middle';
