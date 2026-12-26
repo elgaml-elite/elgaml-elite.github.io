@@ -679,16 +679,25 @@ html[data-theme="dark"] .lrb{background:rgba(255,255,255,.14)}
 <!-- ============ HONOR ============ -->
 <section class="screen" id="s-honor">
   <div class="head"><div><div class="brand">لوحة الشرف</div><div class="sub">ترتيب الطلبة بالنقاط</div></div></div>
-  <div class="podium">
-    <div class="pod"><div class="md">2</div><div class="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dce9ff" stroke-width="2"><circle cx="12" cy="8.5" r="3.2"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg></div><div class="nm">سلمى فؤاد</div><div class="pt">1180</div><div class="base"></div></div>
-    <div class="pod first"><div class="md">1</div><div class="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dce9ff" stroke-width="2"><circle cx="12" cy="8.5" r="3.2"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg></div><div class="nm">أحمد سامي</div><div class="pt">1240</div><div class="base"></div></div>
-    <div class="pod"><div class="md">3</div><div class="ph"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dce9ff" stroke-width="2"><circle cx="12" cy="8.5" r="3.2"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg></div><div class="nm">مريم حسن</div><div class="pt">1100</div><div class="base"></div></div>
-  </div>
-  <div class="rank me"><div class="n">4</div><div><div class="nm">إسماعيل الجمل</div><div class="sub2">تم إكمال 12 اختبار بنجاح</div></div><div class="pt">1400</div></div>
-  <div class="rank"><div class="n">5</div><div><div class="nm">كريم منصور</div><div class="sub2">تم إكمال 11 اختبار بنجاح</div></div><div class="pt">1102</div></div>
-  <div class="rank"><div class="n">6</div><div><div class="nm">نور عادل</div><div class="sub2">تم إكمال 10 اختبارات بنجاح</div></div><div class="pt">1090</div></div>
-  <div class="rank"><div class="n">7</div><div><div class="nm">حسن عبد الرحمن</div><div class="sub2">تم إكمال 9 اختبارات بنجاح</div></div><div class="pt">1044</div></div>
-  <button class="btn ghost sm" style="margin-top:6px">عرض المزيد ⌄</button>
+  <style>
+.hlist{display:flex;flex-direction:column;gap:8px}
+.hrow{display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:18px;background:rgba(255,255,255,.045);border:1px solid var(--line)}
+html[data-theme="light"] .hrow{background:rgba(16,12,40,.03)}
+.hrow.top{border-color:rgba(217,165,58,.5)}
+.hrk{width:20px;text-align:center;font-weight:900;font-size:13px;color:color-mix(in srgb,var(--txt) 62%,transparent);flex:0 0 auto}
+.hrk.m1{color:#e8c477}.hrk.m2{color:#c9d4e2}.hrk.m3{color:#cd7f32}
+.hav{position:relative;width:66px;height:66px;flex:0 0 auto;display:grid;place-items:center}
+.hav .ph2{width:40px;height:40px;border-radius:50%;overflow:hidden;position:relative;z-index:2;background:#0b1226}
+.hav .ph2 img{width:100%;height:100%;object-fit:cover;display:block}
+.hav .fr2{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none}
+.hnm{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start}
+.hnm b{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpl{position:relative;height:34px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.hpl img{position:absolute;left:0;top:0}
+.hpl span{position:relative;font-weight:800;white-space:nowrap}
+.hpt{font-size:13px;font-weight:900;color:var(--gold);flex:0 0 auto}
+</style>
+<div class="hlist" id="hlist"></div>
 </section>
 
 <!-- ============ QUIZ ============ -->
@@ -1341,5 +1350,66 @@ window.LVUP={play:play};
 })();
 </script>
 
+<script>
+(function(){
+var S=[["إسماعيل الجمل",1400,3],["أحمد سامي",1240,5],["سلمى فؤاد",1180,7],["مريم حسن",1100,12],
+       ["كريم منصور",1044,4],["نور عادل",470,9],["حسن عبد الرحمن",410,11],["يوسف طارق",330,2],
+       ["دينا مصطفى",290,14],["عمر خالد",260,8],["هبة سامي",210,16],["مصطفى علي",180,10],
+       ["رنا وليد",160,18],["طارق فتحي",120,6],["سارة مجدي",90,20],["محمد رضا",60,15]];
+var FRB={2:{f:'../frame-silver.png',w:440,h:438,hole:[39,41,396,375]},
+         3:{f:'../frame-gold.webp',w:480,h:462,hole:[86,83,393,378]},
+         4:{f:'../frame-diamond.webp',w:480,h:467,hole:[86,84,393,382]},
+         5:{f:'../frame-legendary.webp',w:480,h:474,hole:[100,118,380,404]}};
+var PLB={3:{f:'../plate-gold.png',iw:730,ih:177,box:[0,8,730,168],col:'#FFE9B4'},
+         4:{f:'../plate-diamond.png',iw:640,ih:494,box:[0,96,640,248],col:'#FFF1CB'},
+         5:{f:'../plate-legendary.png',iw:624,ih:190,box:[0,4,624,186],col:'#FFD978'}};
+var AV='../assets/avatars/128/',SAV=40;
+function lvl(p){return p>500?5:p>350?4:p>200?3:p>100?2:1}
+function frameEl(level){
+  var F=FRB[level];if(!F)return null;
+  var k=SAV/Math.min(F.hole[2]-F.hole[0],F.hole[3]-F.hole[1]);
+  var im=document.createElement('img');im.className='fr2';im.src=F.f;
+  im.style.width=Math.round(F.w*k)+'px';im.style.height=Math.round(F.h*k)+'px';
+  return im;
+}
+function plateEl(level,name){
+  var P=PLB[level];if(!P)return null;
+  var Ht=34,s=Ht/P.box[3];
+  var d=document.createElement('div');d.className='hpl';
+  d.style.width=Math.round(P.box[2]*s)+'px';d.style.height=Ht+'px';
+  var im=document.createElement('img');im.src=P.f;
+  im.style.width=Math.round(P.iw*s)+'px';im.style.height=Math.round(P.ih*s)+'px';
+  im.style.top=Math.round(-P.box[1]*s)+'px';
+  var sp=document.createElement('span');sp.textContent=name;
+  sp.style.color=P.col;sp.style.fontSize='12px';sp.style.textShadow='0 1px 2px rgba(0,0,0,.55)';
+  d.appendChild(im);d.appendChild(sp);
+  return d;
+}
+function build(){
+  var host=document.getElementById('hlist');if(!host)return;
+  host.innerHTML='';
+  S.forEach(function(st,i){
+    var L=lvl(st[1]);
+    var r=document.createElement('div');r.className='hrow'+(i<3?' top':'');
+    var k=document.createElement('div');k.className='hrk'+(i===0?' m1':i===1?' m2':i===2?' m3':'');
+    k.textContent=String(i+1);r.appendChild(k);
+    var w=document.createElement('div');w.className='hav';
+    var ph=document.createElement('div');ph.className='ph2';
+    if(L===1)ph.style.boxShadow='0 0 0 2px #e8c477';
+    var im=document.createElement('img');im.src=AV+'av'+((st[2]<10?'0':'')+st[2])+'_128.png';im.alt='';
+    ph.appendChild(im);w.appendChild(ph);
+    var fr=frameEl(L);if(fr)w.appendChild(fr);
+    r.appendChild(w);
+    var nb=document.createElement('div');nb.className='hnm';
+    var pl=plateEl(L,st[0]);
+    if(pl)nb.appendChild(pl);else{var b=document.createElement('b');b.textContent=st[0];nb.appendChild(b)}
+    r.appendChild(nb);
+    var pt=document.createElement('div');pt.className='hpt';pt.textContent=String(st[1]);r.appendChild(pt);
+    host.appendChild(r);
+  });
+}
+build();
+})();
+</script>
 </body>
 </html>
