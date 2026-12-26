@@ -592,11 +592,22 @@ html[data-theme="dark"] .lrb{background:rgba(255,255,255,.14)}
 
 <!-- ============ CHATS ============ -->
 <section class="screen" id="s-chats">
-  <div class="head"><div><div class="brand">المحادثات</div><div class="sub">شات المنصة</div></div></div>
+  <div class="head"><div><div class="brand">المحادثات</div><div class="sub">شات المنصة</div><style>
+#s-chats .bubble{position:relative}
+#s-chats .chdr{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+#s-chats .chavw{position:relative;width:46px;height:46px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+#s-chats .chav{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #d9a53a;position:relative;z-index:2}
+#s-chats .chfr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;pointer-events:none;z-index:1}
+#s-chats .chnm{position:relative;display:inline-flex;align-items:center;max-width:200px}
+#s-chats .chnm>span.chnm2{position:static;color:#6b6880;font:800 13px Cairo,Tahoma,sans-serif;padding:0}
+#s-chats .chpl{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+#s-chats .chpl img{position:absolute;left:0;top:0}
+#s-chats .chpl span{position:relative;font:800 11px Cairo,Tahoma,sans-serif;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+</style></div></div>
   <div class="glass" style="padding:14px;min-height:300px">
-    <div class="bubble">فاضل يوم على الشريعة 😅 ذاكرت إيه؟</div>
+    <div class="bubble" data-n="سلمى فؤاد" data-a="7" data-p="1180">فاضل يوم على الشريعة 😅 ذاكرت إيه؟</div>
     <div class="bubble me">خلصت المحاضرة 3، فاضل المراجعة</div>
-    <div class="bubble">عاش 👏 أنا لسه في المحاضرة 2</div>
+    <div class="bubble" data-n="أحمد سامي" data-a="5" data-p="1240">عاش 👏 أنا لسه في المحاضرة 2</div>
   </div>
   <div style="display:flex;gap:8px;margin-top:12px"><div class="field" style="flex:1;margin:0"><input placeholder="اكتب رسالة…"></div><button class="btn sm" style="width:80px">إرسال</button></div>
 </section>
@@ -1124,7 +1135,30 @@ var PL={3:'plate-gold',4:'plate-diamond',5:'plate-legendary'};
 function lv(){return parseInt(localStorage.getItem('pv_level')||'3',10)}
 function av(){try{var v=localStorage.getItem('pv_avatar');if(v)return v}catch(e){}var i=document.querySelector('.pav img')||document.querySelector('.av img');return i?i.src:''}
 
-function build(){var L=lv(),a=av();if(!a)return;document.querySelectorAll('#s-chats .bubble.me').forEach(function(el){if(el.querySelector('.chdr'))return;var h=document.createElement('div');h.className='chdr';var FR={2:'frame-silver.png',3:'frame-gold.webp',4:'frame-diamond.webp',5:'frame-legendary.webp'};var wr=document.createElement('span');wr.className='chavw';var im=document.createElement('img');im.className='chav';im.setAttribute('src',a);wr.appendChild(im);if(FR[L]){var fri=document.createElement('img');fri.className='chfr';fri.setAttribute('src','../'+FR[L]);wr.appendChild(fri)}var nm=document.createElement('div');nm.className='chnm';if(PL[L]){var pi=document.createElement('img');pi.setAttribute('src','../'+PL[L]+'.png');nm.appendChild(pi)}var sp=document.createElement('span');sp.textContent='إسماعيل أحمد';nm.appendChild(sp);h.appendChild(wr);h.appendChild(nm);el.insertBefore(h,el.firstChild)})}
+var FRX={2:'frame-silver.png',3:'frame-gold.webp',4:'frame-diamond.webp',5:'frame-legendary.webp'};
+var PLBX={3:{f:'plate-gold.png',w:730,h:177,box:[0,8,730,168],col:'#FFE9B4'},4:{f:'plate-diamond.png',w:640,h:494,box:[0,96,640,248],col:'#FFF1CB'},5:{f:'plate-legendary.png',w:624,h:190,box:[0,4,624,186],col:'#FFD978'}};
+function lvlP(p){return p>500?5:p>350?4:p>200?3:p>100?2:1}
+function chPlate(level,name){var P=PLBX[level];if(!P)return null;var H=30,s=H/P.box[3];var W=Math.round(P.box[2]*s);var d=document.createElement('div');d.className='chpl';d.style.width=W+'px';d.style.height=H+'px';var im=document.createElement('img');im.src='../'+P.f;im.style.width=Math.round(P.w*s)+'px';im.style.height=Math.round(P.h*s)+'px';im.style.top=Math.round(-P.box[1]*s)+'px';var sp=document.createElement('span');sp.textContent=name;sp.style.color=P.col;d.appendChild(im);d.appendChild(sp);return d}
+function build(){
+  var UA=av(),UL=lv();
+  document.querySelectorAll('#s-chats .bubble').forEach(function(el){
+    if(el.querySelector('.chdr'))return;
+    var me=el.classList.contains('me');
+    var name=me?'إسماعيل أحمد':(el.getAttribute('data-n')||'طالب');
+    var ai=parseInt(el.getAttribute('data-a')||'1',10);
+    var avsrc=me?UA:('../assets/avatars/128/av'+(ai<10?'0':'')+ai+'_128.png');
+    var L=me?UL:lvlP(parseInt(el.getAttribute('data-p')||'0',10));
+    var h=document.createElement('div');h.className='chdr';
+    var wr=document.createElement('span');wr.className='chavw';
+    var im=document.createElement('img');im.className='chav';if(avsrc)im.setAttribute('src',avsrc);wr.appendChild(im);
+    if(FRX[L]){var fri=document.createElement('img');fri.className='chfr';fri.setAttribute('src','../'+FRX[L]);wr.appendChild(fri)}
+    var nm=document.createElement('div');nm.className='chnm';
+    var pl=chPlate(L,name);
+    if(pl){nm.appendChild(pl)}else{var s2=document.createElement('span');s2.className='chnm2';s2.textContent=name;nm.appendChild(s2)}
+    h.appendChild(wr);h.appendChild(nm);
+    el.insertBefore(h,el.firstChild);
+  });
+}
 var st=document.createElement('style');st.textContent='#s-chats .bubble.me{position:relative}#s-chats .chdr{display:flex;align-items:center;gap:8px;margin-bottom:7px}#s-chats .chavw{position:relative;width:64px;height:64px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}#s-chats .chav{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #d9a53a}#s-chats .chfr{position:absolute;left:0;top:0;width:64px;height:64px;pointer-events:none}#s-chats .chnm{position:relative;display:inline-flex;align-items:center;max-width:190px}#s-chats .chnm>img{height:32px;width:auto;max-width:100%}#s-chats .chnm>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 11px Cairo,Tahoma,sans-serif;color:#FFF7E2;text-shadow:0 1px 2px rgba(0,0,0,.6);padding:0 10px}#s-chats .chnm>span:only-child{position:static;color:#6b6880;font-weight:800;font-size:13px;padding:0}';
 document.head.appendChild(st);
 var box=document.querySelector('#s-chats .glass'),inp=document.querySelector('#s-chats input'),btn=document.querySelector('#s-chats button');
