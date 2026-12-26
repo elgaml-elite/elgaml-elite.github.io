@@ -982,7 +982,8 @@ function lvl(){var v=parseInt(localStorage.getItem('pv_level')||'3',10);return (
 function pvBar(n){var T=[0,250,500,1000,1500,99999],p=1240,i=n-1,lo=T[i],hi=T[i+1],L=LV[i];
  var cur=lvl();var done=(n<cur);var pct=done?100:Math.max(6,Math.min(100,Math.round((p-lo)/(hi-lo)*100)));
  return '<div class="lvbw"><div class="lvb" style="width:'+pct+'%;background:linear-gradient(90deg,'+L.c2+','+L.c1+' 55%,'+L.cl+')"><i></i></div></div>'
- +'<div class="lvcap">'+L.n+(done?' · مكتمل':' · '+pct+'٪ للمستوى اللي بعده')+'</div>';}
+ +'<div class="lvcap"><b>'+L.n+'</b> · '+({1:'٠–١٠٠ نقطة',2:'١٠١–٢٠٠ نقطة',3:'٢٠١–٣٥٠ نقطة',4:'٣٥١–٥٠٠ نقطة',5:'٥٠٠+ نقطة'}[n]||'')+'</div>'
+ +'<div class="lvcap">مكمل '+pct+'٪ من المستوى</div>';}
 
 function pvPlate(n){var L=LV[n-1],name='إسماعيل أحمد',cur=lvl();
  var gid='pl'+n;
@@ -1001,13 +1002,13 @@ function pvPlate(n){var L=LV[n-1],name='إسماعيل أحمد',cur=lvl();
  +'<path d="M120 62 C112 58,108 64,112 68 C116 66,118 64,120 66 C122 64,124 66,128 68 C132 64,128 58,120 62 Z" fill="url(#'+gid+')" opacity=".95"/>'
   +'</svg>';
  return '<div class="plw">'+svg+'</div>';}
-var PLATE={3:{f:'plate-gold',w:730,h:177,cy:52.5,fs:21,c:'#F7E2AC'},4:{f:'plate-diamond',w:640,h:494,cy:45.1,fs:19,c:'#F8E6B8'},5:{f:'plate-legendary',w:624,h:190,cy:44.2,fs:20,c:'#FFD978'}};
+var PLATE={3:{f:'plate-gold',w:730,h:177,cy:52.5,fs:12,c:'#F7E2AC'},4:{f:'plate-diamond',w:640,h:494,cy:45.1,fs:18,c:'#F8E6B8'},5:{f:'plate-legendary',w:624,h:190,cy:44.2,fs:14,c:'#FFD978'}};
 function pvImgPlate(n,iw){
   var P=PLATE[n]; if(!P) return '';
   var w=iw||250, h=Math.round(w*P.h/P.w);
   return '<div class="piw" style="position:relative;width:100%;max-width:'+w+'px;flex:1 1 auto;min-width:0">'
    +'<img src="../'+P.f+'.png" alt="" style="width:100%;height:auto;display:block">'
-   +'<span style="position:absolute;left:7%;right:7%;top:'+P.cy+'%;transform:translateY(-50%);text-align:center;font-weight:800;font-size:clamp(10px,'+P.fs+'px,3.1vw);color:'+P.c+';text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.3px;max-width:100%">إسماعيل أحمد</span></div>';
+   +'<span style="position:absolute;left:7%;right:7%;top:'+P.cy+'%;transform:translateY(-50%);text-align:center;font-weight:800;font-size:'+P.fs+'px;color:'+P.c+';text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.3px;max-width:100%">إسماعيل أحمد</span></div>';
 }
 function pvShow(){var w=document.getElementById('lvshow');if(!w)return;var h='';
  var FS={1:84,2:84,3:84,4:84,5:84}, PW={3:146,4:146,5:146};
