@@ -294,7 +294,8 @@
     +"#rms-app.chc .rms-msgs,#rms-app.chc .rms-chatbar{display:none!important}"
     +"#rms-app .rms-grid{flex:0 0 auto!important;position:relative!important;top:auto!important;transform:none!important}"
     +"}"
-    ,"@media(min-width:900px){#rms-app .rms-board{height:100%!important;min-height:0!important}}"
+    ,"@media(min-width:900px){#rms-app .rms-stage{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}#rms-app .rms-board{height:auto!important;min-height:280px!important;max-height:100%!important;flex:1 1 auto!important}}",
+    "#rms-app .rms-strip{position:relative!important;z-index:60!important}"
   ].join("\n");
 
   /* ---------- api + session ---------- */
@@ -401,7 +402,7 @@
   function askOk(msg, fn, no) {
     var old = $("rms-ask"); if (old && old.parentNode) old.parentNode.removeChild(old);
     var w = el("div"); w.id = "rms-ask";
-    w.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:300;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 12px;background:rgba(10,12,18,.97);border-top:1px solid rgba(255,255,255,.16);color:#fff;font:700 13px/1.45 inherit;text-align:center";
+    w.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:9000;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 12px;background:rgba(10,12,18,.97);border-top:1px solid rgba(255,255,255,.16);color:#fff;font:700 13px/1.45 inherit;text-align:center";
     w.innerHTML = '<span style="flex:1 1 160px;min-width:140px">' + esc(msg) + "</span>" +
       '<button type="button" id="rms-ask-ok" style="background:#d64040;color:#fff;border:0;border-radius:10px;padding:9px 16px;font:700 13px inherit;cursor:pointer">متأكد</button>' +
       '<button type="button" id="rms-ask-no" style="background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:9px 16px;font:700 13px inherit;cursor:pointer">إلغاء</button>';
@@ -3778,7 +3779,7 @@ function pdfRender() {
     backShow(false);
     K.sh = 0; K.shLock = 0;
     try { if (REC.on) { REC.autosave = 1; recStop(); } } catch (_) {}
-    if (HS && fromPop !== true) { HS = false; try { history.back(); } catch (_) {} }
+    if (HS && fromPop !== true) { HS = false; try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {} }
     try { if (K.code && !K.host) api({ room: "leave", tk: token(), c: K.code }); } catch (_) {}
     try { if (K.ch && K.sb) K.sb.removeChannel(K.ch); } catch (_) {}
     K.ch = null;
@@ -3802,6 +3803,7 @@ function pdfRender() {
     document.body.classList.remove("rms-open");
     var pv9 = $("rms-pdfview"); if (pv9) pv9.classList.remove("on");
     var iv9 = $("rms-imgview"); if (iv9) iv9.classList.remove("on");
+    try { showList(); } catch (e) {}
   }
 
   /* ---------- entry button ---------- */
