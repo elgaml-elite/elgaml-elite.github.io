@@ -1573,6 +1573,9 @@ build();
 
 <style id="pvr-css">
 #s-room .board{position:relative}
+#s-room .rtools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#s-room .board{height:min(46vh,340px)}
+#s-room .pr-rec{margin-bottom:6px}
 #prCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:2;border-radius:22px}
 #prTxts{position:absolute;inset:0;z-index:3;pointer-events:none}
 .pr-txt{position:absolute;pointer-events:auto;background:#fffdf3;border:1px solid #e6e2cf;border-radius:10px;padding:5px 9px;font-size:13.5px;color:#25303f;max-width:62%;cursor:move;box-shadow:0 4px 10px rgba(0,0,0,.09);line-height:1.6}
@@ -1644,7 +1647,7 @@ build();
  function hook(canvas,getCtx,list,redraw){
    var cur=null;
    canvas.addEventListener('pointerdown',function(e){
-     if(S.tool==='text'){ return; }
+     if(S.tool==='txt'){ return; }
      canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);
      cur={t:S.tool==='hl'?'hl':(S.tool==='er'?'er':'pen'),c:S.tool==='er'?'#000':(S.tool==='hl'?S.hl:S.color),w:S.size,p:[pt(e,canvas)]};
      list.push(cur); redraw();
@@ -1702,7 +1705,7 @@ build();
  // ---------- text tool ----------
  var txtLayer=document.getElementById('prTxts');
  board.addEventListener('pointerdown',function(e){
-   if(S.tool!=='text') return;
+   if(S.tool!=='txt') return;
    var r=board.getBoundingClientRect(); var x=e.clientX-r.left, y=e.clientY-r.top;
    var d=document.createElement('div'); d.className='pr-txt'; d.style.left=Math.max(4,x-40)+'px'; d.style.top=Math.max(4,y-12)+'px';
    var inp=document.createElement('input'); inp.style.cssText='border:0;background:transparent;outline:0;font-family:inherit;font-size:13.5px;color:#25303f;width:120px';
@@ -1803,9 +1806,12 @@ build();
  });
 
  // ---------- cap + participants ----------
- var capLine=R.querySelectorAll('div');
+ var capLine=R.querySelectorAll('div,span');
  for(var qi=0;qi<capLine.length;qi++){ var el=capLine[qi]; if(el.children.length===0 && /بيشوفوا/.test(el.textContent||'') && el.textContent.length<20){ el.textContent='١٢٠ / ١٥٠'; el.setAttribute('title','سقف الروم ١٥٠ طالب'); } }
 
+ function seed(txt,left,top,hl){ var d=document.createElement('div'); d.className='pr-txt'+(hl?' hl':''); d.style.left=left; d.style.top=top; d.textContent=txt; document.getElementById('prTxts').appendChild(d); dragify(d); }
+ seed('العقد شريعة المتعاقدين','18px','16px',false);
+ seed('المادة ١٤٧ مدني','18px','62px',true);
  fit(); window.addEventListener('resize',fit);
  var ro=window.ResizeObserver?new ResizeObserver(function(){fit();}):null; if(ro) ro.observe(board);
  setTimeout(fit,400);
