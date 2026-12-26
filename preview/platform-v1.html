@@ -1375,7 +1375,7 @@ function frameEl(level){
 }
 function plateEl(level,name){
   var P=PLB[level];if(!P)return null;
-  var Ht=36,s=Ht/P.box[3];
+  var Ht=44,s=Ht/P.box[3];
   var W=Math.round(P.box[2]*s);
   var d=document.createElement('div');d.className='hpl';
   d.style.width=W+'px';d.style.height=Ht+'px';
@@ -1383,7 +1383,7 @@ function plateEl(level,name){
   im.style.width=Math.round(P.iw*s)+'px';im.style.height=Math.round(P.ih*s)+'px';
   im.style.top=Math.round(-P.box[1]*s)+'px';
   var sp=document.createElement('span');sp.textContent=name;sp.style.color=P.col;
-  var fs=13,maxw=W*(P.iwf||0.82);
+  var fs=14,maxw=W*(P.iwf||0.82);
   mc.font='800 '+fs+'px Tajawal,Tahoma,sans-serif';
   var tw=mc.measureText(name).width;
   if(tw>maxw){fs=Math.max(8,Math.floor(fs*maxw/tw));}
