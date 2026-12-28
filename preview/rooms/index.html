@@ -92,6 +92,23 @@
       <div style="padding:8px 16px 14px;font-size:9.5px;color:var(--muted);line-height:1.6">الإطار من مستوى الحساب: برونزي (من غير إطار)، فضي، ذهبي، ماسي، أسطوري — والذهبي والماسي والأسطوري اسمهم جوه لوحة. لو مفيش صورة بيظهر حرف الاسم.</div>
     </div>
 
+    <!-- share room sheet -->
+    <div class="sheet short hidden" id="shareSheet">
+      <div class="sh-hd"><b>مشاركة الروم</b><span id="shareName">—</span><div class="ico-btn" id="shareClose"></div></div>
+      <div class="sharebody">
+        <div class="shlabel">كود الروم</div>
+        <div class="shval code" id="shareCode" dir="ltr">—</div>
+        <div class="shlabel">لينك الروم</div>
+        <div class="shval link" id="shareLink" dir="ltr">—</div>
+        <div class="shbtns">
+          <div class="shbtn" id="shareCopy">نسخ اللينك</div>
+          <div class="shbtn ghost" id="shareCopyCode">نسخ الكود</div>
+          <div class="shbtn ghost" id="shareNative">مشاركة…</div>
+        </div>
+        <div class="shnote" id="shareNote"></div>
+      </div>
+    </div>
+
     <input type="file" id="filePick" accept="application/pdf,image/*" class="hidden">
   </section>
 </div></div>

@@ -241,20 +241,34 @@
         '<div class="btn toolbtn' + on("text") + '" data-tool="text" title="نص">' + I.text + '</div>' +
         '<div class="btn toolbtn' + on("pen") + '" data-tool="pen" title="قلم">' + I.pen + '</div>' +
         '<div class="btn toolbtn' + on("hi") + '" data-tool="hi" title="هايلايتر">' + I.hi + '</div>' +
-        '<div class="btn toolbtn" data-act="share" title="مشاركة ملف">' + I.share + '</div>' +
+        '<div class="btn toolbtn" data-act="share" title="مشاركة لينك الروم">' + I.share + '</div>' +
         '<div class="btn toolbtn" data-act="play" title="اعرض الملف">' + I.play + '</div>' +
       '</div>';
     Array.prototype.forEach.call(t.querySelectorAll("[data-tool]"), function (b) {
       b.addEventListener("click", function () { S.tool = b.getAttribute("data-tool"); renderToolbars(); });
     });
     Array.prototype.forEach.call(t.querySelectorAll("[data-act]"), function (b) {
-      b.addEventListener("click", function () { act(b.getAttribute("data-act")); });
+      var actName = b.getAttribute("data-act");
+      b.addEventListener("click", function () { act(actName); });
+      if (actName === "play") {
+        // long-press the play button to pick a different file
+        var holdTimer = null, held = false;
+        b.addEventListener("pointerdown", function () {
+          held = false;
+          holdTimer = setTimeout(function () { held = true; $("filePick").click(); }, 550);
+        });
+        ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) {
+          b.addEventListener(ev, function () { clearTimeout(holdTimer); });
+        });
+        b.addEventListener("click", function (e) { if (held) { e.stopImmediatePropagation(); held = false; } }, true);
+      }
     });
   }
 
   function act(a) {
     if (a === "chat") { openChat(); return; }
-    if (a === "share" || a === "file") { $("filePick").click(); return; }
+    if (a === "share") { if (window.RoomsShare) window.RoomsShare.open(); return; }
+    if (a === "file") { $("filePick").click(); return; }
     if (a === "play") { if (S.fileUrl) setMode("file"); else $("filePick").click(); return; }
     if (a === "clear") { S.strokes = []; S.redo = []; redraw(); if (window.RoomsNotes) window.RoomsNotes.clear(); return; }
     if (a === "undo") { if (S.strokes.length) { S.redo.push(S.strokes.pop()); redraw(); } return; }
@@ -336,6 +350,7 @@
 
   function openChat() { S.sheet = "chat"; $("membersSheet").classList.add("hidden"); $("chatSheet").classList.remove("hidden"); if(window.RoomsChat)window.RoomsChat.render(); }
   function openMembers() { S.sheet = "members"; $("chatSheet").classList.add("hidden"); $("membersSheet").classList.remove("hidden"); if(window.RoomsChat)window.RoomsChat.members(); }
+
 
   // ---------- board ----------
   function sizeCanvas() {
@@ -505,6 +520,65 @@
   $("chatInput").addEventListener("keydown", function (e) {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
   });
+
+  // ---------- share room link ----------
+  function roomLink() {
+    var base = location.origin + location.pathname;
+    return base + "?room=" + encodeURIComponent((S.room && S.room.code) || "");
+  }
+  function copyText(t, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { done(true); }, function () { fallbackCopy(t, done); });
+    } else { fallbackCopy(t, done); }
+  }
+  function fallbackCopy(t, done) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      done(!!ok);
+    } catch (e) { done(false); }
+  }
+  function openShare() {
+    $("chatSheet").classList.add("hidden");
+    $("membersSheet").classList.add("hidden");
+    $("shareName").textContent = (S.room && S.room.name) || "";
+    $("shareCode").textContent = (S.room && S.room.code) || "—";
+    $("shareLink").textContent = roomLink();
+    $("shareNote").textContent = "";
+    $("shareSheet").classList.remove("hidden");
+    S.sheet = "share";
+  }
+  function closeShare() { $("shareSheet").classList.add("hidden"); if (S.sheet === "share") S.sheet = null; }
+  function shareNote(t) { $("shareNote").textContent = t; }
+  $("shareClose").innerHTML = I.x;
+  $("shareClose").addEventListener("click", closeShare);
+  $("shareCopy").addEventListener("click", function () {
+    copyText(roomLink(), function (ok) { shareNote(ok ? "اتنسخ اللينك ✓" : "مش قادر أنسخ — علّم على اللينك وانسخه بإيدك"); });
+  });
+  $("shareCopyCode").addEventListener("click", function () {
+    var code = (S.room && S.room.code) || "";
+    copyText(code, function (ok) { shareNote(ok ? "اتنسخ الكود ✓" : "مش قادر أنسخ — الكود: " + code); });
+  });
+  $("shareNative").addEventListener("click", function () {
+    var data = { title: (S.room && S.room.name) || "روم", text: "كود الروم: " + ((S.room && S.room.code) || ""), url: roomLink() };
+    if (navigator.share) {
+      navigator.share(data).catch(function () {});
+    } else {
+      copyText(roomLink(), function (ok) { shareNote(ok ? "المشاركة مش مدعومة هنا — اتنسخ اللينك بدلها ✓" : "المشاركة مش مدعومة على الجهاز ده"); });
+    }
+  });
+  document.addEventListener("click", function (e) {
+    var sh = $("shareSheet");
+    if (!sh || sh.classList.contains("hidden")) return;
+    if (e.target.closest && e.target.closest("#shareSheet")) return;
+    if (e.target.closest && e.target.closest('[data-act="share"]')) return;
+    closeShare();
+  });
+
+  window.RoomsShare = { open: openShare, close: closeShare, link: roomLink };
 
   window.RoomsChat = { render: render, members: members };
 })();
