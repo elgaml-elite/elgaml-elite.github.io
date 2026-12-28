@@ -527,60 +527,67 @@
     });
   }
   var roomCode = q.get("room");
-  if (roomCode) {
-    var card = document.querySelector('.rcard[data-code="' + roomCode + '"]');
-    if (card) card.click();
-  }
+  var card = roomCode ? document.querySelector('.rcard[data-code="' + roomCode + '"]') : null;
+  if (!card && q.get("selftest")) card = document.querySelector(".rcard");
+  if (card) card.click();
 
   if (!q.get("selftest")) return;
-  var out = [];
-  function ok(name, cond) { out.push((cond ? "PASS " : "FAIL ") + name); }
+  var pre = document.createElement("pre");
+  pre.id = "selftest";
+  pre.style.cssText = "position:fixed;top:0;left:0;z-index:9999;background:#fff;color:#000;font:12px monospace;padding:6px;max-height:100%;overflow:auto;direction:ltr;text-align:left";
+  pre.textContent = "selftest: running...";
+  document.body.appendChild(pre);
+  var first = true;
+  function ok(name, cond) {
+    pre.textContent = (first ? "" : pre.textContent + "\n") + (cond ? "PASS " : "FAIL ") + name;
+    first = false;
+  }
+  function fail(e) { pre.textContent += "\nFAIL suite exception: " + (e && e.message); }
   setTimeout(function () {
-    ok("room open", !!S.room && !$("v-room").classList.contains("hidden"));
-    ok("strip avatars", $("mstrip").querySelectorAll(".fav").length >= 4);
-    ok("frames rendered", $("mstrip").querySelectorAll("img.fim").length >= 3);
-    ok("single toolbar row (file bar removed)", $("toolbars").querySelectorAll(".pillrow").length === 1);
-    ok("no file bar controls", $("toolbars").innerHTML.indexOf("filebtn") === -1);
-    ok("single mic (toolbar has no mic)", $("toolbars").innerHTML.indexOf('data-act="mic"') === -1);
-    ok("record idle", $("recbar").textContent.indexOf("تسجيل المحاضرة") > -1);
-    $("recbar").querySelector('[data-act="rec-start"]').click();
-    ok("record running", S.rec.state === "rec");
-    $("recbar").querySelector('[data-act="rec-pause"]').click();
-    ok("record paused", S.rec.state === "paused");
-    var before = S.rec.secs;
-    setTimeout(function () {
-      ok("timer frozen while paused", S.rec.secs === before);
-      $("recbar").querySelector('[data-act="rec-resume"]').click();
-      ok("record resumed", S.rec.state === "rec");
-      $("mstrip").click();
-      ok("members sheet opens", !$("membersSheet").classList.contains("hidden"));
-      ok("members rows", $("memList").querySelectorAll(".mrow").length >= 6);
-      $("memClose").click();
-      window.RoomsUI.openChat();
-      ok("chat opens", !$("chatSheet").classList.contains("hidden"));
-      ok("chat avatars + plates", $("chatMsgs").querySelectorAll(".fav").length >= 5 && $("chatMsgs").querySelectorAll(".pl").length >= 3);
-      var lockBtn = $("btnLock");
-      if (lockBtn) lockBtn.click();
-      ok("chat locked", S.chatOpen === false && !$("chatClosed").classList.contains("hidden"));
-      $("btnOpenChat").click();
-      ok("chat reopened", S.chatOpen === true);
-      $("chatClose").click();
-      window.RoomsUI.setMode("board");
-      var cv = $("board");
-      function pe(type, x, y) { cv.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, pointerId: 1, isPrimary: true })); }
-      var r = cv.getBoundingClientRect();
-      pe("pointerdown", r.left + r.width * 0.5, r.top + r.height * 0.5);
-      pe("pointermove", r.left + r.width * 0.6, r.top + r.height * 0.55);
-      pe("pointerup", r.left + r.width * 0.6, r.top + r.height * 0.55);
-      ok("draw stroke", S.strokes.length === 1);
-      ok("pdf viewer ready", !!(window.pdfjsLib && window.RoomsFile));
-      var pre = document.createElement("pre");
-      pre.id = "selftest";
-      pre.style.cssText = "position:fixed;top:0;left:0;z-index:9999;background:#fff;color:#000;font:12px monospace;padding:6px";
-      pre.textContent = out.join("\n");
-      document.body.appendChild(pre);
-    }, 1200);
-  }, 400);
+    try {
+      ok("room open", !!S.room && !$("v-room").classList.contains("hidden"));
+      ok("strip avatars", $("mstrip").querySelectorAll(".fav").length >= 4);
+      ok("frames rendered", $("mstrip").querySelectorAll("img.fim").length >= 3);
+      ok("single toolbar row (file bar removed)", $("toolbars").querySelectorAll(".pillrow").length === 1);
+      ok("no file bar controls", $("toolbars").innerHTML.indexOf("filebtn") === -1);
+      ok("single mic (toolbar has no mic)", $("toolbars").innerHTML.indexOf('data-act="mic"') === -1);
+      ok("record idle", $("recbar").textContent.indexOf("تسجيل المحاضرة") > -1);
+      $("recbar").querySelector('[data-act="rec-start"]').click();
+      ok("record running", S.rec.state === "rec");
+      $("recbar").querySelector('[data-act="rec-pause"]').click();
+      ok("record paused", S.rec.state === "paused");
+      var before = S.rec.secs;
+      setTimeout(function () {
+        try {
+          ok("timer frozen while paused", S.rec.secs === before);
+          $("recbar").querySelector('[data-act="rec-resume"]').click();
+          ok("record resumed", S.rec.state === "rec");
+          $("mstrip").click();
+          ok("members sheet opens", !$("membersSheet").classList.contains("hidden"));
+          ok("members rows", $("memList").querySelectorAll(".mrow").length >= 6);
+          $("memClose").click();
+          window.RoomsUI.openChat();
+          ok("chat opens", !$("chatSheet").classList.contains("hidden"));
+          ok("chat avatars + plates", $("chatMsgs").querySelectorAll(".fav").length >= 5 && $("chatMsgs").querySelectorAll(".pl").length >= 3);
+          var lockBtn = $("btnLock");
+          if (lockBtn) lockBtn.click();
+          ok("chat locked", S.chatOpen === false && !$("chatClosed").classList.contains("hidden"));
+          $("btnOpenChat").click();
+          ok("chat reopened", S.chatOpen === true);
+          $("chatClose").click();
+          window.RoomsUI.setMode("board");
+          var cv = $("board");
+          function pe(type, x, y) { cv.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, pointerId: 1, isPrimary: true })); }
+          var r = cv.getBoundingClientRect();
+          pe("pointerdown", r.left + r.width * 0.5, r.top + r.height * 0.5);
+          pe("pointermove", r.left + r.width * 0.6, r.top + r.height * 0.55);
+          pe("pointerup", r.left + r.width * 0.6, r.top + r.height * 0.55);
+          ok("draw stroke", S.strokes.length === 1);
+          ok("pdf viewer ready", !!(window.pdfjsLib && window.RoomsFile));
+        } catch (e) { fail(e); }
+      }, 300);
+    } catch (e) { fail(e); }
+  }, 1200);
 })();
 
 
