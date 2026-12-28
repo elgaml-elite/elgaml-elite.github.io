@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الرومات — ELGAML ELITE</title>
+<link rel="stylesheet" href="rooms.css">
+</head>
+<body class="">
+<div class="phone"><div class="screen" id="screen">
+  <div class="island"></div>
+  <div class="sb"><div id="clock">9:02</div><div style="display:flex;gap:6px;align-items:center">
+    <div class="bars"><i></i><i></i><i></i><i></i></div>
+    <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M1 4.2C3.8 1.6 11.2 1.6 14 4.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M3.6 6.6c2-1.7 5.8-1.7 7.8 0" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="7.5" cy="9.2" r="1.2" fill="currentColor"/></svg>
+    <div class="pill"></div></div></div>
+
+  <!-- ============ rooms list ============ -->
+  <section class="view" id="v-list">
+    <div class="hd" style="padding-top:2px">
+      <div class="ico-btn" id="btnTheme" title="تبديل الثيم"></div>
+      <div class="t"><b>الرومات</b><span id="listSub">2 مفتوحة</span></div>
+      <div class="seg" style="position:static;transform:none;box-shadow:none;background:var(--surf)" id="roleSwitch">
+        <div class="on" data-role="host">أدمن</div><div data-role="student">طالب</div>
+      </div>
+    </div>
+    <div class="list" id="roomsList"></div>
+    <div style="padding:10px 16px;font-size:9.5px;color:var(--muted);text-align:center">الروم بتختفي من القايمة لما الأدمن يقفلها</div>
+    <div class="fab" id="btnNew"></div>
+  </section>
+
+  <!-- ============ inside a room ============ -->
+  <section class="view hidden" id="v-room">
+    <div class="hd">
+      <div class="ico-btn" id="btnBack"></div>
+      <div class="t"><b id="roomTitle">—</b><span id="roomSub">—</span></div>
+      <div id="roomChip"></div>
+      <div class="ico-btn" id="btnDots"></div>
+    </div>
+    <div class="mstrip" id="mstrip"></div>
+    <div id="toolbars"></div>
+    <div id="listenBar"></div>
+
+    <div class="stage" id="stage">
+      <div class="seg" id="seg"><div class="on" data-mode="file" id="segFile">الملف</div><div data-mode="board" id="segBoard">السبورة</div></div>
+
+      <div class="boardwrap" id="boardwrap">
+        <svg class="ink" viewBox="0 0 366 520" preserveAspectRatio="none">
+          <path d="M334 158 C298 152 262 162 238 156" stroke="var(--pen)" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M334 233 C294 227 214 239 160 231" stroke="var(--pen)" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M330 313 C296 307 252 319 208 311" stroke="#2f6df6" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M324 378 C294 372 264 380 234 374" stroke="#d0342c" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <div class="note" style="right:16px;top:52px;font-size:15px;font-weight:700">قانون الإثبات</div>
+        <div class="note" style="right:16px;top:78px;font-size:10.5px;opacity:.7">المحاضرة الرابعة — د. أيمن</div>
+        <div class="note" style="right:22px;top:130px;font-size:14px">١) الدليل الكتابي</div>
+        <div class="note" style="right:22px;top:205px;font-size:14px">٢) الدليل الشخصي — الشهادة</div>
+        <div class="note" style="right:22px;top:285px;font-size:13px;color:#2f6df6">شرط قبول الدليل: المشروعية</div>
+        <div class="note" style="right:48px;top:350px;font-size:13px;color:#d0342c">مهم في الامتحان</div>
+        <canvas id="board"></canvas>
+      </div>
+
+      <div class="filewrap hidden" id="filewrap">
+        <div class="filezoom" id="filezoom"><canvas id="pdfcanvas"></canvas><img id="fileimg" class="hidden" alt=""></div>
+        <div class="zoombadge hidden" id="zoombadge">×1.0</div>
+        <div class="pagebadge hidden" id="pagebadge" dir="ltr">1 / 1</div>
+      </div>
+
+      <div class="backfile hidden" id="backfile">
+        <div class="bi" id="backIcon"></div>
+        <div class="bt"><b>الملف لسه معروض للطلبة</b><span id="backName">—</span></div>
+        <div class="go" id="backGo">ارجع للملف</div>
+      </div>
+    </div>
+
+    <div class="dock" id="dock"></div>
+    <div class="recbar" id="recbar"></div>
+
+    <!-- chat sheet -->
+    <div class="sheet hidden" id="chatSheet">
+      <div class="sh-hd"><b>المحادثة</b><span id="chatCount">—</span><div id="chatLockPill"></div><div class="ico-btn" id="chatClose"></div></div>
+      <div class="msgs" id="chatMsgs"></div>
+      <div class="sh-in" id="chatIn"><div class="inp" id="chatInput" contenteditable="true" data-ph="اكتب رسالة…"></div><div class="snd" id="chatSend"></div></div>
+      <div class="closedbar hidden" id="chatClosed"><div class="cb" id="closedText">الطلبة مش بيقدروا يكتبوا</div><div class="openbtn" id="btnOpenChat">افتح المحادثة</div></div>
+    </div>
+
+    <!-- members sheet -->
+    <div class="sheet hidden" id="membersSheet">
+      <div class="sh-hd"><b>الموجودين</b><span id="memCount">—</span><div class="ico-btn" id="memClose"></div></div>
+      <div style="padding:10px 14px 0"><div class="inp" style="height:36px;border-radius:999px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;gap:7px;padding:0 12px;font-size:10.5px;color:var(--muted)"><span id="memSearchIcon"></span> دوّر على طالب</div></div>
+      <div class="mlist" id="memList"></div>
+      <div style="padding:8px 16px 14px;font-size:9.5px;color:var(--muted);line-height:1.6">الإطار من مستوى الحساب: برونزي (من غير إطار)، فضي، ذهبي، ماسي، أسطوري — والذهبي والماسي والأسطوري اسمهم جوه لوحة. لو مفيش صورة بيظهر حرف الاسم.</div>
+    </div>
+
+    <input type="file" id="filePick" accept="application/pdf,image/*" class="hidden">
+  </section>
+</div></div>
+<script src="assets/vendor/pdf.min.js"></script>
+<script>if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc="assets/vendor/pdf.worker.min.js";}</script>
+<script src="rooms.js"></script>
+</body>
+</html>
