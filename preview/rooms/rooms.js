@@ -241,7 +241,6 @@
         '<div class="btn toolbtn' + on("text") + '" data-tool="text" title="نص">' + I.text + '</div>' +
         '<div class="btn toolbtn' + on("pen") + '" data-tool="pen" title="قلم">' + I.pen + '</div>' +
         '<div class="btn toolbtn' + on("hi") + '" data-tool="hi" title="هايلايتر">' + I.hi + '</div>' +
-        '<div class="btn toolbtn" data-act="chat" title="المحادثة">' + I.chat + '</div>' +
         '<div class="btn toolbtn" data-act="share" title="مشاركة ملف">' + I.share + '</div>' +
         '<div class="btn toolbtn" data-act="play" title="اعرض الملف">' + I.play + '</div>' +
       '</div>';
@@ -257,7 +256,7 @@
     if (a === "chat") { openChat(); return; }
     if (a === "share" || a === "file") { $("filePick").click(); return; }
     if (a === "play") { if (S.fileUrl) setMode("file"); else $("filePick").click(); return; }
-    if (a === "clear") { S.strokes = []; S.redo = []; redraw(); return; }
+    if (a === "clear") { S.strokes = []; S.redo = []; redraw(); if (window.RoomsNotes) window.RoomsNotes.clear(); return; }
     if (a === "undo") { if (S.strokes.length) { S.redo.push(S.strokes.pop()); redraw(); } return; }
     if (a === "redo") { if (S.redo.length) { S.strokes.push(S.redo.pop()); redraw(); } return; }
     if (a === "full") { var w = $("boardwrap"); w.style.position = "absolute"; w.style.inset = "0"; w.style.margin = "0"; w.style.zIndex = 9; w.style.borderRadius = "0"; return; }
@@ -391,8 +390,9 @@
       if (!isHost() || S.mode !== "board") return;
       cv.setPointerCapture(e.pointerId);
       if (S.tool === "text") {
+        var p = pos(e);
         var txt = prompt("اكتب النص:");
-        if (txt) { S.strokes.push({ tool: "text", color: color(), w: 0, text: txt, points: [pos(e)] }); S.redo = []; redraw(); }
+        if (txt && txt.trim() && window.RoomsNotes) window.RoomsNotes.add("board", p.x, p.y, txt.trim());
         return;
       }
       drawing = true;
@@ -423,6 +423,7 @@
     $("roomSub").textContent = isHost() ? "روم مفتوح · بدأت 9:02 م" : "بتشاهد · متابع عرض الأدمن";
     $("roomChip").innerHTML = isHost() ? '<div class="live"><i></i>مباشر</div>' : '<div class="chip on">متابع</div>';
     renderStrip(); renderToolbars(); renderDock(); renderListen(); renderRec();
+    if (window.RoomsNotes) window.RoomsNotes.render();
     $("segFile").innerHTML = I.doc + " الملف";
     $("segBoard").innerHTML = I.board + " السبورة";
     $("segFile").onclick = function () { setMode("file"); };
@@ -508,6 +509,145 @@
   window.RoomsChat = { render: render, members: members };
 })();
 
+/* ---------- text notes: place, tap to select, drag to move, handle to resize ---------- */
+(function () {
+  var A = window.RoomsApp, S = A.S, $ = A.$;
+  S.notes = S.notes || [];
+  var sel = null, drag = null, uid = 0;
+
+  function host() { return S.role !== "student"; }
+  function layerEl(name) { return name === "file" ? $("fileNotes") : $("boardNotes"); }
+  function boxOf(name) { return (name === "file" ? $("filewrap") : $("boardwrap")).getBoundingClientRect(); }
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function scaleOf(name) {
+    if (name !== "file") return 1;
+    var st = window.RoomsFile && window.RoomsFile.state;
+    return (st && st.s) || 1;
+  }
+  function penColor() {
+    var cs = getComputedStyle(document.getElementById("screen"));
+    return cs.getPropertyValue("--pen").trim() || "#22303f";
+  }
+
+  function paint(n) {
+    if (!n.el) return;
+    var b = boxOf(n.layer), w = b.width || 1;
+    n.el.style.right = ((1 - n.x) * 100).toFixed(2) + "%";
+    n.el.style.top = (n.y * 100).toFixed(2) + "%";
+    n.el.style.fontSize = Math.max(8, n.size * w).toFixed(1) + "px";
+    n.el.style.maxWidth = Math.max(12, n.x * 100 - 2).toFixed(1) + "%";
+  }
+  function paintAll() { S.notes.forEach(paint); }
+
+  function bindNote(n) {
+    var el = n.el;
+    el.addEventListener("pointerdown", function (e) {
+      if (!host()) return;
+      e.stopPropagation();
+      if (e.target.classList.contains("del")) { remove(n); return; }
+      select(n);
+      var b = boxOf(n.layer);
+      drag = { n: n, mode: e.target.classList.contains("hnd") ? "size" : "move",
+               sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y, osize: n.size,
+               w: b.width || 1, h: b.height || 1 };
+      el.classList.add("moving");
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (!drag || drag.n !== n) return;
+      e.stopPropagation();
+      var k = scaleOf(n.layer);
+      if (drag.mode === "move") {
+        n.x = clamp(drag.ox + (e.clientX - drag.sx) / drag.w / k, 0.02, 0.98);
+        n.y = clamp(drag.oy + (e.clientY - drag.sy) / drag.h / k, 0.02, 0.96);
+      } else {
+        n.size = clamp(drag.osize + ((e.clientY - drag.sy) / drag.w / k) * 0.5, 0.018, 0.14);
+      }
+      paint(n);
+    });
+    function end(e) {
+      if (!drag || drag.n !== n) return;
+      el.classList.remove("moving");
+      drag = null;
+      sync();
+    }
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+    el.addEventListener("dblclick", function (e) {
+      if (!host()) return;
+      e.stopPropagation();
+      var t = prompt("عدّل النص:", n.text);
+      if (t !== null && t.trim()) { n.text = t.trim(); el.firstChild.nodeValue = n.text; paint(n); sync(); }
+    });
+  }
+
+  function build(n) {
+    var el = document.createElement("div");
+    el.className = "tnote";
+    el.setAttribute("data-note", n.id);
+    el.textContent = n.text;
+    if (n.color) el.style.color = n.color;
+    var h = document.createElement("div"); h.className = "hnd"; el.appendChild(h);
+    var x = document.createElement("div"); x.className = "del"; x.textContent = "×"; el.appendChild(x);
+    n.el = el;
+    layerEl(n.layer).appendChild(el);
+    bindNote(n);
+    paint(n);
+  }
+
+  function add(layer, x, y, text) {
+    var n = { id: "n" + (++uid), layer: layer || "board",
+              x: clamp(x, 0.02, 0.98), y: clamp(y, 0.02, 0.96),
+              size: 0.05, text: text, color: penColor() };
+    S.notes.push(n);
+    build(n);
+    select(n);
+    sync();
+    return n;
+  }
+
+  function remove(n) {
+    if (n.el && n.el.parentNode) n.el.parentNode.removeChild(n.el);
+    S.notes = S.notes.filter(function (x) { return x !== n; });
+    if (sel === n) sel = null;
+    sync();
+  }
+
+  function select(n) {
+    if (sel && sel.el) sel.el.classList.remove("sel");
+    sel = n;
+    if (n && n.el) n.el.classList.add("sel");
+  }
+
+  function clear(layer) {
+    S.notes.forEach(function (n) {
+      if (layer && n.layer !== layer) return;
+      if (n.el && n.el.parentNode) n.el.parentNode.removeChild(n.el);
+    });
+    S.notes = layer ? S.notes.filter(function (n) { return n.layer !== layer; }) : [];
+    sel = null;
+    sync();
+  }
+
+  function sync() {
+    if (window.RoomsNotesSync) window.RoomsNotesSync(S.notes.map(function (n) {
+      return { id: n.id, layer: n.layer, x: n.x, y: n.y, size: n.size, text: n.text, color: n.color };
+    }));
+  }
+
+  function render() { S.notes.forEach(function (n) { n.el ? paint(n) : build(n); }); }
+
+  document.addEventListener("pointerdown", function (e) {
+    if (!sel) return;
+    if (e.target.closest && e.target.closest(".tnote")) return;
+    select(null);
+  }, true);
+  window.addEventListener("resize", paintAll);
+
+  window.RoomsNotes = { add: add, render: render, paintAll: paintAll, clear: clear, remove: remove, select: select, list: function () { return S.notes; } };
+})();
+
 /* ---------- deep links + self test ---------- */
 (function () {
   var A = window.RoomsApp, S = A.S, $ = A.$;
@@ -584,6 +724,18 @@
           pe("pointerup", r.left + r.width * 0.6, r.top + r.height * 0.55);
           ok("draw stroke", S.strokes.length === 1);
           ok("pdf viewer ready", !!(window.pdfjsLib && window.RoomsFile));
+          ok("toolbar has no chat icon", $("toolbars").innerHTML.indexOf('data-act="chat"') === -1);
+          ok("bottom chat button kept", !!$("btnOpenChat"));
+          var nn = window.RoomsNotes.add("board", 0.5, 0.5, "تجربة نص");
+          ok("text note placed", !!nn.el && document.querySelectorAll("#boardNotes .tnote").length === 1);
+          ok("note selected on place", nn.el.classList.contains("sel"));
+          window.RoomsNotes.select(nn);
+          nn.x = 0.3; nn.y = 0.7; window.RoomsNotes.paintAll();
+          ok("note moves", nn.el.style.right !== "" && Math.abs(parseFloat(nn.el.style.top) - 70) < 1);
+          nn.size = 0.09; window.RoomsNotes.paintAll();
+          ok("note resizes", parseFloat(nn.el.style.fontSize) > 30);
+          window.RoomsNotes.remove(nn);
+          ok("note removed", document.querySelectorAll("#boardNotes .tnote").length === 0);
         } catch (e) { fail(e); }
       }, 300);
     } catch (e) { fail(e); }
@@ -676,6 +828,7 @@
   function reset() { view.s = 1; view.x = 0; view.y = 0; apply(false); }
 
   function load(file) {
+    if (window.RoomsNotes) window.RoomsNotes.clear("file");
     if (S.fileUrl) URL.revokeObjectURL(S.fileUrl);
     S.fileUrl = URL.createObjectURL(file);
     S.fileName = file.name;
@@ -718,10 +871,22 @@
   function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
   function mid(a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
 
+  var textTap = null;
+  function placeText(e) {
+    var b = box(), dpr = 1;
+    var lx = (e.clientX - b.left - view.x) / view.s;
+    var ly = (e.clientY - b.top - view.y) / view.s;
+    var txt = prompt("اكتب النص:");
+    if (txt && txt.trim() && window.RoomsNotes) {
+      window.RoomsNotes.add("file", lx / (b.width || 1), ly / (b.height || 1), txt.trim());
+    }
+  }
+
   function bind() {
     var w = wrap();
     w.addEventListener("pointerdown", function (e) {
       if (S.role !== "host" || !S.fileUrl) return;
+      if (S.tool === "text") { textTap = { x: e.clientX, y: e.clientY }; return; }
       w.setPointerCapture(e.pointerId);
       pts.set(e.pointerId, local(e));
       var p = Array.from(pts.values());
@@ -757,6 +922,12 @@
       }
     });
     function up(e) {
+      if (textTap) {
+        var moved = Math.hypot(e.clientX - textTap.x, e.clientY - textTap.y);
+        var tap = textTap; textTap = null;
+        if (moved < 12) placeText({ clientX: tap.x, clientY: tap.y });
+        return;
+      }
       var c = local(e);
       if (pts.size === 1 && swipe && S.role === "host" && view.s <= 1.001) {
         var dx = c.x - swipe.x0;
