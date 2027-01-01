@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s5psD9t1AfDDwHhnylSPPjraIWOOninfrfVtaipuGvo=' 'sha256-NY7+9VIgitETF2oX2v2VLkp2/KzZh5nQ4J9MJg3y6T8=' 'sha256-j2sLbnnonwX1RlHZla6uwXAEut7NF/vL91kMd+/fJVI=' 'sha256-iKbSS47EO88JDy8766crtirvn7ENpNunxktqW6FrQkA=' 'sha256-62Bw0hynAGa+DqjDzQHkS2h9tqVQk80fbouNDYsk24o='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s5psD9t1AfDDwHhnylSPPjraIWOOninfrfVtaipuGvo=' 'sha256-NY7+9VIgitETF2oX2v2VLkp2/KzZh5nQ4J9MJg3y6T8=' 'sha256-j2sLbnnonwX1RlHZla6uwXAEut7NF/vL91kMd+/fJVI=' 'sha256-N1bwyLa1PWvModF+Xd8p8AYtUKR1sm0efCAKXk/N8ho=' 'sha256-62Bw0hynAGa+DqjDzQHkS2h9tqVQk80fbouNDYsk24o=' 'sha256-lnc/x4BgvW/wixSosPjNtFWl8rK02GKQKqx66GIXWTk=' 'sha256-vdnz8nURQfvS/Y3X64aw1S/I1CNzkeuFRbhXcdA/678='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ELGAML ELITE — معاينة التصميم الجديد</title>
 <style>@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url('amiri400.woff2') format('woff2')}
@@ -50,7 +50,7 @@ svg.i.fill{fill:currentColor;stroke:none}
 .sec{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 10px}
 .mono{font-variant-numeric:tabular-nums}
 /* top hero */
-.hero{padding:16px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;position:relative;overflow:hidden}
+.hero{padding:20px 18px 26px;display:flex;flex-direction:column;align-items:center;gap:17px;position:relative;overflow:hidden}
 .hero .glow{position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:300px;height:300px;border-radius:50%;
  background:radial-gradient(circle,rgba(201,162,39,.20),rgba(139,92,246,.10) 52%,transparent 70%);pointer-events:none}
 .hero .statue{position:relative;width:200px;height:210px;display:grid;place-items:center}
@@ -181,7 +181,7 @@ body.still .anim{animation-delay:0ms!important;animation-duration:1ms!important}
 .stat b{font-size:25px}
 .resume{padding:12px}
 
-.hero{padding:14px 14px 16px;gap:10px}
+.hero{padding:20px 18px 26px;gap:17px}
 .hero .statue{height:176px}
 .hero .statue img{width:168px;height:auto}
 .namepill{font-size:17px;padding:7px 26px}
@@ -368,6 +368,116 @@ a.srcbtn{text-decoration:none;cursor:pointer;color:var(--blue);display:inline-fl
 
 .adfield{display:block;width:100%;box-sizing:border-box;font-family:inherit;outline:0;text-align:right}
 .adfield:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,118,246,.14)}
+
+/* ===== motion layer (Avelon + Talus feel) ===== */
+.htitle{padding:4px 2px 14px}
+.htitle .l1{font-size:33px;font-weight:700;line-height:1.18;letter-spacing:-.01em}
+.htitle .l2{font-size:15px;font-weight:700;letter-spacing:.16em;color:var(--blue);margin-top:6px}
+.htitle .l3{font-size:13.5px;color:var(--mut);margin-top:8px}
+.htitle .w{display:inline-block;opacity:0;animation:wup .7s cubic-bezier(.33,0,0,1) forwards;animation-delay:calc(var(--d,0)*1ms)}
+@keyframes wup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.stage{position:relative}
+.hero-sticky{position:sticky;top:6px;z-index:2;will-change:transform;transform-origin:top center;
+ transform:scale(calc(1 - var(--p,0) * .16)) translateY(calc(var(--p,0) * -4px))}
+.flow{position:relative;z-index:3;margin:10px -16px 0;padding:12px 16px 0;background:var(--bg1);
+ border-radius:26px 26px 0 0;box-shadow:0 -18px 30px -26px rgba(37,64,140,.4)}
+.hero .statue img{animation:breath 7s ease-in-out 1.8s infinite}
+@keyframes breath{0%,100%{transform:scale(1)}50%{transform:scale(1.014)}}
+.card.item{transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s ease,border-color .2s ease}
+.card.item .ico{transition:transform .45s cubic-bezier(.22,1,.36,1),background .2s ease,color .2s ease}
+@media (hover:hover) and (pointer:fine){
+ .card.item:hover{transform:translateY(-3px);box-shadow:0 20px 38px rgba(37,64,140,.16);border-color:rgba(59,118,246,.32)}
+ .card.item:hover .ico{transform:scale(1.06);background:rgba(59,118,246,.14)}
+ .card.item:hover .t b{color:var(--blue)}
+}
+.scr{transition:opacity .3s ease,transform .36s cubic-bezier(.22,1,.36,1),visibility .36s}
+.pswrap{position:fixed;inset:0;z-index:60;pointer-events:none}
+.pswrap.on{pointer-events:auto}
+.psback{position:absolute;inset:0;background:#0A1120;opacity:0;transition:opacity .28s ease}
+.pswrap.on .psback{opacity:1}
+.psheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:30px 30px 0 0;padding:10px 18px 22px;
+ box-shadow:0 -20px 44px rgba(20,30,60,.24);transform:translateY(103%);transition:transform .36s cubic-bezier(.22,1,.36,1)}
+.pswrap.on .psheet{transform:translateY(0)}
+.psgrab{width:44px;height:5px;border-radius:99px;background:var(--line);margin:2px auto 12px}
+.psheet h3{font-size:19px;font-weight:700;margin-bottom:4px}
+.psheet .pssub{font-size:12.5px;color:var(--mut)}
+.psfacts{margin:14px 0 4px;border-top:1px solid var(--line)}
+.psfact{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.psfact span{color:var(--mut)}
+.psacts{display:flex;gap:10px;margin-top:16px}
+.psacts .btn{flex:1}
+.psx{position:absolute;top:12px;left:14px;width:34px;height:34px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--mut);display:grid;place-items:center}
+@media (prefers-reduced-motion:reduce){
+ .htitle .w{animation:none!important;opacity:1!important;transform:none!important}
+ .hero-sticky{transform:none!important}
+ .hero .statue img{animation:none!important}
+ .psheet,.psback,.scr{transition:none!important}
+}
+
+/* ===== motion family across every screen ===== */
+.anim{animation-delay:calc(min(var(--d,0),280) * 1ms)}
+.btn:active{transform:none!important;box-shadow:0 6px 16px rgba(59,118,246,.26)}
+.tabi:active .bub{transform:none!important}
+.seg:active{transform:none!important}
+.card:not(.hero):not(.item){transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s ease,border-color .2s ease}
+@media (hover:hover) and (pointer:fine){
+ .card:not(.hero):not(.item):hover{transform:translateY(-3px);box-shadow:0 20px 38px rgba(37,64,140,.16);border-color:rgba(59,118,246,.32)}
+ .chip:hover{background:rgba(59,118,246,.1);color:var(--blue)}
+ .tabi:hover{color:var(--blue)}
+ .icob:hover{border-color:rgba(59,118,246,.32)}
+}
+/* expand-in-place card panel (chosen shape 2) */
+.pfly{position:fixed;display:none;flex-direction:column;background:#FFFFFF;border-radius:26px;padding:16px 18px;overflow:hidden;
+ box-shadow:0 24px 60px rgba(20,30,60,.28);z-index:61;transform-origin:top left;will-change:transform}
+body.dark .pfly{background:#141D33;border:1px solid var(--line)}
+body.flowtheme .pfly{background:var(--surface,#FFFFFF);border:1px solid var(--line)}
+body.flowtheme .psheet{background:var(--surface,#FFFFFF)}
+.pflybody{opacity:0;transition:opacity .2s ease .08s}
+.pfly.done .pflybody{opacity:1}
+.pfly .pcover{width:100%;height:88px;border-radius:18px;background:var(--soft);color:var(--blue);display:grid;place-items:center;margin:10px 0 12px}
+
+/* ===== Flow theme (second theme, layered on the same screens) ===== */
+html[data-pal="gold"][data-mode="dark"] body.flowtheme{--bg1:#0b0806;--page-grad:radial-gradient(900px 620px at 88% -6%, rgba(201,162,39,.20), transparent 62%), radial-gradient(760px 560px at 4% 34%, rgba(122,20,42,.42), transparent 66%), radial-gradient(820px 620px at 12% 104%, rgba(201,162,39,.15), transparent 64%), #0b0806;--sc-grad:radial-gradient(520px 420px at 82% -8%, rgba(201,162,39,.26), transparent 66%), radial-gradient(430px 380px at 2% 30%, rgba(122,20,42,.44), transparent 68%), radial-gradient(520px 440px at 6% 104%, rgba(158,34,56,.36), transparent 62%), linear-gradient(180deg,#171009,#0d0906 55%,#140b0b);--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.04);--soft:rgba(255,255,255,.028);--line:rgba(255,255,255,.09);--ink:#ffffff;--tx2:#e4dbc9;--mut:#a89e8c;--blue:#c9a227;--blue2:#e2c15c;--blue-deep:#8f6f12;--blue-soft:rgba(201,162,39,.16);--gold:#e2c15c;--green:#3ecf8e;--ac-grad:linear-gradient(180deg,#d9b23a,#a9811a);--surface:#171009;}
+html[data-pal="gold"][data-mode="light"] body.flowtheme{--bg1:#f7f3ea;--page-grad:radial-gradient(900px 620px at 88% -6%, rgba(201,162,39,.28), transparent 62%), radial-gradient(760px 560px at 4% 34%, rgba(122,20,42,.10), transparent 66%), radial-gradient(820px 620px at 12% 104%, rgba(201,162,39,.18), transparent 64%), #f7f3ea;--sc-grad:radial-gradient(520px 420px at 82% -8%, rgba(201,162,39,.22), transparent 66%), radial-gradient(430px 380px at 2% 30%, rgba(122,20,42,.09), transparent 68%), radial-gradient(520px 440px at 6% 104%, rgba(201,162,39,.16), transparent 62%), linear-gradient(180deg,#fffdf7,#f8f2e6 55%,#fbf5ec);--card:#ffffff;--card2:rgba(255,255,255,.75);--soft:rgba(26,18,6,.035);--line:rgba(26,18,6,.10);--ink:#1d1608;--tx2:#3d3423;--mut:#7c715e;--blue:#a9811a;--blue2:#c9a227;--blue-deep:#7d5f10;--blue-soft:rgba(201,162,39,.20);--gold:#c9a227;--green:#0f9d63;--ac-grad:linear-gradient(180deg,#c9a227,#8f6f12);--surface:#ffffff;}
+html[data-pal="emerald"][data-mode="dark"] body.flowtheme{--bg1:#04100c;--page-grad:radial-gradient(900px 620px at 88% -6%, rgba(16,185,129,.24), transparent 62%), radial-gradient(760px 560px at 4% 34%, rgba(9,80,60,.45), transparent 66%), radial-gradient(820px 620px at 12% 104%, rgba(16,185,129,.18), transparent 64%), #04100c;--sc-grad:radial-gradient(520px 420px at 82% -8%, rgba(16,185,129,.30), transparent 66%), radial-gradient(430px 380px at 2% 30%, rgba(9,80,60,.45), transparent 68%), radial-gradient(520px 440px at 6% 104%, rgba(13,120,90,.36), transparent 62%), linear-gradient(180deg,#061410,#050d0b 55%,#04110e);--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.04);--soft:rgba(255,255,255,.028);--line:rgba(255,255,255,.09);--ink:#ffffff;--tx2:#cfe6dd;--mut:#8fa8a0;--blue:#12b981;--blue2:#4bd8a8;--blue-deep:#0a7d58;--blue-soft:rgba(18,185,129,.16);--gold:#4bd8a8;--green:#33d17f;--ac-grad:linear-gradient(180deg,#17c98c,#0a7d58);--surface:#061410;}
+html[data-pal="emerald"][data-mode="light"] body.flowtheme{--bg1:#eef7f3;--page-grad:radial-gradient(900px 620px at 88% -6%, rgba(16,185,129,.22), transparent 62%), radial-gradient(760px 560px at 4% 34%, rgba(9,80,60,.08), transparent 66%), radial-gradient(820px 620px at 12% 104%, rgba(16,185,129,.14), transparent 64%), #eef7f3;--sc-grad:radial-gradient(520px 420px at 82% -8%, rgba(16,185,129,.18), transparent 66%), radial-gradient(430px 380px at 2% 30%, rgba(9,80,60,.07), transparent 68%), radial-gradient(520px 440px at 6% 104%, rgba(16,185,129,.13), transparent 62%), linear-gradient(180deg,#ffffff,#f2faf6 55%,#eef8f4);--card:#ffffff;--card2:rgba(255,255,255,.75);--soft:rgba(4,40,30,.035);--line:rgba(4,40,30,.10);--ink:#08231b;--tx2:#1f4438;--mut:#5e7d72;--blue:#0a8f60;--blue2:#12b981;--blue-deep:#076a48;--blue-soft:rgba(16,185,129,.18);--gold:#12b981;--green:#0f9d63;--ac-grad:linear-gradient(180deg,#12b981,#076a48);--surface:#ffffff;}
+html[data-pal="royal"][data-mode="dark"] body.flowtheme{--bg1:#060a18;--page-grad:radial-gradient(900px 620px at 88% -6%, rgba(59,107,255,.34), transparent 62%), radial-gradient(760px 560px at 4% 34%, rgba(20,42,130,.45), transparent 66%), radial-gradient(820px 620px at 12% 104%, rgba(59,107,255,.22), transparent 64%), #060a18;--sc-grad:radial-gradient(520px 420px at 82% -8%, rgba(59,107,255,.42), transparent 66%), radial-gradient(430px 380px at 2% 30%, rgba(20,42,130,.48), transparent 68%), radial-gradient(520px 440px at 6% 104%, rgba(38,72,190,.40), transparent 62%), linear-gradient(180deg,#0a1024,#070b18 55%,#080c1c);--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.04);--soft:rgba(255,255,255,.028);--line:rgba(255,255,255,.09);--ink:#ffffff;--tx2:#d5dcef;--mut:#96a1bd;--blue:#3b6bff;--blue2:#7ba0ff;--blue-deep:#2348c9;--blue-soft:rgba(59,107,255,.16);--gold:#7ba0ff;--green:#33d17f;--ac-grad:linear-gradient(180deg,#4b82ff,#2a5be6);--surface:#0a1024;}
+html[data-pal="royal"][data-mode="light"] body.flowtheme{--bg1:#eef2fb;--page-grad:radial-gradient(900px 620px at 88% -6%, rgba(59,107,255,.22), transparent 62%), radial-gradient(760px 560px at 4% 34%, rgba(20,42,130,.08), transparent 66%), radial-gradient(820px 620px at 12% 104%, rgba(59,107,255,.14), transparent 64%), #eef2fb;--sc-grad:radial-gradient(520px 420px at 82% -8%, rgba(59,107,255,.18), transparent 66%), radial-gradient(430px 380px at 2% 30%, rgba(20,42,130,.07), transparent 68%), radial-gradient(520px 440px at 6% 104%, rgba(59,107,255,.12), transparent 62%), linear-gradient(180deg,#ffffff,#f4f7ff 55%,#eef3fc);--card:#ffffff;--card2:rgba(255,255,255,.75);--soft:rgba(6,18,48,.035);--line:rgba(6,18,48,.10);--ink:#0b1733;--tx2:#2b3a5c;--mut:#6a7897;--blue:#2348c9;--blue2:#3b6bff;--blue-deep:#1a37a0;--blue-soft:rgba(59,107,255,.18);--gold:#3b6bff;--green:#0f9d63;--ac-grad:linear-gradient(180deg,#3b6bff,#1a37a0);--surface:#ffffff;}
+body.flowtheme{--purple:var(--blue);font-family:'Alexandria','Amiri',serif;background:var(--bg1);background-image:var(--page-grad);background-attachment:fixed}
+body.flowtheme .scr{background-image:var(--sc-grad)}
+body.flowtheme .l2,body.flowtheme .lat,body.flowtheme .mono{font-family:'Figtree','Alexandria',sans-serif}
+body.flowtheme .card{background:var(--card);border-color:var(--line);box-shadow:0 16px 34px rgba(0,0,0,.35)}
+body.flowtheme .tabbar{background:var(--surface,var(--card));border-color:var(--line2,var(--line));box-shadow:0 -10px 30px rgba(0,0,0,.4)}
+body.flowtheme .btn{background:var(--ac-grad);box-shadow:0 10px 24px rgba(0,0,0,.35);color:#fff}
+body.flowtheme .btn.ghost{background:var(--card2);color:var(--ink);border-color:var(--line)}
+body.flowtheme .seg.on,body.flowtheme .tabi.on .bub,body.flowtheme .seg2 div.on{background:var(--blue);color:#fff}
+body.flowtheme .segs,body.flowtheme .seg2{background:var(--card2);border-color:var(--line)}
+body.flowtheme .item .ico,body.flowtheme .stat,body.flowtheme .resume .thumb{background:var(--card2);color:var(--blue)}
+body.flowtheme .badge{background:var(--blue-soft);color:var(--blue)}
+body.flowtheme .icob{background:var(--card);border-color:var(--line)}
+body.flowtheme .htitle .l2{color:var(--blue)}
+body.flowtheme .th{border-color:var(--line)}
+body.flowtheme .th.on{border-color:var(--blue)}
+body.flowtheme .hero .glow{background:radial-gradient(circle,var(--blue-soft),transparent 70%)}
+body.flowtheme .search{background:var(--card);border-color:var(--line);color:var(--mut)}
+body.flowtheme .chip{background:var(--card);border-color:var(--line)}
+body.flowtheme .chip.on{background:var(--blue);color:#fff}
+/* theme switch UI in settings */
+.thsw{display:flex;gap:8px}
+.thsw div{flex:1;text-align:center;padding:11px 0;border-radius:16px;font-size:14.5px;color:var(--mut);background:var(--card);border:1px solid var(--line);transition:background .2s,color .2s,border-color .2s}
+.thsw div.on{background:var(--blue);border-color:transparent;color:#fff}
+.pals{display:flex;gap:10px}
+.pal{flex:1;padding:12px 8px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12.5px;color:var(--ink)}
+.pal.on{border-color:var(--blue);box-shadow:0 10px 22px rgba(59,118,246,.18)}
+.pal i{width:34px;height:34px;border-radius:12px;display:block}
+#flowPalWrap{display:none}
+body.flowtheme #flowPalWrap{display:block}
+body.flowtheme #thSec,body.flowtheme #themesBox{display:none}
+
+.mvbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);flex:0 0 auto;z-index:3}
+.mvbar .icob{width:34px;height:34px;border-radius:12px}
+.mvt{font-size:14.5px;font-weight:700}
+.mvframe{flex:1;width:100%;border:0;display:block;background:#0B3733}
 </style><style>
 /* ===== new screens: timetables, GPA, weekly reports, topics, quizzes ===== */
 .tools-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 6px}
@@ -414,24 +524,8 @@ a.srcbtn{text-decoration:none;cursor:pointer;color:var(--blue);display:inline-fl
 .qwhy b{color:var(--blue)}
 body.dark .qchoice{background:var(--card2)}
 </style>
-<style id="pvroomfix">
-.recbtn{display:inline-flex;align-items:center;gap:6px;background:rgba(226,75,92,.14);color:#E24B5C;border:1.5px solid rgba(226,75,92,.45);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:800;cursor:pointer}
-.recbtn .recdot{width:9px;height:9px;border-radius:50%;background:#E24B5C;box-shadow:0 0 0 3px rgba(226,75,92,.18)}
-.recbtn.on{background:#E24B5C;color:#fff;border-color:#E24B5C}
-.recbtn.on .recdot{background:#fff;animation:pvblink 1s infinite}
-@keyframes pvblink{50%{opacity:.25}}
-.chattog{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 12px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);font-size:12.5px;font-weight:800;color:var(--ink);cursor:pointer}
-.pvchat{margin-top:8px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);padding:10px;display:flex;flex-direction:column;gap:8px}
-.pvchat.hide{display:none}
-.pvmsg{font-size:12.5px;line-height:1.6;background:var(--soft);border-radius:12px;padding:7px 10px;max-width:90%}
-.pvmsg.me{align-self:flex-start;background:rgba(59,118,246,.14)}
-.pvmsg b{display:block;font-size:11px;color:var(--mut);margin-bottom:2px}
-.pvbar{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;color:var(--mut);font-size:12.5px}
-.pvsend{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--blue);color:#fff}
-.th .ok{display:none}
-.th.on .ok{display:grid}
-</style>
-<!-- pv-redeploy 2026-12-19T23:39 -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Alexandria:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:,">
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/></symbol>
@@ -478,7 +572,6 @@ body.dark .qchoice{background:var(--card2)}
     <div class="logoc"><img loading="lazy" decoding="async" src="stamp.webp" alt="ELGAML ELITE"></div>
     <div>
      <div style="font-size:15px;font-weight:700;line-height:1.2">ELGAML ELITE</div>
-     <div class="lbl" style="font-size:11.5px">منصة كلية الحقوق</div>
     </div>
    </div>
    <div class="row" style="gap:8px">
@@ -486,14 +579,22 @@ body.dark .qchoice{background:var(--card2)}
     <div class="icob"><svg class="i"><use href="#i-bell"/></svg></div>
    </div>
   </div>
+  <div class="htitle">
+   <div class="l1"><span class="w" style="--d:80">منصة</span> <span class="w" style="--d:155">الجمل</span></div>
+   <div class="l2 lat"><span class="w" style="--d:130">ELGAML</span> <span class="w" style="--d:205">ELITE</span></div>
+   <div class="l3"><span class="w" style="--d:260">كلية الحقوق · جامعة القاهرة</span></div>
+  </div>
+  <div class="stage"><div class="hero-sticky" id="hero1">
   <div class="card hero anim pop" style="--d:80">
    <div class="glow"></div>
    <div class="shimmer"></div>
    <div class="statue"><img loading="lazy" decoding="async" src="statue.webp" alt=""></div>
    <div class="pill namepill"><span class="avmini"></span>إسماعيل</div>
-   <div class="pill countpill"><span class="dot"></span><span>فاضل <b class="mono" data-count="1">٠</b> يوم على الاقتصاد</span></div>
-   <div class="datechip"><svg class="i" style="width:14px;height:14px"><use href="#i-cal"/></svg> الأحد ٢٠ ديسمبر · ٢:٣٠ م</div>
+   <div class="pill countpill"><span class="dot"></span><span>فاضل <b class="mono" data-count="1">١</b> يوم على الإثبات</span></div>
+   <div class="datechip"><svg class="i" style="width:14px;height:14px"><use href="#i-cal"/></svg> الأربعاء ٢٣ ديسمبر · ٢:٣٠ م</div>
   </div>
+  </div></div>
+  <div class="flow">
   <div class="sec anim" style="--d:220"><span class="h2">كمّل من آخر حاجة</span><span class="lbl">آخر فتح</span></div>
   <div class="card resume anim" style="--d:260">
    <div class="thumb"><svg class="i"><use href="#i-doc"/></svg></div>
@@ -509,9 +610,8 @@ body.dark .qchoice{background:var(--card2)}
    <div class="card stat"><b class="mono" data-count="12">٠</b><span>كتاب</span></div>
    <div class="card stat"><b class="mono" data-count="3">٠</b><span>جداول</span></div>
   </div>
-  <div class="segs anim" style="--d:400;margin-top:14px" data-seg>
-   <div class="seg on">الجداول</div><div class="seg">المحاضرات</div><div class="seg">الكتب</div>
-  </div>
+<div class="card item anim" data-go="s40" style="--d:360;margin-top:12px"><div class="ico"><svg class="i"><use href="#i-play"/></svg></div><div class="t"><b>استوديو الحركة</b><span>رف المكتبة · خط التقدّم · الرومات · الجل</span></div><span class="badge">جديد</span></div>
+ </div>
  </div>
  <nav class="tabbar anim fi" style="--d:460">
   <div class="tabi on"><div class="bub"><svg class="i"><use href="#i-home"/></svg></div>الرئيسية</div>
@@ -634,7 +734,7 @@ body.dark .qchoice{background:var(--card2)}
   <div class="hdr anim" style="--d:0">
    <div class="logoc"><img loading="lazy" decoding="async" src="stamp.webp" alt=""></div>
    <div class="ttl" style="text-align:right">
-    <b style="font-size:18px">ELGAML ELITE</b><span>منصة كلية الحقوق</span>
+    <b style="font-size:18px">ELGAML ELITE</b>
    </div>
    <div class="row" style="gap:8px">
     <div class="icob"><svg class="i"><use href="#i-moon"/></svg></div>
@@ -651,12 +751,24 @@ body.dark .qchoice{background:var(--card2)}
     <button class="btn ghost sm">تغيّر الصورة</button>
    </div>
   </div>
+  <div class="sec anim" style="--d:120"><span class="h2">الثيم</span><span class="lbl">الأساسي أو Flow</span></div>
+  <div class="thsw anim" id="thsw" style="--d:130;margin-bottom:6px">
+   <div class="on" data-th="base">الأساسي</div><div data-th="flow">Flow</div>
+  </div>
+  <div id="flowPalWrap">
+   <div class="sec"><span class="h2">الألوان</span><span class="lbl">٣ مجموعات</span></div>
+   <div class="pals" id="pals">
+    <div class="pal on" data-pal="gold"><i style="background:linear-gradient(140deg,#c9a227,#7a142a)"></i>ذهبي ونبيتي</div>
+    <div class="pal" data-pal="emerald"><i style="background:linear-gradient(140deg,#12b981,#0a7d58)"></i>أخضر زمردي</div>
+    <div class="pal" data-pal="royal"><i style="background:linear-gradient(140deg,#3b6bff,#2348c9)"></i>أزرق ملكي</div>
+   </div>
+  </div>
   <div class="sec anim" style="--d:150"><span class="h2">المظهر</span><span class="lbl">محفوظ تلقائيًا</span></div>
   <div class="seg2 anim" style="--d:180" data-seg>
    <div class="on">فاتح</div><div>داكن</div>
   </div>
-  <div class="sec anim" style="--d:230"><span class="h2">الثيمات</span><span class="lbl">التغيير فوري</span></div>
-  <div class="themes">
+  <div class="sec anim" id="thSec" style="--d:230"><span class="h2">الثيمات</span><span class="lbl">التغيير فوري</span></div>
+  <div class="themes" id="themesBox">
    <div class="th on anim" style="--d:260"><div class="ok"><svg class="i"><use href="#i-check"/></svg></div>
     <div class="dots"><i style="background:#0B1220"></i><i style="background:#8B5CF6"></i><i style="background:#3B76F6"></i></div><b>كحلي وأزرق متوهج</b></div>
    <div class="th anim" style="--d:290">
@@ -690,7 +802,6 @@ body.dark .qchoice{background:var(--card2)}
    <span class="mono pct" style="font-size:13px;color:var(--mut)">٥٠:٠١</span>
    <span class="livepill"><svg class="i" style="width:12px;height:12px"><use href="#i-live"/></svg> مباشر</span>
    <div style="flex:1"></div>
-   <div class="recbtn" id="pvrec" role="button" aria-label="تسجيل"><span class="recdot"></span><span class="reclbl">تسجيل</span></div>
    <div class="icob" style="width:32px;height:32px;border-radius:11px"><svg class="i" style="width:16px;height:16px"><use href="#i-close"/></svg></div>
   </div>
   <div class="anim" style="--d:30;font-size:15px;font-weight:700;margin-bottom:6px">سبورة · اقتصاد — محاضرة ٩</div>
@@ -716,15 +827,8 @@ body.dark .qchoice{background:var(--card2)}
    <span class="lbl" style="font-size:12.5px"><b style="color:var(--gold)">أنت بترسم</b> · ١٢ بيشوفوا</span>
    <span class="badge" style="background:rgba(240,200,104,.16);color:var(--gold)"><svg class="i" style="width:12px;height:12px;display:inline;vertical-align:-1px"><use href="#i-pdf"/></svg> نفس النص في <span class="lat">PDF</span></span>
   </div>
-  <div class="chattog" id="pvtog" role="button" aria-label="الشات">💬 الشات <i>▾</i></div>
-  <div class="pvchat" id="pvchat">
-   <div class="pvmsg"><b>محمود</b>فهمت المادة ٧٤؟</div>
-   <div class="pvmsg me"><b>إسماعيل</b>أيوة — البطلان غير الفسخ</div>
-   <div class="pvbar"><span>اكتب رسالة…</span><div class="pvsend"><svg class="i" style="width:14px;height:14px"><use href="#i-arrow-r"/></svg></div></div>
-  </div>
   <div class="tools anim" style="--d:230">
    <div class="tool on"><svg class="i" style="width:19px;height:19px"><use href="#i-pen"/></svg></div>
-   <div class="tool" id="pvtool-text" title="نص" aria-label="نص" style="font-weight:800;font-family:Amiri,serif;font-size:16px">T</div>
    <div class="tool"><svg class="i" style="width:19px;height:19px"><use href="#i-eraser"/></svg></div>
    <div class="tool"><svg class="i" style="width:19px;height:19px"><use href="#i-line"/></svg></div>
    <div class="tool"><svg class="i" style="width:19px;height:19px"><use href="#i-mark"/></svg></div>
@@ -1223,7 +1327,7 @@ body.dark .qchoice{background:var(--card2)}
 
 <section class="scr" id="s17">
  <div class="body">
-  <div class="hdr anim"><div class="logoc"><img loading="lazy" decoding="async" src="stamp.webp" alt=""></div><div class="ttl"><b>ELGAML ELITE</b><span>منصة كلية الحقوق</span></div><div class="icob"><svg class="i"><use href="#i-bell"/></svg></div></div>
+  <div class="hdr anim"><div class="logoc"><img loading="lazy" decoding="async" src="stamp.webp" alt=""></div><div class="ttl"><b>ELGAML ELITE</b></div><div class="icob"><svg class="i"><use href="#i-bell"/></svg></div></div>
   <div class="anim" style="--d:60"><div class="h1">أهلاً إسماعيل</div><div class="lbl" style="margin-top:4px">حسابك جديد — نبدأ من أول خطوة</div></div>
   <div class="card anim" style="--d:120;padding:22px;text-align:center;margin-top:14px">
    <div class="icob" style="margin:0 auto 12px;width:56px;height:56px"><svg class="i" style="width:26px;height:26px"><use href="#i-book"/></svg></div>
@@ -1408,7 +1512,6 @@ body.dark .qchoice{background:var(--card2)}
     <div class="logoc"><img loading="lazy" decoding="async" src="stamp.webp" alt="ELGAML ELITE"></div>
     <div>
      <div style="font-size:15px;font-weight:700;line-height:1.2">ELGAML ELITE</div>
-     <div class="lbl" style="font-size:11.5px">منصة كلية الحقوق</div>
     </div>
    </div>
    <div class="row" style="gap:8px">
@@ -1421,8 +1524,8 @@ body.dark .qchoice{background:var(--card2)}
    <div class="shimmer"></div>
    <div class="statue"><img loading="lazy" decoding="async" src="statue.webp" alt=""></div>
    <div class="pill namepill"><span class="avmini"></span>إسماعيل</div>
-   <div class="pill countpill"><span class="dot"></span><span>فاضل <b class="mono" data-count="1">٠</b> يوم على الاقتصاد</span></div>
-   <div class="datechip"><svg class="i" style="width:14px;height:14px"><use href="#i-cal"/></svg> الأحد ٢٠ ديسمبر · ٢:٣٠ م</div>
+   <div class="pill countpill"><span class="dot"></span><span>فاضل <b class="mono" data-count="1">١</b> يوم على الإثبات</span></div>
+   <div class="datechip"><svg class="i" style="width:14px;height:14px"><use href="#i-cal"/></svg> الأربعاء ٢٣ ديسمبر · ٢:٣٠ م</div>
   </div>
   <div class="sec anim" style="--d:220"><span class="h2">كمّل من آخر حاجة</span><span class="lbl">آخر فتح</span></div>
   <div class="card resume anim" style="--d:260">
@@ -1438,9 +1541,6 @@ body.dark .qchoice{background:var(--card2)}
    <div class="card stat"><b class="mono" data-count="68">٠</b><span>محاضرة</span></div>
    <div class="card stat"><b class="mono" data-count="12">٠</b><span>كتاب</span></div>
    <div class="card stat"><b class="mono" data-count="3">٠</b><span>جداول</span></div>
-  </div>
-  <div class="segs anim" style="--d:400;margin-top:14px" data-seg>
-   <div class="seg on">الجداول</div><div class="seg">المحاضرات</div><div class="seg">الكتب</div>
   </div>
  </div>
  <nav class="tabbar anim fi" style="--d:460">
@@ -1531,7 +1631,7 @@ body.dark .qchoice{background:var(--card2)}
   <div class="sec anim" style="--d:200"><span class="h2">باقي الجداول</span><span class="lbl">٢</span></div>
   <div class="card item anim" style="--d:240">
    <div class="ico"><svg class="i"><use href="#i-cal"/></svg></div>
-   <div class="t"><b>جدول الامتحانات — الفصل الأول</b><span>يبدأ ٢٠ ديسمبر · ٦ مواد</span></div>
+   <div class="t"><b>جدول الامتحانات — الفصل الأول</b><span>يبدأ ٢٠ ديسمبر · ٨ مواد</span></div>
    <span class="badge">مهم</span>
   </div>
   <div class="card item anim" style="--d:280">
@@ -1624,29 +1724,29 @@ body.dark .qchoice{background:var(--card2)}
   </div>
   <div class="sec anim" style="--d:130"><span class="h2">الأسبوع الرابع</span><span class="lbl">٥ مواد</span></div>
   <div class="card rep anim" style="--d:170">
-   <div class="rh"><b>قانون الإثبات</b><span class="badge g">من ص ١٤ لـ ٣٢</span></div>
-   <p>خلّصوا باب المعاينة والخبرة، وراجعوا أسئلة ٢٠٢٤ على نفس الجزء. اللي فاته محاضرة ٧ يشوفها من الرومات.</p>
-   <div class="meta">د. رضوى · امتحان ٢٣ ديسمبر</div>
-  </div>
-  <div class="card rep anim" style="--d:210">
-   <div class="rh"><b>القانون المدني</b><span class="badge">من ص ٤٠ لـ ٥٨</span></div>
-   <p>مصادر الالتزام: العقد والإرادة المنفردة. حلّوا التطبيقات اللي في آخر الفصل.</p>
-   <div class="meta">د. البراوي · امتحان ٢٦ ديسمبر</div>
-  </div>
-  <div class="card rep anim" style="--d:250">
    <div class="rh"><b>الاقتصاد</b><span class="badge">من ص ٩ لـ ٢٠</span></div>
    <p>النقود والبنوك: وظائف النقود ونظريات العرض. المراجعة من ملخص «النقود والبنوك».</p>
    <div class="meta">د. سامي · امتحان ٢٠ ديسمبر</div>
   </div>
-  <div class="card rep anim" style="--d:290">
+  <div class="card rep anim" style="--d:210">
+   <div class="rh"><b>قانون الإثبات</b><span class="badge g">من ص ١٤ لـ ٣٢</span></div>
+   <p>خلّصوا باب المعاينة والخبرة، وراجعوا أسئلة ٢٠٢٤ على نفس الجزء. اللي فاته محاضرة ٧ يشوفها من الرومات.</p>
+   <div class="meta">د. رضوى · امتحان ٢٣ ديسمبر</div>
+  </div>
+  <div class="card rep anim" style="--d:250">
    <div class="rh"><b>الشريعة</b><span class="badge">من ص ٢٢ لـ ٣٦</span></div>
    <p>فرق النكاح: شروط الصيغة والولاية. محاضرة ٩ و١٠ مسجّلة في «شروحات».</p>
-   <div class="meta">د. أحمد · امتحان ٣ يناير</div>
+   <div class="meta">د. أحمد · امتحان ٢٧ ديسمبر</div>
   </div>
-  <div class="card rep anim" style="--d:330">
+  <div class="card rep anim" style="--d:290">
    <div class="rh"><b>القانون الدولي</b><span class="badge">من ص ٦٠ لـ ٧٢</span></div>
    <p>أعالي البحار والمنطقة الاقتصادية الخالصة. جدول المقارنة في آخر الملخص.</p>
    <div class="meta">د. أيمن · امتحان ٣ يناير</div>
+  </div>
+  <div class="card rep anim" style="--d:330">
+   <div class="rh"><b>القانون المدني</b><span class="badge">من ص ٤٠ لـ ٥٨</span></div>
+   <p>مصادر الالتزام: العقد والإرادة المنفردة. حلّوا التطبيقات اللي في آخر الفصل.</p>
+   <div class="meta">د. البراوي · امتحان ١٦ يناير</div>
   </div>
  </div>
  <nav class="tabbar anim fi" style="--d:370">
@@ -1779,6 +1879,19 @@ body.dark .qchoice{background:var(--card2)}
   <div class="tabi"><div class="bub"><svg class="i"><use href="#i-user"/></svg></div>الحساب</div>
  </nav>
 </section>
+<section class="scr" id="s40">
+<div class="body">
+ <div class="hdr anim"><div class="icob" data-back="s1"><svg class="i"><use href="#i-chev"/></svg></div><div class="ttl"><b>استوديو الحركة</b><span>أربع تجارب جوه نفس الصفحة</span></div></div>
+ <div class="card item anim" data-go="s32" style="--d:80"><div class="ico"><svg class="i"><use href="#i-play"/></svg></div><div class="t"><b>رف المكتبة</b><span>كتب واقفة على رف — دوس على الكتاب يلف ويبان غلافه، ودوسة تانية تقفله</span></div><span class="badge">حركة</span></div>
+ <div class="card item anim" data-go="s33" style="--d:150"><div class="ico"><svg class="i"><use href="#i-play"/></svg></div><div class="t"><b>خط التقدّم</b><span>«كمّل من آخر حاجة» ثابت فوق، والكلام بيتلوّن كلمة كلمة مع النزول</span></div><span class="badge">حركة</span></div>
+ <div class="card item anim" data-go="s34" style="--d:220"><div class="ico"><svg class="i"><use href="#i-play"/></svg></div><div class="t"><b>بانلات الروم</b><span>سبورة · ملف · شات — بانلات غامقة وخط مسح بيتحرك عند التبديل</span></div><span class="badge">حركة</span></div>
+ <div class="card item anim" data-go="s35" style="--d:290"><div class="ico"><svg class="i"><use href="#i-play"/></svg></div><div class="t"><b>الجل (المساعد)</b><span>عينه بتتحرك وهو بيكتب، وبيجاوب سطر سطر مع المصدر</span></div><span class="badge">حركة</span></div>
+</div></section>
+<section class="scr" id="s32"><div class="mvbar"><div class="icob" data-back="s40"><svg class="i"><use href="#i-chev"/></svg></div><div class="mvt">رف المكتبة</div></div><iframe class="mvframe" id="fr-s32" title="رف المكتبة" data-src="/elgaml-preview/preview-shelf.html"></iframe></section>
+<section class="scr" id="s33"><div class="mvbar"><div class="icob" data-back="s40"><svg class="i"><use href="#i-chev"/></svg></div><div class="mvt">خط التقدّم</div></div><iframe class="mvframe" id="fr-s33" title="خط التقدّم" data-src="/elgaml-preview/preview-progress.html"></iframe></section>
+<section class="scr" id="s34"><div class="mvbar"><div class="icob" data-back="s40"><svg class="i"><use href="#i-chev"/></svg></div><div class="mvt">بانلات الروم</div></div><iframe class="mvframe" id="fr-s34" title="بانلات الروم" data-src="/elgaml-preview/preview-room.html"></iframe></section>
+<section class="scr" id="s35"><div class="mvbar"><div class="icob" data-back="s40"><svg class="i"><use href="#i-chev"/></svg></div><div class="mvt">الجل (المساعد)</div></div><iframe class="mvframe" id="fr-s35" title="الجل (المساعد)" data-src="/elgaml-preview/preview-ai.html"></iframe></section>
+
 
 </div>
 <script>window.__AVS={"av01":"av01.webp","av02":"av02.webp","av03":"av03.webp","av04":"av04.webp","av05":"av05.webp","av06":"av06.webp","av07":"av07.webp","av08":"av08.webp","av09":"av09.webp","av10":"av10.webp","av11":"av11.webp","av12":"av12.webp","av13":"av13.webp","av14":"av14.webp","av15":"av15.webp","av16":"av16.webp","av17":"av17.webp","av18":"av18.webp","av19":"av19.webp","av20":"av20.webp","av21":"av21.webp","av22":"av22.webp","av23":"av23.webp","av24":"av24.webp"};window.__AVSHEET='avatars.webp';</script>
@@ -1786,6 +1899,40 @@ body.dark .qchoice{background:var(--card2)}
  var q=new URLSearchParams(location.search), still=q.get('still')==='1', only=q.get('v');
  var AR='٠١٢٣٤٥٦٧٨٩';
  function ar(n){return String(n).replace(/[0-9]/g,function(d){return AR[+d]})}
+
+ /* ---- الامتحان الجاي: العدّاد والتاريخ من جدول الامتحانات ---- */
+ var EXAMS=[['الاقتصاد','2026-12-20'],['الإثبات','2026-12-23'],['الشريعة','2026-12-27'],['ريادة الأعمال','2026-12-30'],['القانون الدولي','2027-01-03'],['الإداري','2027-01-09'],['العقوبات','2027-01-12'],['المدني','2027-01-16']];
+ var WKD=['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+ var MNS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+ function nextExam(){
+   var now=new Date(), best=null;
+   for(var i=0;i<EXAMS.length;i++){
+     var p=EXAMS[i][1].split('-'), at=new Date(+p[0],+p[1]-1,+p[2],14,30,0);
+     if(at.getTime()>now.getTime()&&(!best||at.getTime()<best.at.getTime())) best={name:EXAMS[i][0],at:at};
+   }
+   return best;
+ }
+ function renderExam(){
+   var nx=nextExam(); if(!nx) return;
+   var now=new Date(),
+       d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),
+       d1=new Date(nx.at.getFullYear(),nx.at.getMonth(),nx.at.getDate()),
+       days=Math.round((d1-d0)/86400000), txt;
+   if(days<=0) txt='النهاردة: '+nx.name;
+   else txt='فاضل <b class="mono" data-count="'+days+'">'+ar(days)+'</b> يوم على '+nx.name;
+   var h=nx.at.getHours(), h12=(h%12)||12,
+       dt=WKD[nx.at.getDay()]+' '+ar(nx.at.getDate())+' '+MNS[nx.at.getMonth()]+' · '+ar(h12)+':'+ar(('0'+nx.at.getMinutes()).slice(-2))+' '+(h<12?'ص':'م');
+   document.querySelectorAll('.countpill').forEach(function(p){
+     var s=p.querySelectorAll('span'), t=s[s.length-1];
+     if(t&&!t.classList.contains('dot')) t.innerHTML=txt;
+   });
+   document.querySelectorAll('.datechip').forEach(function(d){
+     var n=d.lastChild;
+     if(n&&n.nodeType===3) n.nodeValue=' '+dt;
+     else d.appendChild(document.createTextNode(' '+dt));
+   });
+ }
+ renderExam();
  if(still) document.body.classList.add('still');
  var scr=[].slice.call(document.querySelectorAll('.scr'));
  function activate(s,animate){
@@ -1877,14 +2024,26 @@ body.dark .qchoice{background:var(--card2)}
     بتستخدم وحدة العميل الجاهزة elgaml-client.js (Elgaml.send).
     بترجع دايمًا {ok, answer, sources, reason} — من غير exceptions. */
  window.askGolam=function(payload){
-   /* معاينة: رد تجريبي ثابت — مفيش أي نداء سيرفر ولا توكن في الصفحة */
-   return new Promise(function(res){
-     setTimeout(function(){
-       res({ok:true,cached:false,reason:null,
-         answer:'المعاينة: انتقال الخصم أو من ينوب عنه لمحل النزاع لملاحظته بنفسه، بغرض إثبات حالة الأشياء أو الأماكن المتنازع عليها.'+String.fromCharCode(10)+'ويحرر بها محضر يثبت الحالة وقت الانتقال.',
-         sources:[{subject:'قانون الإثبات',book:'ملخص الإثبات',kind:'summary',heading:'الفصل السادس — المعاينة',page:'١٤'}]});
-     },800);
-   });
+   var U='https://script.google.com/macros/s/AKfycbyJMf6-G3JdF0zjInKTN7k_yWgV5vnXQkexWRjM7TuFBqTi0nZj2stkBn7p0ElBMsGe/exec';
+   var K='pk_5rZhImlyl0KtiOGqwAgNaJpe1dlxI0MnjQoYIZju';
+   var q=String((payload&&(payload.text||payload.q))||'');
+   function call(){
+     var ctl=('AbortController' in window)?new AbortController():null;
+     var tm=setTimeout(function(){ if(ctl) ctl.abort(); },20000);
+     return fetch(U+'?t='+Date.now(),{method:'POST',cache:'no-store',redirect:'follow',
+       headers:{'Content-Type':'text/plain;charset=utf-8'},
+       body:JSON.stringify({q:q,pageKey:K,studentId:GOLAM.studentId}),signal:ctl?ctl.signal:undefined})
+       .then(function(r){ return r.text(); })
+       .then(function(t){ clearTimeout(tm); return t; })
+       .catch(function(e){ clearTimeout(tm); throw e; });
+   }
+   return call().catch(function(){ return call(); }).then(function(raw){
+     var o=null; try{ o=JSON.parse(raw); }catch(e){}
+     if(!o) return {ok:false,reason:'network'};
+     if(o.ok===false&&o.error==='bad_token') return {ok:false,reason:'bad_token'};
+     if(o.ok===false) return {ok:false,reason:'server'};
+     return {ok:true,cached:false,reason:null,answer:String(o.answer||''),sources:o.sources||[]};
+   }).catch(function(){ return {ok:false,reason:'network'}; });
  };
 
  var OFFLINE='مساعد الجمل مش متاح دلوقتي، جرّب تاني بعد شوية.';
@@ -1910,10 +2069,13 @@ body.dark .qchoice{background:var(--card2)}
        b.textContent=(r&&r.reason==='quota')?'وصلنا الحد اليومي للجمل، جرّب تاني بكرة.':OFFLINE; return;
      }
      b.textContent=r.answer;
-     if(window.Elgaml&&r.sources&&r.sources.length){
-       var s=document.createElement('a'); s.className='src'; s.href='#'; s.textContent=Elgaml.formatSources(r.sources);
+     if(r.sources&&r.sources.length){
+       var parts=[]; r.sources.forEach(function(x){ if(parts.length>=2)return; var bk=String((x&&x.book)||'').trim(); var pg=(x&&(x.page!=null?x.page:x.p)); if(!bk||pg==null)return; parts.push(bk+' — ص '+pg); });
+       if(parts.length&&b.textContent.indexOf('المصدر:')<0){
+       var s=document.createElement('a'); s.className='src'; s.href='#'; s.textContent='المصدر: '+parts.join(' · ');
        s.addEventListener('click',function(ev){ ev.preventDefault(); document.querySelectorAll('.scr').forEach(function(x){x.classList.toggle('on',x.id==='s6')}); });
        b.appendChild(s);
+       }
      }
      var sc2=document.getElementById('s15').querySelector('.body')||body;
      sc2.scrollTop=sc2.scrollHeight;
@@ -2590,87 +2752,181 @@ function toastFn(msg){
 })();
 </script>
 
-<script id="pvroomjs">
+<div class="pswrap" id="psheet" aria-hidden="true">
+ <div class="psback" id="psback"></div>
+ <div class="pfly" id="pfly" role="dialog" aria-modal="true" aria-labelledby="ps-t">
+  <div class="pflybody">
+   <button class="psx" id="psx" type="button" aria-label="إغلاق"><svg class="i" style="width:16px;height:16px"><use href="#i-close"/></svg></button>
+   <h3 id="ps-t">—</h3>
+   <div class="pssub" id="ps-s">—</div>
+   <div class="pcover"><svg class="i" style="width:34px;height:34px"><use href="#i-doc"/></svg></div>
+   <div class="psfacts">
+    <div class="psfact"><span>النوع</span><b>PDF</b></div>
+    <div class="psfact"><span>الحجم</span><b class="mono">٢٫٤ ميجا</b></div>
+    <div class="psfact"><span>آخر تحديث</span><b>١٨ ديسمبر</b></div>
+   </div>
+   <div class="psacts"><button class="btn" id="psopen" type="button">افتح الملف</button><button class="btn ghost" id="psback2" type="button">رجوع</button></div>
+  </div>
+ </div>
+</div>
+<script>(function(){
+ var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var s1=document.getElementById('s1'), hero=document.getElementById('hero1');
+ var sc=s1?s1.querySelector('.body'):null, tick=false;
+ function upd(){ tick=false; if(!hero||!sc||reduce) return;
+  var travel=hero.offsetHeight*0.8; if(travel<40) travel=40;
+  var p=sc.scrollTop/travel; p=p<0?0:(p>1?1:p);
+  hero.style.setProperty('--p',(Math.round(p*100)/100).toString());
+ }
+ function onScroll(){ if(!tick){tick=true;requestAnimationFrame(upd);} }
+ if(sc){ sc.addEventListener('scroll',onScroll,{passive:true}); window.addEventListener('resize',onScroll); upd(); }
+ [].slice.call(document.querySelectorAll('.scr')).forEach(function(sx){
+  var list=[].slice.call(sx.querySelectorAll('.body .anim'));
+  if(list.length>9){ list.forEach(function(el,i){ el.style.setProperty('--d', String(Math.min(i*20,140))); }); }
+ });
+ var wrap=document.getElementById('psheet'), fly=document.getElementById('pfly');
+ var tEl=document.getElementById('ps-t'), sEl=document.getElementById('ps-s');
+ var last=null, bypass=false, faders=[];
+ function open(row){
+  last=row; tEl.textContent=row.querySelector('b').textContent;
+  var sp=row.querySelector('.t span'); sEl.textContent=sp?sp.textContent:'';
+  var vw=window.innerWidth, vh=window.innerHeight;
+  var W=Math.min(vw-24,520);
+  var left=Math.round((vw-W)/2);
+  fly.style.width=W+'px'; fly.style.height='auto'; fly.style.left=left+'px'; fly.style.top='0px';
+  fly.style.display='flex'; wrap.classList.add('on'); wrap.setAttribute('aria-hidden','false');
+  var hh=fly.offsetHeight;
+  var top=Math.round((vh-hh)/2);
+  if(top<44) top=44;
+  if(top+hh>vh-16) top=Math.max(16, vh-16-hh);
+  fly.style.top=top+'px';
+  faders=[].slice.call(document.querySelectorAll('.scr.on .card.item')).filter(function(o){return o!==row;});
+  for(var i=0;i<faders.length;i++) faders[i].style.opacity='0';
+  if(reduce){ fly.style.transition='none'; fly.style.transform='none'; fly.classList.add('done'); return; }
+  var r=row.getBoundingClientRect(), pr=fly.getBoundingClientRect();
+  fly.style.transition='none'; fly.classList.remove('done');
+  fly.style.transform='translate('+(r.left-pr.left)+'px,'+(r.top-pr.top)+'px) scale('+(r.width/pr.width)+','+(r.height/pr.height)+')';
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+   fly.style.transition='transform .36s cubic-bezier(.22,1,.36,1)';
+   fly.style.transform='none'; fly.classList.add('done');
+  });});
+ }
+ function close(){
+  if(!wrap.classList.contains('on')) return;
+  wrap.classList.remove('on'); wrap.setAttribute('aria-hidden','true');
+  for(var i=0;i<faders.length;i++) faders[i].style.opacity='';
+  var r=last?last.getBoundingClientRect():null;
+  faders=[]; last=null;
+  if(reduce||!r){ fly.style.display='none'; fly.classList.remove('done'); fly.style.transform='none'; return; }
+  var pr=fly.getBoundingClientRect();
+  fly.classList.remove('done');
+  fly.style.transition='transform .3s cubic-bezier(.22,1,.36,1)';
+  fly.style.transform='translate('+(r.left-pr.left)+'px,'+(r.top-pr.top)+'px) scale('+(r.width/pr.width)+','+(r.height/pr.height)+')';
+  setTimeout(function(){ if(!wrap.classList.contains('on')){ fly.style.display='none'; fly.style.transform='none'; } },320);
+ }
+ [].slice.call(document.querySelectorAll('.card.item')).filter(function(r){return !(r.closest('#s30')||r.closest('#s31'));}).forEach(function(row){
+  row.addEventListener('click',function(e){
+   if(bypass) return; e.stopPropagation(); e.preventDefault(); open(row);
+  },true);
+ });
+ document.getElementById('psopen').addEventListener('click',function(){
+  var r=last; close();
+  if(r){ bypass=true; r.click(); setTimeout(function(){bypass=false;},80); }
+ });
+ document.getElementById('psx').addEventListener('click',close);
+ document.getElementById('psback2').addEventListener('click',close);
+ document.getElementById('psback').addEventListener('click',close);
+ document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+})();
+ // ===== second theme (Flow) + palettes, synced outside the page =====
+ var rootEl=document.documentElement;
+ function readPref(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } }
+ function writePref(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+ function applyTheme(th,pal,dark){
+  document.body.classList.toggle('flowtheme', th==='flow');
+  rootEl.setAttribute('data-pal', pal||'gold');
+  rootEl.setAttribute('data-mode', dark?'dark':'light');
+  document.body.classList.toggle('dark', !!dark);
+  var _flowOn=document.body.classList.contains('flowtheme');
+  [].slice.call(document.querySelectorAll('.scr:not(.room)')).forEach(function(s){ s.classList.toggle('dk', !!dark && !_flowOn); });
+  var sw=document.getElementById('thsw');
+  if(sw){ [].slice.call(sw.children).forEach(function(c){ c.classList.toggle('on', c.getAttribute('data-th')===th); }); }
+  var ps=document.getElementById('pals');
+  if(ps){ [].slice.call(ps.children).forEach(function(c){ c.classList.toggle('on', c.getAttribute('data-pal')===(pal||'gold')); }); }
+  var seg=document.querySelector('#s4 .seg2');
+  if(seg){ [].slice.call(seg.children).forEach(function(c){ c.classList.toggle('on', c.textContent.trim()===(dark?'داكن':'فاتح')); }); }
+ }
+ function stateFromStorage(){
+  return { th: readPref('elgamlTheme','base'), pal: readPref('elgamlPal','gold'), dark: readPref('elgPrevDark','0')==='1' };
+ }
+ try{ new MutationObserver(function(){
+   var dk=document.body.classList.contains('dark'), fl=document.body.classList.contains('flowtheme');
+   rootEl.setAttribute('data-mode', dk?'dark':'light');
+   [].slice.call(document.querySelectorAll('.scr:not(.room)')).forEach(function(s){ s.classList.toggle('dk', dk && !fl); });
+ }).observe(document.body,{attributes:true,attributeFilter:['class']}); }catch(e){}
+ var _td=window.toggleDark;
+ window.toggleDark=function(on){
+   if(typeof _td==='function'){ _td(on); }
+   rootEl.setAttribute('data-mode', on?'dark':'light');
+   var sg=document.querySelector('#s4 .seg2');
+   if(sg){ [].slice.call(sg.children).forEach(function(c){ c.classList.toggle('on', c.textContent.trim()===(on?'داكن':'فاتح')); }); }
+   writePref('elgPrevDark', on?'1':'0');
+ };
+ var _tdf=window.toggleDarkFn;
+ window.toggleDarkFn=function(on){
+   if(typeof _tdf==='function'){ _tdf(on); }
+   rootEl.setAttribute('data-mode', on?'dark':'light');
+   document.body.classList.toggle('dark', !!on);
+   var seg=document.querySelector('#s4 .seg2');
+   if(seg){ [].slice.call(seg.children).forEach(function(c){ c.classList.toggle('on', c.textContent.trim()===(on?'داكن':'فاتح')); }); }
+   writePref('elgPrevDark', on?'1':'0');
+ };
+ var st=stateFromStorage();
+ applyTheme(st.th, st.pal, st.dark);
+ var sw=document.getElementById('thsw');
+ if(sw){ [].slice.call(sw.children).forEach(function(c){
+   c.addEventListener('click',function(){
+     var th=c.getAttribute('data-th'); writePref('elgamlTheme',th);
+     var s2=stateFromStorage(); applyTheme(th,s2.pal,s2.dark);
+   });
+ }); }
+ var ps=document.getElementById('pals');
+ if(ps){ [].slice.call(ps.children).forEach(function(c){
+   c.addEventListener('click',function(){
+     var pal=c.getAttribute('data-pal'); writePref('elgamlPal',pal);
+     var s2=stateFromStorage(); applyTheme(s2.th,pal,s2.dark);
+   });
+ }); }
+ window.addEventListener('storage',function(e){
+   if(!e.key||e.key.indexOf('elgaml')===0||e.key==='elgPrevDark'){ var s2=stateFromStorage(); applyTheme(s2.th,s2.pal,s2.dark); }
+ });
+</script>
+<script>
+/* ==== استوديو الحركة: فتح الأقسام وتحميلها عند أول فتح + الرجوع ==== */
 (function(){
-  function $(q,r){return (r||document).querySelector(q)}
-  /* record button */
-  var rec=$('#pvrec');
-  if(rec) rec.addEventListener('click',function(){
-    var on=rec.classList.toggle('on');
-    var l=rec.querySelector('.reclbl'); if(l) l.textContent=on?'جاري التسجيل':'تسجيل';
-  });
-  /* chat toggle */
-  var tg=$('#pvtog'), ch=$('#pvchat');
-  if(tg&&ch) tg.addEventListener('click',function(){
-    var hid=ch.classList.toggle('hide');
-    var i=tg.querySelector('i'); if(i) i.textContent=hid?'▸':'▾';
-  });
-  /* text tool */
-  var tt=$('#pvtool-text'), board=$('#s5 .board');
-  if(tt&&board) tt.addEventListener('click',function(){
-    document.querySelectorAll('#s5 .tool').forEach(function(x){x.classList.remove('on')});
-    tt.classList.add('on');
-    var old=board.querySelector('.txtdemo');
-    if(old){ old.parentNode.removeChild(old); return; }
-    var d=document.createElement('div');
-    d.className='wr txtdemo';
-    d.style.cssText='left:26px;top:248px;color:#3B76F6;font-weight:700;font-size:15px';
-    d.textContent='نص على السبورة';
-    board.appendChild(d);
-  });
-  /* themes: make the theme cards actually change the palette */
-  var TH=[
-    {sel:0, name:'navy',   blue:'#3B76F6', blue2:'#2C61E2', purple:'#8B5CF6', gold:'#C9A227'},
-    {sel:1, name:'royal',  blue:'#0EA5E9', blue2:'#0284C7', purple:'#3B76F6', gold:'#C9A227'},
-    {sel:2, name:'mint',   blue:'#12B981', blue2:'#0E9A6B', purple:'#22D3A5', gold:'#C9A227'},
-    {sel:3, name:'gold',   blue:'#C9A227', blue2:'#A98A1E', purple:'#8B6A2E', gold:'#D8B65C'}
-  ];
-  function hex2rgb(h){h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
-  function mix(h,t,k){var a=hex2rgb(h),b=hex2rgb(t);var o=a.map(function(v,i){return Math.round(v+(b[i]-v)*k)});return '#'+o.map(function(v){return ('0'+v.toString(16)).slice(-2)}).join('')}
-  function apply(idx,dark){
-    var t=TH[idx]||TH[0], b=document.body, st=b.style;
-    if(dark){
-      st.setProperty('--bg1',mix(t.blue,'#05070F',.92));
-      st.setProperty('--bg2',mix(t.blue,'#05070F',.86));
-      st.setProperty('--card',mix(t.blue,'#05070F',.80));
-      st.setProperty('--card2',mix(t.blue,'#05070F',.74));
-      st.setProperty('--line',mix(t.blue,'#05070F',.62));
-      st.setProperty('--soft',mix(t.blue,'#05070F',.70));
-      st.setProperty('--ink','#E9F0FF');
-      st.setProperty('--mut','#93A2C6');
-    } else {
-      st.setProperty('--bg1',mix(t.blue,'#FFFFFF',.92));
-      st.setProperty('--bg2',mix(t.blue,'#FFFFFF',.86));
-      st.setProperty('--card','#FFFFFF');
-      st.setProperty('--card2',mix(t.blue,'#FFFFFF',.95));
-      st.setProperty('--line',mix(t.blue,'#FFFFFF',.82));
-      st.setProperty('--soft',mix(t.blue,'#FFFFFF',.90));
-      st.setProperty('--ink','#0F1729');
-      st.setProperty('--mut','#6C7893');
-    }
-    st.setProperty('--blue',t.blue);
-    st.setProperty('--blue2',t.blue2);
-    st.setProperty('--purple',t.purple);
-    st.setProperty('--gold',t.gold);
-    try{localStorage.setItem('elgPrevTheme',String(idx))}catch(e){}
+  function show(id){
+    var t=document.getElementById(id); if(!t) return;
+    [].slice.call(document.querySelectorAll('.scr')).forEach(function(x){ x.classList.toggle('on',x===t); });
+    var b=t.querySelector('.body'); if(b) b.scrollTop=0;
+    var bar=t.querySelector('.tabbar');
+    if(bar){ /* لا شيء: التابات بتتزامن من كود الصفحة */ }
   }
-  function cur(){try{return Math.max(0,Math.min(3,parseInt(localStorage.getItem('elgPrevTheme')||'0',10)||0))}catch(e){return 0}}
-  function dark(){return document.body.classList.contains('dark')}
-  function paint(){apply(cur(),dark())}
-  var cards=[].slice.call(document.querySelectorAll('#s4 .th'));
-  cards.forEach(function(c,i){
-    if(c.dataset.pvth) return; c.dataset.pvth='1';
-    c.addEventListener('click',function(){
-      cards.forEach(function(x){x.classList.remove('on')}); c.classList.add('on');
-      try{localStorage.setItem('elgPrevTheme',String(i))}catch(e){}
-      apply(i,dark());
-    });
-  });
-  /* keep palette in sync with light/dark */
-  new MutationObserver(paint).observe(document.body,{attributes:true,attributeFilter:['class']});
-  var saved=cur();
-  if(cards[saved]){ cards.forEach(function(x){x.classList.remove('on')}); cards[saved].classList.add('on'); }
-  paint();
+  function loadFrame(id){
+    var f=document.getElementById('fr-'+id);
+    if(f && !f.dataset.done){ f.dataset.done='1'; f.src=f.dataset.src; }
+  }
+  window.__studioOpen=function(id){ show(id); if(/^s3[2-5]$/.test(id)) loadFrame(id); };
+  document.addEventListener('click',function(e){
+    var bk=e.target.closest && e.target.closest('[data-back]');
+    if(bk){ var bid=bk.getAttribute('data-back'); if(document.getElementById(bid)){ e.preventDefault(); e.stopPropagation(); show(bid); } return; }
+    var el=e.target.closest && e.target.closest('[data-go]');
+    if(!el) return;
+    var id=el.getAttribute('data-go');
+    if(!document.getElementById(id)) return;
+    e.preventDefault(); e.stopPropagation();
+    show(id);
+    if(/^s3[2-5]$/.test(id)) loadFrame(id);
+  },true);
 })();
 </script>
 </body></html>
