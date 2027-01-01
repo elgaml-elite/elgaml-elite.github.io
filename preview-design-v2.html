@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s5psD9t1AfDDwHhnylSPPjraIWOOninfrfVtaipuGvo=' 'sha256-NY7+9VIgitETF2oX2v2VLkp2/KzZh5nQ4J9MJg3y6T8=' 'sha256-lPv15mCYHoRimJ7/KYKnisY+3FqjGHvxa1f6gfgUUjQ=' 'sha256-N1bwyLa1PWvModF+Xd8p8AYtUKR1sm0efCAKXk/N8ho=' 'sha256-62Bw0hynAGa+DqjDzQHkS2h9tqVQk80fbouNDYsk24o=' 'sha256-lnc/x4BgvW/wixSosPjNtFWl8rK02GKQKqx66GIXWTk=' 'sha256-vdnz8nURQfvS/Y3X64aw1S/I1CNzkeuFRbhXcdA/678='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-s5psD9t1AfDDwHhnylSPPjraIWOOninfrfVtaipuGvo=' 'sha256-NY7+9VIgitETF2oX2v2VLkp2/KzZh5nQ4J9MJg3y6T8=' 'sha256-lPv15mCYHoRimJ7/KYKnisY+3FqjGHvxa1f6gfgUUjQ=' 'sha256-N1bwyLa1PWvModF+Xd8p8AYtUKR1sm0efCAKXk/N8ho=' 'sha256-62Bw0hynAGa+DqjDzQHkS2h9tqVQk80fbouNDYsk24o=' 'sha256-lnc/x4BgvW/wixSosPjNtFWl8rK02GKQKqx66GIXWTk=' 'sha256-vdnz8nURQfvS/Y3X64aw1S/I1CNzkeuFRbhXcdA/678=' 'sha256-grFZhX8ws7iAar7YLoKXdHi0IgKFUWm2qUL9NnVhOHM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ELGAML ELITE — معاينة التصميم الجديد</title>
 <style>@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url('/elgaml-preview/amiri400.woff2') format('woff2')}
@@ -478,6 +478,15 @@ body.flowtheme #thSec,body.flowtheme #themesBox{display:none}
 .mvbar .icob{width:34px;height:34px;border-radius:12px}
 .mvt{font-size:14.5px;font-weight:700}
 .mvframe{flex:1;width:100%;border:0;display:block;background:#0B3733}
+
+/* ==== إحساس السرعة: بداية فورية + محتوى يبدأ عند ٣٠٠ مللي + ease-out ٣٨٠ ==== */
+.anim{animation-duration:.38s!important;animation-timing-function:cubic-bezier(.16,1,.3,1)!important;
+ animation-delay:calc(300ms + min(var(--d,0),300) * .15ms)!important}
+.anim.pop{animation-duration:.34s!important}
+.scr{transition:opacity .26s ease-out,transform .38s cubic-bezier(.16,1,.3,1),visibility .38s}
+.flipghost{position:fixed;z-index:9998;pointer-events:none;border-radius:22px;background:var(--card);
+ box-shadow:0 20px 44px rgba(18,28,60,.26);will-change:transform,opacity;transform-origin:top left}
+@media(prefers-reduced-motion:reduce){.anim{animation:none!important;opacity:1!important;transform:none!important}.flipghost{display:none!important}}
 </style><style>
 /* ===== new screens: timetables, GPA, weekly reports, topics, quizzes ===== */
 .tools-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 6px}
@@ -2926,6 +2935,59 @@ function toastFn(msg){
     e.preventDefault(); e.stopPropagation();
     show(id);
     if(/^s3[2-5]$/.test(id)) loadFrame(id);
+  },true);
+})();
+</script>
+<script>
+/* ==== انتقال مشترك (shared element) — بيبدأ في نفس لمسة الإصبع ==== */
+(function(){
+  var EASE='cubic-bezier(.16,1,.3,1)', DUR=380, down=null;
+  function targetOf(el){
+    var n=el;
+    while(n && n!==document.body){
+      var dg=n.getAttribute && n.getAttribute('data-go');
+      if(dg && document.getElementById(dg)) return dg;
+      var oc=n.getAttribute && (n.getAttribute('onclick')||'');
+      var m=oc && oc.match(/go\(\s*['"]([a-zA-Z0-9_-]+)['"]/);
+      if(m && document.getElementById(m[1])) return m[1];
+      n=n.parentNode;
+    }
+    return null;
+  }
+  function heroOf(scr){ return scr.querySelector('.hdr')||scr.querySelector('.topbar')||scr.querySelector('.card')||scr.querySelector('.body'); }
+  function rectOf(el){ if(!el) return null; var r=el.getBoundingClientRect(); return (r.width>4&&r.height>4)?r:null; }
+  function pick(e){
+    return e.target.closest && e.target.closest('.card, .tool-tile, .subcard, .roomcard, .tabi, .resume, .item');
+  }
+  /* نلتقط المكان والحجم قبل ما الشاشة تتغيّر (pointerdown بيسبق click) */
+  document.addEventListener('pointerdown',function(e){
+    var el=pick(e); if(!el) { down=null; return; }
+    var id=targetOf(el), r=rectOf(el);
+    down=(id&&r)?{id:id,rect:r,el:el,t:Date.now()}:null;
+  },true);
+  document.addEventListener('click',function(e){
+    var el=pick(e); if(!el) return;
+    var id=targetOf(el)||(down&&down.el===el?down.id:null);
+    var from=(down&&down.el===el&&Date.now()-down.t<1200)?down.rect:rectOf(el);
+    if(!id||!from||from.width<40||from.height<24) return;
+    var scr=document.getElementById(id); if(!scr) return;
+    var cs=getComputedStyle(el);
+    var g=document.createElement('div'); g.className='flipghost';
+    g.style.left=from.left+'px'; g.style.top=from.top+'px';
+    g.style.width=from.width+'px'; g.style.height=from.height+'px';
+    g.style.borderRadius=cs.borderRadius||'22px';
+    g.style.background=(cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)')?cs.backgroundColor:'var(--card)';
+    document.body.appendChild(g);
+    requestAnimationFrame(function(){
+      var hero=heroOf(scr), to=rectOf(hero)||from;
+      var dx=to.left-from.left, dy=to.top-from.top;
+      var sx=Math.max(.18,to.width/from.width), sy=Math.max(.12,to.height/from.height);
+      g.style.transition='transform '+DUR+'ms '+EASE+',opacity 200ms ease-out '+(DUR-120)+'ms';
+      g.style.transform='translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')';
+      g.style.opacity='0';
+      setTimeout(function(){ if(g.parentNode) g.parentNode.removeChild(g); },DUR+200);
+    });
+    down=null;
   },true);
 })();
 </script>
