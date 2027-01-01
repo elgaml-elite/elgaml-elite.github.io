@@ -345,6 +345,14 @@ html[data-theme="light"] .banner .dots i.on{background:var(--ac)}
 .pvfw img.fr.lv5{animation:legGlow 3.6s ease-in-out infinite}
 @keyframes legGlow{0%,100%{filter:drop-shadow(0 0 3px rgba(255,215,140,.35)) brightness(1)}50%{filter:drop-shadow(0 0 13px rgba(255,228,165,.8)) brightness(1.09)}}
 #s-chats .chav{box-shadow:inset 0 0 8px rgba(0,0,0,.5),0 0 6px rgba(255,225,170,.25)}
+
+/* ==== إحساس السرعة: ease-out ٣٨٠ + محتوى يبدأ عند ٣٠٠ + stagger ٤٥ ==== */
+.screen{animation:fade .38s cubic-bezier(.16,1,.3,1)}
+@keyframes speedIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sp-in{animation:speedIn .38s cubic-bezier(.16,1,.3,1) both}
+.flipghost{position:fixed;z-index:9998;pointer-events:none;border-radius:20px;background:#fff;
+ box-shadow:0 20px 44px rgba(18,28,60,.26);will-change:transform,opacity;transform-origin:top left}
+@media(prefers-reduced-motion:reduce){.screen,.sp-in{animation:none!important}.flipghost{display:none!important}}
 </style>
 </head>
 <body>
@@ -1819,5 +1827,77 @@ build();
 })();
 </script>
 
+<script>
+/* ==== بداية فورية + محتوى يتملى وانت لسه بتتحرك + shared element ==== */
+(function(){
+  var EASE='cubic-bezier(.16,1,.3,1)', DUR=380, STEP=45, START=300;
+  function stagger(scr){
+    if(!scr) return;
+    var kids=[].slice.call(scr.children).filter(function(k){return !/^(SCRIPT|STYLE)$/.test(k.tagName)}).slice(0,14);
+    kids.forEach(function(k,i){
+      k.classList.remove('sp-in'); void k.offsetWidth;
+      k.style.animationDelay=(START+i*STEP)+'ms';
+      k.classList.add('sp-in');
+    });
+  }
+  var cur=null, first=true;
+  function sync(){
+    var on=document.querySelector('.screen.on');
+    if(on && on!==cur){
+      cur=on;
+      if(first){ first=false; return; }
+      stagger(on);
+    }
+  }
+  new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  document.addEventListener('DOMContentLoaded',sync);
+  sync();
+
+  /* shared element: الكارت اللي بيتداس يكبر لرأس الشاشة الجديدة */
+  var down=null;
+  function cardOf(e){ return e.target.closest && e.target.closest('.sub, .card, .tile, .roomcard, .tool, .row, .item, .tabi, [data-go]'); }
+  function targetId(el){
+    var n=el;
+    while(n && n!==document.body){
+      var dg=n.getAttribute && n.getAttribute('data-go');
+      if(dg) return dg;
+      n=n.parentNode;
+    }
+    return null;
+  }
+  document.addEventListener('pointerdown',function(e){
+    var el=cardOf(e); if(!el){down=null;return;}
+    var id=targetId(el); if(!id){down=null;return;}
+    var r=el.getBoundingClientRect();
+    down={el:el,id:id,rect:r,t:Date.now()};
+  },true);
+  document.addEventListener('click',function(e){
+    var el=cardOf(e); if(!el) return;
+    var id=targetId(el);
+    var rect=(down&&down.el===el&&Date.now()-down.t<1200)?down.rect:null;
+    if(!id||!rect||rect.width<40||rect.height<24) return;
+    var scr=document.getElementById('s-'+id); if(!scr) return;
+    var cs=getComputedStyle(el);
+    var g=document.createElement('div'); g.className='flipghost';
+    g.style.left=rect.left+'px'; g.style.top=rect.top+'px';
+    g.style.width=rect.width+'px'; g.style.height=rect.height+'px';
+    g.style.borderRadius=cs.borderRadius||'20px';
+    if(cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)') g.style.background=cs.backgroundColor;
+    document.body.appendChild(g);
+    requestAnimationFrame(function(){
+      var hero=scr.querySelector('.head')||scr.querySelector('.topbar')||scr.firstElementChild;
+      var to=hero?hero.getBoundingClientRect():rect;
+      if(!to||to.width<8) to=rect;
+      var dx=to.left-rect.left, dy=to.top-rect.top;
+      var sx=Math.max(.18,to.width/rect.width), sy=Math.max(.12,to.height/rect.height);
+      g.style.transition='transform '+DUR+'ms '+EASE+',opacity 200ms ease-out '+(DUR-120)+'ms';
+      g.style.transform='translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')';
+      g.style.opacity='0';
+      setTimeout(function(){ if(g.parentNode) g.parentNode.removeChild(g); },DUR+200);
+    });
+    down=null;
+  },true);
+})();
+</script>
 </body>
 </html>
