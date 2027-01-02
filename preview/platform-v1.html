@@ -2264,7 +2264,7 @@ build();
              {x:.50,w:.215,d:1.20,ph:0.6},
              {x:.60,w:.085,d:.45,ph:3.9},{x:.765,w:.105,d:.95,ph:5.1},{x:.915,w:.115,d:.62,ph:2.0}];
   var TIPS=[{x:.19,ph:0.0},{x:.50,ph:1.7},{x:.74,ph:3.1},{x:.905,ph:4.4}];
-  var TIPS=[{x:.185,ph:0.0},{x:.50,ph:1.7},{x:.735,ph:3.1},{x:.905,ph:4.4}];
+  var TIPS=[{x:.15,ph:0.0},{x:.315,ph:1.2},{x:.50,ph:1.7},{x:.685,ph:2.6},{x:.855,ph:3.9}];
   function edgeY(x,t){
     var pg=prog(), gg=Math.min(1.5,pg);
     var base=16+gg*98;
@@ -2273,7 +2273,7 @@ build();
           +  9*k*Math.sin(x*0.0505-t*1.05+2.3)
           +  4*k*Math.sin(x*0.094+t*1.5+0.4);
     var cx=W*0.5, sig=Math.max(62,W*0.20);
-    var lobe=(10+gg*52)*Math.exp(-Math.pow((x-cx)/sig,2)/2);
+    var lobe=(10+gg*58)*Math.exp(-Math.pow((x-cx)/sig,2)/2);
     var d=0;
     for(var i=0;i<TIPS.length;i++){
       var T=TIPS[i], dx=x-T.x*W;
@@ -2293,11 +2293,11 @@ build();
   function droplet(x,yTip,r){
     if(r<1.2) return;
     ctx.beginPath();
-    ctx.moveTo(x-r*0.42,yTip-4);
-    ctx.bezierCurveTo(x-r*0.52,yTip+r*0.55,x-r*0.98,yTip+r*0.75,x-r*0.98,yTip+r*1.15);
+    ctx.moveTo(x-r*0.34,yTip-5);
+    ctx.bezierCurveTo(x-r*0.40,yTip+r*0.60,x-r*0.96,yTip+r*0.72,x-r*0.96,yTip+r*1.15);
     ctx.bezierCurveTo(x-r*0.98,yTip+r*1.75,x-r*0.45,yTip+r*1.95,x,yTip+r*1.95);
     ctx.bezierCurveTo(x+r*0.45,yTip+r*1.95,x+r*0.98,yTip+r*1.75,x+r*0.98,yTip+r*1.15);
-    ctx.bezierCurveTo(x+r*0.98,yTip+r*0.75,x+r*0.52,yTip+r*0.55,x+r*0.42,yTip-4);
+    ctx.bezierCurveTo(x+r*0.96,yTip+r*0.72,x+r*0.40,yTip+r*0.60,x+r*0.34,yTip-5);
     ctx.closePath();
     ctx.fill();
   }
@@ -2338,10 +2338,10 @@ build();
     var tip=edgeY(cx,t);
     if(pg>0.42) droplet(cx,tip-2,Math.min(15,6+(pg-0.42)*26));
     if(pg>0.35){
-      var idx=[0,1,2,3];
+      var idx=[0,1,2,3,4];
       for(var q=0;q<idx.length;q++){
         var dxx=TIPS[idx[q]].x*W;
-        droplet(dxx,edgeY(dxx,t)-4,Math.max(1.2,Math.min(13,(pg-0.30)*15)));
+        droplet(dxx,edgeY(dxx,t)-4,Math.max(1.0,Math.min(16,(pg-0.28)*17)));
       }
     }
     ctx.restore();
