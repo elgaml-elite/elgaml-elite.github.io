@@ -1234,7 +1234,7 @@ var NM={1:'البرونزي',2:'الفضي',3:'الذهبي',4:'الماسي',5:
 var RG={1:'٠–١٠٠ نقطة',2:'١٠١–٢٠٠ نقطة',3:'٢٠١–٣٥٠ نقطة',4:'٣٥١–٥٠٠ نقطة',5:'٥٠٠+ نقطة'};
 var TH={1:[0,100],2:[101,200],3:[201,350],4:[351,500],5:[501,99999]};
 var W=720,H=1280,CX=360,CY=440,PHOTO=300,DUR=6.0;
-var BY=756,LABY=732,IDTOP=776,MAXH=174,LVY=966,C1=1030,C2=1092,C3=1150;
+var BY=912,LABY=886,IDTOP=776,MAXH=174,LVY=966,C1=1030,C2=1092,C3=1150;
 var NAME='إسماعيل أحمد';
 var cache={},box=null,cv=null,ctx=null,playing=false;
 
@@ -1275,11 +1275,20 @@ function profile(level,hole,cx,cy,a){
   }
 }
 
+function frameBox(level){
+  var F=FR[level]; if(!F) return {fw:PHOTO*1.4,fh:PHOTO*1.4,bottom:CY+PHOTO*0.7};
+  var k=PHOTO/Math.min(F.hole[2]-F.hole[0],F.hole[3]-F.hole[1]);
+  var fw=F.w*k, fh=F.h*k;
+  return {fw:fw, fh:fh, bottom:CY+fh/2};
+}
+function plateTop(level){ var b=frameBox(level); return Math.round(b.bottom+14); }
 function plate(level,cx,top,a){
   var P=PL[level];if(!P)return 0;
   var im=img(P.f);if(!(im.complete&&im.naturalWidth))return 0;
   var bx=P.box[0],by2=P.box[1],bw=P.box[2],bh=P.box[3];
-  var w=P.w||520,h=w*bh/bw;
+  /* العرض بيتناسب مع عرض الإطار، ومش أكبر من دقة الصورة الأصلية ولا من الشاشة */
+  var fb=frameBox(level);
+  var w=Math.min(fb.fw*0.94, im.naturalWidth, W*0.86), h=w*bh/bw;
   if(h>MAXH){h=MAXH;w=h*bw/bh;}
   ctx.globalAlpha=a;
   ctx.drawImage(im,bx,by2,bw,bh,cx-w/2,top,w,h);
@@ -1301,13 +1310,14 @@ function levelLine(level,cx,cy,a){
 }
 
 function identity(level,a){
-  var h=plate(level,CX,IDTOP,a);
+  var ptop=plateTop(level);
+  var h=plate(level,CX,ptop,a);
   if(!h){
     ctx.save();ctx.globalAlpha=a;ctx.fillStyle=COL[level][1];
     ctx.font='800 44px Tajawal,Tahoma,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(NAME,CX,LVY-60);ctx.restore();
   }
-  levelLine(level,CX,LVY,a);
+  levelLine(level,CX,(ptop+(h||0)+46),a);
 }
 
 function reveal(text,cx,cy,size,color,glow,p){
