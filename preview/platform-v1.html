@@ -2098,10 +2098,15 @@ build();
   }
   window.__applyCfg=apply;
   function boot(){
-    var url='/elgaml-preview/config.json?t='+Date.now();
-    fetch(url,{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; })
-      .then(function(cfg){ apply(cfg&&cfg.version?cfg:DEFAULTS); })
-      .catch(function(){ apply(DEFAULTS); });
+    var paths=['/elgaml-preview/app-config.json','/elgaml-preview/config.json','config.json'];
+    function tryNext(i){
+      if(i>=paths.length){ apply(DEFAULTS); return; }
+      fetch(paths[i]+'?t='+Date.now(),{cache:'no-store'})
+        .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+        .then(function(cfg){ apply(cfg&&cfg.version?cfg:DEFAULTS); })
+        .catch(function(){ tryNext(i+1); });
+    }
+    tryNext(0);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
