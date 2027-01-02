@@ -1122,7 +1122,7 @@ function pvImgPlate(n,iw){
    +'<span style="position:absolute;left:7%;right:7%;top:'+P.cy+'%;transform:translateY(-50%);text-align:center;font-weight:800;font-size:'+P.fs+'px;color:'+P.c+';text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.3px;max-width:100%">إسماعيل أحمد</span></div>';
 }
 function pvPts(){
- var rows=[['ملف مكتمل','١٠ نقاط'],['إجابة صح','٥ نقاط'],['اختبار مكتمل','٣٠ نقطة'],['روم حضرتها','٥٠ نقطة'],['ساعة في المنصة','١٠ نقاط']];
+ var rows=(function(){var c=window.__CFG&&window.__CFG.points&&window.__CFG.points.rules;if(!c||!c.length) return [['ملف مكتمل','١٠ نقاط'],['إجابة صح','٥ نقاط'],['اختبار مكتمل','٣٠ نقطة'],['روم حضرتها','٥٠ نقطة'],['ساعة في المنصة','١٠ نقاط']];var A='٠١٢٣٤٥٦٧٨٩';function ar(n){return String(n).replace(/[0-9]/g,function(d){return A[+d]})}return c.map(function(r){return [r.label, ar(r.value)+' نقاط']});})();
  var r='';
  for(var i=0;i<rows.length;i++){
   r+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px'+(i<rows.length-1?';border-bottom:1px dashed var(--line)':'')+'"><span style="font-size:12.5px;color:var(--dim)">'+rows[i][0]+'</span><b class="gld" style="font-size:13.5px;font-weight:900;white-space:nowrap">'+rows[i][1]+'</b></div>';
@@ -2042,6 +2042,68 @@ build();
   paint();
   if(!standalone && !get(LSKEY)){ setTimeout(function(){ if(bar) bar.classList.add('on'); },260); }
   window.addEventListener('appinstalled',function(){ set(LSKEY,'installed'); hideBar(); });
+})();
+</script>
+<script>
+/* ==== Server-Driven UI: كل النصوص والأقسام والنقاط والميزات من config.json ==== */
+(function(){
+  var DEFAULTS={version:0,texts:{},features:{},stats:[],banners:[],points:{rules:[]}};
+  function q(s,r){ return (r||document).querySelector(s); }
+  function qa(s,r){ return [].slice.call((r||document).querySelectorAll(s)); }
+  function apply(cfg){
+    var T=cfg.texts||{}, F=cfg.features||{};
+    window.__CFG=cfg;
+    /* نصوص */
+    var brand=q('#s-home .brand'); if(brand&&T.brand) brand.textContent=T.brand;
+    var tag=q('#s-home .brandwrap .sub'); if(tag&&T.tagline) tag.textContent=T.tagline;
+    var honorT=q('#s-home .row[data-go="honor"] .t'); if(honorT&&T.honorRow) honorT.textContent=T.honorRow;
+    var ibT=document.getElementById('instbarT'); if(ibT&&T.installBar) ibT.textContent=T.installBar;
+    var ibB=document.getElementById('instbarB'); if(ibB&&T.installCta) ibB.textContent=T.installCta;
+    /* ميزات: أي قسم/تاب/صف بيتقفل من الكونفيج */
+    qa('.tabbar a').forEach(function(a){ var k=a.getAttribute('data-go'); if(F[k]===false) a.style.display='none'; });
+    qa('#s-home .row[data-go="honor"]').forEach(function(r){ if(F.honor===false) r.style.display='none'; });
+    if(F.install===false){ var ib=document.getElementById('instbar'); if(ib){ ib.classList.remove('on'); ib.style.display='none'; } }
+    /* أرقام الأقسام */
+    var tiles=qa('#s-home .grid3 .tile');
+    (cfg.stats||[]).forEach(function(st,i){
+      var t=tiles[i]; if(!t) return;
+      var b=q('b.xy',t); if(b&&st.done!=null&&st.total!=null) b.innerHTML=st.done+' <em>من</em> '+st.total;
+      var sp=q('span',t); if(sp&&st.label) sp.textContent=st.label;
+      var bar=q('.bar i',t); if(bar&&st.total) bar.style.width=Math.round(100*st.done/st.total)+'%';
+    });
+    /* بانرات من السيرفر */
+    var host=q('#s-home');
+    qa('#s-home .cfg-banner').forEach(function(x){ x.remove(); });
+    (cfg.banners||[]).forEach(function(bn){
+      if(!bn||bn.enabled===false||!host) return;
+      var d=document.createElement('div');
+      d.className='glass cfg-banner';
+      d.style.cssText='margin-top:12px;padding:13px 14px;display:flex;align-items:center;gap:10px;border-radius:18px';
+      var t=document.createElement('div');
+      t.style.cssText='flex:1;min-width:0;font-size:13px;font-weight:700;color:#2b2350;line-height:1.6';
+      t.textContent=bn.text||'';
+      d.appendChild(t);
+      if(bn.cta){
+        var b=document.createElement('button');
+        b.type='button'; b.textContent=bn.cta;
+        b.style.cssText='flex:0 0 auto;background:#6b5cff;color:#fff;border:0;border-radius:12px;padding:8px 13px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer';
+        b.addEventListener('click',function(){ if(bn.href) location.href=bn.href; });
+        d.appendChild(b);
+      }
+      var hero=q('#s-home .grid3');
+      if(hero&&hero.parentNode) hero.parentNode.insertBefore(d,hero.nextSibling);
+      else host.appendChild(d);
+    });
+    document.documentElement.setAttribute('data-cfg-version',String(cfg.version||0));
+  }
+  window.__applyCfg=apply;
+  function boot(){
+    var url='/elgaml-preview/config.json?t='+Date.now();
+    fetch(url,{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; })
+      .then(function(cfg){ apply(cfg&&cfg.version?cfg:DEFAULTS); })
+      .catch(function(){ apply(DEFAULTS); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
 </body>
