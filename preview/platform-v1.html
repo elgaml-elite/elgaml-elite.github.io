@@ -2098,6 +2098,18 @@ build();
   }
   window.__applyCfg=apply;
   function boot(){
+    /* المصدر الأساسي: ملف config.js من السيرفر (بيتقرا عند كل فتح) */
+    (function loadJs(){
+      var sc=document.createElement('script');
+      sc.src='/elgaml-preview/config.js?t='+Date.now();
+      sc.onload=function(){
+        var cfg=window.__REMOTE_CONFIG;
+        apply(cfg&&cfg.version?cfg:DEFAULTS);
+      };
+      sc.onerror=function(){ apply(DEFAULTS); };
+      document.head.appendChild(sc);
+    })();
+    return;
     var paths=['/elgaml-preview/app-config.json','/elgaml-preview/config.json','config.json'];
     function tryNext(i){
       if(i>=paths.length){ apply(DEFAULTS); return; }
