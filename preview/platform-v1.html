@@ -753,15 +753,7 @@ html[data-theme="light"] .hrow{background:rgba(16,12,40,.03)}
 <!-- ============ QUIZ ============ -->
 <section class="screen" id="s-quiz">
   <div class="head"><div><div class="brand">الاختبارات</div><div class="sub">اختبر نفسك</div></div></div>
-  <div class="row glass"><div class="ic">◧</div><div><div class="t">اثبات</div><div class="s">0 سؤال</div></div><span class="ch">‹</span></div>
-  <div class="h2">سؤال 1 من 10</div>
-  <div class="glass" style="padding:16px">
-    <div style="font-size:14px;font-weight:800;margin-bottom:12px">متى يبدأ عبء الإثبات في الدعوى المدنية؟</div>
-    <div class="row glass" style="border-color:var(--line2)"><div class="ic">أ</div><div class="t" style="font-size:13px">من تاريخ رفع الدعوى</div></div>
-    <div class="row glass"><div class="ic">ب</div><div class="t" style="font-size:13px">من تاريخ المدّعى عليه</div></div>
-    <div class="row glass"><div class="ic">ج</div><div class="t" style="font-size:13px">من تاريخ الحكم</div></div>
-  </div>
-  <div class="bar" style="margin-top:14px"><i style="width:10%"></i></div>
+  <div id="qBody"></div>
 </section>
 
 <!-- ============ SCHEDULE ============ -->
@@ -2405,6 +2397,102 @@ build();
   document.addEventListener('mousedown',function(e){ if(e.button===0) start(e.clientY); });
   document.addEventListener('mousemove',function(e){ if(pulling) move(e.clientY); });
   window.addEventListener('mouseup',function(){ if(pulling) end(); });
+})();
+</script>
+<script id="pv-quiz-flow">
+(function(){
+  var QS=[
+    {q:'متى يبدأ عبء الإثبات في الدعوى المدنية؟',a:['من تاريخ رفع الدعوى','من تاريخ إعلان المدّعى عليه','من تاريخ صدور الحكم'],c:0},
+    {q:'مدة الطعن بالاستئناف في المواد المدنية؟',a:['١٥ يومًا','٤٠ يومًا','٦٠ يومًا'],c:1},
+    {q:'أي عيب من عيوب الرضا يبطل العقد؟',a:['الغلط والتدليس والإكراه','التراخي في التنفيذ','زيادة الثمن'],c:0},
+    {q:'الأصل في المتهم في القانون الجنائي؟',a:['مُدان حتى تثبت براءته','بريء حتى تثبت إدانته','حسب نوع الجريمة'],c:1},
+    {q:'الفرق بين البطلان والفسخ؟',a:['البطلان يزيل العقد من أصله والفسخ ينهيه للمستقبل','لا فرق بينهما','الفسخ يزيل العقد من أصله'],c:0}
+  ];
+  var body=document.getElementById('qBody'); if(!body)return;
+  var i=0,score=0,answered=false;
+  function ar(x){return String(x).replace(/[0-9]/g,function(d){return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[+d]})}
+  function render(){
+    if(i>=QS.length){result();return;}
+    var q=QS[i],h='<div class="h2">سؤال '+ar(i+1)+' من '+ar(QS.length)+'</div>'+
+      '<div class="glass" style="padding:16px"><div style="font-size:14px;font-weight:800;margin-bottom:12px">'+q.q+'</div>';
+    q.a.forEach(function(t,k){h+='<div class="row glass qopt" data-k="'+k+'" style="cursor:pointer"><div class="ic">'+['أ','ب','ج'][k]+'</div><div class="t" style="font-size:13px">'+t+'</div></div>';});
+    h+='</div><div class="bar" style="margin-top:14px"><i style="width:'+Math.round(i/QS.length*100)+'%"></i></div><div id="qNext" style="margin-top:12px"></div>';
+    body.innerHTML=h; answered=false;
+    [].forEach.call(body.querySelectorAll('.qopt'),function(el){
+      el.addEventListener('click',function(){
+        if(answered)return; answered=true;
+        var k=+el.getAttribute('data-k');
+        [].forEach.call(body.querySelectorAll('.qopt'),function(x,j){
+          if(j===q.c){x.style.borderColor='#2ec27e';x.style.background='rgba(46,194,126,.16)';}
+          else if(j===k){x.style.borderColor='#ef4a5a';x.style.background='rgba(239,74,90,.14)';}
+        });
+        if(k===q.c)score++;
+        var nx=document.getElementById('qNext');
+        nx.innerHTML='<button class="btn" style="width:100%;padding:12px">'+(i===QS.length-1?'شوف النتيجة':'التالي')+'</button>';
+        nx.querySelector('button').addEventListener('click',function(){i++;render();});
+      });
+    });
+  }
+  function result(){
+    var pct=Math.round(score/QS.length*100);
+    var msg=pct>=80?'ممتاز، جاهز للامتحان':pct>=50?'كويس، محتاج مراجعة سريعة':'محتاج تراجع المادة تاني';
+    body.innerHTML='<div class="glass" style="padding:22px;text-align:center">'+
+      '<div style="font-size:13px;color:var(--dim);margin-bottom:6px">نتيجتك</div>'+
+      '<div style="font-size:38px;font-weight:800;color:var(--gold)">'+ar(score)+' / '+ar(QS.length)+'</div>'+
+      '<div style="font-size:14px;margin-top:6px">'+pct+'% · '+msg+'</div>'+
+      '<div class="bar" style="margin:16px 0"><i style="width:'+pct+'%"></i></div>'+
+      '<button class="btn" id="qAgain" style="width:100%;padding:12px">جرّب تاني</button></div>';
+    document.getElementById('qAgain').addEventListener('click',function(){i=0;score=0;render();});
+  }
+  render();
+})();
+</script>
+<script id="pv-jamal-reply">
+(function(){
+  var box=document.querySelector('#s-chats .glass');
+  if(!box||!window.MutationObserver)return;
+  var REPLIES=[
+    [/امتحان|مذاكرة|مراجعة/,'خلّي المراجعة على المحاضرات اللي فيها أسئلة سنة سابقة، وابدأ بالمادة اللي امتحانها أقرب.'],
+    [/محاضرة|محاضرات/,'المحاضرات المتاحة في المواد عندك — افتح المادة وشوف المحاضرة اللي وقفت عندها وكمّل من صفحة ٧.'],
+    [/روم|غرفة|سبورة/,'الرومات شغالة في تبويب الرومات. اكتب كود الروم اللي وصلك واضغط انضم.'],
+    [/سلام|ازيك|إزيك|هاي/,'أهلًا 👋 أنا الجمل، اسألني في أي مادة أو أي حاجة في المنصة.'],
+    [/شكرا|تسلم/,'العفو، بالتوفيق في الامتحانات 🤍']
+  ];
+  function reply(t){for(var i=0;i<REPLIES.length;i++){if(REPLIES[i][0].test(t))return REPLIES[i][1];}
+    return 'تمام، سجلت سؤالك. في المعاينة الردود محدودة — جرّب تسأل عن محاضرة أو امتحان أو روم.';}
+  var busy=false;
+  var mo=new MutationObserver(function(muts){
+    if(busy)return;
+    for(var i=0;i<muts.length;i++){
+      for(var j=0;j<muts[i].addedNodes.length;j++){
+        var n=muts[i].addedNodes[j];
+        if(n.nodeType!==1||!n.classList||!n.classList.contains('me'))continue;
+        var t=(n.textContent||'').trim(); if(!t)continue;
+        busy=true;
+        setTimeout(function(){
+          var d=document.createElement('div');
+          d.className='bubble'; d.setAttribute('data-n','الجمل'); d.setAttribute('data-a','9'); d.setAttribute('data-p','1600');
+          d.textContent=reply(t);
+          try{
+            var h=document.createElement('div');h.className='chdr';
+            var wr=document.createElement('span');wr.className='chavw';
+            var im=document.createElement('img');im.className='chav';
+            im.setAttribute('src','../assets/avatars/128/av09_128.png');wr.appendChild(im);
+            var fr=document.createElement('img');fr.className='chfr';
+            fr.setAttribute('src',(window.PVIMG&&PVIMG['frame-legendary.webp'])||'../frame-legendary.webp');wr.appendChild(fr);
+            var nm=document.createElement('div');nm.className='chnm';
+            var sp=document.createElement('span');sp.className='chnm2';sp.textContent='الجمل';nm.appendChild(sp);
+            h.appendChild(wr);h.appendChild(nm);d.appendChild(h);
+          }catch(e){}
+          box.appendChild(d);
+          try{d.scrollIntoView({block:'end'});}catch(e){}
+          setTimeout(function(){busy=false;},300);
+        },650);
+        return;
+      }
+    }
+  });
+  mo.observe(box,{childList:true});
 })();
 </script>
 </body>
