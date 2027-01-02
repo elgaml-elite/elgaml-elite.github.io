@@ -1257,6 +1257,9 @@ function ensure(){
   ctx=cv.getContext('2d');
 }
 
+function fgeom(F,D){var hw=F.hole[2]-F.hole[0],hh=F.hole[3]-F.hole[1];
+ var sx=D/hw, sy=D/hh;
+ return {sx:sx,sy:sy,W:F.w*sx,H:F.h*sy,hx:((F.hole[0]+F.hole[2])/2)*sx,hy:((F.hole[1]+F.hole[3])/2)*sy};}
 function profile(level,hole,cx,cy,a){
   var p=img(cache.photo||''),r=hole/2;
   ctx.save();ctx.globalAlpha=a;
