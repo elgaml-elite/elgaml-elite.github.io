@@ -2140,5 +2140,44 @@ build();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
+<script>
+/* --- روابط ناقصة في المعاينة: زر «انضم» في الرومات + اختيار إجابة في الاختبار --- */
+(function(){
+  function go(id){var t=document.getElementById('s-'+id); if(!t)return;
+    document.querySelectorAll('.screen').forEach(function(x){x.classList.toggle('on',x===t)}); window.scrollTo(0,0);}
+  function say(m){
+    var t=document.createElement('div');
+    t.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:90;background:rgba(18,22,34,.92);color:#fff;padding:10px 16px;border-radius:12px;font-size:12.5px;font-family:inherit;max-width:86%;text-align:center';
+    t.textContent=m; document.body.appendChild(t); setTimeout(function(){t.remove();},2400);
+  }
+  var R=document.getElementById('s-rooms');
+  if(R){
+    var inp=R.querySelector('input');
+    var btn=[].slice.call(R.querySelectorAll('button')).filter(function(b){return (b.innerText||'').trim()==='انضم'})[0];
+    function join(){
+      var v=(inp&&inp.value||'').trim();
+      if(!v){
+        if(inp){ inp.focus(); inp.style.borderColor='#ef4a5a'; setTimeout(function(){inp.style.borderColor='';},900); }
+        say('اكتب كود الروم الأول'); return;
+      }
+      say('بندخل الروم '+v.toUpperCase()+'…');
+      go('room');
+    }
+    if(btn) btn.addEventListener('click',join);
+    if(inp) inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); join(); } });
+  }
+  var Q=document.getElementById('s-quiz');
+  if(Q){
+    var opts=[].slice.call(Q.querySelectorAll('.glass .row'));
+    opts.forEach(function(o){
+      o.style.cursor='pointer';
+      o.addEventListener('click',function(){
+        opts.forEach(function(x){ x.style.borderColor=''; x.style.background=''; });
+        o.style.borderColor='var(--gold)'; o.style.background='rgba(232,196,119,.14)';
+      });
+    });
+  }
+})();
+</script>
 </body>
 </html>
